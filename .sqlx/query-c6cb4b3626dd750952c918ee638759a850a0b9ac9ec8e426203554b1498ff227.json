@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT s.value, s.prop_type, s.prop,\n                  (s.prop_type = 'name' AND e.base_schema = 'Person') AS \"person!\"\n           FROM graph.statement s JOIN graph.entity e ON e.id = s.entity_id AND e.case_id = s.case_id\n           WHERE s.case_id = $1 AND s.retracted_at IS NULL\n             AND (s.prop_type IN ('name', 'address', 'phone', 'email', 'identifier', 'url', 'ip')\n                  OR s.prop IN ('lastName', 'fatherName', 'motherName', 'username', 'password', 'street'))\n             AND NOT EXISTS (\n                 SELECT 1 FROM jobs.adapter_run r JOIN jobs.job j ON j.id = r.job_id\n                 WHERE r.id = s.run_id AND j.investigation_id = $2)\n           ORDER BY s.value",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "prop_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "person!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "c6cb4b3626dd750952c918ee638759a850a0b9ac9ec8e426203554b1498ff227"
+}

@@ -1,20 +1,16 @@
-//! `username_sweep` (INV-001): the accounts a username has across platforms, then their profile
-//! pictures, saved as evidence with the perceptual hash every saved image gets.
+//! `username_sweep` (INV-001, INV-003): the accounts a username has across platforms, then their
+//! profile pictures, saved as evidence and compared, so that accounts sharing one are linked.
 
 use heimdall_adapter_sdk::InputError;
-use heimdall_fusion::THUMBS_ADAPTER;
-use heimdall_fusion::hits::http_url;
+use heimdall_jobs::avatars::{self, ACCOUNT_KIND, MAX_ACCOUNTS};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
-use crate::recipe::{Plan, Recipe, Seen, Want, in_range, read, unique};
+use crate::recipe::{Plan, Recipe, Seen, Want, in_range, read};
 
 pub const SEARCH: &str = "inv_username";
-/// Saves pictures by address, over the run's egress route.
-pub const PICTURES: &str = THUMBS_ADAPTER;
-
-/// What one [`PICTURES`] run takes.
-const MAX_PICTURES: usize = heimdall_jobs::thumbs::MAX_URLS;
+/// Saves the accounts' pictures; the job runner compares them when it ends.
+pub const PICTURES: &str = avatars::ADAPTER;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -62,7 +58,7 @@ impl Recipe for UsernameSweep {
     }
 
     fn reads(&self) -> &'static [&'static str] {
-        &["AccountHit"]
+        &[ACCOUNT_KIND]
     }
 
     fn starts_from(&self) -> &'static [(&'static str, &'static str)] {
@@ -103,18 +99,15 @@ impl Recipe for UsernameSweep {
             }
             "avatars" if !input.avatars => Plan::Skip("profile pictures were not asked for".to_owned()),
             "avatars" => {
-                // An address a site wrote badly must not cost the others theirs.
-                let mut urls = unique(
-                    seen.of_kind("AccountHit")
-                        .filter_map(|hit| http_url(&hit["avatar_url"], "avatar_url").ok()),
-                );
-                if urls.is_empty() {
+                let accounts = avatars::accounts_of(seen.of_kind(ACCOUNT_KIND));
+                if accounts.is_empty() {
                     return Plan::Skip("no account shows a profile picture".to_owned());
                 }
-                let all = urls.len();
-                urls.truncate(MAX_PICTURES);
-                let note = (all > MAX_PICTURES).then(|| format!("{MAX_PICTURES} of {all} pictures saved"));
-                Plan::Run { wants: vec![Want::fields(PICTURES, json!({"urls": urls}))], note }
+                let wants = accounts
+                    .chunks(MAX_ACCOUNTS)
+                    .map(|batch| Want::fields(PICTURES, json!({"accounts": batch})))
+                    .collect();
+                Plan::Run { wants, note: None }
             }
             other => Plan::Skip(format!("there is no step {other}")),
         }

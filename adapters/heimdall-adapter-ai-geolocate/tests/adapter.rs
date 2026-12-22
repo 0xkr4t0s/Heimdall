@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use std::io::Cursor;
 
 use heimdall_adapter_ai_geolocate::reply::{ChallengeReply, RoundReply, TriageReply};
-use heimdall_adapter_ai_geolocate::{RoundInput, adapter};
+use heimdall_adapter_ai_geolocate::{RoundInput, adapter, session};
 use heimdall_adapter_sdk::context::{LogLevel, SkillInfo};
 use heimdall_adapter_sdk::testing::{FakeContext, FakeLlm, FakeSkill, FakeSkills};
 use heimdall_adapter_sdk::{
@@ -21,7 +21,8 @@ use serde_json::{Value, json};
 const INV: &str = "01JF6Z0000000000000000000A";
 const TS: &str = "2026-12-22T12:00:00Z";
 const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v1.md");
-const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v2.md");
+const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v3.md");
+const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v1.md");
 const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v1.md");
 
 // ---------- an investigation in memory ----------
@@ -281,14 +282,13 @@ fn geo011_the_reply_schemas_fit_structured_outputs() {
 /// The prompts name the closed lists in prose: they must be the lists the code checks.
 #[test]
 fn geo011_the_prompts_name_the_closed_lists_and_the_reply_keys() {
-    assert!(ROUND_PROMPT.contains(&format!("is one of: {}.", CLUE_TYPES.join(", "))));
-    assert!(TRIAGE_PROMPT.contains(&format!("from: {}.", SCENE_TAGS.join(", "))));
-    for kind in CONSTRAINT_KINDS {
-        assert!(
-            ROUND_PROMPT.contains(&format!("{kind}:")) || ROUND_PROMPT.contains(&format!("{kind},")),
-            "{kind}"
-        );
+    for prompt in [ROUND_PROMPT, SESSION_PROMPT] {
+        assert!(prompt.contains(&format!("is one of: {}.", CLUE_TYPES.join(", "))));
+        for kind in CONSTRAINT_KINDS {
+            assert!(prompt.contains(&format!("{kind}:")) || prompt.contains(&format!("{kind},")), "{kind}");
+        }
     }
+    assert!(TRIAGE_PROMPT.contains(&format!("from: {}.", SCENE_TAGS.join(", "))));
     for (prompt, schema) in [
         (TRIAGE_PROMPT, TriageReply::json_schema()),
         (ROUND_PROMPT, RoundReply::json_schema()),
@@ -298,6 +298,21 @@ fn geo011_the_prompts_name_the_closed_lists_and_the_reply_keys() {
             assert!(prompt.contains(&format!("- \"{key}\": ")), "{key}");
         }
     }
+}
+
+/// AI-012: a session is told the limits and tools it has.
+#[test]
+fn ai012_the_session_prompt_names_its_tools_and_the_most_jobs_of_a_turn() {
+    let limit = format!("A turn starts at most {} jobs", heimdall_geoint_types::MAX_CALLS_PER_ROUND);
+    assert!(SESSION_PROMPT.contains(&limit));
+    for tool in session::tools(true) {
+        let read_or_named = SESSION_PROMPT.contains(&tool.name);
+        assert!(read_or_named, "{}", tool.name);
+        if tool.input_schema["properties"] != json!({}) {
+            check_schema(&tool.input_schema, &tool.name);
+        }
+    }
+    assert!(!session::tools(false).iter().any(|t| t.name == "add_lead"));
 }
 
 fn variables(prompt: &str) -> BTreeSet<String> {
@@ -562,6 +577,70 @@ async fn geo014_only_new_calls_of_offered_tools_with_input_that_reads_are_asked_
             "tool_call: the crop is outside the picture",
         ]
     );
+}
+
+/// The limit is stated wherever the tools are, so that nothing is asked for only to be dropped.
+#[tokio::test]
+async fn geo014_the_model_is_told_how_many_calls_a_round_takes() {
+    for (left, said) in [(20, "at most 8 calls"), (3, "at most 3 calls"), (1, "at most 1 call,")] {
+        let asks: Vec<Value> =
+            (0..10).map(|i| call("geo_nominatim", &json!({"query": format!("town {i}")}))).collect();
+        for triaged in [false, true] {
+            let mut case = Case::new();
+            if triaged {
+                case = case.triaged();
+            }
+            case.offer("geo_nominatim", "auto");
+            case.left = (3, left);
+            let reply = if triaged {
+                round_reply(json!({"tool_calls": asks}))
+            } else {
+                json!({"assessment": "", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": asks})
+            };
+            let ctx = case.context(&[reply]);
+            run(&ctx, 2).await.unwrap();
+            let told = &ctx.llm_calls()[0].values["tools"];
+            assert!(told.starts_with("This round may ask for") && told.contains(said), "{told}");
+            let asked = calls(&ctx, "finish_round")[0]["tool_calls"].as_array().unwrap().len();
+            assert_eq!(i64::try_from(asked).unwrap(), left.min(8));
+        }
+    }
+}
+
+/// A general clue adds nothing to an exact place: the solver never hears that it fits.
+#[tokio::test]
+async fn geo012_what_many_places_fit_supports_none_of_them() {
+    let mut case = Case::new().triaged();
+    case.clue("01CLUEA", "Pine forest", "proposed");
+    let ctx = case.context(&[round_reply(json!({
+        "clues": [clue(json!({})), clue(json!({"ref": "n2", "summary": "Flat land"}))],
+        "places": [
+            place(json!({"supports": ["n1", "C1"], "fits": ["C1", "n2"], "contradicts": []})),
+            place(json!({"label": "Elsewhere", "lat": 40, "supports": [], "fits": ["n1"], "contradicts": ["n2", "n9"]})),
+        ],
+    }))]);
+    run(&ctx, 2).await.unwrap();
+    let added = &calls(&ctx, "add_candidates")[0]["candidates"];
+    assert_eq!((&added[0]["supports"], &added[0]["contradicts"]), (&json!(["clue-1"]), &json!([])));
+    assert_eq!(
+        added[0]["reasoning"],
+        "The band.\nAlso fits, as many other places would: Pine forest; Flat land."
+    );
+    assert_eq!((&added[1]["supports"], &added[1]["contradicts"]), (&json!([]), &json!(["clue-2"])));
+    assert_eq!(whys(&own_step(&ctx)), ["clue_ref: no such clue, in contradicts of Elsewhere"]);
+}
+
+/// AI-012: the setting is read, and a model that can't hold a conversation keeps rounds.
+#[tokio::test]
+async fn ai012_a_model_that_cannot_converse_works_in_rounds_whatever_the_setting() {
+    let reply =
+        json!({"assessment": "A wall.", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": []});
+    let case = Case::new();
+    let ctx = with_switch(case.context(&[reply]), "shape", json!("session"));
+    run(&ctx, 1).await.unwrap();
+    assert_eq!(ctx.llm_calls()[0].prompt, "geolocate_triage");
+    let ctx = with_switch(case.context(&[]), "shape", json!("both"));
+    assert_eq!(run(&ctx, 1).await.unwrap_err().class, ErrorClass::NotConfigured);
 }
 
 #[tokio::test]
@@ -945,7 +1024,7 @@ async fn geo023_a_page_found_twice_is_listed_once_and_the_place_it_names_is_look
 fn followed(leads: Value, answer: Value) -> Case {
     let mut case = Case::new().triaged();
     case.offer("geo_nominatim", "auto");
-    let ai = json!({"provider": "anthropic", "model": "m", "prompt": "geolocate_round.v2"});
+    let ai = json!({"provider": "anthropic", "model": "m", "prompt": "geolocate_round.v3"});
     case.step("round", json!({"round": 2, "reasoning": "x", "leads": leads, "done": null, "ai": ai}));
     case.result("2.1", "geo_nominatim", json!({"query": "Krapkowice", "limit": 3}), answer, &[]);
     case
@@ -990,7 +1069,7 @@ async fn geo023_a_place_found_becomes_one_candidate_with_its_pages_as_evidence()
     // The surest lead's page marks the candidate.
     assert_eq!(
         added["ai"],
-        json!({"provider": "anthropic", "model": "m", "prompt": "geolocate_round.v2",
+        json!({"provider": "anthropic", "model": "m", "prompt": "geolocate_round.v3",
         "lead": "https://b.example/", "lead_title": "Water tower", "lead_evidence": "e".repeat(64)})
     );
     let step = events(&ctx, "leads").remove(0);

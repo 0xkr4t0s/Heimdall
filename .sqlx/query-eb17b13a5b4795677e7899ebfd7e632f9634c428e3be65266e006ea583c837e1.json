@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_a, entity_b FROM graph.merge_suggestion WHERE status = 'open' AND (entity_a = ANY($1::varchar[]) OR entity_b = ANY($1::varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_a",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "entity_a"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_b",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.merge_suggestion",
+            "name": "entity_b"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "eb17b13a5b4795677e7899ebfd7e632f9634c428e3be65266e006ea583c837e1"
+}

@@ -7,6 +7,7 @@ use std::process::Command as Process;
 
 use base64::Engine as _;
 use clap::Parser as _;
+use heimdall_adapter_sdk::testing::{Reply, ScriptedServer};
 use heimdall_cli::{Cli, Command, Console};
 use heimdall_store::testing::TestDatabase;
 use pretty_assertions::assert_eq;
@@ -193,6 +194,59 @@ async fn db_migrate_builds_a_new_database_and_status_says_so() {
     tdb.drop().await;
 }
 
+/// INV-006: a refresh through a loopback stand-in for OpenSanctions (the proxy of the route), then
+/// what `status` says about it.
+#[tokio::test(flavor = "multi_thread")]
+async fn datasets_are_refreshed_and_listed() {
+    let Some(tdb) = TestDatabase::migrated().await else { return };
+    let file = "{\"id\":\"Q1\",\"schema\":\"Person\",\"caption\":\"Ivan Petrovsky\",\
+                \"properties\":{\"name\":[\"Ivan Petrovsky\"],\"topics\":[\"sanction\"]}}\n";
+    let index = serde_json::json!({"title": "Consolidated Sanctions", "version": "20261222-test", "resources": [
+        {"name": "entities.ftm.json", "url": "http://data.example.org/entities.ftm.json", "size": file.len(),
+         "checksum": "7ad4ada039cb2109c6274a6dab4da168d30fa68b"},
+    ]});
+    let server = ScriptedServer::routes([
+        (
+            "http://data.example.org/datasets/latest/sanctions/index.json".to_owned(),
+            Reply::status(200).body(index.to_string()),
+        ),
+        ("http://data.example.org/entities.ftm.json".to_owned(), Reply::status(200).body(file)),
+    ])
+    .await
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let mut environ = db_environ(&tdb);
+    environ.extend([
+        ("HEIMDALL_SANCTIONS__URL".to_owned(), "http://data.example.org/".to_owned()),
+        ("HEIMDALL_SANCTIONS__DATASETS".to_owned(), r#"["sanctions","peps"]"#.to_owned()),
+        ("HEIMDALL_SANCTIONS__DIR".to_owned(), dir.path().display().to_string()),
+        ("HEIMDALL_EGRESS__ROUTES".to_owned(), format!(r#"{{"direct":{{"proxy":"{}"}}}}"#, server.url())),
+    ]);
+    let (code, out, _) = run(&["datasets", "status"], &environ, "").await;
+    assert_eq!(
+        (code, out.as_str()),
+        (0, "no dataset loaded: run `heimdall datasets refresh opensanctions`\n")
+    );
+
+    // The second collection isn't there: the first is loaded all the same, and the exit code says it.
+    let (code, out, err) = run(&["datasets", "refresh", "opensanctions"], &environ, "").await;
+    assert_eq!((code, err.as_str()), (1, "peps: failed: OpenSanctions answered 404 Not Found\n"), "{out}");
+    assert!(
+        out.ends_with(
+            "sanctions: version 20261222-test loaded: 1 people and organisations, 0 designations (1 written, 0 removed)\n"
+        ),
+        "{out}"
+    );
+    let (code, out, _) = run(&["datasets", "status"], &environ, "").await;
+    assert_eq!(code, 0);
+    assert!(out.starts_with("opensanctions sanctions: version 20261222-test, 1 people"), "{out}");
+    environ.retain(|(k, _)| k != "HEIMDALL_SANCTIONS__DATASETS");
+    environ.push(("HEIMDALL_SANCTIONS__DATASETS".to_owned(), r#"["sanctions"]"#.to_owned()));
+    let (code, out, _) = run(&["datasets", "refresh", "opensanctions"], &environ, "").await;
+    assert_eq!((code, out.as_str()), (0, "sanctions: version 20261222-test is the newest\n"));
+    tdb.drop().await;
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn db_adopt_refuses_a_database_python_did_not_build() {
     let Some(tdb) = TestDatabase::empty().await else { return };
@@ -291,8 +345,13 @@ async fn the_api_command_serves_the_api() {
             stream
                 .write_all(b"GET /api/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
                 .unwrap();
+            answer.clear();
             stream.read_to_string(&mut answer).unwrap();
-            break;
+            // It serves before its first connection to the database is up, which takes a moment on a
+            // busy machine; until then it says "degraded".
+            if !answer.contains("degraded") {
+                break;
+            }
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     }

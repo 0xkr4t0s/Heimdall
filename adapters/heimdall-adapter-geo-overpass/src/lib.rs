@@ -183,6 +183,7 @@ impl Adapter for GeoOverpass {
         ctx.progress(10.0, &format!("querying Overpass over {} km²", thousands(area))).await?;
 
         let mut req = OsmRequest::new(Method::POST, endpoint.clone(), "Overpass");
+        req.headers = vec![("User-Agent".to_owned(), config_str(ctx, "client_name")?)];
         req.data = Some(vec![("data".to_owned(), ql)]);
         req.timeout = Duration::from_secs(u64::try_from(timeout_s.saturating_add(15)).unwrap_or(0));
         req.max_bytes = usize::try_from(config_int(ctx, "max_bytes")?).unwrap_or(0);

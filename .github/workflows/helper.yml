@@ -1,0 +1,67 @@
+# The local helper (tools/helper, card K1): a workspace of its own, for macOS and Linux.
+name: helper
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "tools/helper/**"
+      - "crates/heimdall-helper-protocol/**"
+      - "Cargo.toml"
+      - "rust-toolchain.toml"
+      - "rustfmt.toml"
+      - "scripts/ci/**"
+      - ".github/workflows/helper.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helper-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    working-directory: tools/helper
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/helper
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked --no-run
+      # No network in CI tests (docs/08 §2 rule 4). The script needs systemd, so not on macOS.
+      - if: runner.os == 'Linux'
+        run: ../../scripts/ci/offline.sh cargo test --locked --offline
+      - if: runner.os == 'macOS'
+        run: cargo test --locked --offline
+      # The real thing: builds the images and lets a container try to get out. The proxy's base image
+      # is large, so this is most of the job's time.
+      - if: runner.os == 'Linux'
+        name: Start a sealed container
+        run: |
+          docker version --format 'Docker {{.Server.Version}}'
+          cargo run --locked -- test
+
+  deny:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: tools/helper/Cargo.toml

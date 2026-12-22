@@ -11,11 +11,14 @@ import type {
   GeointState,
   InvestigationView,
   MapConfig,
+  SessionBudgetIn,
+  SessionView,
   SolverSummary,
   StepView,
   ToolBox,
   ToolCall,
   ToolOffer,
+  Wait,
 } from "@/api/gen/types.gen"
 import type { MapViewProps } from "@/features/map/map-view"
 import { FakeEventSource } from "@/test/event-source"
@@ -248,7 +251,34 @@ function backend(initial: Partial<GeointState> = {}) {
       return HttpResponse.json(state.investigation)
     })
   let gets = 0
+  const conversation: SessionView = {
+    session: null,
+    budget: {
+      used_usd: 0,
+      max_usd: 5,
+      used_minutes: 0,
+      max_minutes: 60,
+      exhausted: null,
+    },
+  }
   server.use(
+    http.get(api("/geoint/investigations/:id/session"), () =>
+      HttpResponse.json(conversation)
+    ),
+    http.patch(
+      api("/geoint/investigations/:id/session"),
+      async ({ request }) => {
+        const body = (await request.json()) as SessionBudgetIn
+        record("session", body)
+        Object.assign(conversation.budget, body)
+        return HttpResponse.json(conversation)
+      }
+    ),
+    http.delete(api("/geoint/investigations/:id/session"), () => {
+      record("session", "end")
+      conversation.session!.ended_at = "2026-12-18T11:00:00Z"
+      return HttpResponse.json(conversation)
+    }),
     http.get(api("/map/config"), () => HttpResponse.json(mapConfig)),
     http.get(api("/geoint/investigations/:id"), () => {
       gets += 1
@@ -370,6 +400,13 @@ function backend(initial: Partial<GeointState> = {}) {
       "outside-tools/withdraw",
     ].map(control),
     http.post(
+      api("/geoint/investigations/:id/held/release"),
+      async ({ request }) => {
+        record("release", await request.json())
+        return HttpResponse.json(state.investigation)
+      }
+    ),
+    http.post(
       api("/geoint/candidates/:id/reject"),
       async ({ request, params }) => {
         record("reject", {
@@ -394,7 +431,7 @@ function backend(initial: Partial<GeointState> = {}) {
       }
     )
   )
-  return { state, sent, marks, addStep, gets: () => gets }
+  return { state, sent, marks, addStep, conversation, gets: () => gets }
 }
 
 const overlayKinds = () =>
@@ -1109,6 +1146,66 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     )
   })
 
+  it("shows and raises the budget of a conversation, and ends it (AI-012)", async () => {
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        agent: {
+          phase: "idle",
+          round: 4,
+          wait: {
+            ...WAIT,
+            reason: "budget.usd" as Wait["reason"],
+            detail: "$5.02 of $5.00 used",
+          },
+        },
+      }),
+    })
+    be.conversation.session = {
+      id: "S1",
+      model: "claude-opus-5-6",
+      messages: 12,
+      created_at: "2026-12-18T10:00:00Z",
+      ended_at: null,
+      ended_why: null,
+    }
+    Object.assign(be.conversation.budget, { used_usd: 5.02, used_minutes: 7.9 })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const facts = await screen.findByLabelText("Investigation settings")
+    expect(await within(facts).findByText("$5.02 of $5.00")).toBeInTheDocument()
+    expect(within(facts).getByText("7 of 60")).toBeInTheDocument()
+    expect(within(facts).queryByText("Rounds")).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Raise the budget" }))
+    let dialog = await screen.findByRole("dialog")
+    const usd = within(dialog).getByLabelText(/^Dollars/)
+    await user.clear(usd)
+    await user.type(usd, "lots")
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Dollars: an amount from 0 to 10,000."
+    )
+    await user.clear(usd)
+    await user.type(usd, "$7.50")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save and continue" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["resume"]))
+    expect(be.sent.session).toEqual([{ max_usd: 7.5, max_minutes: 60 }])
+    expect(be.sent.patch).toBeUndefined()
+    expect(await within(facts).findByText("$5.02 of $7.50")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Edit budget" }))
+    dialog = await screen.findByRole("dialog")
+    await user.click(
+      within(dialog).getByRole("button", { name: "End conversation" })
+    )
+    await waitFor(() => expect(be.sent.session?.at(-1)).toBe("end"))
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    )
+  })
+
   it("doesn't start the agent while AI is off for the case, and changes the policy", async () => {
     backend()
     const sent: unknown[] = []
@@ -1192,6 +1289,55 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     await waitFor(() =>
       expect(be.sent.control).toEqual(["outside-tools/allow", "resume"])
     )
+  })
+
+  it("asks before a call sends private details, naming them (AI-013)", async () => {
+    const held = (id: string, kind: string, value: string, input: object) => ({
+      ...call({ id, outside: false, input: input as Record<string, unknown> }),
+      private: [{ kind, value, field: "query" }],
+    })
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        agent: {
+          phase: "tools",
+          round: 1,
+          outside_tools: "allowed",
+          calls: [
+            held("1.1", "name", "Jane Doering", { query: "jane doering" }),
+            held("1.2", "evidence", SUBJECT, { evidence_sha256: SUBJECT }),
+          ],
+          wait: {
+            ...WAIT,
+            reason: "private_values" as never,
+            tools: ["web_search"],
+          },
+        },
+      }),
+    })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const prompt = await screen.findByRole("region", {
+      name: "Private details",
+    })
+    expect(within(prompt).getByText("Name: Jane Doering")).toBeInTheDocument()
+    expect(within(prompt).getByText("query: jane doering")).toBeInTheDocument()
+    expect(
+      within(prompt).getByAltText("Picture this call sends")
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole("region", { name: "Allow outside tools" })
+    ).not.toBeInTheDocument()
+    expect(
+      within(controls()).queryByRole("button", { name: /Continue|Next round/ })
+    ).not.toBeInTheDocument()
+    const [first] = within(prompt).getAllByRole("button", { name: /^Send it/ })
+    await user.click(first)
+    await waitFor(() => expect(be.sent.release).toEqual([{ calls: ["1.1"] }]))
+    await user.click(
+      within(prompt).getByRole("button", { name: "Go on without them" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["resume"]))
   })
 
   it("withdraws outside tools", async () => {

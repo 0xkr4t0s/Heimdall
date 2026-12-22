@@ -61,6 +61,8 @@ flowchart TB
 | `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
 | `ollama` | Optional local LLM and embeddings. | 0–1 |
 
+Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
+
 ## 4. Technology stack
 
 | Layer | Choice | ADR |
@@ -110,6 +112,7 @@ heimdall/
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
 ├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
+├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (card K1)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── frontend/
 │   ├── package.json
@@ -139,6 +142,7 @@ heimdall/
 
 | Layer | Crate | Holds | Python origin |
 |-------|-------|-------|---------------|
+| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013). `tools/helper` uses it too | new in Rust (K1) |
 | 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
 | 1 | `heimdall-store` | Postgres pool, migrations and their runner (`run`, `adopt`, `status`), transactions, the audit log and its hash chain, scratch databases for tests | `alembic/`, `audit/`, session setup |
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
@@ -157,8 +161,11 @@ heimdall/
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
+| 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); routes | new in Rust (Q2a) |
+| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; routes and the helper's WebSocket | new in Rust (K1) |
 | 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
+| 3 | `heimdall-sanctions` | Sanctions and PEP screening (INV-006): the OpenSanctions collections loaded into Postgres and kept current, the matcher that scores people and organisations of a case against them; routes | new in Rust (W2.11) |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
 | 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
 | 4 | `heimdall-timeline` | Time claims about each media item of a case, their trust and conflicts, the best estimate of when it was made (MV-018); the media of one event with their confirmed locations and times (MV-019); routes | new in Rust (W1.4, W1.12) |
@@ -167,10 +174,11 @@ heimdall/
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
 | 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |
 | 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); routes | new in Rust (W3.1) |
-| 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
-| 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
-| 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
-| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
+| 6 | `heimdall-mcp` | The MCP server (CORE-014): `POST /api/mcp` for AI assistants with its own tokens, the tools for case reads and adapter and recipe runs, and the switch and tokens in Settings (ADR-0040) | new in Rust (W2.6) |
+| 7 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
+| 7 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
+| 7 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
+| 8 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 
@@ -183,7 +191,7 @@ heimdall/
 4. **Three wiring lists are shared.** A card adds exactly its own line to one of them, and that line is the only edit it makes outside its crate: an adapter card adds its crate to `heimdall-adapters`; a domain card adds its router to `heimdall-api`; the agent card adds its hook to `heimdall-worker`. If the list's crate isn't on `main` yet, the card leaves the line to that crate's card, which wires everything `main` holds. Two cards that add lines at once keep both.
 5. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
 6. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
-7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 29 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
+7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each crate the plan names, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
 
 ## 6. Key runtime flows
 
@@ -194,7 +202,7 @@ heimdall/
 3. A worker claims the run from Postgres, acquires a rate-limit token for the source, resolves the egress route, and calls `adapter.run(ctx, input)`.
 4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
 5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
-6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
+6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021), and a succeeded username search an `inv_avatar` run, after which accounts sharing an avatar are linked (INV-003, 03 §5); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
 7. A **recipe** (07 §3) is one job whose runs are added step by step. The transaction that ends the last run of a step also adds the next step's runs, or the question the operator has to answer, so the job is `running` until the last step has ended ([ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)).
 
 ### 6.2 Reverse video search (MV-001)

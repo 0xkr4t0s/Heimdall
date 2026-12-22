@@ -25,6 +25,7 @@ use serde_json::{Map, Value, json};
 use sqlx::{Connection, PgConnection};
 
 use crate::agent::AgentHook;
+use crate::avatars;
 use crate::context::{ContextParts, Failure, Tiles, WorkerRate, WorkerRunContext};
 use crate::error::Result;
 use crate::events::{add_event, publish_all};
@@ -154,6 +155,19 @@ pub async fn execute_run(deps: &Deps, run_id: &str) -> Result<String> {
             lease.finish(outcome.status == "succeeded", outcome.error_class.clone(), true).await;
         }
         outcome.tool_version = version;
+    }
+    if outcome.status == "succeeded" && run.adapter == avatars::ADAPTER {
+        let linked = avatars::link_accounts(deps, &run, &job_id, &case_id).await;
+        let note = match linked {
+            Ok(note) => note,
+            Err(e) => {
+                tracing::error!(module = "jobs.avatars", run_id, error = %e, "avatars.link_failed");
+                Some("the accounts could not be compared; run the search again".to_owned())
+            }
+        };
+        if let (Some(note), Some(summary)) = (note, &mut outcome.summary) {
+            summary.message = format!("{}; {note}", summary.message);
+        }
     }
     finish(deps, run_id, &outcome).await?;
     Ok(outcome.status.to_owned())
@@ -555,7 +569,7 @@ async fn start(deps: &Deps, run_id: &str) -> Result<Option<(AdapterRun, String, 
 
 async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     let mut events: Staged = Vec::new();
-    let mut thumbs: Option<AdapterRun> = None;
+    let mut added: Vec<AdapterRun> = Vec::new();
     let mut tx = deps.db.begin().await?;
     let (mut job, mut run) = lock_job_and_run(&mut tx, run_id)
         .await?
@@ -603,14 +617,16 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         events.push((status_event(&mut tx, &run, status, &extra).await?, Some(run.adapter.clone())));
         if status == "succeeded" {
             // Fusion needs its hits' thumbnails (M1.9).
-            thumbs = add_thumbs_run(&mut tx, &deps.registry, &job, &run).await?;
-            if let Some(t) = &thumbs {
+            added.extend(add_thumbs_run(&mut tx, &deps.registry, &job, &run).await?);
+            // The avatars of the accounts it found (INV-003).
+            added.extend(avatars::add_avatar_runs(&mut tx, &deps.registry, &job, &run).await?);
+            for t in &added {
                 events.push((status_event(&mut tx, t, "queued", &[]).await?, Some(t.adapter.clone())));
             }
         }
     }
-    let mut added = advance_recipe(deps, &mut tx, &mut job).await?;
-    events.append(&mut added.events);
+    let mut advanced = advance_recipe(deps, &mut tx, &mut job).await?;
+    events.append(&mut advanced.events);
     events.extend(finalize_job(&mut tx, &mut job).await?);
     let requeue = run.status == "queued";
     let (attempt, queue) = (run.attempts + 1, run.queue.clone());
@@ -620,10 +636,7 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     if requeue {
         deps.enqueuer.enqueue(run_id, &queue, attempt, outcome.retry_in_s).await?;
     }
-    if let Some(t) = &thumbs {
-        deps.enqueuer.enqueue(&t.id, &t.queue, 1, 0.0).await?;
-    }
-    for r in &added.runs {
+    for r in added.iter().chain(&advanced.runs) {
         deps.enqueuer.enqueue(&r.id, &r.queue, 1, 0.0).await?;
     }
     advance_investigation(deps, settled).await;

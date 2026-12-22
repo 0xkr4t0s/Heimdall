@@ -96,6 +96,37 @@ describe("what the operator may do next", () => {
     expect(held.actions).toEqual(["cancel"])
     expect(held.held).toHaveLength(1)
   })
+
+  it("keeps calls held for private details apart from the approval (AI-013)", () => {
+    const calls = [
+      call({ id: "1.1", state: "held", outside: true }),
+      {
+        ...call({ id: "1.2", state: "held", outside: false }),
+        private: [{ kind: "name", value: "Jane Doering", field: "query" }],
+      },
+    ]
+    const controls = (outside_tools: "ask" | "allowed", paused = false) =>
+      agentControls(
+        inv(
+          { phase: "tools", outside_tools, paused, calls },
+          { status: "waiting" }
+        )
+      )
+    const asked = controls("ask")
+    expect(asked.held.map((c) => c.id)).toEqual(["1.1"])
+    expect(asked.privateCalls.map((c) => c.id)).toEqual(["1.2"])
+    const allowed = controls("allowed")
+    expect(allowed.held).toEqual([])
+    expect(allowed.actions).toEqual(["cancel"])
+    // After a pause the runtime asks again, so going on is the header's to offer.
+    expect(controls("allowed", true)).toMatchObject({
+      privateCalls: [],
+      actions: ["resume", "next", "cancel"],
+    })
+    expect(
+      agentLine(inv({ wait: wait("private_values") }, { status: "waiting" }))
+    ).toMatchObject({ tone: "warning" })
+  })
 })
 
 describe("what the agent is doing", () => {
@@ -121,13 +152,17 @@ describe("what the agent is doing", () => {
       budget: true,
       text: "Out of budget: 8 of 8 rounds. Raise it to go on.",
     })
-    // A session's budget isn't the one the dialog sets (AI-012).
+    // AI-012: a conversation's budget, and a model without a price, which no budget helps.
     const spent = wait("budget.usd", "$5.00 of $5.00 used")
-    const line = agentLine(inv({ round: 8, wait: spent }))
-    expect(line?.text).toBe(
-      "Stopped by the session's budget: $5.00 of $5.00 used."
-    )
-    expect(line?.budget).toBeUndefined()
+    expect(agentLine(inv({ round: 8, wait: spent }))).toMatchObject({
+      budget: true,
+      text: "Out of budget: $5.00 of $5.00 used. Raise it to go on.",
+    })
+    const unpriced = wait("budget.usd", "no price is set for claude-x")
+    expect(agentLine(inv({ round: 8, wait: unpriced }))).toEqual({
+      tone: "warning",
+      text: "Stopped: no price is set for claude-x.",
+    })
     expect(
       agentLine(inv({ round: 3, wait: wait("round_failed", "timed out") }))
         ?.text

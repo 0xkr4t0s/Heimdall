@@ -1,0 +1,36 @@
+{
+  "company_name": "HARBOUR TRADING LIMITED",
+  "company_number": "01234567",
+  "company_status": "active",
+  "company_status_detail": "active-proposal-to-strike-off",
+  "type": "ltd",
+  "jurisdiction": "england-wales",
+  "date_of_creation": "1999-02-03",
+  "registered_office_address": {
+    "premises": "1",
+    "address_line_1": "Harbour Road",
+    "locality": "Exampleton",
+    "postal_code": "EX1 1AA",
+    "country": "England"
+  },
+  "sic_codes": [
+    "46900",
+    "50200"
+  ],
+  "previous_company_names": [
+    {
+      "name": "EXAMPLE QUAY LIMITED",
+      "effective_from": "1999-02-03",
+      "ceased_on": "2004-05-06"
+    }
+  ],
+  "registered_office_is_in_dispute": false,
+  "undeliverable_registered_office_address": true,
+  "can_file": true,
+  "links": {
+    "self": "/company/01234567",
+    "officers": "/company/01234567/officers",
+    "persons_with_significant_control": "/company/01234567/persons-with-significant-control",
+    "persons_with_significant_control_statements": "/company/01234567/persons-with-significant-control-statements"
+  }
+}

@@ -1,0 +1,43 @@
+# W2.10 (INV-005): companies, their officers and their owners from three registers. GLEIF needs no key;
+# Companies House and OpenCorporates are asked once their key is set:
+#   HEIMDALL_ADAPTER__INV_COMPANY__COMPANIES_HOUSE_API_KEY
+#   HEIMDALL_ADAPTER__INV_COMPANY__OPENCORPORATES_API_TOKEN
+name = "inv_company"
+version = "1.0.0"
+kind = "api"
+title = "Company lookup (Companies House, GLEIF, OpenCorporates)"
+inputs = ["Organization"]
+outputs = ["Company", "Person", "LegalEntity", "Directorship", "Ownership", "Address"]
+source_key = "company_registers"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: one bucket for the three, set by the slowest: GLEIF allows 60 requests a minute,
+# Companies House 600 in 5 minutes. One token per request.
+rate = 9
+per_seconds = 10
+burst = 3
+concurrency = 1
+
+[timeouts]
+run_s = 600
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+CompanyId = "query"                # lei:… or gb:…, exact
+Organization = "query"             # the name
+
+[config]
+companies_house_endpoint = "https://api.company-information.service.gov.uk"
+gleif_endpoint = "https://api.gleif.org/api/v1"
+opencorporates_endpoint = "https://api.opencorporates.com/v0.4"
+max_officers = 300                 # officers, and as many owners, read of one company (100 a request)
+max_search_pages = 5               # of GLEIF's results for a name, 200 a page, in no useful order
+max_bytes = 5000000

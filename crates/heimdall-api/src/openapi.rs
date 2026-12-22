@@ -3,13 +3,13 @@
 //!
 //! The document is merged from each mounted crate's part (`openapi()` of `heimdall-auth`,
 //! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent`,
-//! `heimdall-browser`, `heimdall-timeline`, `heimdall-report` and `heimdall-recipes`, and the newer
+//! `heimdall-browser`, `heimdall-timeline`, `heimdall-sanctions`, `heimdall-report`,
+//! `heimdall-recipes`, `heimdall-explore`, `heimdall-helper-link` and `heimdall-mcp`, and the newer
 //! routes of `heimdall-graph` and `heimdall-fusion`) and the part this crate holds
 //! (`data/openapi.json`: the health route, and the older routes of those two and all of
-//! `heimdall-jobs`, `heimdall-maps` and [`crate::case_ai`]). A
-//! new or changed route is described in its crate's part (or in `data/openapi.json`); then
-//! `npm run gen:api` in `frontend/` writes the merged document to `frontend/src/api/openapi.json`,
-//! which `tests/openapi.rs` holds it to.
+//! `heimdall-jobs`, `heimdall-maps` and [`crate::case_ai`]). A new or changed route is described in
+//! its crate's part (or in `data/openapi.json`); then `npm run gen:api` in `frontend/` writes the
+//! merged document to `frontend/src/api/openapi.json`, which `tests/openapi.rs` holds it to.
 
 use std::sync::LazyLock;
 
@@ -44,11 +44,15 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         // The first-uploader finder (INV-010); the rest of the crate's routes are in this crate's part.
         ("heimdall-fusion", heimdall_fusion::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+        ("heimdall-sanctions", heimdall_sanctions::routes::openapi()),
         ("heimdall-collector", heimdall_collector::routes::openapi()),
         ("heimdall-report", heimdall_report::openapi()),
         ("heimdall-inbox", heimdall_inbox::routes::openapi()),
+        ("heimdall-explore", heimdall_explore::routes::openapi()),
+        ("heimdall-helper-link", heimdall_helper_link::openapi()),
         ("heimdall-monitors", heimdall_monitors::routes::openapi()),
         ("heimdall-recipes", heimdall_recipes::routes::openapi()),
+        ("heimdall-mcp", heimdall_mcp::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]

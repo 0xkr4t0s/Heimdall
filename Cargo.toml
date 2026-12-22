@@ -17,6 +17,7 @@ publish = false
 [workspace.dependencies]
 # Heimdall crates
 heimdall-core = { path = "crates/heimdall-core" }
+heimdall-helper-protocol = { path = "crates/heimdall-helper-protocol" }
 heimdall-store = { path = "crates/heimdall-store" }
 heimdall-egress = { path = "crates/heimdall-egress" }
 heimdall-ftm = { path = "crates/heimdall-ftm" }
@@ -34,13 +35,17 @@ heimdall-adapters = { path = "crates/heimdall-adapters" }
 heimdall-geoint = { path = "crates/heimdall-geoint" }
 heimdall-cases = { path = "crates/heimdall-cases" }
 heimdall-fusion = { path = "crates/heimdall-fusion" }
+heimdall-explore = { path = "crates/heimdall-explore" }
 heimdall-maps = { path = "crates/heimdall-maps" }
 heimdall-browser = { path = "crates/heimdall-browser" }
+heimdall-sanctions = { path = "crates/heimdall-sanctions" }
 heimdall-jobs = { path = "crates/heimdall-jobs" }
 heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-collector = { path = "crates/heimdall-collector" }
 heimdall-inbox = { path = "crates/heimdall-inbox" }
+heimdall-helper-link = { path = "crates/heimdall-helper-link" }
 heimdall-recipes = { path = "crates/heimdall-recipes" }
+heimdall-mcp = { path = "crates/heimdall-mcp" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-monitors = { path = "crates/heimdall-monitors" }
 heimdall-report = { path = "crates/heimdall-report" }
@@ -61,6 +66,7 @@ heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" 
 heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
+heimdall-adapter-geo-gdelt = { path = "adapters/heimdall-adapter-geo-gdelt" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-opensky = { path = "adapters/heimdall-adapter-geo-opensky" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
@@ -71,6 +77,9 @@ heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" 
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
 heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
 heimdall-adapter-geo-weather = { path = "adapters/heimdall-adapter-geo-weather" }
+heimdall-adapter-inv-avatar = { path = "adapters/heimdall-adapter-inv-avatar" }
+heimdall-adapter-inv-company = { path = "adapters/heimdall-adapter-inv-company" }
+heimdall-adapter-inv-email = { path = "adapters/heimdall-adapter-inv-email" }
 heimdall-adapter-inv-phone = { path = "adapters/heimdall-adapter-inv-phone" }
 heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-c2pa = { path = "adapters/heimdall-adapter-media-c2pa" }
@@ -84,9 +93,14 @@ heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs
 heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-transcribe" }
 heimdall-adapter-revimg-google-lens = { path = "adapters/heimdall-adapter-revimg-google-lens" }
 heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
+heimdall-adapter-ti-censys = { path = "adapters/heimdall-adapter-ti-censys" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
+heimdall-adapter-ti-hibp = { path = "adapters/heimdall-adapter-ti-hibp" }
+heimdall-adapter-ti-ip-enrich = { path = "adapters/heimdall-adapter-ti-ip-enrich" }
+heimdall-adapter-ti-pdns-virustotal = { path = "adapters/heimdall-adapter-ti-pdns-virustotal" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
+heimdall-adapter-ti-urlscan = { path = "adapters/heimdall-adapter-ti-urlscan" }
 heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }
 
 # Async runtime
@@ -206,8 +220,9 @@ zlib-rs = "0.6.10"
 parquet = { version = "60.2", default-features = false, features = ["snap", "zstd"] }
 zstd = "0.14.5"
 
-# heimdall-report: the case export's ZIP. Without a compressor: most evidence is compressed already, and
-# a stored file can be taken out by any tool.
+# ZIP archives. heimdall-report's case export stores its files: most evidence is compressed already, and
+# a stored file can be taken out by any tool. heimdall-adapter-geo-gdelt turns on deflate itself, to read
+# GDELT's event files.
 zip = { version = "9.10.0", default-features = false }
 
 # Logging
@@ -233,6 +248,9 @@ rand = "0.10.5"
 base64 = "0.23.1"
 hex = "0.4.3"
 zeroize = "1.9"
+# The Noise protocol: the handshake and encryption between the API and the local helper
+# (heimdall-helper-protocol, ADR-0062).
+snow = "0.10.3"
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env"] }
@@ -286,6 +304,13 @@ opt-level = 3
 
 # The forensic checks go over every pixel many times (15 to 45 qualities, 32 distances).
 [profile.dev.package.heimdall-adapter-media-forensics]
+opt-level = 3
+
+# The channel to the local helper carries messages of up to 32 MiB.
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
 opt-level = 3
 
 [profile.dev.package.png]

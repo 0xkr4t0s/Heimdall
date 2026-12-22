@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM sanctions.listing WHERE dataset = $1 AND id = ANY($2::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13c05ae26876b99d70b6304397a091c8ddcb45b227a16b138885be13cbea77a0"
+}

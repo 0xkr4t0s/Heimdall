@@ -11,9 +11,11 @@
 //! Pairs the operator keeps apart (a rejected suggestion, an undone merge, a split) are stored as
 //! rejected suggestions, and neither auto-merge nor suggestions bring them together again.
 //!
-//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint) or, for people
-//! and organisations, the same email. Weaker matches only become suggestions ([`RULES`]). Two
-//! entities whose strong identifiers differ are never matched, and schemata merge only when one is
+//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint), for people and
+//! organisations the same email, or for organisations the same number in the same national register
+//! (unless their LEIs differ). Weaker matches only become suggestions ([`RULES`]). Two
+//! entities whose strong identifiers differ are never matched (accounts that share an avatar apart,
+//! [`SAME_AVATAR_RULE`]), and schemata merge only when one is
 //! a kind of the other.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -26,12 +28,14 @@ use sqlx::PgConnection;
 use crate::error::{GraphError, Result};
 use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
-    Audit, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked, get_entity_row, is_a,
-    key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity, root_of, roots_of,
-    set_fingerprint,
+    Audit, SAME_AVATAR, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked,
+    get_entity_row, is_a, key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity,
+    root_of, roots_of, set_fingerprint,
 };
 
 pub const SYSTEM: &str = "system";
+/// Why two companies merged that share a register number but not a fingerprint.
+const SAME_NUMBER: &str = "same register number";
 /// Strong merges per write; a write rarely makes more than one.
 pub const MAX_ROUNDS: usize = 50;
 
@@ -54,6 +58,9 @@ pub const RULES: [(&[&str], f32, &str); 5] = [
     (&["name", "address"], 0.7, "same name and address"),
     (&["name", "country"], 0.6, "same name and country"),
 ];
+
+/// The rule of [`suggest_same_avatar`]: score and reason.
+pub const SAME_AVATAR_RULE: (f32, &str) = (0.6, "same avatar");
 
 /// The properties of which every rule in [`RULES`] needs one.
 const ANCHORS: [&str; 3] = ["name", "phone", "email"];
@@ -561,6 +568,46 @@ async fn sharers(
     Ok(shared.map(|r| (r.entity_id, r.prop)).collect())
 }
 
+/// The numbers these entities have in their countries' company registers, each read from one
+/// entity's own values.
+async fn register_numbers(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<(String, String)>> {
+    let mut out = Vec::new();
+    for id in ids {
+        if let Some(number) = heimdall_ftm::register_number(&own_props(conn, id).await?) {
+            out.push((id.clone(), number));
+        }
+    }
+    Ok(out)
+}
+
+/// Companies of the case with the register number of one of `members`. An LEI is the stronger
+/// identifier (03 §3), so a company known by its LEI has another fingerprint than the same company
+/// known by its number alone; this is what brings the two together. A number that repeats within its
+/// country (a German one, between courts) says too little for that, whichever source wrote it.
+async fn same_register_number(
+    conn: &mut PgConnection,
+    case_id: &str,
+    members: &[String],
+) -> Result<Vec<String>> {
+    let mine: BTreeSet<String> = register_numbers(conn, members)
+        .await?
+        .into_iter()
+        .map(|(_, number)| number)
+        .filter(|key| key.split_once(':').is_some_and(|(place, _)| heimdall_ftm::numbers_are_national(place)))
+        .collect();
+    if mine.is_empty() {
+        return Ok(Vec::new());
+    }
+    // A number written with spaces or dots also finds the one stored plainly.
+    let mut numbers = norms(conn, members, &["registrationNumber"]).await?;
+    let plain = mine.iter().filter_map(|key| key.split_once(':')).map(|(_, number)| number.to_lowercase());
+    numbers.entry("registrationNumber".to_owned()).or_default().extend(plain);
+    let ids: BTreeSet<String> =
+        holders(conn, case_id, &numbers, members).await?.into_iter().map(|(id, _)| id).collect();
+    let found = register_numbers(conn, &ids.into_iter().collect::<Vec<_>>()).await?;
+    Ok(found.into_iter().filter(|(_, number)| mine.contains(number)).map(|(id, _)| id).collect())
+}
+
 /// Another entity of the case that is the same thing by a strong identifier, with the reason.
 async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(Entity, &'static str)>> {
     let members = cluster_of(conn, &root.id).await?;
@@ -584,6 +631,11 @@ async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(
         .await?;
         for eid in rows {
             add(&mut candidates, eid, "same strong identifier");
+        }
+    }
+    if root.schema == "LegalEntity" || is_a(&root.schema, "Organization") {
+        for eid in same_register_number(conn, &root.case_id, &members).await? {
+            add(&mut candidates, eid, SAME_NUMBER);
         }
     }
     if is_a(&root.schema, "LegalEntity") {
@@ -619,6 +671,17 @@ async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(
             let theirs = fingerprints(conn, &other_members).await?;
             if !fps.is_empty() && !theirs.is_empty() && fps.is_disjoint(&theirs) {
                 continue; // different strong identifiers: two things that share a mailbox
+            }
+        }
+        if reason == SAME_NUMBER {
+            let (mine, theirs) = (
+                norms(conn, &members, &["leiCode"]).await?,
+                norms(conn, &other_members, &["leiCode"]).await?,
+            );
+            if let (Some(mine), Some(theirs)) = (mine.get("leiCode"), theirs.get("leiCode"))
+                && mine.is_disjoint(theirs)
+            {
+                continue; // two LEIs are two companies, whatever number they were filed under
             }
         }
         if kept_apart(conn, &members, &other_members).await? {
@@ -677,23 +740,64 @@ async fn suggest(conn: &mut PgConnection, root: &Entity) -> Result<()> {
         if kept_apart(conn, &members, &other_members).await? {
             continue;
         }
-        let (first, second) = pair(&root.id, &other.id);
-        sqlx::query!(
-            "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
+        open_suggestion(conn, &root.case_id, &root.id, &other.id, reason, *score).await?;
+    }
+    Ok(())
+}
+
+/// Record a weak match as an open suggestion, or raise the score of the one there is.
+async fn open_suggestion(
+    conn: &mut PgConnection,
+    case_id: &str,
+    a: &str,
+    b: &str,
+    reason: &str,
+    score: f32,
+) -> Result<()> {
+    let (first, second) = pair(a, b);
+    sqlx::query!(
+        "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
              VALUES ($1, $2, $3, $4, $5, $6) \
              ON CONFLICT (entity_a, entity_b) DO UPDATE \
                SET reason = excluded.reason, score = excluded.score, updated_at = $7 \
                WHERE s.status = 'open' AND s.score < excluded.score",
-            new_id(),
-            root.case_id,
-            first,
-            second,
-            reason,
-            score,
-            now(),
-        )
-        .execute(&mut *conn)
-        .await?;
+        new_id(),
+        case_id,
+        first,
+        second,
+        reason,
+        score,
+        now(),
+    )
+    .execute(&mut *conn)
+    .await?;
+    Ok(())
+}
+
+/// Suggest merging the two accounts of a live [`SAME_AVATAR`] link (INV-003). The one weak rule that
+/// holds between different strong identifiers: accounts on two platforms always have those, and one
+/// person using both is what a shared avatar hints at. Never merges on its own.
+async fn suggest_same_avatar(conn: &mut PgConnection, link: &Entity) -> Result<()> {
+    let props = own_props(conn, &link.id).await?;
+    for subject in props.get("subject") {
+        for object in props.get("object") {
+            let roots = roots_of(conn, [subject.as_str(), object.as_str()]).await?;
+            let (a, b) = (&roots[subject], &roots[object]);
+            if a == b {
+                continue;
+            }
+            let (a, b) = (entity(conn, a).await?, entity(conn, b).await?);
+            let (a_members, b_members) = (cluster_of(conn, &a.id).await?, cluster_of(conn, &b.id).await?);
+            if compatible(&a.schema, &b.schema).is_none()
+                || !has_live(conn, &a_members).await?
+                || !has_live(conn, &b_members).await?
+                || kept_apart(conn, &a_members, &b_members).await?
+            {
+                continue;
+            }
+            let (score, reason) = SAME_AVATAR_RULE;
+            open_suggestion(conn, &link.case_id, &a.id, &b.id, reason, score).await?;
+        }
     }
     Ok(())
 }
@@ -727,7 +831,11 @@ pub(crate) async fn resolve_audited(
         let (kept, gone) = (kept.id.clone(), gone.id.clone());
         root = merge_audited(conn, &kept, &gone, SYSTEM, reason, None, audit).await?.kept;
     }
-    suggest(conn, &root).await?;
+    if root.schema == SAME_AVATAR {
+        suggest_same_avatar(conn, &root).await?;
+    } else {
+        suggest(conn, &root).await?;
+    }
     refresh_entity(conn, &root.id).await
 }
 
