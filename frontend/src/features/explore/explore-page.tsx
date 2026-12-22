@@ -6,6 +6,7 @@ import {
   Columns3Icon,
   FilterIcon,
   PlayIcon,
+  RouteIcon,
   Share2Icon,
   WaypointsIcon,
 } from "lucide-react"
@@ -43,6 +44,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { MAX_ENDS } from "@/features/connections/model"
 import { EntityPanel } from "@/features/graph/entity-panel"
 import { MAX_GRAPH_IDS } from "@/features/graph/model"
 import { useJobsRefresh } from "@/features/graph/use-jobs-refresh"
@@ -77,6 +79,8 @@ import {
   useSavedSets,
 } from "./saved-sets"
 import { SetMap } from "./set-map"
+import { StartDialog } from "./start-dialog"
+import { startedFrom } from "./starts"
 import { useVocabulary, useWords } from "./use-words"
 
 const ROWS = 100
@@ -104,6 +108,8 @@ export function ExplorePage({
     id: string
     caseId: string
   } | null>(null)
+  // A saved search that was opened and asks what to start from.
+  const [starting, setStarting] = React.useState<EntitySetOut | null>(null)
   const [jobs, setJobs] = React.useState<string[]>([])
   const followJob = React.useCallback(
     (id: string) => setJobs((all) => [...all, id]),
@@ -231,6 +237,16 @@ export function ExplorePage({
         params: { caseId: inCase },
         search: { ids: ids.slice(0, MAX_GRAPH_IDS) },
       })
+  }
+  const connect = () => {
+    const ends = { from: subject }
+    if (caseId)
+      void navigate({
+        to: "/cases/$caseId/graph/connections",
+        params: { caseId },
+        search: ends,
+      })
+    else void navigate({ to: "/explore/connections", search: ends })
   }
   const graphCases = caseId
     ? [{ id: caseId, title: "" }]
@@ -400,6 +416,22 @@ export function ExplorePage({
                   <WaypointsIcon />
                   Follow links
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={idle || tooManyPicked || subjectTotal > MAX_ENDS}
+                  title={
+                    tooManyPicked
+                      ? `Choose at most ${MAX_PICKED}, or none for all`
+                      : subjectTotal > MAX_ENDS
+                        ? `At most ${entities(MAX_ENDS)}: narrow the search first`
+                        : undefined
+                  }
+                  onClick={connect}
+                >
+                  <RouteIcon />
+                  How connected?
+                </Button>
                 <GraphButton
                   cases={graphCases}
                   disabled={idle || tooManyForGraph}
@@ -559,7 +591,8 @@ export function ExplorePage({
         sort={search.sort}
         caseId={caseId}
         onSaved={(s) => {
-          if (s.kind === "query") change({ set: s.id })
+          // With its start open it is no longer the search on screen.
+          if (s.kind === "query" && !s.starts_from) change({ set: s.id })
         }}
       />
       <SavedSetsDialog
@@ -568,10 +601,12 @@ export function ExplorePage({
         caseId={caseId}
         current={search.set}
         onOpen={(s) =>
-          onSearchChange({
-            ...openedSet(s, caseId),
-            ...(search.view ? { view: search.view } : {}),
-          })
+          s.starts_from
+            ? setStarting(s)
+            : onSearchChange({
+                ...openedSet(s, caseId),
+                ...(search.view ? { view: search.view } : {}),
+              })
         }
         onDeleted={(id) => {
           if (id !== search.set) return
@@ -583,6 +618,21 @@ export function ExplorePage({
           })
         }}
       />
+      {starting ? (
+        <StartDialog
+          saved={starting}
+          caseId={caseId}
+          chosen={tooManyPicked || links ? [] : pickedIds}
+          onStart={(ids) => {
+            setStarting(null)
+            onSearchChange({
+              ...startedFrom(starting, ids),
+              ...(search.view ? { view: search.view } : {}),
+            })
+          }}
+          onClose={() => setStarting(null)}
+        />
+      ) : null}
       {dialog === "run" ? (
         <RunDialog
           set={subject}

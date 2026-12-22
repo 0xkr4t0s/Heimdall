@@ -16,6 +16,10 @@ import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePaletteSelection } from "@/features/command-palette/selection"
+import {
+  ConnectEntity,
+  SearchesFromHere,
+} from "@/features/connections/connect-entity"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { EntitySanctions } from "@/features/entities/sanctions"
@@ -34,6 +38,7 @@ export function EntityPanel({
   onOpen,
   onJobStarted,
   onExpand,
+  onConnect,
   onFocus,
   onClose,
 }: {
@@ -46,6 +51,8 @@ export function EntityPanel({
   onJobStarted: (jobId: string) => void
   /** Only where there is a graph to expand in. */
   onExpand?: () => void
+  /** Only where the other end of a connection can be picked on screen (GRAPH-012). */
+  onConnect?: () => void
   onFocus: () => void
   onClose: () => void
 }) {
@@ -109,6 +116,14 @@ export function EntityPanel({
             <Share2Icon />
             {onExpand ? "Show only its network" : "Show in the graph"}
           </Button>
+          {entity.data ? (
+            <ConnectEntity
+              caseId={caseId}
+              entityId={entity.data.id}
+              schema={entity.data.schema}
+              onConnect={onConnect}
+            />
+          ) : null}
         </div>
       )}
       {entity.isError ? (
@@ -137,6 +152,11 @@ export function EntityPanel({
             caseId={caseId}
             entityId={entityId}
             onJobStarted={onJobStarted}
+          />
+          <SearchesFromHere
+            caseId={caseId}
+            entityId={entityId}
+            schema={entity.data.schema}
           />
           <Pivots
             caseId={caseId}

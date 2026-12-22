@@ -60,7 +60,7 @@ const MARKS = Object.keys(MARK_LABEL)
 /** As deep as the API goes. */
 const MAX_DEPTH = 12
 
-function isSet(v: unknown, depth: number): v is ExploreSet {
+export function isSet(v: unknown, depth = 0): v is ExploreSet {
   if (!isObject(v) || Object.keys(v).length !== 1 || depth > MAX_DEPTH)
     return false
   if ("ids" in v) return texts(v.ids)
@@ -462,7 +462,7 @@ const count = (n: number, one: string, many: string) =>
   `${n.toLocaleString("en")} ${n === 1 ? one : many}`
 export const entities = (n: number) => count(n, "entity", "entities")
 
-function setText(set: ExploreSet | undefined, words: Words): string {
+export function setText(set: ExploreSet | undefined, words: Words): string {
   if (!set) return "anything"
   if ("saved" in set) return `the set ${words.set(set.saved) ?? "that is gone"}`
   if ("ids" in set) {

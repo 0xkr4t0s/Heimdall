@@ -1,6 +1,6 @@
 # heimdall-explore
 
-One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets; and on top of it how two sets are connected (card Q3a, GRAPH-012). The Explorer screen over it is `frontend/src/features/explore/` (card Q2b), the connections screen Q3b.
+One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets; and on top of it how two sets are connected (card Q3a, GRAPH-012). The Explorer screen over it is `frontend/src/features/explore/` (card Q2b), the one over chains `frontend/src/features/connections/` (card Q3b).
 
 On top of it, one thing across cases (card Q4a, GRAPH-013): what is the same as an entity in other cases, every value with who says it, and all of that as it was on a past date. The page for it is card Q4b.
 
