@@ -85,9 +85,15 @@ async fn env(authority: Option<(&str, &Path)>) -> Option<Env> {
     let state = ReportState { db: db.runtime(), redis, store, settings, enqueuer: Arc::new(queued.clone()) };
     let app = Router::new().nest("/api", router::<()>(state));
     let mut tx = db.runtime().begin().await.unwrap();
-    let case = heimdall_cases::service::create_case(&mut tx, "Harbour fire", "private brief", &[], "hosted")
-        .await
-        .unwrap();
+    let case = heimdall_cases::service::create_case(
+        &mut tx,
+        "Harbour fire",
+        "private brief",
+        &["private-tag".to_owned()],
+        "hosted",
+    )
+    .await
+    .unwrap();
     tx.commit().await.unwrap();
     Some(Env { db, deps, queued, app, case_id: case.id, dir })
 }
@@ -311,6 +317,12 @@ async fn world(env: &Env) -> World {
         .subject("entity", &ada)
         .detail("other_id", secret.as_str());
     audit::append(&mut tx, apart).await.unwrap();
+    // The same in a list, as accepting a proposal writes it.
+    let accepted = Entry::new("operator", "ai_proposal.accept")
+        .case(&env.case_id)
+        .subject("entity", &ada)
+        .detail("also_accepted", json!([secret.as_str()]));
+    audit::append(&mut tx, accepted).await.unwrap();
     tx.commit().await.unwrap();
 
     let location = env.locate(&photo, &reference, "Same <i>railing</i> and kiosk").await;
@@ -437,6 +449,12 @@ async fn core011_what_was_not_chosen_is_not_in_the_export() {
     assert_eq!(evidence.len(), 3 + 4);
     assert_eq!(export.manifest["bundles"][0]["parts"].as_array().unwrap().len(), 4);
     assert!(export.manifest["audit"]["withheld"].as_u64().unwrap() > 0);
+
+    // "All" notes are the ones that belong to the choice, and the case's tags stay out.
+    let all_notes = env.exported(json!({"entities": [w.ada]})).await;
+    let all = all_notes.all_text();
+    assert!(all.contains("Case note") && !all.contains("About the informant") && !all.contains(&w.secret));
+    assert!(!all.contains("private-tag"));
 
     // Without any other evidence the bundle still comes; what the values cite is only named.
     let bare = env.exported(json!({"entities": [w.ada, w.location], "evidence": [], "notes": []})).await;

@@ -114,7 +114,7 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 - Cited evidence that isn't in the ZIP is in `left_out` with its hash and the reason: not chosen, or deleted from the case.
 - With only some entities, a note about another entity stays out. The case description isn't put in the report; with everything picked, audit rows may quote it.
 - Files of an earlier export never are.
-- Audit rows: all of the case's when everything was picked; otherwise only those about what is included, and that name nothing else. The rest is counted in `audit.withheld`.
+- Audit rows: all of the case's when everything was picked; otherwise only those about an included entity, file, note or investigation, and of these none that names an entity, file or note outside the export. Rows about the case itself (tags, earlier titles) stay out too. The rest is counted in `audit.withheld`.
 
 **`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row) and `left_out`.
 

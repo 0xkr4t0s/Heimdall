@@ -510,7 +510,7 @@ pub async fn gather(
         .flat_map(|b| b.subject_sha256.iter().chain(b.parts.iter().map(|(_, sha256)| sha256)));
     let parents = evidence.iter().filter_map(|i| i.derived_from_sha256.as_ref());
     let referred: BTreeSet<&String> = cited.iter().chain(named).chain(parents).collect();
-    let left_out = referred
+    let left_out: Vec<LeftOut> = referred
         .into_iter()
         .filter(|sha256| !included.contains(sha256.as_str()))
         .map(|sha256| LeftOut {
@@ -535,14 +535,28 @@ pub async fn gather(
         .into_iter()
         .collect();
 
-    let notes = read_notes(conn, case_id, &input.notes, &roots, &chosen).await?;
+    let (notes, other_notes) = read_notes(conn, case_id, input, &roots, &chosen).await?;
     let graph = stream::export_selected(conn, case_id, Vocabulary::Heimdall, &chosen).await?;
     let members: HashSet<String> =
         clusters_of(conn, chosen.iter().cloned()).await?.into_values().flatten().collect();
+    let files: HashSet<String> =
+        evidence.iter().chain(tokens.values().flatten()).map(|i| i.sha256.clone()).collect();
+    // What is left out by its hash is named in the export anyway.
+    let named_files: HashSet<&str> = left_out.iter().map(|i| i.sha256.as_str()).collect();
+    let outside = roots
+        .keys()
+        .filter(|id| !members.contains(*id))
+        .chain(
+            items.keys().filter(|sha256| !files.contains(*sha256) && !named_files.contains(sha256.as_str())),
+        )
+        .cloned()
+        .chain(other_notes)
+        .collect();
     let about = AboutIds {
         whole: input.is_whole_case(),
+        outside,
         entities: members,
-        evidence: evidence.iter().chain(tokens.values().flatten()).map(|i| i.sha256.clone()).collect(),
+        evidence: files,
         notes: notes.iter().map(|n| n.id.clone()).collect(),
         investigations: locations.iter().filter_map(|l| l.investigation.clone()).collect(),
     };
@@ -615,13 +629,14 @@ async fn read_items(conn: &mut PgConnection, case_id: &str) -> Result<BTreeMap<S
     Ok(items.into_iter().map(|i| (i.sha256.clone(), i)).collect())
 }
 
+/// The notes that go along, and the ids of the others.
 async fn read_notes(
     conn: &mut PgConnection,
     case_id: &str,
-    pick: &Pick,
+    input: &ExportInput,
     roots: &HashMap<String, String>,
     chosen: &BTreeSet<String>,
-) -> Result<Vec<Note>> {
+) -> Result<(Vec<Note>, Vec<String>)> {
     let rows = sqlx::query!(
         "SELECT id, entity_id, body_md, created_at, updated_at FROM core.note WHERE case_id = $1 \
          ORDER BY created_at, id",
@@ -629,26 +644,33 @@ async fn read_notes(
     )
     .fetch_all(&mut *conn)
     .await?;
-    Ok(rows
-        .into_iter()
-        .filter(|row| match pick {
-            Pick::All => true,
-            Pick::Some(ids) => ids.contains(&row.id),
-        })
-        .map(|row| Note {
-            id: row.id,
-            about: match row.entity_id {
-                None => About::Case,
-                Some(id) => match roots.get(&id).filter(|root| chosen.contains(*root)) {
-                    Some(root) => About::Entity(root.clone()),
-                    None => About::Outside,
-                },
+    let (mut notes, mut others) = (Vec::new(), Vec::new());
+    for row in rows {
+        let about = match row.entity_id {
+            None => About::Case,
+            Some(id) => match roots.get(&id).filter(|root| chosen.contains(*root)) {
+                Some(root) => About::Entity(root.clone()),
+                None => About::Outside,
             },
-            text: row.body_md,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
-        })
-        .collect())
+        };
+        let wanted = match &input.notes {
+            // All of what belongs to the choice: a note about an entity that wasn't chosen doesn't.
+            Pick::All => input.entities == Pick::All || about != About::Outside,
+            Pick::Some(ids) => ids.contains(&row.id),
+        };
+        if wanted {
+            notes.push(Note {
+                id: row.id,
+                about,
+                text: row.body_md,
+                created_at: row.created_at,
+                updated_at: row.updated_at,
+            });
+        } else {
+            others.push(row.id);
+        }
+    }
+    Ok((notes, others))
 }
 
 fn text_at(value: &Value, pointer: &str) -> Option<String> {
@@ -723,6 +745,9 @@ fn read_bundle(store: &FilesystemBlobStore, sha256: &str) -> Result<Bundle> {
 /// What an audit row may be about to go along.
 struct AboutIds {
     whole: bool,
+    /// Entities, evidence and notes of the case that are not in the export. A row that names one
+    /// anywhere stays out, whatever it is about.
+    outside: HashSet<String>,
     entities: HashSet<String>,
     evidence: HashSet<String>,
     notes: HashSet<String>,
@@ -730,21 +755,29 @@ struct AboutIds {
 }
 
 impl AboutIds {
+    fn names_other(&self, value: &Value) -> bool {
+        match value {
+            Value::String(text) => self.outside.contains(text),
+            Value::Array(values) => values.iter().any(|value| self.names_other(value)),
+            Value::Object(fields) => fields.values().any(|value| self.names_other(value)),
+            _ => false,
+        }
+    }
+
     fn covers(&self, row: &AuditRow) -> bool {
         if self.whole {
             return true;
         }
+        if self.names_other(&row.details) {
+            return false;
+        }
         let id = row.subject_id.as_deref().unwrap_or_default();
         match row.subject_type.as_deref() {
-            // An entity's row can name a second one (`entity.keep_apart`).
-            Some("entity") => {
-                let other = row.details.get("other_id").and_then(Value::as_str);
-                self.entities.contains(id) && other.is_none_or(|id| self.entities.contains(id))
-            }
+            Some("entity") => self.entities.contains(id),
             Some("evidence") => self.evidence.contains(id),
             Some("note") => self.notes.contains(id),
-            // Creating the case, not its later edits, whose details can hold the private brief.
-            Some("case") => row.action == "case.create" && row.details.get("description").is_none(),
+            // Tags and earlier titles, which nobody chose to show.
+            Some("case") => false,
             _ => row
                 .details
                 .get("investigation_id")
