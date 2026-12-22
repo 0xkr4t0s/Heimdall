@@ -48,6 +48,10 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     for section in ["timestamp", "sanctions"] {
         values.as_object_mut().unwrap().remove(section);
     }
+    // So is a session's budget (AI-012).
+    for name in ["session_max_usd", "session_max_minutes"] {
+        values["geoint"].as_object_mut().unwrap().remove(name);
+    }
     let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();
     auto_tools.retain(|tool| !TOOLS_WITHOUT_REFERENCE.contains(&text(tool)));
     // The default model has moved on since the reference was frozen.

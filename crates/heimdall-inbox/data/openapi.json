@@ -331,6 +331,8 @@
                   "budget.rounds",
                   "budget.tool_calls",
                   "budget.input_tokens",
+                  "budget.usd",
+                  "budget.minutes",
                   "round_failed"
                 ],
                 "type": "string"
