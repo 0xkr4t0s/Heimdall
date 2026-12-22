@@ -183,7 +183,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 |----|----------|--------------|
 | H1 | fixtures | the owner's approval |
 | MG.14, MG.11b | the operator's private skills repository | now |
-| MG.5c | a new adapter crate | G1 |
+| MG.5c | `heimdall-adapter-geo-streetlevel` | G1 |
 | MG.7b | a new adapter crate (`ai_geolocate`) | G2 (**done**) |
 | MG.8b | frontend, plus `heimdall-geoint` | MG.7b |
 | MG.7c | `heimdall-agent` | MG.7b, A13, A27 |
@@ -232,7 +232,7 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 | H1 | Scrub the `media_ingest` fixture `2026-10-03_archiveorg_info.json` (both copies: `backend/heimdall/adapters/media_ingest/fixtures/` and `adapters/heimdall-adapter-media-ingest/tests/fixtures/`, then rerun `media_ingest_fixtures.py`, whose `parse.json` and `runs.json` carry one address): the two real email addresses and the commenter usernames become placeholders of the same shape; search every fixture for other real addresses or usernames and list the result in the PR. History is not rewritten | — (public-repo hygiene, 08 §2) | — | Opus 5.5 medium | — |
 | MG.5a ∥ | `geo_overpass` (Overpass QL from a `near_feature` constraint over a box or polygon, area and result caps, query and response as evidence) + `geo_nominatim` (forward and reverse, 1 req/s); run results only, runnable by hand; verify each public instance's limits in 11 | GEO-015 | — | Fable 5.2 medium | — |
 | MG.5b ∥ | `geo_suncalc` (local): sun azimuth and elevation at a place and time; candidate times for a shadow bearing or ratio at a place; candidate latitudes for a ratio at a known time; GeoJSON line for the map | GEO-016 | — | Opus 5.5 medium | — |
-| MG.5c ∥ | `geo_streetlevel` (Mapillary API v4, on only with a client token): images near a point with id, position, compass angle and date, up to N captured as evidence | GEO-017 | — | Opus 5.5 medium | — |
+| MG.5c ∥ | `geo_streetlevel` (Mapillary API v4, on only with a client token): images near a point with id, position, compass angle and date, up to N captured as evidence. **Built** (Rust; the live canary still needs the operator's token) | GEO-017 | — | Opus 5.5 medium | — |
 | MG.5d ∥ | `geo_streetview` browser adapter on the warm, leased profiles: position/heading/pitch/zoom views and walks with a heading sweep; Google Street View implemented, other viewers later by selector file; each view evidence with panorama id, capture date, requested and actual position; hand-off on consent pages and challenges; added to the tool list in `geoint/vocab.py`; pacing in 11, profile warm-up in 10 | GEO-022 | — | Fable 5.2 medium | — |
 | MG.5e ∥ | `web_search` (new adapter): a query in, ranked results out with the results page as evidence; one engine first through the browser kit on the warm profiles (the card picks it and records it in 11); optional read mode captures the visible text of up to N result pages; an outside tool with the noisy badge. **Built** (DuckDuckGo's HTML results page; live canary still to run) | GEO-023 (part) | — | Fable 5.2 medium | — |
 | MG.6 ∥ | Solver (`geoint/solver.py`, offline): every constraint kind in `geoint/types.py`, bundled Natural Earth countries and an ecoregion biome layer (about 30 MB), candidate space as geometry, elimination naming one constraint and one clue, ranking with `score_parts`, proposed constraints weigh less, a prior slot at weight 0 while GEO-018 is deferred, conflicting pairs reported; `geoint/service.py` re-runs it on clue decisions and new candidates | GEO-012 | — | Fable 5.2 high | ADR-0035 (if the score departs from 13) |
@@ -314,7 +314,7 @@ Turn a confirmed location into something a reader can check.
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |
 |----|------|------|---------|-------|-------|----------|
-| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline; the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
+| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline and checks trusted timestamps (05 §6, §7); the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
 | W1.2 | AI-drafted report narrative: a report prompt on `case_kit` citing statements, evidence and geolocation trails; uncited sentences dropped; marked as AI and edited before export; the case's AI policy applies | AI-003 (extends) | W1.1 | W1-B | Fable 5.2 medium | — |
 | W1.3 | "When was this filmed" run: `geo_weather` (historical weather; proposed source the Open-Meteo archive, verified in 11) and a chronolocation run on a confirmed location combining the sun window, weather consistency, the earliest copy from fused reverse search and imagery dates, stored as a `time_range` finding with the geolocation (graph property in 03) | GEO-025 | MG.5b, MG.7b | W1-A | Fable 5.2 medium | — |
 | W1.4 | Verified-time timeline: every time claim per media item (EXIF, upload date, first seen, capture time, sun window, imagery date) with its evidence and a trust level; a Timeline tab. **Done** (2026-12-22): crate `heimdall-timeline`, `GET /api/cases/{case_id}/timeline`, computed on read with no migration; the claim and trust rules are in 03 §7. The tab explains itself on a server that still runs Python | MV-018 | — | W1-A | Fable 5.2 medium | — |
@@ -369,7 +369,7 @@ The investigation agent, and the people and infrastructure lookups.
 |----|------|------|---------|-------|----------|
 | X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case. **Done** (2026-12-22): `features/command-palette/`, on the existing API ([12 §2](12-ui-design.md#2-shell-and-navigation)). The selection is the entity open in the graph | UI-004 | — | Opus 5.5 medium | — |
 | X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
-| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script | EVD-006 | — | Opus 5.5 medium | — |
+| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script. **Built** (2026-12-22, 05 §6): capture manifests are stamped by the default worker once an authority is configured; left for W1.1: the check in `scripts/verify_export.py`, and stamping the export itself with `timestamp::stamp_item`; live run still to do | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred
 

@@ -54,6 +54,7 @@ heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
+heimdall-adapter-geo-streetlevel = { path = "adapters/heimdall-adapter-geo-streetlevel" }
 heimdall-adapter-geo-streetview = { path = "adapters/heimdall-adapter-geo-streetview" }
 heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" }
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
@@ -104,6 +105,11 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "socks",
     "stream",
 ] }
+
+# RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
+# crypto provider reqwest's TLS already uses.
+rustls-pki-types = { version = "1.16", features = ["std"] }
+rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
 
 # Postgres and Redis
 sqlx = { version = "0.9.1", default-features = false, features = [
