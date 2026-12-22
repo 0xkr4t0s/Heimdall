@@ -1,9 +1,16 @@
-import { screen, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it, vi } from "vitest"
 
-import type { EntityDetail, MapConfig, ResultOut } from "@/api/gen/types.gen"
+import type {
+  EntityDetail,
+  MapConfig,
+  MediaTimeline,
+  ResultOut,
+  TimelineOut,
+} from "@/api/gen/types.gen"
+import { makeEstimate, makeMedia } from "@/features/timeline/testing"
 import { api, makeCase, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import {
@@ -12,14 +19,48 @@ import {
   confirmedLocation,
   conflictPlaces,
   evidenceGps,
+  graphPlace,
   metadataJobIds,
 } from "./case-map"
 import type { MapViewProps } from "./map-view"
+import {
+  makeArea,
+  makeCollector,
+  makePoint,
+  makePosition,
+  makeWatch,
+  trackingHandlers,
+  type Tracking,
+} from "./testing"
 
 // MapLibre needs WebGL, which jsdom doesn't have; the stand-in lists what the tab puts on the map.
 vi.mock("./map-view", () => ({
-  MapView: ({ overlay, onMapClick }: MapViewProps) => (
+  MapView: ({ overlay, onMapClick, onViewChange }: MapViewProps) => (
     <div data-testid="map">
+      <button type="button" onClick={() => onViewChange?.([-10, 50, 0, 60])}>
+        move the map
+      </button>
+      {[54, 52, 50].map((lat) => (
+        <button
+          key={lat}
+          type="button"
+          onClick={() => onMapClick?.({ lng: -lat / 10, lat, features: [] })}
+        >
+          click at {lat}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          onMapClick?.({
+            lng: 0,
+            lat: 0,
+            features: [{ key: "aircraft:abc123" }],
+          })
+        }
+      >
+        click other aircraft
+      </button>
       <output data-testid="overlay">
         {JSON.stringify(overlay?.features.map((f) => f.properties))}
       </output>
@@ -62,6 +103,15 @@ function geolocation(over: Partial<EntityDetail> = {}): EntityDetail {
     ...over,
   }
 }
+
+const address = (over: Partial<EntityDetail> = {}) =>
+  geolocation({
+    id: "addr-1",
+    schema: "Address",
+    caption: "1 Quay Street",
+    properties: { latitude: ["52.1"], longitude: ["4.3"] },
+    ...over,
+  })
 
 function metadata(over: Record<string, unknown> = {}): ResultOut {
   return {
@@ -197,12 +247,20 @@ describe("case map helpers (GEO-003)", () => {
       ["Kramatorsk, Ukraine", ["4", "3", "2"]],
       ["Nikopol, Ukraine", ["1"]],
     ])
-    const overlay = caseOverlay([], [], places, "conflict:47.5712,34.3964", {
-      confirmed: "green",
-      gps: "blue",
-      conflict: "teal",
-      ring: "white",
-    })
+    const overlay = caseOverlay(
+      [],
+      [],
+      places,
+      [],
+      "conflict:47.5712,34.3964",
+      {
+        confirmed: "green",
+        place: "grey",
+        gps: "blue",
+        conflict: "teal",
+        ring: "white",
+      }
+    )
     expect(overlay.features.map((f) => f.properties)).toEqual([
       {
         key: "conflict:48.723,37.5563",
@@ -224,13 +282,22 @@ describe("case map helpers (GEO-003)", () => {
   it("draws confirmed locations above GPS points, enlarging the selected one", () => {
     const [location] = [confirmedLocation(geolocation())!]
     const [gps] = evidenceGps([metadata()])
-    const overlay = caseOverlay([location], [gps], [], "loc:geo-1", {
+    const office = graphPlace(address())!
+    const overlay = caseOverlay([location], [gps], [], [office], "loc:geo-1", {
       confirmed: "green",
+      place: "grey",
       gps: "blue",
       conflict: "teal",
       ring: "white",
     })
     expect(overlay.features.map((f) => f.properties)).toEqual([
+      {
+        key: "place:addr-1",
+        color: "grey",
+        radius: 5,
+        strokeColor: "white",
+        strokeWidth: 1,
+      },
       { key: `gps:${SHA}`, color: "blue", radius: 5 },
       {
         key: "loc:geo-1",
@@ -252,14 +319,25 @@ describe("Case Map tab (GEO-003 part)", () => {
     results = [] as ResultOut[],
     conflicts = [] as ResultOut[],
     investigations = [] as unknown[],
+    timeline = [] as MediaTimeline[],
+    tracking = {} as Tracking,
   }) {
     server.use(
+      ...trackingHandlers(tracking),
+      http.get(api("/cases/:id/timeline"), () =>
+        HttpResponse.json({
+          case_id: CASE,
+          computed_at: "2026-12-22T10:00:00Z",
+          items: timeline,
+        } satisfies TimelineOut)
+      ),
       http.get(api("/map/config"), () => HttpResponse.json(mapConfig)),
       http.get(api("/cases/:id/entities"), ({ request }) => {
-        expect(new URL(request.url).searchParams.getAll("schema")).toEqual([
-          "HdGeolocation",
-        ])
-        return HttpResponse.json({ items: entities, next_cursor: null })
+        const schemata = new URL(request.url).searchParams.getAll("schema")
+        return HttpResponse.json({
+          items: entities.filter((e) => schemata.includes(e.schema)),
+          next_cursor: null,
+        })
       }),
       http.get(api("/entities/:id"), ({ params }) =>
         HttpResponse.json(entities.find((e) => e.id === params.id))
@@ -285,11 +363,17 @@ describe("Case Map tab (GEO-003 part)", () => {
   it("invites the first geolocation when there is nothing to map", async () => {
     serve({})
     await renderApp(`/cases/${CASE}/map`)
-    expect(await screen.findByText("Nothing to map yet")).toBeInTheDocument()
+    expect(
+      await screen.findByText("Nothing of the case is on the map yet")
+    ).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "Go to Evidence" })
     ).toHaveAttribute("href", `/cases/${CASE}/evidence`)
-    expect(screen.queryByTestId("map")).not.toBeInTheDocument()
+    // The map is there to draw an area on.
+    expect(screen.getByTestId("map")).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Watch an aircraft" })
+    ).toBeInTheDocument()
   })
 
   it("shows confirmed geolocations and evidence GPS, on the map and in words", async () => {
@@ -410,5 +494,291 @@ describe("Case Map tab (GEO-003 part)", () => {
     )
     expect(dots()).toBe(0)
     expect(within(section).getByText("Nikopol, Ukraine")).toBeInTheDocument()
+  })
+
+  const HOUR = 3_600_000
+  const ago = (hours: number) =>
+    new Date(Date.now() - hours * HOUR).toISOString()
+  type Drawn = { type: string; properties: Record<string, unknown> }
+  const drawn = () =>
+    JSON.parse(
+      screen.getByTestId("overlay").textContent ?? "[]"
+    ) as Drawn["properties"][]
+  const slide = (hoursAgo: number) =>
+    fireEvent.change(screen.getByRole("slider"), {
+      target: { value: String(Date.now() - hoursAgo * HOUR) },
+    })
+
+  it("shows watched aircraft now, with the last day's track, and those around them (GEO-001)", async () => {
+    const asked: URL[] = []
+    serve({
+      tracking: {
+        watches: [makeWatch()],
+        areas: [makeArea()],
+        points: [0.4, 0.38, 0.02, 0.01].map((h) => makePoint(ago(h))),
+        positions: [makePosition("abc123"), makePosition("4ca87c")],
+        collector: makeCollector(),
+        onAsk: (url) => asked.push(url),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByText("move the map"))
+    const section = await screen.findByRole("region", { name: "Aircraft" })
+    expect(
+      await within(section).findByText("2 aircraft now.")
+    ).toBeInTheDocument()
+    expect(
+      await within(section).findByText(/EIN12, 34,000 ft, 452 kt at/)
+    ).toBeInTheDocument()
+    expect(
+      within(section).getByRole("link", { name: "adsb.lol" })
+    ).toHaveAttribute("href", "https://adsb.lol")
+    const box = asked.find((u) => u.pathname.endsWith("/positions"))!
+    expect(box.searchParams.get("bbox")).toBe("-10,50,0,60")
+    expect(box.searchParams.get("at")).toBeNull()
+
+    // The silence in the middle splits the track in two.
+    const key = "aircraft:4ca87c"
+    expect(drawn().filter((p) => p.key === key && p.lineWidth)).toHaveLength(2)
+    expect(drawn().filter((p) => p.mover)).toEqual([
+      expect.objectContaining({ key: "aircraft:abc123", mover: "aircraft" }),
+      expect.objectContaining({ key, label: "The jet" }),
+    ])
+
+    // One picked on the map that isn't watched can be.
+    const watched = vi.fn()
+    server.use(
+      http.post(api("/watches"), async ({ request }) => {
+        watched(await request.json())
+        return HttpResponse.json(makeWatch({ id: "W2" }), { status: 201 })
+      })
+    )
+    await user.click(screen.getByText("click other aircraft"))
+    await user.click(
+      await within(section).findByRole("button", {
+        name: "Watch this aircraft",
+      })
+    )
+    expect(watched).toHaveBeenCalledWith({
+      id_type: "icao24",
+      identifier: "abc123",
+      case_id: CASE,
+    })
+
+    await user.click(
+      within(section).getByRole("switch", { name: "Show aircraft on the map" })
+    )
+    expect(drawn().filter((p) => p.mover || p.key === key)).toEqual([])
+  })
+
+  it("goes back in time: aircraft, reports and pictures follow the slider (GEO-003)", async () => {
+    const day = (hours: number) => ago(hours).slice(0, 10)
+    const asked: URL[] = []
+    serve({
+      results: [metadata()],
+      conflicts: [
+        report("1", { ...nikopol, date: day(24 * 20) }),
+        report("2", { date: day(24 * 5) }),
+      ],
+      timeline: [
+        makeMedia({ sha256: SHA, best: makeEstimate(ago(50), ago(49)) }),
+      ],
+      tracking: {
+        watches: [makeWatch()],
+        points: [30, 29.98, 29.96].map((h) => makePoint(ago(h))),
+        collector: makeCollector(),
+        onAsk: (url) => asked.push(url),
+      },
+    })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByText("move the map"))
+    const keys = () => drawn().map((p) => p.key)
+    await waitFor(() => expect(keys()).toContain(`gps:${SHA}`))
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument()
+    // Now: the whole case, whatever its date.
+    expect(
+      keys().filter((k) => String(k).startsWith("conflict:"))
+    ).toHaveLength(2)
+
+    await user.click(screen.getByRole("button", { name: "7 days" }))
+    const conflicts = () =>
+      keys().filter((k) => String(k).startsWith("conflict:"))
+    await waitFor(() =>
+      expect(conflicts()).toEqual(["conflict:48.723,37.5563"])
+    )
+    expect(keys()).toContain(`gps:${SHA}`)
+    const track = asked.findLast((u) => u.pathname.endsWith("/tracks"))!
+    const span =
+      Date.parse(track.searchParams.get("to")!) -
+      Date.parse(track.searchParams.get("from")!)
+    expect(span).toBe(7 * 24 * HOUR)
+
+    // Before the picture was made and the aircraft was heard.
+    slide(60)
+    await waitFor(() => expect(keys()).not.toContain(`gps:${SHA}`))
+    expect(screen.getByText(/can't be from the time shown/)).toBeInTheDocument()
+    expect(await screen.findByText(/Not heard yet at this/)).toBeInTheDocument()
+    expect(drawn().filter((p) => p.mover)).toEqual([])
+    expect(drawn().find((p) => p.lineOpacity === 0.3)).toBeTruthy()
+
+    // While it flew: at its last received position.
+    slide(29.95)
+    await waitFor(() =>
+      expect(drawn().find((p) => p.mover)).toMatchObject({ label: "The jet" })
+    )
+    expect(keys()).toContain(`gps:${SHA}`)
+    // Long after: gone from the map, and the list says when it was heard.
+    slide(10)
+    expect(
+      await screen.findByText(/Not heard at this moment. Last heard/)
+    ).toBeInTheDocument()
+    expect(drawn().filter((p) => p.mover)).toEqual([])
+  })
+
+  it("plays from the start and stops at a move of the slider", async () => {
+    serve({})
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByRole("button", { name: "24 hours" }))
+    const slider = screen.getByRole<HTMLInputElement>("slider")
+    expect(slider.value).toBe(slider.max)
+    await user.click(screen.getByRole("button", { name: "Play" }))
+    await waitFor(() =>
+      expect(Number(slider.value)).toBeLessThan(Number(slider.max) - 20 * HOUR)
+    )
+    const early = Number(slider.value)
+    await waitFor(() => expect(Number(slider.value)).toBeGreaterThan(early))
+    slide(3)
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument()
+  })
+
+  it("takes dates, and says what is wrong with them", async () => {
+    serve({})
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByRole("button", { name: "Dates" }))
+    const type = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    type("From", "2026-11-03T10:00")
+    type("to", "2026-11-02T10:00")
+    await user.click(screen.getByRole("button", { name: "Show" }))
+    expect(screen.getByRole("alert")).toHaveTextContent(/before the last/)
+    type("to", "2026-11-03T12:00")
+    await user.click(screen.getByRole("button", { name: "Show" }))
+    const slider = screen.getByRole<HTMLInputElement>("slider")
+    expect(Number(slider.max) - Number(slider.min)).toBe(2 * HOUR)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("draws an area from clicks on the map and shows why the server refuses one", async () => {
+    serve({})
+    const sent = vi.fn()
+    let refuse = true
+    server.use(
+      http.post(api("/aois"), async ({ request }) => {
+        sent(await request.json())
+        return refuse
+          ? HttpResponse.json(
+              {
+                status: 422,
+                detail: "Validation failed",
+                errors: [{ loc: ["body", "geometry"], msg: "sides cross" }],
+              },
+              { status: 422 }
+            )
+          : HttpResponse.json(makeArea(), { status: 201 })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(await screen.findByRole("button", { name: "Draw area" }))
+    const form = screen.getByRole("form", { name: "New area" })
+    await user.type(within(form).getByLabelText("Name"), "Channel")
+    const save = within(form).getByRole("button", { name: "Save area" })
+    await user.click(screen.getByText("click at 54"))
+    await user.click(screen.getByText("click at 52"))
+    expect(save).toBeDisabled()
+    await user.click(screen.getByText("click at 50"))
+    expect(within(form).getByLabelText(/Corners/)).toHaveValue(
+      "54.00000, -5.40000\n52.00000, -5.20000\n50.00000, -5.00000"
+    )
+    await user.click(save)
+    expect(await within(form).findByRole("alert")).toHaveTextContent(
+      "sides cross"
+    )
+    expect(sent).toHaveBeenCalledWith({
+      name: "Channel",
+      case_id: CASE,
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          [
+            [-5.4, 54],
+            [-5.2, 52],
+            [-5, 50],
+            [-5.4, 54],
+          ],
+        ],
+      },
+    })
+    refuse = false
+    await user.click(save)
+    await waitFor(() => expect(form).not.toBeInTheDocument())
+  })
+
+  it("switches an area off, and deletes one only after a question", async () => {
+    serve({ tracking: { areas: [makeArea()] } })
+    const calls: string[] = []
+    server.use(
+      http.patch(api("/aois/A1"), async ({ request }) => {
+        calls.push(JSON.stringify(await request.json()))
+        return HttpResponse.json(makeArea({ active: false }))
+      }),
+      http.delete(api("/aois/A1"), () => {
+        calls.push("delete")
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    await user.click(
+      await screen.findByRole("switch", { name: "Collect in Dublin bay" })
+    )
+    await waitFor(() => expect(calls).toEqual(['{"active":false}']))
+    await user.click(screen.getByRole("button", { name: "Delete Dublin bay" }))
+    expect(calls).toHaveLength(1)
+    await user.click(await screen.findByRole("button", { name: "Delete area" }))
+    await waitFor(() => expect(calls).toHaveLength(2))
+  })
+
+  it("says when no new positions come in", async () => {
+    serve({
+      tracking: {
+        areas: [makeArea()],
+        collector: makeCollector({ running: false }),
+      },
+    })
+    await renderApp(`/cases/${CASE}/map`)
+    expect(
+      await screen.findByText(/the collector isn't running/)
+    ).toBeInTheDocument()
+  })
+
+  it("lists other entities with coordinates", async () => {
+    serve({
+      entities: [address(), address({ id: "addr-2", properties: {} })],
+    })
+    await renderApp(`/cases/${CASE}/map`)
+    const places = await screen.findByRole("region", {
+      name: "Places in the graph",
+    })
+    expect(within(places).getAllByRole("listitem")).toHaveLength(1)
+    expect(within(places).getByText("52.10000, 4.30000")).toBeInTheDocument()
+    expect(within(places).getByRole("link", { name: "Graph" })).toHaveAttribute(
+      "href",
+      `/cases/${CASE}/graph?root=addr-1`
+    )
   })
 })
