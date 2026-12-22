@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.session_call (session_id, call_id, tool, job_call) VALUES ($1, $2, $3, $4)\n             ON CONFLICT (session_id, call_id) DO UPDATE SET job_call = EXCLUDED.job_call, answer = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b1bb822b1d56a52275d9d57153f84d6815eb64f382ecc47cbf47b28ca47cb1ec"
+}

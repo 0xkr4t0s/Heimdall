@@ -155,7 +155,7 @@ describe("Waiting for you (UI-007)", () => {
     expect(places.querySelector("[style]")).toHaveStyle({ width: "30%" })
     expect(
       within(detail()).getByRole("link", { name: /Check it/ })
-    ).toHaveAttribute("href", `/cases/${makeCase().id}/geolocate/I1`)
+    ).toHaveAttribute("href", `/cases/${makeCase().id}/geolocate/I1/check`)
   })
 
   it("is worked by keyboard: arrows choose, Enter opens", async () => {
@@ -414,6 +414,20 @@ describe("answering from the list (UI-007)", () => {
     await screen.findByText("Nothing is waiting for you")
     expect(sent).toMatchObject({ budget: { max_rounds: 16 } })
     expect(world.calls).toEqual(["/geoint/investigations/I1/resume"])
+  })
+
+  it("offers no budget to raise when a conversation's own ran out", async () => {
+    backend({ waiting: [waitingInvestigation({ reason: "budget.usd" })] })
+    await renderApp("/")
+    await list()
+    expect(
+      await within(detail()).findByRole("link", {
+        name: /Open the investigation/,
+      })
+    ).toHaveAttribute("href", `/cases/${makeCase().id}/geolocate/I1`)
+    expect(
+      screen.queryByRole("button", { name: /Raise the budget/ })
+    ).not.toBeInTheDocument()
   })
 
   it("merges or keeps apart, and shows the reason when that fails", async () => {

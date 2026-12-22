@@ -30,6 +30,7 @@ import { Route as AppCasesCaseIdReverseSearchRouteImport } from './routes/_app/c
 import { Route as AppCasesCaseIdTimelineRouteImport } from './routes/_app/cases/$caseId/timeline'
 import { Route as AppCasesCaseIdJobsJobIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId'
 import { Route as AppCasesCaseIdGeolocateInvestigationIdRouteImport } from './routes/_app/cases/$caseId_.geolocate.$investigationId'
+import { Route as AppCasesCaseIdGeolocateInvestigationIdCheckRouteImport } from './routes/_app/cases/$caseId_.geolocate.$investigationId_.check'
 import { Route as AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId_.handoff.$runId'
 
 const AppRoute = AppRouteImport.update({
@@ -138,6 +139,12 @@ const AppCasesCaseIdGeolocateInvestigationIdRoute =
     path: '/cases/$caseId/geolocate/$investigationId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppCasesCaseIdGeolocateInvestigationIdCheckRoute =
+  AppCasesCaseIdGeolocateInvestigationIdCheckRouteImport.update({
+    id: '/cases/$caseId_/geolocate/$investigationId_/check',
+    path: '/cases/$caseId/geolocate/$investigationId/check',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppCasesCaseIdJobsJobIdHandoffRunIdRoute =
   AppCasesCaseIdJobsJobIdHandoffRunIdRouteImport.update({
     id: '/jobs_/$jobId_/handoff/$runId',
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
   '/cases/$caseId/jobs/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
   '/cases/$caseId/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
+  '/cases/$caseId/geolocate/$investigationId/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRoutesByTo {
@@ -188,6 +196,7 @@ export interface FileRoutesByTo {
   '/cases/$caseId': typeof AppCasesCaseIdIndexRoute
   '/cases/$caseId/jobs/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
   '/cases/$caseId/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
+  '/cases/$caseId/geolocate/$investigationId/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/cases/$caseId/jobs/$jobId/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRoutesById {
@@ -213,6 +222,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
   '/_app/cases/$caseId/jobs_/$jobId': typeof AppCasesCaseIdJobsJobIdRoute
   '/_app/cases/$caseId_/geolocate/$investigationId': typeof AppCasesCaseIdGeolocateInvestigationIdRoute
+  '/_app/cases/$caseId_/geolocate/$investigationId_/check': typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
   '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId': typeof AppCasesCaseIdJobsJobIdHandoffRunIdRoute
 }
 export interface FileRouteTypes {
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/'
     | '/cases/$caseId/jobs/$jobId'
     | '/cases/$caseId/geolocate/$investigationId'
+    | '/cases/$caseId/geolocate/$investigationId/check'
     | '/cases/$caseId/jobs/$jobId/handoff/$runId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId'
     | '/cases/$caseId/jobs/$jobId'
     | '/cases/$caseId/geolocate/$investigationId'
+    | '/cases/$caseId/geolocate/$investigationId/check'
     | '/cases/$caseId/jobs/$jobId/handoff/$runId'
   id:
     | '__root__'
@@ -284,6 +296,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId/'
     | '/_app/cases/$caseId/jobs_/$jobId'
     | '/_app/cases/$caseId_/geolocate/$investigationId'
+    | '/_app/cases/$caseId_/geolocate/$investigationId_/check'
     | '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId'
   fileRoutesById: FileRoutesById
 }
@@ -441,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdGeolocateInvestigationIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/cases/$caseId_/geolocate/$investigationId_/check': {
+      id: '/_app/cases/$caseId_/geolocate/$investigationId_/check'
+      path: '/cases/$caseId/geolocate/$investigationId/check'
+      fullPath: '/cases/$caseId/geolocate/$investigationId/check'
+      preLoaderRoute: typeof AppCasesCaseIdGeolocateInvestigationIdCheckRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId': {
       id: '/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId'
       path: '/jobs/$jobId/handoff/$runId'
@@ -495,6 +515,7 @@ interface AppRouteChildren {
   AppCasesCaseIdRoute: typeof AppCasesCaseIdRouteWithChildren
   AppCasesIndexRoute: typeof AppCasesIndexRoute
   AppCasesCaseIdGeolocateInvestigationIdRoute: typeof AppCasesCaseIdGeolocateInvestigationIdRoute
+  AppCasesCaseIdGeolocateInvestigationIdCheckRoute: typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -507,6 +528,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppCasesIndexRoute: AppCasesIndexRoute,
   AppCasesCaseIdGeolocateInvestigationIdRoute:
     AppCasesCaseIdGeolocateInvestigationIdRoute,
+  AppCasesCaseIdGeolocateInvestigationIdCheckRoute:
+    AppCasesCaseIdGeolocateInvestigationIdCheckRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.session_budget (investigation_id, max_usd, max_minutes) VALUES ($1, $2, $3)\n                 ON CONFLICT (investigation_id) DO UPDATE SET\n                     max_usd = CASE WHEN $4 THEN EXCLUDED.max_usd ELSE session_budget.max_usd END,\n                     max_minutes = CASE WHEN $5 THEN EXCLUDED.max_minutes ELSE session_budget.max_minutes END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Float8",
+        "Int4",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "018607f30fbe87e541f880a0bddd68530424056bc052ea6e917956a036b3ee75"
+}

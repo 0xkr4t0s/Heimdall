@@ -119,7 +119,15 @@ const USED_UP: Record<string, string> = {
   "budget.rounds": "It has used up its rounds",
   "budget.tool_calls": "It has used up its tool calls",
   "budget.input_tokens": "It has used up its input tokens",
+  "budget.usd": "Its cost budget stopped it",
+  "budget.minutes": "Its time budget stopped it",
 }
+
+/** The budgets of rounds, which the budget dialog raises. A conversation's money and time aren't there. */
+const RAISABLE = ["budget.rounds", "budget.tool_calls", "budget.input_tokens"]
+
+export const canRaise = (inv: InboxInvestigation) =>
+  RAISABLE.includes(inv.reason ?? "")
 
 export type Asks = {
   /** What the operator is asked to do. */

@@ -55,6 +55,7 @@ import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { keyFor } from "./keys"
 import {
   aboutText,
+  canRaise,
   count,
   describe,
   listed,
@@ -317,7 +318,7 @@ function InvestigationDetail({
   const inv = state.data?.investigation
   const aiOff = kase.data?.llm_policy === "disabled"
   const actions = inv && !aiOff ? agentControls(inv).actions : []
-  const budget = item.reason?.startsWith("budget.") ?? false
+  const budget = canRaise(item)
   const goesOn = item.reason === "step" || item.reason === "round_failed"
   const pending = resume.isPending || next.isPending
   const ready = item.reason === "done" && item.open_candidates > 0
@@ -377,6 +378,7 @@ function InvestigationDetail({
                 : "Open the investigation"
           }
           main={!budget || aiOff}
+          check={ready}
         />
         {goesOn && actions.includes("resume") ? (
           <Button
@@ -411,15 +413,22 @@ function OpenInvestigation({
   item,
   label,
   main,
+  check,
 }: {
   item: InboxInvestigation
   label: string
   /** The item's own action, so Enter opens it. */
   main: boolean
+  /** Opens the screen that checks one place, not the whole workspace. */
+  check: boolean
 }) {
   return (
     <Link
-      to="/cases/$caseId/geolocate/$investigationId"
+      to={
+        check
+          ? "/cases/$caseId/geolocate/$investigationId/check"
+          : "/cases/$caseId/geolocate/$investigationId"
+      }
       params={{
         caseId: item.case.id,
         investigationId: item.investigation_id,

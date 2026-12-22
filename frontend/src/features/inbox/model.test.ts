@@ -72,6 +72,11 @@ group("what an item asks (UI-007)", () => {
       "It has used up its tool calls: 2 places fit, led by South Quay",
     ],
     [
+      { reason: "budget.minutes" },
+      "Decide: may the agent go on with harbor.webp?",
+      "Its time budget stopped it: 2 places fit, led by South Quay",
+    ],
+    [
       { reason: "round_failed", detail: "the model's answer was cut off" },
       "Look at a failed round on harbor.webp",
       "The model's answer was cut off",
