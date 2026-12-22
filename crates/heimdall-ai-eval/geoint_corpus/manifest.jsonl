@@ -1,0 +1,2 @@
+{"id": "p001", "file": "photos/p001.jpg", "lat": 39.9986, "lon": 116.2680, "country": "CN", "accuracy_m": 300, "tags": ["landmark"], "reference_chain": "chains/p001.md"}
+{"id": "p002", "file": "photos/p002.jpg", "lat": 28.5621, "lon": -80.5772, "country": "US", "accuracy_m": 500, "tags": ["industrial"]}
