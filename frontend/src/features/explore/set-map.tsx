@@ -56,6 +56,7 @@ export function SetMap({
   set,
   total,
   selected,
+  className = "h-[calc(100svh-20rem)] min-h-[24rem]",
   onOpen,
 }: {
   /** The set with its coordinates required (`placedSet`). */
@@ -63,6 +64,8 @@ export function SetMap({
   /** Entities of the whole set, with a place or not. */
   total: number
   selected: string | null
+  /** The map's height. */
+  className?: string
   onOpen: (item: ExploreItem) => void
 }) {
   const config = useQuery(getMapConfigOptions())
@@ -135,7 +138,7 @@ export function SetMap({
           </Button>
         ) : null}
       </p>
-      <div className="h-[calc(100svh-20rem)] min-h-[24rem]">
+      <div className={className}>
         {config.data ? (
           <MapView
             config={config.data}

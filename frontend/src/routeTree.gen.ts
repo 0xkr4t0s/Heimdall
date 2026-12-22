@@ -22,6 +22,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCasesIndexRouteImport } from './routes/_app/cases/index'
 import { Route as AppCasesCaseIdRouteImport } from './routes/_app/cases/$caseId'
 import { Route as AppCodeSessionIdRouteImport } from './routes/_app/code_.$sessionId'
+import { Route as AppEntitiesEntityIdRouteImport } from './routes/_app/entities.$entityId'
 import { Route as AppCasesCaseIdIndexRouteImport } from './routes/_app/cases/$caseId/index'
 import { Route as AppCasesCaseIdEvidenceRouteImport } from './routes/_app/cases/$caseId/evidence'
 import { Route as AppCasesCaseIdExploreRouteImport } from './routes/_app/cases/$caseId/explore'
@@ -101,6 +102,11 @@ const AppCasesCaseIdRoute = AppCasesCaseIdRouteImport.update({
 const AppCodeSessionIdRoute = AppCodeSessionIdRouteImport.update({
   id: '/code_/$sessionId',
   path: '/code/$sessionId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEntitiesEntityIdRoute = AppEntitiesEntityIdRouteImport.update({
+  id: '/entities/$entityId',
+  path: '/entities/$entityId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCasesCaseIdIndexRoute = AppCasesCaseIdIndexRouteImport.update({
@@ -200,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/code/$sessionId': typeof AppCodeSessionIdRoute
+  '/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/cases/': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
   '/code/$sessionId': typeof AppCodeSessionIdRoute
+  '/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/cases': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -261,6 +269,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/_app/code_/$sessionId': typeof AppCodeSessionIdRoute
+  '/_app/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/_app/cases/': typeof AppCasesIndexRoute
   '/_app/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/_app/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -293,6 +302,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/cases/$caseId'
     | '/code/$sessionId'
+    | '/entities/$entityId'
     | '/cases/'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/'
     | '/code/$sessionId'
+    | '/entities/$entityId'
     | '/cases'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -353,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/cases/$caseId'
     | '/_app/code_/$sessionId'
+    | '/_app/entities/$entityId'
     | '/_app/cases/'
     | '/_app/cases/$caseId/evidence'
     | '/_app/cases/$caseId/explore'
@@ -468,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/code/$sessionId'
       fullPath: '/code/$sessionId'
       preLoaderRoute: typeof AppCodeSessionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/entities/$entityId': {
+      id: '/_app/entities/$entityId'
+      path: '/entities/$entityId'
+      fullPath: '/entities/$entityId'
+      preLoaderRoute: typeof AppEntitiesEntityIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/cases/$caseId/': {
@@ -635,6 +654,7 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppCasesCaseIdRoute: typeof AppCasesCaseIdRouteWithChildren
   AppCodeSessionIdRoute: typeof AppCodeSessionIdRoute
+  AppEntitiesEntityIdRoute: typeof AppEntitiesEntityIdRoute
   AppCasesIndexRoute: typeof AppCasesIndexRoute
   AppCasesCaseIdGeolocateInvestigationIdRoute: typeof AppCasesCaseIdGeolocateInvestigationIdRoute
   AppCasesCaseIdGeolocateInvestigationIdCheckRoute: typeof AppCasesCaseIdGeolocateInvestigationIdCheckRoute
@@ -651,6 +671,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppCasesCaseIdRoute: AppCasesCaseIdRouteWithChildren,
   AppCodeSessionIdRoute: AppCodeSessionIdRoute,
+  AppEntitiesEntityIdRoute: AppEntitiesEntityIdRoute,
   AppCasesIndexRoute: AppCasesIndexRoute,
   AppCasesCaseIdGeolocateInvestigationIdRoute:
     AppCasesCaseIdGeolocateInvestigationIdRoute,

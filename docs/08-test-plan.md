@@ -125,6 +125,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 4. Export the case → download the ZIP → `verify_export.py` passes.
 5. Geolocation by hand (`frontend/e2e/geolocate.spec.ts`, MG.8a; UI-006, GEO-010, GEO-003): at 1280 px, upload an image → **Geolocate** from Evidence → drag a clue box on the picture → place a candidate with a click on the map → switch the mode and raise the budget → confirm it against a second picture, with its bundle → the location is on the case Map tab and the `HdGeolocation` is in the graph, linked to the image. Then in the dark theme with the keyboard alone: a clue with a typed region, a `not_within` area with typed corners, a candidate with typed coordinates, reject it, and move a pane divider. No page scrolls sideways.
 6. Command palette (`frontend/e2e/command-palette.spec.ts`, X.1; UI-004), by keyboard: jump to a case by title → find an entity by part of its name and open it in the graph → run a tool on it → start a `demo_echo` job from the palette → Succeeded.
+7. One thing across cases (`frontend/e2e/across.spec.ts`, Q4b; GRAPH-013): find a person by search → open their page → say that a person of another case is the same, with a reason → both birth dates stand side by side → a note kept in the other case → look back to before anything was known → take the word back → its links open in the Explorer.
 
 ## 5. Live canaries
 
@@ -960,6 +961,7 @@ Card Q4a (`tests/across.rs`; the rules are in 03 §10.1):
 - The operator's word: it adds a match and takes one away, in the page and in the cross-case matches alike; the last word on two clusters counts; it is taken back; two of one case, schemata that don't fit and unaccepted proposals are refused; each case's log has a row, which doesn't name the other's entity; nothing is merged.
 - A scope hides the entities of other cases, their names and what was said about them.
 - A past date: `graph013_a_past_date_shows_what_was_shown_then` writes a random history (statements, proposals decided, retractions, merges, undone merges, splits, words) and looks at entities as it goes; asked for those moments at the end, each page is as it was, and its changes lead from then to now. While it goes, what is one thing is compared with the cross-case matches of `heimdall-graph`. `HEIMDALL_EXPLORE_SEED` picks another history.
+- The page (card Q4b, `frontend/src/features/across/`), GRAPH-013: each value stands with its cases and sources, and what disagrees side by side; why each entity is there, also by way of another case; files and places are looked for at the thing and what it is linked to; a date goes into the address and shows what changed, without anything that runs or writes; the operator's word is given with its reason and taken back, never for two of one case; a tool and a note go to the case chosen, and none runs in an archived one; the palette offers its tools and opens other entities' pages.
 
 ### Critical test cases, `heimdall-tables` (card Q1b)
 
