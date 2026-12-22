@@ -27,6 +27,7 @@ heimdall-adapter-geo-suncalc.workspace = true
 heimdall-adapter-geo-terrain.workspace = true
 heimdall-adapter-geo-tiles.workspace = true
 heimdall-adapter-inv-username.workspace = true
+heimdall-adapter-media-c2pa.workspace = true
 heimdall-adapter-media-crop.workspace = true
 heimdall-adapter-media-ingest.workspace = true
 heimdall-adapter-media-keyframes.workspace = true

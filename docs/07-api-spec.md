@@ -47,6 +47,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/cases/{case_id}/entities` `{schema, properties}` · `PATCH /api/entities/{id}` `{add, retract}` | Operator statements (confidence 1.0); an entity whose strong identifier already exists in the case gets the statements added. `retract` takes statement ids | GRAPH-002 |
 | `GET /api/cases/{case_id}/graph?root=&depth=&schema=&source=&since=&limit=` | Graph neighbourhood: nodes within `depth` (≤3) hops of `root` with their depth, the edges between them, `truncated`. Without `root`, the case's entities (interval schemata aside, they are edges) newest change first, at depth 0. `source` (repeatable: an adapter name, or `operator`/`ai`) and `since` keep entities with a live statement from those sources last seen at or after `since`, and only walk edges whose producing entity passes too; the root always stays | GRAPH-005 |
 | `GET /api/cases/{case_id}/graph/facets` | What the graph filters can pick: entity counts by schema and by source, and the first and last `last_seen` | GRAPH-005 |
+| `GET /api/cases/{case_id}/graph/export?vocabulary=heimdall|ftm` | The case's entities as FollowTheMoney JSON lines (03 §5.1), a download named `<case_id>.ftm.jsonl`. `ftm` writes only standard schemata. `x-heimdall-entities` and `x-heimdall-left-out` count what is in it and what the vocabulary has no schema for. Audited | GRAPH-008 |
+| `POST /api/cases/{case_id}/graph/import` `{evidence_sha256, source?}` | An entity stream, uploaded as evidence of the case first, stated as the operator's (03 §5.1). `source` (up to 100 characters) names the dataset whose ids the file shares. Returns `{evidence_sha256, lines, created, updated, unchanged, skipped, statements, problems: [{line, entity, message}], problems_total}`, at most 200 problems. 404 for a missing case or evidence item, 409 when the stored file is unreadable or no longer matches its hash, 413 over 64 MB, 5,000 entities or 50,000 values, 422 when the file isn't an entity stream. All or nothing | GRAPH-008 |
 | `GET /api/entities/{id}/pivots` | Adapters that take this entity, or one of its values, as input (04 §4 `[pivot]`): per adapter and value the input kind, the value, the job `input` that runs it (`POST .../jobs` as is), whether the adapter is on (and why not) and whether the input is noisy | GRAPH-007 |
 | `POST /api/entities/merge` `{keep, merge[]}` | Merge entities into `keep`; returns the kept entity. 422 when the schemata don't fit together (a Person and a Company) or the cases differ, 409 when they are already one | GRAPH-004 |
 | `POST /api/entities/{id}/split` `{statement_ids}` | Move the chosen statements to a new entity (201); the originals are retracted and stay on record; at least one must stay | GRAPH-004 |
@@ -95,7 +97,7 @@ A recipe is a named, server-defined job template that wires several adapters and
 |--------|-------|
 | `reverse_video_search` | `media_ingest` → `media_keyframes` → *(operator selects frames)* → `revimg_*` × frames → fusion |
 | `reverse_image_search` | `revimg_*` → fusion |
-| `media_inspect` | `media_metadata` → `media_ocr` → (later) forensics |
+| `media_inspect` | `media_metadata` → `media_c2pa` → `media_ocr` → (later) forensics |
 | `domain_pivot` | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*`, then IP enrichment of resolved IPs |
 | `username_sweep` | `inv_username` (Maigret + Sherlock) → avatar capture and phash |
 | `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |

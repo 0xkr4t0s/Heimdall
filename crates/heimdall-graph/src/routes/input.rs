@@ -419,6 +419,41 @@ impl AcceptIn {
     }
 }
 
+/// The body of an entity stream import (GRAPH-008).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ImportIn {
+    pub evidence_sha256: String,
+    /// Files imported under one source share their entity ids.
+    pub source: Option<String>,
+}
+
+impl ImportIn {
+    pub fn read(v: &mut Validator, body: &Body) -> Option<Self> {
+        let fields = body.fields(v)?;
+        let at = [key("body"), key("evidence_sha256")];
+        let evidence_sha256 =
+            required(v, &fields, "evidence_sha256").and_then(|t| string(v, &at, t, None)).filter(|sha| {
+                let ok = sha.len() == 64 && sha.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
+                if !ok {
+                    v.error(loc(&at), "not a lower-case SHA-256 hex digest");
+                }
+                ok
+            });
+        let at = [key("body"), key("source")];
+        let source = match fields.get("source") {
+            None | Some(Tree::Null) => Some(None),
+            Some(t) => string(v, &at, t, Some(100)).map(|s| s.trim().to_owned()).and_then(|source| {
+                if source.is_empty() || source.contains(char::is_control) {
+                    v.error(loc(&at), "a source needs a name, without control characters");
+                    return None;
+                }
+                Some(Some(source))
+            }),
+        };
+        Some(Self { evidence_sha256: evidence_sha256?, source: source? })
+    }
+}
+
 /// A `datetime` query value as pydantic reads it (lax mode): pydantic's own parser (speedate), an
 /// ISO 8601 time, a bare date (midnight), or a Unix timestamp. A time without a zone is read as
 /// UTC, as asyncpg sends it on a server in UTC.

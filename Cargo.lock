@@ -1569,6 +1569,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-c2pa"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-media-crop"
 version = "0.1.0"
 dependencies = [
@@ -1859,6 +1872,7 @@ dependencies = [
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-inv-username",
+ "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
@@ -1949,15 +1963,28 @@ name = "heimdall-ai-eval"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "futures",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
+ "heimdall-agent",
  "heimdall-ai",
+ "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-geoint",
+ "heimdall-geoint-types",
+ "heimdall-jobs",
+ "heimdall-maps",
+ "heimdall-solver",
+ "heimdall-store",
  "hex",
+ "image",
  "pretty_assertions",
+ "redis",
+ "serde",
  "serde_json",
  "sha2",
+ "sqlx",
  "tempfile",
  "thiserror",
  "time",

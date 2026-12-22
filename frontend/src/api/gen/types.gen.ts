@@ -3961,6 +3961,94 @@ export type Within = {
 };
 
 /**
+ * ImportIn
+ */
+export type ImportIn = {
+    /**
+     * Evidence Sha256
+     *
+     * The uploaded file, evidence of the case
+     */
+    evidence_sha256: string;
+    /**
+     * Source
+     *
+     * Files imported under one source share their entity ids; without one a file's ids are its own
+     */
+    source?: string | null;
+};
+
+/**
+ * ImportOut
+ */
+export type ImportOut = {
+    /**
+     * Created
+     *
+     * Entities new to the case
+     */
+    created: number;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * Lines
+     */
+    lines: number;
+    /**
+     * Problems
+     *
+     * What was left out and why, at most the first 200
+     */
+    problems: Array<ImportProblem>;
+    /**
+     * Problems Total
+     */
+    problems_total: number;
+    /**
+     * Skipped
+     *
+     * Lines and entities not imported
+     */
+    skipped: number;
+    /**
+     * Statements
+     */
+    statements: number;
+    /**
+     * Unchanged
+     */
+    unchanged: number;
+    /**
+     * Updated
+     *
+     * Entities the case already had that got statements
+     */
+    updated: number;
+};
+
+/**
+ * ImportProblem
+ */
+export type ImportProblem = {
+    /**
+     * Entity
+     *
+     * The entity's id in the file
+     */
+    entity: string | null;
+    /**
+     * Line
+     */
+    line: number;
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
  * TimeSpan
  *
  * A span of time in UTC, both ends in it; `null` is an open end.
@@ -7184,6 +7272,71 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
+
+export type ExportGraphData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Vocabulary
+         */
+        vocabulary?: 'heimdall' | 'ftm';
+    };
+    url: '/api/cases/{case_id}/graph/export';
+};
+
+export type ExportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportGraphError = ExportGraphErrors[keyof ExportGraphErrors];
+
+export type ExportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ExportGraphResponse = ExportGraphResponses[keyof ExportGraphResponses];
+
+export type ImportGraphData = {
+    body: ImportIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/graph/import';
+};
+
+export type ImportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImportGraphError = ImportGraphErrors[keyof ImportGraphErrors];
+
+export type ImportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
 
 export type GetTimelineData = {
     body?: never;
