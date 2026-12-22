@@ -33,5 +33,5 @@ pub mod text;
 pub mod timestamp;
 
 pub use blobstore::{FilesystemBlobStore, StoredBlob};
-pub use routes::{EvidenceState, UploadLimits, router};
+pub use routes::{EvidenceState, OnDamage, UploadLimits, router};
 pub use service::{EvidenceError, EvidenceItem, Provenance};

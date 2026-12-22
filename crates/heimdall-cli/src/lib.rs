@@ -47,7 +47,7 @@ pub enum Command {
         #[arg(long, default_value = "default")]
         queue: String,
     },
-    /// Run the long-running collector (heartbeat only until M5).
+    /// Run the collector: watched areas and aircraft, polled for as long as it runs.
     Collector,
     /// Apply database migrations (runs as the owner role: HEIMDALL_DB__MIGRATION_URL). Same as
     /// `heimdall db migrate`.

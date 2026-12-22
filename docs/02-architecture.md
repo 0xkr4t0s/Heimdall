@@ -155,9 +155,10 @@ heimdall/
 | 2 | `heimdall-adapter-sdk` | The `Adapter` trait, the run context traits, manifest, events, the tool kit for external programs, browser, case and reverse-image kits, the test kit | `adapters/base.py`, `testing.py`, `*_kit.py`, `registry.py` |
 | 3 | `heimdall-geoint` | Investigations, clues, candidates, steps, skills registry and lint, routes | `geoint/` (rest) |
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
-| 3 | `heimdall-fusion` | Cross-engine result fusion, routes | `fusion/` |
+| 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); routes | new in Rust (Q2a) |
+| 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |
 | 4 | `heimdall-adapters` | The adapter catalogue: the one list of compiled-in adapters (`registry()`), and each adapter crate re-exported under its adapter name (`heimdall_adapters::ai_extract`) | `Registry.discover()` |
@@ -165,6 +166,8 @@ heimdall/
 | 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 5 | `heimdall-report` | Case export (CORE-011): gathers what was chosen, renders the report, packs the ZIP; the `case_export` run and its routes | new in Rust (W1.1) |
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
+| 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |
+| 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); routes | new in Rust (W3.1) |
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
 | 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
@@ -181,7 +184,7 @@ heimdall/
 4. **Three wiring lists are shared.** A card adds exactly its own line to one of them, and that line is the only edit it makes outside its crate: an adapter card adds its crate to `heimdall-adapters`; a domain card adds its router to `heimdall-api`; the agent card adds its hook to `heimdall-worker`. If the list's crate isn't on `main` yet, the card leaves the line to that crate's card, which wires everything `main` holds. Two cards that add lines at once keep both.
 5. **Adapters never see the database.** They hold a run context, as today. A platform crate that does writes its own SQL with `sqlx::query!` for its own tables and takes a `&mut PgConnection`, so the caller owns the transaction ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)); a change to a query or a migration refreshes `.sqlx/` in the same commit.
 6. **No `unsafe`, no `unwrap` outside tests, no `println!`.** Workspace lints in the root `Cargo.toml`; every crate has `[lints] workspace = true`.
-7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 30 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
+7. **Dependency versions are declared once**, in `[workspace.dependencies]`; a crate writes `name.workspace = true`. The table already holds the set the plan expects and a path entry for each of the 33 crates, so a card that needs neither a new dependency nor a new crate name doesn't touch the root manifest. `Cargo.lock` holds only what existing crates use, so parallel cards do change it: on a conflict take `main`'s `Cargo.lock` and run `cargo check --workspace` to add your crate's entries back.
 
 ## 6. Key runtime flows
 
@@ -193,6 +196,7 @@ heimdall/
 4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
 5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
 6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
+7. A **recipe** (07 §3) is one job whose runs are added step by step. The transaction that ends the last run of a step also adds the next step's runs, or the question the operator has to answer, so the job is `running` until the last step has ended ([ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)).
 
 ### 6.2 Reverse video search (MV-001)
 
@@ -223,7 +227,7 @@ When an adapter detects a CAPTCHA or interstitial (via per-engine `challenge` se
 
 ### 6.4 Continuous collection (GEO-001/002)
 
-The collector reads the active AOIs and watches from Postgres every 60 s. The AIS loop keeps one aisstream subscription whose bounding boxes and MMSI filter are rebuilt when AOIs change. The ADS-B loop polls area endpoints per AOI at each source's rate limit and falls back to the next source on error. Points go into `geo.aircraft_position` / `geo.vessel_position` hypertables. Monitors (GEO-007) evaluate on new points.
+The collector (`heimdall-collector`) reads the active AOIs and watches from Postgres at the start of every round, so a change needs no restart; those of an archived case don't count. The AIS loop (W3.4) keeps one aisstream subscription whose bounding boxes and MMSI filter are rebuilt when AOIs change. The ADS-B loop asks, every `HEIMDALL_COLLECTOR__POLL_S` seconds (30), one question per AOI (the circle around it; what lies outside the AOI is left out) and one per hundred watched aircraft of a kind of identifier. Each goes to the first source that isn't resting after a failure and has a token left ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)). Points go into `geo.aircraft_position` / `geo.vessel_position` hypertables, and one per aircraft and interval into `geo.aircraft_sample`. A repeated position isn't stored, and a parked aircraft only every ten minutes. Once an hour the collector drops positions past the retention period and compresses settled chunks. Monitors (GEO-007) evaluate on new points.
 
 ## 7. Cross-cutting concerns
 

@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the five schemas and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the six schemas (`monitors` came with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -102,7 +102,8 @@ A case can be hard-deleted only while it has no jobs or evidence (the foreign ke
 ### `jobs`
 ```
 job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, created_at, started_at, finished_at,
-    investigation_id null)   -- → geoint.investigation, SET NULL; partial index where not null
+    investigation_id null,   -- → geoint.investigation, SET NULL; partial index where not null
+    recipe_state jsonb null) -- a server-side recipe's chain
 adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
 run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
@@ -111,6 +112,8 @@ run_result(id ulid, run_id, kind, payload jsonb,                 -- normalised a
 ```
 
 `job.investigation_id` (migration `0012`, MG.7a) is set on the jobs the geolocation agent runtime starts, one per agent round (recipe `geolocate_round`) and one per tool call (`geolocate_tool`); every other job has null ([13 §4.2](13-geolocation.md), [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)). Code that locks job and run rows takes them in the order job, run, then the audit log's lock, with `FOR NO KEY UPDATE`, so inserts that refer to a job (events, results) never wait for it.
+
+`job.recipe_state` (migration `0016`, W2.4) is set on the job of a server-side recipe and null on every other one, also on the jobs the UI only tags with a recipe's name. It holds `{phase: running|waiting|done|cancelled|failed, input, steps: [{key, title, status, runs, notes, chosen, investigation_id}], question?}` and changes only under the job's row lock ([07 §3](07-api-spec.md#3-recipes), [ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)). A step's runs are rows of `adapter_run` like any others.
 
 ### `evidence`
 ```
@@ -156,15 +159,20 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
 ```
-aoi(id, case_id null, name, geom geometry(Polygon,4326), active, created_at)
-watch(id, case_id null, kind ['aircraft'|'vessel'], identifier, label, active)
-aircraft_position(ts timestamptz, icao24, callsign, lat, lon, alt_baro_ft, gs_kt, track_deg,
-                  squawk, source, geom geometry(Point,4326))          -- hypertable on ts
+aoi(id, case_id null, name, geom geometry(Polygon,4326), active, created_at, updated_at)
+watch(id, case_id null, kind ['aircraft'|'vessel'], id_type ['icao24'|'registration'|'callsign'|'mmsi'],
+      identifier, label, active, created_at, updated_at)              -- unique per case
+aircraft(icao24 pk, registration, type_code, military, callsign, first_seen, last_seen)
+aircraft_position(ts timestamptz, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign,
+                  squawk, method, source)                             -- pk (icao24, ts); hypertable on ts
+aircraft_sample(bucket, <the columns of aircraft_position>)           -- pk (icao24, bucket); hypertable on bucket
 vessel_position(ts, mmsi, lat, lon, sog_kt, cog_deg, heading, nav_status, source, geom) -- hypertable
 vessel_static(mmsi pk, imo, name, callsign, ship_type, dim jsonb, updated_at)
 conflict_event(source, source_event_id, ts, geom, event_type, payload jsonb)
 imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footprint geometry, assets jsonb)
 ```
+Migration `0018` (W3.3, [ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)) has the areas, watches and aircraft tables; vessels, events and scenes come with their cards. `aircraft_position` is dropped by age (NFR-010); `aircraft_sample` holds the first position of each aircraft in each interval, unchanged, and is kept. Without TimescaleDB both are ordinary tables. `icao24` starts with `~` for an address that isn't an ICAO one, `method` says how the position was made (`adsb_icao`, `mlat`, ...), and `aircraft` is what the sources last said of it. The runtime role drops, compresses and measures the series through the functions `geo.drop_positions_before`, `geo.compress_next_chunk` and `geo.series_bytes`.
+
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
 
 ### `geoint` (geolocation workbench)
@@ -185,6 +193,8 @@ candidate(id ulid pk, investigation_id, geom geometry(Geometry,4326) gist, radiu
           ai_meta jsonb null, entity_id null, created_at, decided_at null)
 step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'tool_result'|'operator'|'solver'|
      'runtime'], payload jsonb, run_id null, job_id null, ts)
+check_mark(candidate_id, clue_id, verdict ['same'|'different'|'cant_tell'] null, reference_sha256 null,
+           regions jsonb, marked_at null, updated_at)       -- pk (candidate_id, clue_id)
 session(id ulid pk, investigation_id, model, opening jsonb, heard_seq, accepted_seq, created_at, seen_at,
         ended_at null, ended_why null)            -- at most one open per investigation
 session_message(session_id, seq, message jsonb, run_id null, created_at)   -- pk (session_id, seq); never updated
@@ -193,6 +203,7 @@ session_picture(session_id, sha256)
 session_budget(investigation_id pk, max_usd null, max_minutes null)
 ```
 - The `session*` tables (migration `0023`, U1b, [ADR-0049](adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md)) hold an investigation that runs as one conversation with the model (13 §4.6). `opening` and `message` are `heimdall-ai`'s own form, every block a string, so that `jsonb` can't change what the model's reasoning is tied to. `heard_seq` is the trail step up to which the operator's words have reached the model, `accepted_seq` the message whose conclusion was accepted. `job_call` is the id of the call in the trail that carries the model's call out. `ended_why` is `context_full`, `model_changed`, `unreadable`, `evidence_deleted` or `operator`. A tombstone delete of evidence in `session_picture` empties the sessions that hold it and ends them, by trigger. Null in `session_budget` means the setting.
+- `check_mark` (migration `0025`, V4b) is what the operator marked while checking a place (13 §11.3): one row per candidate and clue, replaced as a whole on each save. `regions` says where the clue is in each picture, `{<sha256>: [x0, y0, x1, y1]}` as shares of it. `reference_sha256` is the picture the clue was compared with; null beside a verdict means it was judged without one. A row without a verdict holds regions drawn so far, or a mark that was taken off. `marked_at` is when the verdict, or what it was given against, last changed. A mark isn't solver input and adds no trail step, because the agent reads the trail; a verdict that changes is audited as `geoint.candidate.mark`. Once the candidate is confirmed its marks no longer change.
 - `bbox` is `[x0, y0, x1, y1]` normalised to the subject's width and height. `skill` is `id@version`. `constraints` is a list of `{kind, value}` in the vocabulary of 13 §5.4, validated by `heimdall.geoint.types` (country codes upper-cased and sorted, GeoJSON ranges and closed rings checked). `summary` is the one line the trail shows.
 - `budget` is `{max_rounds, max_tool_calls, max_input_tokens}` (defaults `HEIMDALL_GEOINT__*`), `used` is `{rounds, tool_calls, input_tokens, output_tokens}`, which runs add to. `skills` lists the `id@version`s loaded so far.
 - `geom` is PostGIS (WGS 84), exchanged as GeoJSON (`Point`, `Polygon`, `MultiPolygon`) through `ST_GeomFromGeoJSON`/`ST_AsGeoJSON`; the database layer uses no GIS library (the solver does its own geometry with GEOS, on that GeoJSON). `confidence` is the proposer's own. `score`, `rank`, `score_parts`, `eliminated_by` and the `proposed`/`eliminated` status are the solver's (13 §4.1), rewritten on every pass: `score_parts` is `{support, contradict, soft_constraints, confidence, prior}` and sums to `score`; `rank` counts from 1 among the candidates still in play and is null for the rest; `eliminated_by` is `<clue id>#<position>:<kind>`, the one constraint of one clue that rules the candidate out. A candidate the operator confirmed or rejected keeps its status and score and has no rank. `entity_id` is the `HdGeolocation` once confirmed.
@@ -200,13 +211,27 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 - `agent` is the runtime's state (13 §4.2), written only by the runtime with the investigation row locked: `{round, phase ['idle'|'round'|'tools'], round_job_id, once, paused, calls [{id "<round>.<n>", round, tool, input, reason, outside, state ['requested'|'held'|'running'], job_id, requested_by}], budget_stop, done, wait {reason, detail, tools, since} | null, outside_tools ['ask'|'allowed'|'declined'], outside_tools_allowed_at, ledger_input_tokens, ledger_output_tokens}`. `{}` reads as idle, round 0, `ask`. The runtime adds to `used.rounds` and `used.tool_calls` as it starts them; tokens come from the AI spend ledger (`core.ai_usage` rows of the investigation's jobs; `ledger_*_tokens` is how much of it is already counted in `used`), plus what a round that calls no model reports.
 - A `tool_call` step is `{call_id, round, tool, input, reason, outside, requested_by}` with the call's `job_id` and `run_id`. A `tool_result` step is how the call ended, for the trail and for the next round: `{call_id, round, tool, input, reason, status ['succeeded'|'failed'|'cancelled'|'refused'], detail, error_class, summary, results [{kind, payload} | {kind, truncated, text}], results_total, evidence [{sha256, mime, size}], evidence_total, job_id, run_id}`; a refused call has no job. A `runtime` step is `{event: 'waiting', reason, round, detail?, tools?, calls?}`, `{event: 'round_failed', round, status, error_class?, error?}` or `{event: 'stopped', reason, jobs}`, for a session also `{event: 'session_opened', round, detail}` and `{event: 'session_ended', round, reason, detail}`; the agent adapter adds `{event: 'leads', …}` and `{event: 'challenge', …}` (13 §4.4, §4.5). A candidate that came from a web page has `lead`, `lead_title` and `lead_evidence` in its `ai_meta`.
 - Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
-- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note` and `bundle` (`[{role, sha256, mime}]`), and its `evidence_sha256` is the manifest.
+- Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note`, `bundle` (`[{role, sha256, mime}]`) and `marks` (`[{clue_id, verdict}]`), and its `evidence_sha256` is the manifest.
 
 ### `monitors`
+Migration `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)).
 ```
-monitor(id, case_id, kind, params jsonb, schedule cron, last_run_at, active)
-alert(id, monitor_id, case_id, ts, severity, title, payload jsonb, seen_at null)
+monitor(id, case_id, name, adapter, input jsonb, every_s, severity, active, paused_by ['operator'|'system'] null,
+        next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
+        created_at, updated_at)
+item(monitor_id, key, title, url null, watched jsonb, first_seen, last_seen, gone_at null)   PK (monitor_id, key)
+alert(id, monitor_id null, case_id null, kind, severity ['info'|'warning'|'critical'], title, payload jsonb,
+      dedupe_key null, times, ts, seen_at null, pushed_at null, push_attempts, push_after, push_error null)
 ```
+- A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
+- `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data.
+- An alert's `payload`, by `kind`:
+  - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}]}]}`, at most 50 changes; `counts` has them all.
+  - `monitor` (it stopped, or keeps failing): `{monitor, adapter, job_id, error_class, error}`.
+  - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
+  - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
+- One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
+- Deleting a case deletes its monitors and alerts. Deleting a monitor deletes its items; its alerts and its checks' jobs stay.
 
 ## 5. Adapter output → graph
 
@@ -265,7 +290,7 @@ A **claim** is one source's word. Its `relation` says what it means: `at` (made 
 | Claim (`kind`) | Read from | Relation | Trust |
 |----------------|-----------|----------|-------|
 | `capture` | The evidence item's `captured_at` | before | high |
-| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low | before | medium / low |
+| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low. Also each post where a search engine found an exact match (§9): the platform's time if the case downloaded the post, else the time in the post's number | before | medium / low |
 | `first_seen` | `RevImgHit` results with match type `exact` and a date, one claim per page (its earliest date). Medium when the engine dates its own crawl (TinEye), low when it passes on the page's date | before | medium / low |
 | `file_metadata` | The newest `MediaMetadata` result of the original. The best creation tag and the GPS time say `at`; other tags, and container dates in a platform's copy, say `before`. Tags with the same time make one claim. 1904-01-01, 1970-01-01 and 1980-01-01 are clocks that were never set: `reference` | at / before | low |
 | `sun_window` | `SunResult` results (mode `times`) of an investigation's jobs. Medium when checked within 25 km of the confirmed location. The check speaks only for the dates it searched; the rest of time stays possible. A result cut off at its window limit is a `reference` | within | medium / low |
@@ -292,7 +317,36 @@ The incident view (MV-019, `heimdall_timeline::incident`) shows the images and v
 - **Together:** `together` is the time that all items' estimates have in common, once from `best` and once from `firm`; empty means that they can't be from one moment, which is no contradiction for an event that lasted. `apart_from` names the pairs whose `best` estimates have nothing in common. `spread_m` is the distance between the two confirmed locations that are farthest apart. Videos are not aligned with each other.
 - The event's own `date`, `startDate`, `endDate` and `location` are shown as stated and compared with nothing.
 
-## 9. Asking the graph
+## 9. Copies and who posted them first
+
+The first-uploader finder (INV-010, `heimdall_fusion::copies`) lists where the case has seen an image or video and who posted it there. It is computed on each call from reverse-search hits and downloads. Only an account the operator adds is stored, in the graph.
+
+**A copy** is one post or one page. X, TikTok, Instagram, Telegram, Facebook, Bluesky and Threads posts are recognised by their number, so two addresses of one post are one copy; any other page is known by its canonical URL (§3). Frames and crops count for their original, as in §7. How the case knows that it is a copy (`match`):
+
+| `match` | Meaning |
+|---------|---------|
+| `same_file` | The case's file was downloaded there |
+| `exact` | A search engine calls it an exact match |
+| `looks_same` | A page of a fused group (04 §5.5) that holds an exact match, or whose thumbnail has the searched picture's pHash within `fusion.phash_max_distance`; or another download that looks the same: an image with nearly that pHash, a video that shares at least half the keyframes of the shorter one (and two). Nearly flat pictures, such as black frames, are not compared |
+
+**Dates.** A copy keeps the earliest date of each kind:
+
+| Kind | From | Verified |
+|------|------|----------|
+| `platform` | The platform's time of the post, from a `MediaItem` | yes |
+| `post_id` | The post's number: X, TikTok and Instagram build the time into it. TikTok's and Instagram's is up to a minute and a half before the post in the posts checked, which fits the start of the upload | yes |
+| `crawl` | The day a search engine's crawler found the picture there (TinEye) | yes; the copy can be older |
+| `page` | The page's own date, passed on by an engine or the generic extractor | no |
+
+Each has the first and last moment it can mean (`from`, `until`), with a day or a time without a zone widened as in §7.
+
+**The order** is by the latest moment of the earliest verified date: by then the copy was certainly there. Copies with only a page's date follow, then those without a date. `may_be_earlier` marks a copy that ranks after the first but has a date that leaves room for it to be older, such as a day against a time on that day, or a page that dates itself before the first post. The first copy is the earliest the case knows, not proof that there was none before.
+
+**The account** is the one the platform names as the poster (`confirmed`), else the one in the post's address. X shows a post under any name, and a repost's download names the account that posted the media first, so the platform's word comes before the address. A page that no platform stands behind has no account.
+
+**In the graph**, adding an account writes the statements of the adapter that found it, citing its run and evidence: a `UserAccount` (`service`, `username`, `name`, `sourceUrl`), and an `UnknownLink` with role `posted` from it to the media's `Image` or `Video` (created if the case has none), with the post's address as `sourceUrl` and its verified time as `date`. The link says that the account posted the media, not that it was first; the dates of the links tell the order, also after an older copy turns up.
+
+## 10. Asking the graph
 
 The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-one-typed-query-over-the-graph.md)) is data: a set of entities is found by tests, named one by one, or saved. The tests and their fields are in the [crate's README](../crates/heimdall-explore/README.md) and in the OpenAPI document. The rules that every reader of the graph can rely on:
 

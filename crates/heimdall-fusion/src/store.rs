@@ -302,8 +302,16 @@ async fn live_evidence(
     case_id: &str,
     hits: &[StoredHit],
 ) -> Result<HashSet<String>, sqlx::Error> {
-    let mut named: Vec<String> =
-        hits.iter().filter_map(|h| h.hit.evidence_sha256().map(str::to_owned)).collect();
+    let named = hits.iter().filter_map(|h| h.hit.evidence_sha256().map(str::to_owned)).collect();
+    live_evidence_of(conn, case_id, named).await
+}
+
+/// Which of `named` are live evidence of the case.
+pub(crate) async fn live_evidence_of(
+    conn: &mut PgConnection,
+    case_id: &str,
+    mut named: Vec<String>,
+) -> Result<HashSet<String>, sqlx::Error> {
     if named.is_empty() {
         return Ok(HashSet::new());
     }

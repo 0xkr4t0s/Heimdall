@@ -11,6 +11,14 @@ Layer 3 of the Rust backend (card R14, [ADR-0043](../../docs/adr/0043-rust-backe
 - `input`: request bodies checked as pydantic checks `InvestigationIn`, `InvestigationPatch`, `FeedbackIn`, `ClueIn`, `ClueDecision`, `CandidateIn`, `CandidateConfirm`, `CandidateReject` and `SolverFacts`, every error with pydantic's `loc` and `msg` in pydantic's order. Values are then read with `heimdall-geoint-types`.
 - `registry`: `load`, `lint_skill`, `SkillRegistry` (`catalogue`, `render_catalogue`, `select`, `render_skill`, `read_reference`, `resolve`), `read_lock`, `render_lock`, `check_lock`, `load_for_settings`. `pyval` holds the Python values the lint reasons about.
 
+## The marks of a check (card V4b, new in Rust)
+
+`check` keeps what the operator marked for each clue of a place (13 §11.3): `list_marks`, `save_mark`
+(replaces the clue's row in `geoint.check_mark`) and `place_clues`, the clues a place is judged on.
+Routes: `GET /api/geoint/candidates/{id}/marks` and `PUT .../marks/{clue_id}`, documented in
+`data/openapi_added.json`. `save_mark` locks the investigation, so a mark can't change while a bundle
+is made from it, and changes nothing else: no trail step, no solver pass, no `updated_at`.
+
 ## The verification bundle (card MG.8b, new in Rust)
 
 `bundle::confirm_with_bundle(db, store, candidate_id, request)` confirms a candidate with what the
@@ -19,7 +27,9 @@ operator compared: subject crop, reference, side-by-side and trail, named by a m
 `POST /api/geoint/candidates/{id}/confirm-with-bundle`; Python never had it, so it is documented in
 `data/openapi_added.json` (`openapi_added()`), beside the ported part. `GeointRoutes` therefore
 holds the blob store. To follow a bundle, start at the manifest: `type` is
-`geolocation_verification`, and `parts[]` names every item by role and SHA-256.
+`geolocation_verification`, and `parts[]` names every item by role and SHA-256. Version 2 added `marks[]`,
+the operator's mark on every clue of the place; without one on each, the bundle is refused (409).
+Version 1 has no `marks` and is otherwise the same.
 
 ## How parity is proven
 

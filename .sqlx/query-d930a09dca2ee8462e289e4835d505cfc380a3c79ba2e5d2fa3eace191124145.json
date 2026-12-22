@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.input FROM monitors.monitor m JOIN core.\"case\" c ON c.id = m.case_id\n               WHERE m.id = $1 AND m.active AND m.job_id IS NULL AND m.next_run_at <= $2 AND c.status = 'open'\n               FOR UPDATE OF m FOR SHARE OF c",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "input"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d930a09dca2ee8462e289e4835d505cfc380a3c79ba2e5d2fa3eace191124145"
+}

@@ -153,7 +153,7 @@ fn between<'a>(text: &'a str, start: &str, end: &str) -> Option<&'a str> {
 /// pydantic's words for the serde errors a request body commonly hits; other messages pass through.
 fn pydantic_message(message: &str) -> String {
     if let Some(rest) = message.strip_prefix("unknown variant `") {
-        // The value itself is before the first closing mark; the names are between pairs of marks.
+        // `loud`, expected one of `info`, `warning`: every second piece after the value is a choice.
         let choices: Vec<&str> = rest.split('`').skip(2).step_by(2).collect();
         return literal_message(&choices);
     }
@@ -298,15 +298,7 @@ pub mod lax {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
-    use super::{lax, pydantic_message};
-
-    #[test]
-    fn a_value_outside_an_enum_names_the_choices() {
-        let words = |choices| pydantic_message(&format!("unknown variant `red`, expected {choices}"));
-        assert_eq!(words("one of `a`, `b`, `c`"), "Input should be 'a', 'b' or 'c'");
-        assert_eq!(words("`a` or `b`"), "Input should be 'a' or 'b'");
-        assert_eq!(words("`a`"), "Input should be 'a'");
-    }
+    use super::lax;
 
     fn int(text: &str) -> Result<i64, String> {
         lax::int(&mut serde_json::Deserializer::from_str(text)).map_err(|e| e.to_string())
@@ -314,6 +306,16 @@ mod tests {
 
     fn boolean(text: &str) -> Result<bool, String> {
         lax::bool(&mut serde_json::Deserializer::from_str(text)).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn an_unknown_choice_lists_the_choices() {
+        let words = |message: &str| super::pydantic_message(message);
+        assert_eq!(
+            words("unknown variant `loud`, expected one of `info`, `warning`, `critical`"),
+            "Input should be 'info', 'warning' or 'critical'"
+        );
+        assert_eq!(words("unknown variant `x`, expected `a` or `b`"), "Input should be 'a' or 'b'");
     }
 
     /// pydantic reads a number as an integer first; messages checked against pydantic 2.13.
