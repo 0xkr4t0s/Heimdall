@@ -4,7 +4,7 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
-Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). [Section Q](09-roadmap.md#q--load-ask-and-act) adds an Explorer, a page for one thing across cases, dossiers and a question box ([ADR-0054](adr/0054-load-ask-and-act-inside-one-operator.md)). Until a card merges, this doc describes what is built.
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). [Section Q](09-roadmap.md#q--load-ask-and-act) adds an Explorer, a page for one thing across cases, dossiers and a question box ([ADR-0054](adr/0054-load-ask-and-act-inside-one-operator.md)). Until a card merges, this doc describes what is built.
 
 ## 1. Direction: "Light table"
 
@@ -18,7 +18,8 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 
 ## 2. Shell and navigation
 
-- **Rail** (shadcn `sidebar`, `collapsible="icon"`): Cases, Search, Monitors, Adapter health; Settings at the bottom.
+- **Rail** (shadcn `sidebar`, `collapsible="icon"`): Waiting for you, Cases, Search, Monitors, Adapter health; Settings at the bottom. **Waiting for you** is the first screen after sign-in and carries the count of what waits, in amber (UI-007).
+- **The browser's tab** names the page: "(4) Evidence · Grain terminal fire · Heimdall", the count first because a tab shows little more than the start. Every route names its page with `staticData: { title: "…" }`; a test fails for one that doesn't.
 - **Case workspace**: a header with the case title, then tabs Overview · Graph · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes · Report (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
 - Tools (reverse search, username search, etc.) open as jobs inside the case. Their working views live under the Jobs tab, e.g. `/cases/:id/jobs/:jobId`.
 - Page content is capped at 1360–1400 px wide with 40 px side padding. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
@@ -195,7 +196,7 @@ Theme switching: Settings offers Match system / Light / Dark. "Match system" fol
 | Table rows | 48–64 px with thumbnails | 30–32 px, no thumbnails |
 | Key hints | Hidden (keys still work), except on the check screen (§8), which is worked by its keys | Shown as `<kbd>` on actions |
 
-Implementation: a `data-density="comfortable|console"` attribute on the route's root element switches spacing variables and the layout component. The choice is remembered per screen in `localStorage`; the default comes from Settings. Console mode exists first for reverse-search results, Jobs and Evidence.
+Implementation: a `data-density="comfortable|console"` attribute on the route's root element switches spacing variables and the layout component. The choice is remembered per screen in `localStorage`; the default comes from Settings. **Waiting for you** has no density switch and always shows its key hints, because it is worked by keyboard. Console mode exists first for reverse-search results, Jobs and Evidence.
 
 ## 6. Status vocabulary
 
@@ -270,6 +271,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Screen | Route (proposed) | Reqs | Milestone |
 |---|---|---|---|
 | Sign in | `/login` | NFR-002 | M0 |
+| Waiting for you: what needs the operator, across cases, as a list worked from the top, with the chosen item's detail beside it (under it on a narrow screen). A row says what is asked, why, in which case and since when. The detail shows what the decision needs (the picture and the places that fit, what outside tools would send, the proposed names, the two entities) and the action: open the browser, check it, allow, raise the budget, review, merge. **Later** puts an item at the end until the next visit; it still counts. Keys: ↑ ↓ Home End choose, Enter opens or does the item's one action, Y and N answer a question, H is Later. Y and N do nothing in the first 0.7 s after an item appears, so a double press can't answer the next one unread. Below: what is running, the investigations the operator paused (not counted, §6), and the jobs that ended since the last visit. A visit ends after 30 minutes without using the app. A switch turns on a browser notification for what is new while another tab is open; it gives the number and nothing about the case. When nothing waits, the screen says what is running | `/?item=` | UI-007 | V |
 | Case list | `/cases` | CORE-001 | M0 |
 | Case overview (an `alert` listing entities also in other cases, each linking to both networks, GRAPH-006; open merge suggestions as `alert` cards with Merge and Keep apart, GRAPH-003; a Summary card and a Suggested next steps card, each with an optional focus, the not checked mark, model and prompt version, and every point or suggestion with its cited facts linking to the entity in the graph or the notes; each suggestion has Run, or the status of the job started from it, M2.10; the Summary card also shows the case's AI use against its caps, with a `progress` bar when a cap is set and an alert when runs are stopped, AI-011) | `/cases/:id` | CORE-010, AI-002/003/004/011, GRAPH-003/006 | M0 (AI parts M2) |
 | Evidence (near-duplicate badge and match list, M2; **Geolocate** on images and video, MG) | `/cases/:id/evidence` | EVD-001/002/005/007/008, MV-014 | M0 |

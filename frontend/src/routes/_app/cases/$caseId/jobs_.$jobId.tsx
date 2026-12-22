@@ -7,6 +7,7 @@ type JobSearch = { crops?: string[] }
 
 // docs/12-ui-design.md §8: a job's own view. Reverse search lives here (MV-001…009).
 export const Route = createFileRoute("/_app/cases/$caseId/jobs_/$jobId")({
+  staticData: { title: "Job" },
   validateSearch: (search: Record<string, unknown>): JobSearch => {
     const crops = shaList(search.crops)
     return crops.length ? { crops } : {}

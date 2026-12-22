@@ -30,6 +30,7 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { readUntilResumed } from "@/features/inbox/resumed"
 import { isOverheadJob } from "@/features/map/overhead"
 import { satelliteJob } from "@/features/satellite/model"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
@@ -80,7 +81,7 @@ export function JobsPage({ caseId }: { caseId: string }) {
   )
 }
 
-const RECIPE_TITLE: Record<string, string> = {
+export const RECIPE_TITLE: Record<string, string> = {
   reverse_video_search: "Reverse video search",
   reverse_image_search: "Reverse image search",
 }
@@ -289,6 +290,7 @@ function RunRow({
     ...resumeRunMutation(),
     onSuccess: () => {
       toast.success("Resuming the run")
+      void readUntilResumed(queryClient, run.id)
       void queryClient.invalidateQueries({
         queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
       })
