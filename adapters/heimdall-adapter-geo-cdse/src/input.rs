@@ -52,7 +52,7 @@ pub struct RenderInput {
 }
 
 /// Reads one field; absent or null is `default`, or "Field required" without one.
-fn field<T>(
+pub(crate) fn field<T>(
     object: &Map<String, Value>,
     name: &str,
     default: Option<T>,
@@ -70,7 +70,7 @@ fn field<T>(
     }
 }
 
-fn number(min: f64, max: f64) -> impl Fn(&Value) -> Result<f64, String> {
+pub(crate) fn number(min: f64, max: f64) -> impl Fn(&Value) -> Result<f64, String> {
     move |value| match lax::float(value)? {
         x if x.is_nan() || x > max => Err(format!("Input should be less than or equal to {max}")),
         x if x < min => Err(format!("Input should be greater than or equal to {min}")),
@@ -78,7 +78,7 @@ fn number(min: f64, max: f64) -> impl Fn(&Value) -> Result<f64, String> {
     }
 }
 
-fn whole(min: i64, max: i64) -> impl Fn(&Value) -> Result<i64, String> {
+pub(crate) fn whole(min: i64, max: i64) -> impl Fn(&Value) -> Result<i64, String> {
     move |value| match lax::int(value)? {
         n if n > max => Err(format!("Input should be less than or equal to {max}")),
         n if n < min => Err(format!("Input should be greater than or equal to {min}")),
@@ -97,17 +97,17 @@ fn choice<'v>(value: &'v Value, options: &[&str]) -> Result<&'v str, String> {
     })
 }
 
-fn date(value: &Value) -> Result<Date, String> {
+pub(crate) fn date(value: &Value) -> Result<Date, String> {
     let text = value.as_str().ok_or("Input should be a valid date in the format YYYY-MM-DD")?;
     Date::parse(text, DATE).map_err(|_| "Input should be a valid date in the format YYYY-MM-DD".to_owned())
 }
 
-fn style(value: &Value) -> Result<Style, String> {
+pub(crate) fn style(value: &Value) -> Result<Style, String> {
     let name = choice(value, &Style::ALL.map(Style::as_str))?;
     Style::ALL.into_iter().find(|s| s.as_str() == name).ok_or_else(String::new)
 }
 
-fn scene(value: &Value) -> Result<Scene, String> {
+pub(crate) fn scene(value: &Value) -> Result<Scene, String> {
     let text = value.as_str().ok_or("Input should be a valid string")?;
     Scene::parse(text).ok_or_else(|| {
         "Value error, not the name of a Sentinel-2 L2A or Sentinel-1 GRD scene (take the id a search returned)"
@@ -115,7 +115,7 @@ fn scene(value: &Value) -> Result<Scene, String> {
     })
 }
 
-fn bbox(value: &Value) -> Result<Area, String> {
+pub(crate) fn bbox(value: &Value) -> Result<Area, String> {
     let shape = "Value error, bbox is [west, south, east, north] with west < east and south < north \
                  (split a box that crosses the antimeridian)";
     let items = value.as_array().ok_or("Input should be a valid list")?;
@@ -259,7 +259,7 @@ fn dump_area(area: &Area) -> (Value, Value) {
     }
 }
 
-fn dump_date(date: Date) -> String {
+pub(crate) fn dump_date(date: Date) -> String {
     date.format(DATE).unwrap_or_default()
 }
 

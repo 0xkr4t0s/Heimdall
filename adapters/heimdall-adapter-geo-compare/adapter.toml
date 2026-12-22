@@ -1,0 +1,29 @@
+# W1.9 (GEO-005, 13 §6.9): two satellite pictures of one place, side by side with their dates, as one
+# derived evidence item. The swipe view's "Save comparison" starts it.
+name = "geo_compare"
+version = "1.0.0"
+kind = "tool"
+title = "Save a before and after comparison"
+inputs = []
+outputs = ["SatelliteComparison"]
+source_key = "geo_compare"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# Local computation only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 60
+
+[egress]
+# Opens nothing: no network, only files of the case.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
