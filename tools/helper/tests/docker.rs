@@ -10,6 +10,7 @@ use std::time::Duration;
 use heimdall_helper::actions::Actions;
 use heimdall_helper::images;
 use heimdall_helper::settings::Settings;
+use heimdall_helper_protocol::change::ChangeReport;
 use heimdall_helper_protocol::coding::{CodeEvent, StorageReport};
 use heimdall_helper_protocol::{Failure, coding::Bytes};
 use serde_json::{Value, json};
@@ -104,6 +105,12 @@ async fn storage(actions: &Actions) -> StorageReport {
     serde_json::from_value(ask(actions, "code_storage", json!({})).await).unwrap()
 }
 
+fn docker(args: &[&str]) -> String {
+    let output = std::process::Command::new("docker").args(args).output().unwrap();
+    assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
+    String::from_utf8(output.stdout).unwrap().trim().to_owned()
+}
+
 #[tokio::test]
 #[ignore = "docker"]
 async fn claude_code_starts_on_a_copy_of_the_source_and_leaves_nothing_behind() {
@@ -131,6 +138,20 @@ async fn claude_code_starts_on_a_copy_of_the_source_and_leaves_nothing_behind() 
     assert_eq!(session.started().await, id);
     session.until("ClaudeCode").await;
     session.stop().await;
+
+    // A change in it comes out as the helper's own copy of the source sees it (card K3).
+    let label = format!("label=io.heimdall.helper.session={id}");
+    let volume = docker(&["volume", "ls", "--quiet", "--filter", &label]);
+    let change = format!("cd /work/{id} && echo more >>README.md && git commit --quiet --all --message More");
+    let (mount, image) = (format!("{volume}:/work"), images::CODE.tag());
+    docker(&["run", "--rm", "--network=none", "--volume", &mount, &image, "sh", "-c", &change]);
+    let report: ChangeReport =
+        serde_json::from_value(ask(&actions, "code_review", json!({"session": id})).await).unwrap();
+    assert_eq!((report.files.len(), report.files[0].path.as_str()), (1, "README.md"));
+    assert!(report.files[0].diff.as_ref().unwrap().ends_with("+more\n"), "{report:?}");
+    assert_eq!((report.messages, report.problems), (vec!["More".to_owned()], vec![]));
+    let checks = ask(&actions, "code_check", json!({"session": id})).await;
+    assert_eq!(checks, json!({"head": report.head, "uncommitted": false, "steps": []}));
 
     for what in [
         json!({"what": "build_files", "session": id}),

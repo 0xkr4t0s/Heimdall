@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use heimdall_helper_protocol::action::{ALL, Check, Progress, StatusReport, TestReport};
+use heimdall_helper_protocol::change::{CodeCheck, CodePullRequest, CodeReview};
 use heimdall_helper_protocol::coding::{CodeCleanUp, CodeSession, CodeStorage};
 use heimdall_helper_protocol::{Action, Failure, FailureCode, HelperInfo, Status, TestContainer};
 use serde::Serialize;
@@ -46,7 +47,7 @@ impl Actions {
     pub fn new(settings: &Settings, folder: &Path, purpose: &str) -> Self {
         let docker = Docker::find(settings.docker.as_deref());
         let sandbox = Sandbox::new(docker, (&settings.limits).into(), folder, purpose);
-        Self { allowed: settings.allowed(), coding: Coding::new(&settings.code, &sandbox), sandbox }
+        Self { allowed: settings.allowed(), coding: Coding::new(&settings.code, &sandbox, folder), sandbox }
     }
 
     /// Removes what a helper that was killed left behind. Without Docker there is nothing to do yet.
@@ -97,6 +98,18 @@ impl Actions {
             CodeCleanUp::NAME => {
                 let what: CodeCleanUp = input(given)?;
                 value(self.coding.clean_up(&self.sandbox, what, cancel).await?)
+            }
+            CodeReview::NAME => {
+                let review: CodeReview = input(given)?;
+                value(self.coding.review(&self.sandbox, review, cancel, events).await?)
+            }
+            CodeCheck::NAME => {
+                let check: CodeCheck = input(given)?;
+                value(self.coding.check(&self.sandbox, check, cancel, events).await?)
+            }
+            CodePullRequest::NAME => {
+                let change: CodePullRequest = input(given)?;
+                value(self.coding.send(change).await?)
             }
             _ => Err(Failure::new(
                 FailureCode::UnknownAction,
@@ -206,6 +219,12 @@ mod tests {
             ("code_session", json!({"session": null, "size": {"cols": 80, "rows": 24}, "repository": "x"})),
             ("code_storage", json!({"path": "/"})),
             ("code_clean_up", json!({"what": "volume", "name": "x"})),
+            ("code_review", json!({"session": "0a1b2c3d", "repository": "x"})),
+            ("code_check", json!({"session": "0a1b2c3d", "command": "id"})),
+            (
+                "code_pull_request",
+                json!({"session": "0a1b2c3d", "version": "x", "title": "t", "text": "", "branch": "main"}),
+            ),
         ] {
             let failure = run(&without_docker(), name, given).await.unwrap_err();
             assert_eq!(failure.code, FailureCode::BadInput, "{name}");

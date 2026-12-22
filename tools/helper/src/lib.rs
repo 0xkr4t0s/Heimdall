@@ -10,15 +10,21 @@
 //! - [`link`]: pairing, the connection, and disconnecting.
 //! - [`actions`]: the list of things it does.
 //! - [`coding`]: those of the coding container (AI-016).
+//! - [`source`]: the helper's own copy of the source, where a session's change is looked at and sent
+//!   from, with [`git`] and [`areas`] below it.
 //! - [`sandbox`]: how a container is started, with [`docker`] and [`images`] below it.
 //! - [`volumes`]: what the coding container leaves on disk.
 
 pub mod actions;
+pub mod areas;
 pub mod coding;
 pub mod docker;
+pub mod git;
 pub mod images;
 pub mod link;
+pub mod program;
 pub mod sandbox;
 pub mod settings;
+pub mod source;
 pub mod state;
 pub mod volumes;

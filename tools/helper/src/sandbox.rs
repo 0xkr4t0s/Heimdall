@@ -18,8 +18,9 @@ use tokio::sync::{OnceCell, Semaphore, SemaphorePermit, mpsc};
 use tokio::time::{Instant, timeout, timeout_at};
 use tokio_util::sync::CancellationToken;
 
-use crate::docker::{Docker, last_words};
+use crate::docker::Docker;
 use crate::images::{Image, PROXY};
+use crate::program::last_words;
 use crate::volumes::Volume;
 
 /// On everything a helper starts, with a value that tells helpers apart.
@@ -154,9 +155,9 @@ impl Sandbox {
 
     /// The right to run the coding container, or `Busy`.
     pub fn code_slot(&self) -> Result<SemaphorePermit<'_>, Failure> {
-        self.code_slot
-            .try_acquire()
-            .map_err(|_| Failure::new(FailureCode::Busy, "a coding session is running; stop it first"))
+        self.code_slot.try_acquire().map_err(|_| {
+            Failure::new(FailureCode::Busy, "a coding session or its checks are running; stop that first")
+        })
     }
 
     /// Tells this helper's things apart from those of another, or of another folder.

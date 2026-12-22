@@ -93,9 +93,13 @@ pub(crate) fn internal(error: &dyn std::fmt::Display) -> Problem {
 
 /// A failed action as the operator's problem.
 pub(crate) fn problem(failure: Failure) -> Problem {
-    use FailureCode::{ConnectionLost, ContainerFailed, DockerUnavailable, Internal, NotConnected, TimedOut};
+    use FailureCode::{
+        ConnectionLost, ContainerFailed, DockerUnavailable, Internal, NotConnected, RepositoryFailed,
+        TimedOut,
+    };
     let status = match failure.code {
-        NotConnected | ConnectionLost | TimedOut | DockerUnavailable | ContainerFailed | Internal => 503,
+        NotConnected | ConnectionLost | TimedOut | DockerUnavailable | ContainerFailed | RepositoryFailed
+        | Internal => 503,
         _ => 409,
     };
     Problem::new(status, failure.message)
