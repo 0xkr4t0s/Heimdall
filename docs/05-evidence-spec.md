@@ -54,7 +54,23 @@ Only the operator can delete evidence, from the UI, with a reason. The blob is r
 
 ## 6. Trusted timestamps (EVD-006, could-have)
 
-Optionally send each bundle manifest hash to an RFC 3161 Time-Stamp Authority (configurable URL, e.g. FreeTSA), and store the `.tsr` response as a derived evidence item. This proves the manifest existed at that time, independently of the host clock.
+Optionally, each capture manifest's SHA-256 is sent to an RFC 3161 time-stamp authority, and the `.tsr` reply is stored as evidence derived from the manifest. This shows that the manifest, and through its hashes the whole bundle, existed at that time, independently of the host clock.
+
+Built in `heimdall-evidence` (`timestamp`, card X.3):
+
+- **Configuration.** `HEIMDALL_TIMESTAMP__URL` turns it on. `HEIMDALL_TIMESTAMP__CA_FILE` (PEM), the authority's root certificate, is required with it: a token that doesn't lead to that root isn't stored. `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`) is the egress route, and nothing is sent while it is down. `HEIMDALL_TIMESTAMP__INTERVAL_S` (default 15) is the pause between queries.
+- **When.** The default worker looks every minute for `capture_page` manifests (`capture.json`) without a token and stamps up to three, oldest first. After a failure it stops, logs `cron.failed`, and tries again the next minute. Manifests captured before the authority was configured are stamped too; their token shows the later time. `timestamp::stamp_item` stamps any live item, for other callers such as the case export (W1.1).
+- **What is sent.** The SHA-256, a random nonce, and a request for the signer's certificates. No URL, name or content.
+- **Checks before storing.** Granted; the token is for this hash and this nonce; the signature is valid and names the signer's certificate; that certificate is for time stamping only and leads to the configured root at the token's time. RSA (PKCS#1) and ECDSA with SHA-256, SHA-384 or SHA-512; replies must be DER. Revocation isn't checked.
+- **What is stored.** The reply byte for byte, `origin = derived`, `derived_from` the manifest, `source_url` the authority, named `<item>.tsr`, audited as `evidence.capture` by `system`. `transform` holds `tool: "rfc3161"`, `hash`, `timestamp` (the token's time), `accuracy_us`, `policy`, `serial`, `nonce`, `signer_sha256`, `root_sha256`, `root_pem` and `egress_route`. A token the operator deletes isn't asked for again.
+
+**Checking a token offline.** The `.tsr` holds the signer's certificates, and `transform.root_pem` the root, so a stored token needs nothing else. In Rust: `timestamp::token::check(reply, sha256, None, roots)`. With OpenSSL:
+
+```bash
+openssl ts -verify -digest <sha256 of the stamped item> -in <token>.tsr -CAfile root.pem -attime <the token's time, Unix seconds>
+```
+
+`-attime` keeps the check working after the authority's certificates expire. Compare the root with the one the authority publishes: a root taken from the export only shows that the export agrees with itself.
 
 ## 7. Export (CORE-011)
 
@@ -67,4 +83,4 @@ evidence/<sha256>.<ext>     # blobs
 graph.ftm.jsonl             # FtM entity stream of included entities (GRAPH-008)
 audit.jsonl                 # audit log rows for the case, with the hash chain
 ```
-A `verify` script (`scripts/verify_export.py`, standard library only) checks the hashes and the audit chain of an export offline.
+A `verify` script (`scripts/verify_export.py`, standard library only) checks the hashes and the audit chain of an export offline. For trusted timestamps (§6) an export carries, per token, the `.tsr` blob and in `manifest.json` its `derived_from` and `transform`. The standard library can't check RSA or ECDSA signatures, so the script runs the `openssl ts -verify` command of §6 when `openssl` is installed, and otherwise reports the tokens as not checked.

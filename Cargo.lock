@@ -2174,6 +2174,7 @@ dependencies = [
  "bytes",
  "futures",
  "heimdall-core",
+ "heimdall-egress",
  "heimdall-http",
  "heimdall-imaging",
  "heimdall-store",
@@ -2183,8 +2184,12 @@ dependencies = [
  "pretty_assertions",
  "rand 0.10.5",
  "regex",
+ "reqwest",
+ "rustls-pki-types",
+ "rustls-webpki",
  "serde",
  "serde_json",
+ "sha1 0.11.0",
  "sha2",
  "sqlx",
  "tempfile",
@@ -2193,6 +2198,7 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "wiremock",
 ]
 
 [[package]]

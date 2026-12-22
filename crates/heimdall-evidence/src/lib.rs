@@ -7,6 +7,8 @@
 //!   EVD-008), archive records (EVD-004), integrity checks (EVD-005), the tombstone delete
 //!   (EVD-007), paging and search-text backfill (CORE-007).
 //! - [`neardup`]: near-duplicate images across cases, by pHash distance in Postgres (MV-014).
+//! - [`timestamp`]: RFC 3161 tokens for evidence hashes from a configured authority, checked and
+//!   stored as derived evidence (EVD-006). New here, not ported.
 //! - [`mime`]: file types from content through libmagic, as python-magic answers.
 //! - [`text`]: the search text of text, WebVTT and HTML evidence, with [`html`] reading pages as
 //!   Python's `html.parser` does.
@@ -28,6 +30,7 @@ mod pystr;
 pub mod routes;
 pub mod service;
 pub mod text;
+pub mod timestamp;
 
 pub use blobstore::{FilesystemBlobStore, StoredBlob};
 pub use routes::{EvidenceState, UploadLimits, router};

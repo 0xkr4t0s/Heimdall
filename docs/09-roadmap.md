@@ -314,7 +314,7 @@ Turn a confirmed location into something a reader can check.
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |
 |----|------|------|---------|-------|-------|----------|
-| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline; the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
+| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline and checks trusted timestamps (05 §6, §7); the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
 | W1.2 | AI-drafted report narrative: a report prompt on `case_kit` citing statements, evidence and geolocation trails; uncited sentences dropped; marked as AI and edited before export; the case's AI policy applies | AI-003 (extends) | W1.1 | W1-B | Fable 5.2 medium | — |
 | W1.3 | "When was this filmed" run: `geo_weather` (historical weather; proposed source the Open-Meteo archive, verified in 11) and a chronolocation run on a confirmed location combining the sun window, weather consistency, the earliest copy from fused reverse search and imagery dates, stored as a `time_range` finding with the geolocation (graph property in 03) | GEO-025 | MG.5b, MG.7b | W1-A | Fable 5.2 medium | — |
 | W1.4 | Verified-time timeline: every time claim per media item (EXIF, upload date, first seen, capture time, sun window, imagery date) with its evidence and a trust level; a Timeline tab | MV-018 | — | W1-A | Fable 5.2 medium | — |
@@ -369,7 +369,7 @@ The investigation agent, and the people and infrastructure lookups.
 |----|------|------|---------|-------|----------|
 | X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case. **Done** (2026-12-22): `features/command-palette/`, on the existing API ([12 §2](12-ui-design.md#2-shell-and-navigation)). The selection is the entity open in the graph | UI-004 | — | Opus 5.5 medium | — |
 | X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
-| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script | EVD-006 | — | Opus 5.5 medium | — |
+| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script. **Built** (2026-12-22, 05 §6): capture manifests are stamped by the default worker once an authority is configured; left for W1.1: the check in `scripts/verify_export.py`, and stamping the export itself with `timestamp::stamp_item`; live run still to do | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred
 
