@@ -2,6 +2,8 @@
 // marks on the check screen. Unit-tested; nothing here touches the DOM or the network.
 import type {
   CandidateView,
+  CheckMarkIn,
+  CheckMarkView,
   ClueView,
   EvidenceOut,
   StepView,
@@ -12,23 +14,19 @@ import {
   formatDistance,
   isBbox,
   sameSource,
+  VERDICT_LABEL,
+  VERDICTS,
   type Bbox,
   type LngLat,
   type ReferencePicture,
+  type Verdict,
 } from "./model"
 
-export const VERDICTS = ["same", "different", "cant_tell"] as const
-export type Verdict = (typeof VERDICTS)[number]
-
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  same: "Same",
-  different: "Different",
-  cant_tell: "Can't tell",
-}
+export { VERDICT_LABEL, VERDICTS, type Verdict }
 
 export type Mark = {
   verdict: Verdict
-  /** The name of the picture it was compared with when it was marked; null: none was shown. */
+  /** The picture it was compared with when it was marked; null: none was shown. */
   against: string | null
 }
 
@@ -38,10 +36,9 @@ export type PlaceCheck = {
   marks: Record<string, Mark>
   /** The picture it is compared with; null: none, undefined: not chosen, so the first on offer. */
   reference?: string | null
-  /** Regions drawn for this check, by clue id; without one the clue's own box counts. */
-  subjectBoxes: Record<string, Bbox>
-  /** Where each clue is in a reference, by the reference's hash and the clue's id. */
-  referenceBoxes: Record<string, Record<string, Bbox>>
+  /** Regions drawn for this check, by the clue's id and the picture's hash. Without one, the clue's
+   * own box counts in the picture it was read from. */
+  regions: Record<string, Record<string, Bbox>>
   /** As typed; undefined: the candidate's own radius. */
   accuracy?: string
   note: string
@@ -49,9 +46,43 @@ export type PlaceCheck = {
 
 export const NOTHING_CHECKED: PlaceCheck = {
   marks: {},
-  subjectBoxes: {},
-  referenceBoxes: {},
+  regions: {},
   note: "",
+}
+
+/** What was saved of a check, with what this tab holds beside it. */
+export function savedCheck(
+  place: PlaceCheck,
+  saved: CheckMarkView[]
+): PlaceCheck {
+  const marks: PlaceCheck["marks"] = {}
+  const regions: PlaceCheck["regions"] = {}
+  for (const m of saved) {
+    if (m.verdict)
+      marks[m.clue_id] = { verdict: m.verdict, against: m.reference_sha256 }
+    regions[m.clue_id] = m.regions as Record<string, Bbox>
+  }
+  // Going on with a check goes on with the picture that was compared last.
+  const last = saved
+    .filter((m) => m.verdict || m.reference_sha256)
+    .sort((a, b) => Date.parse(a.updated_at) - Date.parse(b.updated_at))
+    .at(-1)
+  const reference =
+    place.reference === undefined ? last?.reference_sha256 : place.reference
+  return { ...place, marks, regions, reference }
+}
+
+/** All there is to save of one clue. */
+export function toSave(place: PlaceCheck, clueId: string): CheckMarkIn {
+  const mark = place.marks[clueId]
+  const regions = place.regions[clueId] ?? {}
+  const drawnOn =
+    place.reference && regions[place.reference] ? place.reference : null
+  return {
+    verdict: mark?.verdict ?? null,
+    reference_sha256: mark ? mark.against : drawnOn,
+    regions,
+  }
 }
 
 /**
@@ -91,14 +122,16 @@ const clip = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`
 
 /**
- * The operator's words and the marks as one note, until the marks are data of their own (V4b). No
- * mark is ever left out: names get shorter, and at last a clue is its number on the screen.
+ * Why a place was ruled out: the operator's words and the marks, as one text that the agent reads in
+ * the trail. No mark is ever left out: names get shorter, and at last a clue is its number on the
+ * screen.
  */
-export function checkNote(
+export function rejectReason(
   own: string,
   clues: ClueView[],
   marks: PlaceCheck["marks"],
-  reference: string | null
+  reference: string | null,
+  nameOf: (sha256: string) => string | undefined
 ): string {
   const lines = (name: (c: ClueView, i: number) => string) =>
     VERDICTS.flatMap((v) => {
@@ -110,7 +143,9 @@ export function checkNote(
   const against = (c: ClueView) => {
     const was = marks[c.id].against
     if (was === reference) return ""
-    return was ? ` (compared with ${clip(was, 40)})` : " (without a picture)"
+    return was
+      ? ` (compared with ${clip(nameOf(was) ?? "another picture", 40)})`
+      : " (without a picture)"
   }
   const said = own && !/[.!?…]$/.test(own) ? `${own}.` : own
   const room = NOTE_LIMIT - (said ? said.length + 1 : 0)
@@ -133,9 +168,14 @@ const union = (boxes: Bbox[]): Bbox | null =>
       ]
     : null
 
-/** Where a clue is in the picture it was read from. */
-export function subjectBox(clue: ClueView, place: PlaceCheck): Bbox | null {
-  return place.subjectBoxes[clue.id] ?? (isBbox(clue.bbox) ? clue.bbox : null)
+/** Where a clue is in `picture`, the one it was read from. */
+export function subjectBox(
+  clue: ClueView,
+  place: PlaceCheck,
+  picture: string | null
+): Bbox | null {
+  const drawn = picture ? place.regions[clue.id]?.[picture] : undefined
+  return drawn ?? (isBbox(clue.bbox) ? clue.bbox : null)
 }
 
 /**
@@ -148,12 +188,12 @@ export function comparedRegions(
   subject: string,
   reference: string | null
 ): { subject: Bbox | null; reference: Bbox | null } {
-  const drawn = (reference && place.referenceBoxes[reference]) || {}
   const located = clues.flatMap((c) => {
-    const box = subjectBox(c, place)
+    const box = subjectBox(c, place, subject)
     // A clue read from a frame isn't in the subject itself.
     if (!box || (c.frame_sha256 && c.frame_sha256 !== subject)) return []
-    return [{ box, there: drawn[c.id] as Bbox | undefined }]
+    const there = reference ? place.regions[c.id]?.[reference] : undefined
+    return [{ box, there }]
   })
   const pairs = located.filter((l) => l.there)
   return {

@@ -1,0 +1,36 @@
+[package]
+name = "heimdall-collector"
+description = "Layer 3: the collector process and what it collects (GEO-001, NFR-010). Areas of interest and watched aircraft, aircraft positions from three ADS-B services with fallback, their storage and retention, and the routes over them."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-core.workspace = true
+heimdall-egress.workspace = true
+heimdall-evidence.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+rand.workspace = true
+redis.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-adapter-sdk.workspace = true
+pretty_assertions.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

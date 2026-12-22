@@ -63,6 +63,7 @@ catalogue! {
     geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
+    geo_opensky => heimdall_adapter_geo_opensky,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_overture => heimdall_adapter_geo_overture,
     geo_satellite_history => heimdall_adapter_geo_cdse::history,
@@ -72,6 +73,7 @@ catalogue! {
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
     geo_weather => heimdall_adapter_geo_weather,
+    inv_phone => heimdall_adapter_inv_phone,
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
@@ -99,10 +101,12 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_chronolocate",      // W1.3
     "geo_compare",           // W1.9
     "geo_embed",             // W1.11
+    "geo_opensky",           // W3.3
     "geo_overture",          // U3
     "geo_satellite_history", // W1.9
     "geo_streetlevel",       // MG.5c
     "geo_weather",           // W1.3
+    "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
 ];

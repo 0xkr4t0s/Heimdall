@@ -10,11 +10,13 @@ use heimdall_http::problem::LocPart;
 use heimdall_http::sse::{self, KEEP_ALIVE, KEEP_ALIVE_AFTER};
 use heimdall_http::{FieldError, IntRule, PathParams, Problem, QueryParams, RawBody, StrRule, Validator};
 use serde_json::{Map, Value, json};
+use sqlx::types::Json;
 use time::OffsetDateTime;
 
 use super::{Answer, Fail, JobsState};
 use crate::events::{Wire, wire};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job};
+use crate::recipe::RecipeState;
 use crate::service::{self, JobRequest};
 
 fn opt_time(at: Option<OffsetDateTime>) -> Value {
@@ -40,9 +42,9 @@ pub(super) fn run_out(run: &AdapterRun) -> Value {
     })
 }
 
-/// `JobOut`.
-pub(super) fn job_out(job: &Job, runs: &[AdapterRun]) -> Value {
-    json!({
+/// `JobOut`. Only a server-side recipe's job has `recipe_run` (ADR-0039).
+pub fn job_out(job: &Job, runs: &[AdapterRun]) -> Value {
+    let mut out = json!({
         "id": job.id,
         "case_id": job.case_id,
         "recipe": job.recipe,
@@ -53,7 +55,11 @@ pub(super) fn job_out(job: &Job, runs: &[AdapterRun]) -> Value {
         "started_at": opt_time(job.started_at),
         "finished_at": opt_time(job.finished_at),
         "runs": runs.iter().map(run_out).collect::<Vec<_>>(),
-    })
+    });
+    if let Some(recipe) = &job.recipe_state {
+        out["recipe_run"] = recipe.brief();
+    }
+    out
 }
 
 fn path_value(path: &PathParams, name: &str) -> String {
@@ -247,9 +253,10 @@ pub(super) async fn list_jobs(
     let take = limit + 1;
     let mut jobs = sqlx::query_as!(
         Job,
-        "SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at, \
-         finished_at FROM jobs.job WHERE case_id = $1 AND ($2::varchar IS NULL OR $2 = '' OR id < $2) \
-         ORDER BY id DESC LIMIT $3",
+        r#"SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at,
+                  finished_at, recipe_state AS "recipe_state: Json<RecipeState>"
+           FROM jobs.job WHERE case_id = $1 AND ($2::varchar IS NULL OR $2 = '' OR id < $2)
+           ORDER BY id DESC LIMIT $3"#,
         case_id,
         cursor,
         take,

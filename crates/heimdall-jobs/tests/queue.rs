@@ -64,6 +64,7 @@ async fn deps(db: &TestDatabase, store: &std::path::Path, registry: Arc<Registry
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     }
 }
 

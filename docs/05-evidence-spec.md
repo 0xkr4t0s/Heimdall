@@ -47,25 +47,32 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
    The manifest `verification.json` names them, is itself an evidence item, and its hash identifies the bundle:
 
    ```
-   {type: "geolocation_verification", version: 1, created_at, case_id, investigation_id, candidate_id,
+   {type: "geolocation_verification", version: 2, created_at, case_id, investigation_id, candidate_id,
     location: {latitude, longitude, accuracy_m, label}, note,
+    marks: [{clue_id, type, summary, origin, side: "supports" | "contradicts",
+             verdict: "same" | "different" | "cant_tell", marked_at,
+             subject: {sha256, region}, reference: {sha256, name, region} | null}],
     challenge: the newest challenge of this candidate that got an answer (13 §4), or null,
     subject: {sha256, name, mime, size, origin, source_url, captured_at, adapter, adapter_version, derived_from, transform},
     parts: [{role, sha256, mime, size, …}],     # crop: box in pixels; reference: as subject; side_by_side: left, right
     left_out: [{role, why}]}
    ```
 
+   `marks` is what the operator said about each clue the place is judged on, in the investigation's order (UI-008, 13 §11.3). The subject's `sha256` is the frame for a clue read from one. A `region` is `[x0, y0, x1, y1]` as shares of the picture, or null when none was drawn (the pixel boxes of `parts` are what was cut). A clue can have been compared with another picture than the bundle's `reference`; `reference` is null when it was judged without one. The list is empty for a place without clues.
+
+   Version 1 (before V4b) is the same without `marks`: the operator's marks, if any, are in its `note`. A reader takes both versions.
+
    The new items have `origin = "derived"`, `derived_from` the subject and `transform.tool = "heimdall-geoint"`. They are captured in the transaction that confirms the candidate, so a confirmed location never cites half a bundle. The sweep of §6 stamps page captures only; `timestamp::stamp_item` can stamp a manifest.
 
 ## 3. Audit log (CORE-006)
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
-- **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and alerts on any break.
+- **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and raises a critical alert on any break.
 - Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), import of a file's entities (`graph.import`, on the file, with its counts; one row for all its entities, and an `entity.merge` for each merge) and its undo (`graph.import_undo`, with an `entity.merge_undo` for each merge taken back), case export (`case.export`, on the ZIP, with the choice and the counts).
 
 ## 4. Integrity verification (EVD-005)
 
-- A weekly cron job re-hashes every blob and records it in `evidence.integrity_check`. Any mismatch or missing file raises a critical alert.
+- A weekly cron job re-hashes every blob and records it in `evidence.integrity_check`. Any mismatch or missing file raises a critical alert (`heimdall_monitors::integrity`), which names the files and the cases that use them. `heimdall verify` and the Verify button raise the same alert. A later clean check doesn't take it back: the operator marks it as seen.
 - An on-demand "verify" button runs the same check for one item or a whole case.
 - After restoring a backup, the runbook requires a full integrity pass ([10-runbook.md](10-runbook.md)).
 
@@ -109,7 +116,7 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 
 - An entity that was merged stands for the one it was merged into. Only live statements count: nothing retracted, and no AI proposal that wasn't accepted. A value an AI proposed and the operator accepted says so, with the model.
 - Relationships between two included entities come along. A link to an entity that isn't included is only counted.
-- A confirmed location (`HdGeolocation`) brings its media's entity, its verification bundle (§2 rule 9: the manifest and every part) and the media, whatever evidence was picked.
+- A confirmed location (`HdGeolocation`) brings its media's entity, its verification bundle (§2 rule 9: the manifest, every part and every picture a mark names) and the media, whatever evidence was picked. The report lists the marks: each clue as same, different or can't tell, and the picture it was compared with.
 - Included evidence brings what it was derived from when "cited" is picked, and its time-stamp tokens always.
 - Cited evidence that isn't in the ZIP is in `left_out` with its hash and the reason: not chosen, or deleted from the case.
 - With only some entities, a note about another entity stays out. The case description isn't put in the report; with everything picked, audit rows may quote it.

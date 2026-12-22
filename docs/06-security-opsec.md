@@ -27,6 +27,8 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - The egress route label, never the exit IP, is recorded on each run.
 - The hosted LLM API is reached through a route too (`HEIMDALL_AI__ROUTE`, default `direct`), with a client from `core.egress` that ignores ambient proxy settings. The local model (Ollama) is on the internal network and takes no route.
 - The timestamp authority (EVD-006, off until configured) is reached through `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`). It learns the SHA-256 of a capture manifest and when it was stamped, nothing about the page, so it isn't behind the noisy-actions toggle.
+- The alert webhook (CORE-009, off until configured) is reached through `HEIMDALL_ALERTS__WEBHOOK_ROUTE` (default `vpn`) and fails closed like the rest; no redirect is followed. By default the message says how many alerts there are and how serious, and nothing about the case. `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true` adds their titles, which can name what is being investigated, so the push service then learns it.
+- A monitor's checks are ordinary runs: the adapter's route, rate limit and noisy-actions toggle hold for them. A monitor whose tool may not run is paused, not run another way.
 
 ## 3. Browser profiles and research accounts
 
@@ -46,7 +48,7 @@ These actions are visible to third parties and are **off by default**. They're s
 
 ## 5. Platform access (NFR-002)
 
-- One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout.
+- One operator account: Argon2id password hash plus TOTP (RFC 6238). Sessions use HTTP-only, SameSite=Strict cookies with a 12 h idle timeout. An open tab asks every 20 s what waits (UI-007), also in the background, which counts as use, so it stops once nobody has used the app for 4 h: the session of a forgotten tab ends about 16 h after its last use.
 - `api` publishes only on `127.0.0.1:8080`. Remote access uses Tailscale (or an SSH tunnel). There's no public reverse proxy.
 - CSRF protection on state-changing requests. Strict CSP on the SPA (no inline scripts; `img-src` allows `blob:`, `data:` and the API origin. Third-party thumbnails are never hot-linked, so viewing results doesn't leak to engines: `media_thumbs` fetches them through the egress route into the case, and `GET /api/thumbs` serves that copy, ADR-0021).
 - Failed logins are rate-limited and audited.
@@ -65,6 +67,7 @@ These actions are visible to third parties and are **off by default**. They're s
 - **Never send secrets to the LLM.** The AI module builds prompts only from evidence text, entities and notes, and refuses to send any prompt that contains a configured secret value (SecretStr settings, proxy passwords, secret-named `HEIMDALL_*` variables, the key entered in Settings) to either provider.
 - **Images sent to a model carry pixels only** (AI-008). `heimdall.ai.images.prepare_image` decodes each picture, applies its orientation, downscales it and encodes a new JPEG or PNG with no EXIF (GPS, device, times), XMP, IPTC, ICC profile or comments; both providers check every image again before sending and refuse one that has metadata. The case's `llm_policy` governs images as it does text.
 - Cases whose material must not leave the host use `llm_policy = local_only` (or `disabled`); see [ADR-0010](adr/0010-llm-provider-abstraction.md).
+- The webhook's address and token are secrets: a Telegram bot token is part of the address, and whoever knows an ntfy topic can read it. A failed push is stored without the address.
 - A pre-commit hook (gitleaks) blocks committed secrets.
 
 ## 8. Handling hostile content
@@ -82,3 +85,11 @@ These actions are visible to third parties and are **off by default**. They're s
 - Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's pinned exactly in `tools/py/yt-dlp/requirements.in` (with its deno and curl_cffi extras) and locked in `requirements.txt` beside it; `scripts/update_tools.sh` bumps both, and it's verified by running the canaries.
 - `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
+
+## 10. Coding agent and local helper (planned: AI-016, NFR-013)
+
+Not built yet; cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall), decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The rules they keep:
+
+- No Heimdall container gets Docker's socket. A helper on the operator's computer holds that access, dials out to the API and does only actions from a fixed list.
+- The coding container has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own.
+- A sign-in belongs to the program it was made for. Heimdall and the helper never read it, and a container that builds code never shares it with one that sees case text.

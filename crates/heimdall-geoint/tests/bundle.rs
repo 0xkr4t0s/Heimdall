@@ -117,7 +117,13 @@ impl Env {
     }
 
     async fn confirm(&self, candidate: &str, body: &Value) -> (u16, Value) {
-        let req = Request::post(format!("/api/geoint/candidates/{candidate}/confirm-with-bundle"))
+        self.call("POST", &format!("/geoint/candidates/{candidate}/confirm-with-bundle"), body).await
+    }
+
+    async fn call(&self, method: &str, path: &str, body: &Value) -> (u16, Value) {
+        let req = Request::builder()
+            .method(method)
+            .uri(format!("/api{path}"))
             .header("content-type", "application/json")
             .body(Body::from(body.to_string()))
             .unwrap();
@@ -211,7 +217,8 @@ async fn geo012_a_location_is_confirmed_with_a_hashed_bundle_the_graph_cites() {
     // The manifest says what each part is and where it came from.
     let manifest: Value = serde_json::from_slice(&env.blob(manifest_sha)).unwrap();
     assert_eq!(manifest["type"], "geolocation_verification");
-    assert_eq!(manifest["version"], 1);
+    assert_eq!(manifest["version"], 2);
+    assert_eq!(manifest["marks"], json!([]), "the place has no clues");
     assert_eq!(
         manifest["location"],
         json!({"latitude": 48.8584, "longitude": 2.2945, "accuracy_m": 15.0, "label": "Tower"})

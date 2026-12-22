@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT key, title, url, watched, gone_at FROM monitors.item WHERE monitor_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key",
+        "type_info": "Bpchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.item",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "monitors.item",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "monitors.item",
+            "name": "url"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "watched",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.item",
+            "name": "watched"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "gone_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.item",
+            "name": "gone_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "c199bce80175ed963da011dcea0762f96a2f46ee2781cb4ebbf77218ab1b727c"
+}

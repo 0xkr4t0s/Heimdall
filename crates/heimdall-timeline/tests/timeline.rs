@@ -173,6 +173,51 @@ async fn mv018_every_time_claim_of_the_case_is_on_its_media_item() {
 }
 
 #[tokio::test]
+async fn inv010_posts_with_the_same_picture_date_the_media() {
+    let Some(test_db) = TestDatabase::migrated().await else { return };
+    let db = test_db.runtime();
+    let mut seed = Seed { pool: db.pool().clone(), results: 0 };
+    seed.case("c1").await;
+    seed.run("ingest", "media_ingest", None, json!({})).await;
+    seed.run("search", "revimg_google_lens", None, json!({})).await;
+    seed.item(PHOTO, "image/jpeg", "2026-11-01T12:00:00Z", "upload", None, None).await;
+    seed.item("other", "image/jpeg", "2026-11-01T12:00:00Z", "download", Some("ingest"), None).await;
+    seed.item("page", "text/html", "2026-11-01T12:00:00Z", "capture", None, None).await;
+    seed.delete("page").await;
+
+    // A post on X, whose number gives its time; one that was downloaded, whose platform does; and one
+    // that only looks alike.
+    let post = "https://x.com/SpaceX/status/1732824684683784516";
+    let tiktok = "https://www.tiktok.com/@hara_yoimiya/video/7253412088251534594";
+    seed.result("search", "RevImgHit", hit(PHOTO, post, "exact", None)).await;
+    seed.result("search", "RevImgHit", hit(PHOTO, tiktok, "exact", None)).await;
+    let alike = "https://x.com/a/status/665052190608723968";
+    seed.result("search", "RevImgHit", hit(PHOTO, alike, "visually_similar", None)).await;
+    let download = json!({"platform": "TikTok", "timestamp": "2023-07-08T11:43:32Z", "webpage_url": tiktok,
+                          "media_sha256": "other", "metadata_sha256": null, "uploader": "hara_yoimiya"});
+    seed.result("ingest", "MediaItem", download).await;
+
+    let (status, answer) = get(db, "/api/cases/c1/timeline").await;
+    assert_eq!(status, 200, "{answer}");
+    let photo = item(&answer, PHOTO);
+    let posts = claims(photo, "upload");
+    let told: Vec<_> = posts.iter().map(|c| (&c["source"], &c["stated"], &c["job_id"])).collect();
+    assert_eq!(
+        told,
+        [
+            (&json!("TikTok, posted by hara_yoimiya"), &json!("2023-07-08T11:43:32Z"), &json!("j-ingest")),
+            (&json!("Twitter, posted by SpaceX"), &json!("2023-12-07T18:09:33.811000Z"), &json!("j-search")),
+        ]
+    );
+    assert!(posts.iter().all(|c| c["trust"] == "medium" && c["relation"] == "before"));
+    assert_eq!(posts[1]["evidence_deleted"], true);
+    assert_eq!(photo["firm"]["latest"], "2023-07-08T11:43:32Z");
+    // The download has its own claim, from its own result.
+    assert_eq!(claims(item(&answer, "other"), "upload").len(), 1);
+    conforms("TimelineOut", &answer);
+}
+
+#[tokio::test]
 async fn mv018_an_empty_case_has_an_empty_timeline_and_an_unknown_one_is_404() {
     let Some(test_db) = TestDatabase::migrated().await else { return };
     let db = test_db.runtime();
