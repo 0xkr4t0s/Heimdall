@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, endSession, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listExports, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, setSpendLimits, splitEntity, startExport, startHandoff, suggestNextSteps, summariseCase, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, updateSessionBudget, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListExportsData, ListExportsResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartExportData, StartExportResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
+import { acceptMergeSuggestion, acceptProposal, addCandidate, addClue, addFeedback, addIncidentMedia, addToGraph, agentTools, allowOutsideTools, cancelAgent, cancelJob, checkHelper, chronolocateInvestigation, clearAnthropicKey, clearSpendLimits, confirmCandidate, confirmWithBundle, createCapture, createCase, createEntity, createIncident, createInvestigation, createJob, createNote, decideClue, deleteCase, deleteEvidence, deleteNote, disconnectHelper, endSession, evidenceContent, exportGraph, extractEntities, getAiStatus, getAiUsage, getBasemap, getCase, getCaseAiUsage, getEntity, getEvidence, getFusion, getGlyphs, getGraph, getGraphFacets, getHelper, getInbox, getIncident, getInvestigation, getJob, getMapConfig, getSession, getSpace, getSprite, getThumb, getTile, getTimeline, health, importGraph, jobResults, latestSuggestions, latestSummary, listAdapters, listCases, listCrossCaseMatches, listEntities, listEntityCrossCaseMatches, listEvidence, listExports, listIncidents, listInvestigations, listJobs, listMerges, listMergeSuggestions, listNearDuplicates, listNotes, listPivots, listProposals, listSteps, login, logout, me, mergeEntities, nextRound, type Options, pauseAgent, rejectCandidate, rejectMergeSuggestion, rejectProposal, removeIncidentMedia, resumeAgent, resumeRun, runAgent, search, setAnthropicKey, setSpendLimits, splitEntity, startExport, startHandoff, startHelperPairing, stopHelperPairing, suggestNextSteps, summariseCase, testHelper, undoMerge, updateAdapter, updateCase, updateEntity, updateInvestigation, updateNote, updateSessionBudget, uploadEvidence, verifyEvidence, withdrawOutsideTools } from '../sdk.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionError, AcceptMergeSuggestionResponse, AcceptProposalData, AcceptProposalError, AcceptProposalResponse, AddCandidateData, AddCandidateError, AddCandidateResponse, AddClueData, AddClueError, AddClueResponse, AddFeedbackData, AddFeedbackError, AddFeedbackResponse, AddIncidentMediaData, AddIncidentMediaResponse, AddToGraphData, AddToGraphError, AddToGraphResponse, AgentToolsData, AgentToolsError, AgentToolsResponse, AllowOutsideToolsData, AllowOutsideToolsError, AllowOutsideToolsResponse, CancelAgentData, CancelAgentError, CancelAgentResponse, CancelJobData, CancelJobError, CancelJobResponse, CheckHelperData, CheckHelperResponse, ChronolocateInvestigationData, ChronolocateInvestigationResponse, ClearAnthropicKeyData, ClearAnthropicKeyResponse, ClearSpendLimitsData, ClearSpendLimitsResponse, ConfirmCandidateData, ConfirmCandidateError, ConfirmCandidateResponse, ConfirmWithBundleData, ConfirmWithBundleError, ConfirmWithBundleResponse, CreateCaptureData, CreateCaptureError, CreateCaptureResponse, CreateCaseData, CreateCaseError, CreateCaseResponse, CreateEntityData, CreateEntityError, CreateEntityResponse, CreateIncidentData, CreateIncidentResponse, CreateInvestigationData, CreateInvestigationError, CreateInvestigationResponse, CreateJobData, CreateJobError, CreateJobResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, DecideClueData, DecideClueError, DecideClueResponse, DeleteCaseData, DeleteCaseError, DeleteCaseResponse, DeleteEvidenceData, DeleteEvidenceError, DeleteEvidenceResponse, DeleteNoteData, DeleteNoteError, DeleteNoteResponse, DisconnectHelperData, DisconnectHelperResponse, EndSessionData, EndSessionError, EndSessionResponse, EvidenceContentData, EvidenceContentError, ExportGraphData, ExportGraphError, ExportGraphResponse, ExtractEntitiesData, ExtractEntitiesError, ExtractEntitiesResponse, GetAiStatusData, GetAiStatusResponse, GetAiUsageData, GetAiUsageResponse, GetBasemapData, GetBasemapResponse, GetCaseAiUsageData, GetCaseAiUsageError, GetCaseAiUsageResponse, GetCaseData, GetCaseError, GetCaseResponse, GetEntityData, GetEntityError, GetEntityResponse, GetEvidenceData, GetEvidenceError, GetEvidenceResponse, GetFusionData, GetFusionError, GetFusionResponse, GetGlyphsData, GetGlyphsError, GetGraphData, GetGraphError, GetGraphFacetsData, GetGraphFacetsError, GetGraphFacetsResponse, GetGraphResponse, GetHelperData, GetHelperResponse, GetInboxData, GetInboxError, GetInboxResponse, GetIncidentData, GetIncidentResponse, GetInvestigationData, GetInvestigationError, GetInvestigationResponse, GetJobData, GetJobError, GetJobResponse, GetMapConfigData, GetMapConfigResponse, GetSessionData, GetSessionError, GetSessionResponse, GetSpaceData, GetSpaceError, GetSpaceResponse, GetSpriteData, GetSpriteError, GetThumbData, GetThumbError, GetTileData, GetTileError, GetTimelineData, GetTimelineResponse, HealthData, HealthResponse, ImportGraphData, ImportGraphError, ImportGraphResponse, JobResultsData, JobResultsError, JobResultsResponse, LatestSuggestionsData, LatestSuggestionsError, LatestSuggestionsResponse, LatestSummaryData, LatestSummaryError, LatestSummaryResponse, ListAdaptersData, ListAdaptersResponse, ListCasesData, ListCasesError, ListCasesResponse, ListCrossCaseMatchesData, ListCrossCaseMatchesError, ListCrossCaseMatchesResponse, ListEntitiesData, ListEntitiesError, ListEntitiesResponse, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesError, ListEntityCrossCaseMatchesResponse, ListEvidenceData, ListEvidenceError, ListEvidenceResponse, ListExportsData, ListExportsResponse, ListIncidentsData, ListIncidentsResponse, ListInvestigationsData, ListInvestigationsError, ListInvestigationsResponse, ListJobsData, ListJobsError, ListJobsResponse, ListMergesData, ListMergesError, ListMergesResponse, ListMergeSuggestionsData, ListMergeSuggestionsError, ListMergeSuggestionsResponse, ListNearDuplicatesData, ListNearDuplicatesError, ListNearDuplicatesResponse, ListNotesData, ListNotesError, ListNotesResponse, ListPivotsData, ListPivotsError, ListPivotsResponse, ListProposalsData, ListProposalsError, ListProposalsResponse, ListStepsData, ListStepsError, ListStepsResponse, LoginData, LoginError, LoginResponse, LogoutData, LogoutResponse, MeData, MeResponse, MergeEntitiesData, MergeEntitiesError, MergeEntitiesResponse, NextRoundData, NextRoundError, NextRoundResponse, PauseAgentData, PauseAgentError, PauseAgentResponse, RejectCandidateData, RejectCandidateError, RejectCandidateResponse, RejectMergeSuggestionData, RejectMergeSuggestionError, RejectMergeSuggestionResponse, RejectProposalData, RejectProposalError, RejectProposalResponse, RemoveIncidentMediaData, RemoveIncidentMediaResponse, ResumeAgentData, ResumeAgentError, ResumeAgentResponse, ResumeRunData, ResumeRunError, ResumeRunResponse, RunAgentData, RunAgentError, RunAgentResponse, SearchData, SearchError, SearchResponse, SetAnthropicKeyData, SetAnthropicKeyError, SetAnthropicKeyResponse, SetSpendLimitsData, SetSpendLimitsError, SetSpendLimitsResponse, SplitEntityData, SplitEntityError, SplitEntityResponse, StartExportData, StartExportResponse, StartHandoffData, StartHandoffError, StartHandoffResponse, StartHelperPairingData, StartHelperPairingError, StartHelperPairingResponse, StopHelperPairingData, StopHelperPairingResponse, SuggestNextStepsData, SuggestNextStepsError, SuggestNextStepsResponse, SummariseCaseData, SummariseCaseError, SummariseCaseResponse, TestHelperData, TestHelperResponse, UndoMergeData, UndoMergeError, UndoMergeResponse, UpdateAdapterData, UpdateAdapterError, UpdateAdapterResponse, UpdateCaseData, UpdateCaseError, UpdateCaseResponse, UpdateEntityData, UpdateEntityError, UpdateEntityResponse, UpdateInvestigationData, UpdateInvestigationError, UpdateInvestigationResponse, UpdateNoteData, UpdateNoteError, UpdateNoteResponse, UpdateSessionBudgetData, UpdateSessionBudgetError, UpdateSessionBudgetResponse, UploadEvidenceData, UploadEvidenceError, UploadEvidenceResponse, VerifyEvidenceData, VerifyEvidenceError, VerifyEvidenceResponse, WithdrawOutsideToolsData, WithdrawOutsideToolsError, WithdrawOutsideToolsResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1882,6 +1882,121 @@ export const healthOptions = (options?: Options<HealthData>) => queryOptions<Hea
     },
     queryKey: healthQueryKey(options)
 });
+
+/**
+ * Disconnect Helper
+ *
+ * Forgets the paired helper and, when it is connected, tells it to forget Heimdall.
+ */
+export const disconnectHelperMutation = (options?: Partial<Options<DisconnectHelperData>>): UseMutationOptions<DisconnectHelperResponse, DefaultError, Options<DisconnectHelperData>> => {
+    const mutationOptions: UseMutationOptions<DisconnectHelperResponse, DefaultError, Options<DisconnectHelperData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await disconnectHelper({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getHelperQueryKey = (options?: Options<GetHelperData>) => createQueryKey('getHelper', options);
+
+/**
+ * Get Helper
+ *
+ * The paired helper, whether it is connected, and whether a pairing code waits (NFR-013).
+ */
+export const getHelperOptions = (options?: Options<GetHelperData>) => queryOptions<GetHelperResponse, DefaultError, GetHelperResponse, ReturnType<typeof getHelperQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getHelper({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getHelperQueryKey(options)
+});
+
+/**
+ * Stop Helper Pairing
+ *
+ * Takes back a pairing code that waits.
+ */
+export const stopHelperPairingMutation = (options?: Partial<Options<StopHelperPairingData>>): UseMutationOptions<StopHelperPairingResponse, DefaultError, Options<StopHelperPairingData>> => {
+    const mutationOptions: UseMutationOptions<StopHelperPairingResponse, DefaultError, Options<StopHelperPairingData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await stopHelperPairing({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start Helper Pairing
+ *
+ * A new pairing code, for a fresh authenticator code. It works once, within five minutes, and replaces one that was waiting.
+ */
+export const startHelperPairingMutation = (options?: Partial<Options<StartHelperPairingData>>): UseMutationOptions<StartHelperPairingResponse, StartHelperPairingError, Options<StartHelperPairingData>> => {
+    const mutationOptions: UseMutationOptions<StartHelperPairingResponse, StartHelperPairingError, Options<StartHelperPairingData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await startHelperPairing({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Check Helper
+ *
+ * Asks the helper how it and its Docker are.
+ */
+export const checkHelperMutation = (options?: Partial<Options<CheckHelperData>>): UseMutationOptions<CheckHelperResponse, DefaultError, Options<CheckHelperData>> => {
+    const mutationOptions: UseMutationOptions<CheckHelperResponse, DefaultError, Options<CheckHelperData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await checkHelper({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Test Helper
+ *
+ * Starts a harmless container on the operator's computer and lists what it could and couldn't do. The first time builds its images, which takes minutes; giving the request up stops the container.
+ */
+export const testHelperMutation = (options?: Partial<Options<TestHelperData>>): UseMutationOptions<TestHelperResponse, DefaultError, Options<TestHelperData>> => {
+    const mutationOptions: UseMutationOptions<TestHelperResponse, DefaultError, Options<TestHelperData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await testHelper({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const getInboxQueryKey = (options?: Options<GetInboxData>) => createQueryKey('getInbox', options);
 

@@ -1,0 +1,54 @@
+# heimdall-helper (card K1, NFR-013, ADR-0062): the program on the operator's computer that does a
+# fixed list of things for Heimdall. A workspace of its own, with its own lock file, because it is
+# installed on its own and holds none of the backend. What it says to Heimdall is defined in
+# crates/heimdall-helper-protocol, which both sides use.
+[workspace]
+
+[package]
+name = "heimdall-helper"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0-NoAITraining"
+publish = false
+
+[dependencies]
+heimdall-helper-protocol = { path = "../../crates/heimdall-helper-protocol" }
+anyhow = "1.0.105"
+clap = { version = "4.6", features = ["derive"] }
+futures = { version = "0.3.34", default-features = false, features = ["std"] }
+hex = "0.4.3"
+rand = "0.10.5"
+rustix = { version = "1.1", features = ["process", "system"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+tempfile = "3.27"
+thiserror = "2.0.20"
+tokio = { version = "1.54", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+# Without a TLS feature: the helper only speaks to this computer, over its own encryption.
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect"] }
+tokio-util = "0.7.19"
+toml = "1.2"
+zeroize = "1.9"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3.7"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"

@@ -83,10 +83,28 @@ These actions are visible to third parties and are **off by default**. They're s
 - `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
 
-## 10. Coding agent and local helper (planned: AI-016, NFR-013)
+## 10. Coding agent and local helper (AI-016, NFR-013)
 
-Not built yet; cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall), decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The rules they keep:
+Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helper is built (card K1); the coding container and the review of its changes are cards K2 and K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall).
 
-- No Heimdall container gets Docker's socket. A helper on the operator's computer holds that access, dials out to the API and does only actions from a fixed list.
+**The helper**
+
+- No Heimdall container gets Docker's socket. A helper on the operator's computer holds that access, dials out to the API on `127.0.0.1` and listens on no port. It does only actions from a fixed list (`heimdall_helper_protocol::action`): none takes a command, an image, a path or a host.
+- **Pairing** starts in Settings with a fresh TOTP code, so a stolen session isn't enough. The pairing code has 100 random bits, works once within five minutes, is only in the API's memory, and never travels: both sides prove that they know it. Wrong TOTP codes count with failed sign-ins (§5).
+- **Each connection** proves both sides by the keys kept at pairing (Noise `KK`), and all that follows is encrypted and numbered. A program posing as Heimdall can't answer, a recorded handshake is worth nothing, and one that sits in between can't read, change or repeat a message. The API trusts a helper only after its first sealed message.
+- The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
+- **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
+- Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
+- What someone who controls the API can do through the helper is what the list offers: at present, ask how Docker is and start the test container.
+
+**Its containers**
+
+- Images are built on the operator's computer from files inside the helper, on base images named by digest. No ready-made image is pulled and run.
+- Each runs as an ordinary user without capabilities, can't gain rights, has a read-only system and no host folder, writes only to a scratch folder in memory, and is limited in memory, processors, processes and time. It is removed when it ends, is cancelled or loses its connection, and the next helper removes what a killed one left.
+- Its network is internal and its own. The computer has no address on it, and the only other machine is a proxy that passes TLS connections to the `host:port` pairs the action lists, refuses the rest, and refuses a listed name that leads to a private address.
+- `heimdall-helper test`, or *Test a sealed container* in Settings, starts a container that tries all of this and lists what held.
+
+**The coding agent (planned)**
+
 - The coding container has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own.
 - A sign-in belongs to the program it was made for. Heimdall and the helper never read it, and a container that builds code never shares it with one that sees case text.

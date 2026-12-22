@@ -5,6 +5,7 @@ import type {
   AdapterOut,
   AiStatus,
   AiUsageOut,
+  HelperOut,
   CaseOut,
   EvidenceOut,
   JobOut,
@@ -183,6 +184,14 @@ export const aiUsage: AiUsageOut = {
   blocked: null,
 }
 
+export const noHelper: HelperOut = {
+  paired: null,
+  connected: false,
+  actions: [],
+  pairing_expires_at: null,
+  problem: null,
+}
+
 /** Default handlers: a signed-in operator with one open case and nothing else. Tests override per case. */
 export const handlers = [
   http.get(api("/auth/me"), () => HttpResponse.json(me)),
@@ -220,6 +229,7 @@ export const handlers = [
   ),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/helper"), () => HttpResponse.json(noHelper)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
   http.get(api("/cases/:id/ai/usage"), () =>
     HttpResponse.json({ ...aiUsage, case: aiUsage.day })

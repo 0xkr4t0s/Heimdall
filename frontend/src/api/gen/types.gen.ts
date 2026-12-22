@@ -2306,6 +2306,203 @@ export type Health = {
 };
 
 /**
+ * HelperCheck
+ *
+ * One thing that should hold for every container.
+ */
+export type HelperCheck = {
+    /**
+     * Held
+     */
+    held: boolean;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * HelperLimits
+ *
+ * What a container gets at most, from the helper's own settings, which Heimdall can't change.
+ */
+export type HelperLimits = {
+    /**
+     * At Once
+     *
+     * How many actions that start a container run at once.
+     */
+    at_once: number;
+    /**
+     * Cpus
+     */
+    cpus: number;
+    /**
+     * Memory Mb
+     */
+    memory_mb: number;
+    /**
+     * Processes
+     */
+    processes: number;
+    /**
+     * Scratch Mb
+     *
+     * Everything a container can write; held in memory and gone with it.
+     */
+    scratch_mb: number;
+    /**
+     * Timeout S
+     */
+    timeout_s: number;
+};
+
+/**
+ * HelperOut
+ *
+ * The local helper, as Settings shows it (NFR-013).
+ */
+export type HelperOut = {
+    /**
+     * Actions
+     *
+     * What the connected helper does.
+     */
+    actions: Array<string>;
+    /**
+     * Connected
+     *
+     * The paired helper is connected now.
+     */
+    connected: boolean;
+    /**
+     * The paired helper; there is one at most.
+     */
+    paired: HelperPaired | null;
+    /**
+     * Pairing Expires At
+     *
+     * When the pairing code that waits stops working.
+     */
+    pairing_expires_at: string | null;
+    /**
+     * Problem
+     *
+     * Why no helper can be paired or connect, for the operator.
+     */
+    problem: string | null;
+};
+
+/**
+ * HelperPaired
+ *
+ * The paired helper, in its own words.
+ */
+export type HelperPaired = {
+    /**
+     * Last Connected At
+     */
+    last_connected_at: string | null;
+    /**
+     * Name
+     *
+     * The computer's name.
+     */
+    name: string;
+    /**
+     * Paired At
+     */
+    paired_at: string;
+    /**
+     * Platform
+     */
+    platform: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * HelperPairingIn
+ *
+ * A fresh code from the authenticator app.
+ */
+export type HelperPairingIn = {
+    /**
+     * Totp
+     */
+    totp: string;
+};
+
+/**
+ * HelperPairingOut
+ *
+ * A pairing code; it is given once and works once.
+ */
+export type HelperPairingOut = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * HelperStatus
+ *
+ * How the helper and its Docker are.
+ */
+export type HelperStatus = {
+    /**
+     * Containers
+     *
+     * Containers the helper has running now.
+     */
+    containers: number;
+    /**
+     * Docker Problem
+     *
+     * Why containers can't be started, for the operator.
+     */
+    docker_problem: string | null;
+    /**
+     * Docker Version
+     *
+     * The Docker server's version, when it answers.
+     */
+    docker_version: string | null;
+    limits: HelperLimits;
+    /**
+     * Version
+     *
+     * The helper's own version.
+     */
+    version: string;
+};
+
+/**
+ * HelperTest
+ *
+ * What a harmless container could and couldn't do.
+ */
+export type HelperTest = {
+    /**
+     * Checks
+     */
+    checks: Array<HelperCheck>;
+    /**
+     * Sealed
+     *
+     * Every check held.
+     */
+    sealed: boolean;
+};
+
+/**
  * HostedProviderStatus
  */
 export type HostedProviderStatus = {
@@ -8107,6 +8304,111 @@ export type HealthResponses = {
 };
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type DisconnectHelperData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper';
+};
+
+export type DisconnectHelperResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DisconnectHelperResponse = DisconnectHelperResponses[keyof DisconnectHelperResponses];
+
+export type GetHelperData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper';
+};
+
+export type GetHelperResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelperOut;
+};
+
+export type GetHelperResponse = GetHelperResponses[keyof GetHelperResponses];
+
+export type StopHelperPairingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/pairing';
+};
+
+export type StopHelperPairingResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopHelperPairingResponse = StopHelperPairingResponses[keyof StopHelperPairingResponses];
+
+export type StartHelperPairingData = {
+    body: HelperPairingIn;
+    path?: never;
+    query?: never;
+    url: '/api/helper/pairing';
+};
+
+export type StartHelperPairingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartHelperPairingError = StartHelperPairingErrors[keyof StartHelperPairingErrors];
+
+export type StartHelperPairingResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelperPairingOut;
+};
+
+export type StartHelperPairingResponse = StartHelperPairingResponses[keyof StartHelperPairingResponses];
+
+export type CheckHelperData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/status';
+};
+
+export type CheckHelperResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelperStatus;
+};
+
+export type CheckHelperResponse = CheckHelperResponses[keyof CheckHelperResponses];
+
+export type TestHelperData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/test';
+};
+
+export type TestHelperResponses = {
+    /**
+     * Successful Response
+     */
+    200: HelperTest;
+};
+
+export type TestHelperResponse = TestHelperResponses[keyof TestHelperResponses];
 
 export type GetInboxData = {
     body?: never;
