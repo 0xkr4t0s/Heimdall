@@ -8,6 +8,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use heimdall_adapter_sdk::AdapterInput;
 use heimdall_core::timeutil::utcnow;
 use heimdall_graph::routes::output::{self, opt_time, time};
 use heimdall_http::problem::{LocPart, no_content};
@@ -24,6 +25,7 @@ use super::store::{self, Dossier, Placed, StoreError};
 use crate::gather::GatherError;
 use crate::input::{DossierPick, ExportInput, MAX_TITLE};
 use crate::routes::{Shared, failed, start};
+use crate::run::ADAPTER;
 
 pub(crate) fn router() -> Router<Shared> {
     Router::new()
@@ -296,5 +298,5 @@ async fn export_dossier(State(state): State<Shared>, path: PathParams, raw: RawB
         return Err(Problem::invalid(errors.collect()).into());
     }
     let input = ExportInput::of_dossier(dossier.head.title, pick);
-    Ok(start(&state, dossier.head.case_id, &input).await)
+    Ok(start(&state, dossier.head.case_id, ADAPTER, input.dump()).await)
 }

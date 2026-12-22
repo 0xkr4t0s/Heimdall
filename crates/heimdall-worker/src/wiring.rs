@@ -10,8 +10,8 @@
 //!   [ADR-0046](../../../docs/adr/0046-browser-runtime-playwright-rs.md)): leased profiles for
 //!   browser adapters, only in the browser worker. In any other worker browser runs fail
 //!   `NotConfigured` ("browser adapters run only in the browser worker").
-//! - **The case export** (card W1.1, `heimdall-report`): a run of the platform that needs the
-//!   database, added to the compiled-in adapters here and nowhere else.
+//! - **The case export and its narrative** (cards W1.1 and W1.2, `heimdall-report`): runs of the
+//!   platform that need the database, added to the compiled-in adapters here and nowhere else.
 //! - **The recipes** (card W2.4, `heimdall-recipes`,
 //!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
 //!   moves the recipe of a job along when it ends the job's last run. The default worker's monitors
@@ -38,7 +38,7 @@ use heimdall_jobs::{Deps, Enqueuer, JobError};
 use heimdall_monitors::MediaRecipe;
 use heimdall_monitors::rules::{Action, Begun, SUBJECT, Starter, Work};
 use heimdall_recipes::{Recipes, Start};
-use heimdall_report::ExportCase;
+use heimdall_report::{DraftNarrative, ExportCase};
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
@@ -46,8 +46,8 @@ use sqlx::PgConnection;
 
 use crate::error::{Result, WorkerError};
 
-/// What this process can run: every compiled-in adapter, with its config read from `environ`, and
-/// the case export.
+/// What this process can run: every compiled-in adapter, with its config read from `environ`, the
+/// case export and the drafting of its narrative.
 pub fn registry(
     environ: &[(String, String)],
     db: &Database,
@@ -56,6 +56,7 @@ pub fn registry(
 ) -> Result<Registry> {
     let mut runs = heimdall_adapters::adapters();
     runs.push(heimdall_adapters::erase(ExportCase::new(db.clone(), store.clone(), settings.clone())));
+    runs.push(heimdall_adapters::erase(DraftNarrative::new(db.clone(), store.clone())));
     Registry::new(runs, environ).map_err(|e| WorkerError::Setup(e.to_string()))
 }
 

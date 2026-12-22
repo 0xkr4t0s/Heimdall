@@ -236,6 +236,14 @@ pub fn manifest(heading: Heading<'_>, input: &ExportInput, contents: &Contents, 
         "title": heading.title,
         "case": {"id": contents.case_id, "title": contents.case_title},
         "selection": selection(input),
+        // Null when it has none. What it cites is in the report.
+        "narrative": contents.narrative.as_ref().map(|told| {
+            json!({
+                "drafted_by": {"provider": told.provider, "model": told.model, "prompt": told.prompt},
+                "run_id": told.run_id,
+                "edited": told.edited,
+            })
+        }),
         "report": {"file": "report.html", "sha256": report.sha256, "size": report.size},
         "evidence": evidence,
         "bundles": bundles,

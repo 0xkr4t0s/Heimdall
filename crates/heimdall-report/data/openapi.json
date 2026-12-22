@@ -496,6 +496,80 @@
           }
         }
       }
+    },
+    "/api/cases/{case_id}/export/narrative": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Draft Narrative",
+        "operationId": "draft_narrative",
+        "description": "Has the case's LLM draft a narrative of what an export of this choice would hold, as a job (AI-003). Every sentence cites what it rests on (AI-002); one that cites nothing is left out. The draft goes into an export only when `POST /cases/{case_id}/export` is given its text. 409 when the case's LLM policy is `disabled`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrativeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStarted"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Latest Narrative",
+        "operationId": "latest_narrative",
+        "description": "The case's newest draft, a draft still being written, and why the newest attempt failed.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestNarrative"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -579,6 +653,17 @@
               }
             ],
             "default": "all"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NarrativeText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drafted narrative as the operator left it. 422 when it was drafted from more than this choice holds, or cites a source its draft doesn't have"
           }
         }
       },
@@ -2412,6 +2497,274 @@
               "$ref": "#/components/schemas/DossierLiveBlock"
             },
             "description": "In their order, without the text blocks"
+          }
+        }
+      },
+      "NarrativeText": {
+        "title": "NarrativeText",
+        "type": "object",
+        "required": [
+          "run_id",
+          "text"
+        ],
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string",
+            "description": "The run that drafted it"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "maxLength": 60000,
+            "description": "Plain text: `## ` opens a heading, an empty line a paragraph, `[1]` cites the draft's first source"
+          }
+        }
+      },
+      "NarrativeIn": {
+        "title": "NarrativeIn",
+        "type": "object",
+        "description": "The choice, as for an export",
+        "properties": {
+          "entities": {
+            "title": "Entities",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Entity ids; relationships between them come along"
+              }
+            ],
+            "default": "all"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "cited"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Evidence hashes"
+              }
+            ],
+            "default": "cited",
+            "description": "`cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle"
+          },
+          "notes": {
+            "title": "Notes",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "all"
+                ]
+              },
+              {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Note ids"
+              }
+            ],
+            "default": "all"
+          },
+          "focus": {
+            "title": "Focus",
+            "type": "string",
+            "maxLength": 500,
+            "default": "",
+            "description": "What the narrative should concentrate on"
+          }
+        }
+      },
+      "NarrativeDraftOut": {
+        "title": "NarrativeDraftOut",
+        "type": "object",
+        "required": [
+          "job_id",
+          "run_id",
+          "created_at",
+          "provider",
+          "model",
+          "prompt",
+          "focus",
+          "text",
+          "sources",
+          "sentences",
+          "uncited",
+          "dropped",
+          "entities",
+          "notes",
+          "locations",
+          "files",
+          "truncated"
+        ],
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider": {
+            "title": "Provider",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "title": "Model",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prompt": {
+            "title": "Prompt",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "focus": {
+            "title": "Focus",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "description": "As `NarrativeText.text`"
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseCitation"
+            },
+            "description": "What `[1]`, `[2]`… stand for"
+          },
+          "sentences": {
+            "title": "Sentences",
+            "type": "integer"
+          },
+          "uncited": {
+            "title": "Uncited",
+            "type": "integer",
+            "description": "Sentences left out because they cited nothing the report holds"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What was left out, and why"
+          },
+          "entities": {
+            "title": "Entities",
+            "type": "integer",
+            "description": "Entities the model read"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "integer"
+          },
+          "locations": {
+            "title": "Locations",
+            "type": "integer"
+          },
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean",
+            "description": "The report holds more than the model read"
+          }
+        }
+      },
+      "LatestNarrative": {
+        "title": "LatestNarrative",
+        "type": "object",
+        "required": [
+          "latest",
+          "pending_job_id",
+          "error"
+        ],
+        "properties": {
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NarrativeDraftOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_job_id": {
+            "title": "Pending Job Id",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "title": "Error",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the newest attempt failed"
           }
         }
       }

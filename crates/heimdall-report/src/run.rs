@@ -29,6 +29,7 @@ use crate::dossier::{Now, map};
 use crate::gather::{Contents, GatherError, Item, gather};
 use crate::html::{Heading, Picture, Pictures, render};
 use crate::input::ExportInput;
+use crate::narrative::Told;
 use crate::package::{Package, PackageError, Sum, audit_lines, manifest};
 
 /// The run's adapter name, and what marks a file as an export's.
@@ -133,21 +134,26 @@ where
         .map_err(Into::into)
 }
 
+/// The selection, read in one snapshot that writes nothing.
+pub(crate) async fn read(
+    db: &Database,
+    store: &FilesystemBlobStore,
+    case_id: &str,
+    input: &ExportInput,
+) -> Result<Contents, AdapterError> {
+    let mut tx = db.begin().await.map_err(database)?;
+    sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        .execute(&mut *tx)
+        .await
+        .map_err(database)?;
+    let contents = gather(&mut tx, store, case_id, input).await?;
+    tx.commit().await.map_err(database)?;
+    Ok(contents)
+}
+
 impl ExportCase {
     pub fn new(db: Database, store: FilesystemBlobStore, settings: Arc<Settings>) -> Self {
         Self { db, store, settings }
-    }
-
-    /// The selection, read in one snapshot that writes nothing.
-    async fn read(&self, case_id: &str, input: &ExportInput) -> Result<Contents, AdapterError> {
-        let mut tx = self.db.begin().await.map_err(database)?;
-        sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-            .execute(&mut *tx)
-            .await
-            .map_err(database)?;
-        let contents = gather(&mut tx, &self.store, case_id, input).await?;
-        tx.commit().await.map_err(database)?;
-        Ok(contents)
     }
 
     /// Stamps the bundles' manifests that never were, so that their tokens go along. The first
@@ -345,6 +351,7 @@ impl ExportCase {
         &self,
         case_id: &str,
         input: &ExportInput,
+        narrative: Option<&Told>,
         result: &CaseExport,
     ) -> Result<(), AdapterError> {
         let mut tx = self.db.begin().await.map_err(database)?;
@@ -361,6 +368,12 @@ impl ExportCase {
             .detail("locations", result.locations);
         if let Some(dossier) = &input.dossier {
             entry = entry.detail("dossier_id", dossier.id.as_str()).detail("revision", dossier.revision);
+        }
+        if let Some(told) = narrative {
+            entry = entry
+                .detail("narrative_run_id", told.run_id.as_str())
+                .detail("narrative_model", told.model.as_deref())
+                .detail("narrative_edited", told.edited);
         }
         audit::append(&mut tx, entry).await.map_err(database)?;
         tx.commit().await.map_err(database)
@@ -399,7 +412,7 @@ impl Adapter for ExportCase {
     async fn run(&self, ctx: &dyn RunContext, input: ExportInput) -> Result<RunSummary, AdapterError> {
         let case_id = ctx.case_id().to_owned();
         ctx.progress(1.0, "Reading the case").await?;
-        let mut contents = self.read(&case_id, &input).await?;
+        let mut contents = read(&self.db, &self.store, &case_id, &input).await?;
         let authority = match Authority::from_settings(&self.settings) {
             Ok(authority) => authority.map(Ok),
             Err(e) => Some(Err(e.message)),
@@ -409,7 +422,7 @@ impl Adapter for ExportCase {
             && self.stamp_bundles(ctx, authority, &contents.unstamped).await? > 0
         {
             // The tokens are evidence of the case like the rest.
-            contents = self.read(&case_id, &input).await?;
+            contents = read(&self.db, &self.store, &case_id, &input).await?;
         }
         if contents.dossier.is_none()
             && contents.entities.is_empty()
@@ -481,7 +494,7 @@ impl Adapter for ExportCase {
             timestamp,
             dossier_id: contents.dossier.as_ref().map(|d| d.id.clone()),
         };
-        self.record(&case_id, &input, &result).await?;
+        self.record(&case_id, &input, contents.narrative.as_ref(), &result).await?;
         emit_result(ctx, &result).await?;
         let message = match &result.timestamp {
             Stamp::Failed { detail } => format!("Export ready, without a trusted time stamp: {detail}"),

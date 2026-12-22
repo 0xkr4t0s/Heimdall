@@ -5397,6 +5397,10 @@ export type ExportIn = {
      */
     evidence?: 'all' | 'cited' | Array<string>;
     /**
+     * A drafted narrative as the operator left it. 422 when it was drafted from more than this choice holds, or cites a source its draft doesn't have
+     */
+    narrative?: NarrativeText | null;
+    /**
      * Notes
      */
     notes?: 'all' | Array<string>;
@@ -7789,6 +7793,23 @@ export type LatBand = {
 };
 
 /**
+ * LatestNarrative
+ */
+export type LatestNarrative = {
+    /**
+     * Error
+     *
+     * Why the newest attempt failed
+     */
+    error: string | null;
+    latest: NarrativeDraftOut | null;
+    /**
+     * Pending Job Id
+     */
+    pending_job_id: string | null;
+};
+
+/**
  * LatestSuggestions
  */
 export type LatestSuggestions = {
@@ -8446,6 +8467,138 @@ export type MultiPolygon = {
      * Type
      */
     type: 'MultiPolygon';
+};
+
+/**
+ * NarrativeDraftOut
+ */
+export type NarrativeDraftOut = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Dropped
+     *
+     * What was left out, and why
+     */
+    dropped: Array<string>;
+    /**
+     * Entities
+     *
+     * Entities the model read
+     */
+    entities: number;
+    /**
+     * Files
+     */
+    files: number;
+    /**
+     * Focus
+     */
+    focus: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Locations
+     */
+    locations: number;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Notes
+     */
+    notes: number;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Provider
+     */
+    provider: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Sentences
+     */
+    sentences: number;
+    /**
+     * Sources
+     *
+     * What `[1]`, `[2]`… stand for
+     */
+    sources: Array<CaseCitation>;
+    /**
+     * Text
+     *
+     * As `NarrativeText.text`
+     */
+    text: string;
+    /**
+     * Truncated
+     *
+     * The report holds more than the model read
+     */
+    truncated: boolean;
+    /**
+     * Uncited
+     *
+     * Sentences left out because they cited nothing the report holds
+     */
+    uncited: number;
+};
+
+/**
+ * NarrativeIn
+ *
+ * The choice, as for an export
+ */
+export type NarrativeIn = {
+    /**
+     * Entities
+     */
+    entities?: 'all' | Array<string>;
+    /**
+     * Evidence
+     *
+     * `cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle
+     */
+    evidence?: 'all' | 'cited' | Array<string>;
+    /**
+     * Focus
+     *
+     * What the narrative should concentrate on
+     */
+    focus?: string;
+    /**
+     * Notes
+     */
+    notes?: 'all' | Array<string>;
+};
+
+/**
+ * NarrativeText
+ */
+export type NarrativeText = {
+    /**
+     * Run Id
+     *
+     * The run that drafted it
+     */
+    run_id: string;
+    /**
+     * Text
+     *
+     * Plain text: `## ` opens a heading, an empty line a paragraph, `[1]` cites the draft's first source
+     */
+    text: string;
 };
 
 /**
@@ -13370,6 +13523,48 @@ export type StartExportResponses = {
 };
 
 export type StartExportResponse = StartExportResponses[keyof StartExportResponses];
+
+export type LatestNarrativeData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/export/narrative';
+};
+
+export type LatestNarrativeResponses = {
+    /**
+     * Successful Response
+     */
+    200: LatestNarrative;
+};
+
+export type LatestNarrativeResponse = LatestNarrativeResponses[keyof LatestNarrativeResponses];
+
+export type DraftNarrativeData = {
+    body: NarrativeIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/export/narrative';
+};
+
+export type DraftNarrativeResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportStarted;
+};
+
+export type DraftNarrativeResponse = DraftNarrativeResponses[keyof DraftNarrativeResponses];
 
 export type ListExportsData = {
     body?: never;

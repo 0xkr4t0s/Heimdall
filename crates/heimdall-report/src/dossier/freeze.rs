@@ -212,6 +212,7 @@ pub(crate) async fn gather(
         evidence,
         tokens,
         notes: Vec::new(),
+        narrative: None,
         audit,
         graph,
         left_out,

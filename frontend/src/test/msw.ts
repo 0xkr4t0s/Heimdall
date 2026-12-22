@@ -299,6 +299,9 @@ export const handlers = [
   http.get(api("/cases/:id/ai/summary"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),
+  http.get(api("/cases/:id/export/narrative"), () =>
+    HttpResponse.json({ latest: null, pending_job_id: null, error: null })
+  ),
   http.get(api("/cases/:id/ai/suggestions"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),

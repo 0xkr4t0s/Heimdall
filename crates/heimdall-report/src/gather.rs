@@ -24,12 +24,13 @@ use sqlx::PgConnection;
 
 use crate::dossier::freeze::{self, Frozen};
 use crate::input::{EvidencePick, ExportInput, Pick};
+use crate::narrative::{self, Told};
 use crate::run::ADAPTER;
 
 /// The schema of a confirmed location (docs/13 §7).
 pub const GEOLOCATION: &str = "HdGeolocation";
-/// A bundle's manifest is a page of JSON; anything bigger isn't one.
-const MAX_MANIFEST: u64 = 16 * 1024 * 1024;
+/// A bundle's manifest is a page of JSON and its trail a few hundred; anything bigger isn't one.
+const MAX_JSON: u64 = 16 * 1024 * 1024;
 
 #[derive(Debug, thiserror::Error)]
 pub enum GatherError {
@@ -85,14 +86,19 @@ impl Item {
     }
 }
 
-/// Who says a value, and from what.
+/// Who says a value, and from what: one statement.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Source {
+    #[serde(skip)]
+    pub statement_id: i64,
     pub evidence_sha256: Option<String>,
     pub origin: String,
     pub adapter: Option<String>,
     /// The model, for a value an AI proposed and the operator accepted.
     pub model: Option<String>,
+    /// For such a value, the passage of the evidence it cites.
+    #[serde(skip)]
+    pub quote: Option<String>,
     #[serde(serialize_with = "time")]
     pub first_seen: OffsetDateTime,
 }
@@ -249,6 +255,8 @@ pub struct Contents {
     /// Time stamps by the item they are for.
     pub tokens: BTreeMap<String, Vec<Item>>,
     pub notes: Vec<Note>,
+    /// The drafted narrative as the operator left it, when the export has one.
+    pub narrative: Option<Told>,
     pub audit: AuditExtract,
     pub graph: Export,
     pub left_out: Vec<LeftOut>,
@@ -368,8 +376,8 @@ async fn read_graph(
         at.to_owned()
     };
     let statements = sqlx::query!(
-        "SELECT entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, \
-                ai_status, ai_meta->>'model' AS model \
+        "SELECT id, entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, \
+                ai_status, ai_meta->>'model' AS model, ai_meta->>'quote' AS quote \
          FROM graph.statement \
          WHERE case_id = $1 AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') \
          ORDER BY id",
@@ -384,9 +392,11 @@ async fn read_graph(
         prop: r.prop,
         prop_type: r.prop_type,
         source: Source {
+            statement_id: r.id,
             evidence_sha256: r.evidence_sha256,
             origin: r.origin,
             adapter: r.adapter,
+            quote: r.ai_status.as_ref().and(r.quote),
             model: r.ai_status.map(|_| r.model.unwrap_or_else(|| "unknown model".to_owned())),
             first_seen: r.first_seen,
         },
@@ -417,6 +427,7 @@ pub async fn gather(
     if let Some(dossier) = &input.dossier {
         return freeze::gather(conn, store, case_id, case_title, dossier).await;
     }
+    let draft = narrative::check(conn, case_id, input).await?;
     let taken_at = sqlx::query_scalar!(r#"SELECT now() AS "now!""#).fetch_one(&mut *conn).await?;
     let (rows, roots, statements) = read_graph(conn, case_id).await?;
     let mut stated: HashMap<&str, Vec<&StatementRow>> = HashMap::new();
@@ -536,7 +547,7 @@ pub async fn gather(
         investigations: locations.iter().filter_map(|l| l.investigation.clone()).collect(),
     };
     let audit = read_audit(conn, case_id, &about).await?;
-    Ok(Contents {
+    let mut contents = Contents {
         case_id: case_id.to_owned(),
         case_title,
         taken_at,
@@ -551,7 +562,13 @@ pub async fn gather(
         left_out,
         unstamped,
         dossier: None,
-    })
+        narrative: None,
+    };
+    // Last, because what it cites has to be among the rest.
+    if let (Some(draft), Some(used)) = (&draft, &input.narrative) {
+        contents.narrative = Some(narrative::tell(draft, used, &contents)?);
+    }
+    Ok(contents)
 }
 
 /// The files of an export, and those it only refers to.
@@ -774,19 +791,24 @@ pub(crate) fn locate(
     })
 }
 
-fn read_bundle(store: &FilesystemBlobStore, sha256: &str) -> Result<Bundle> {
-    let bad = |why: String| GatherError::Evidence(format!("the location's bundle {sha256}: {why}"));
+/// A JSON file of the evidence store, which must still be the one that was captured.
+pub(crate) fn read_json(store: &FilesystemBlobStore, sha256: &str) -> Result<Value, String> {
     let mut raw = Vec::new();
     store
         .open(sha256)
-        .map_err(|e| bad(e.to_string()))?
-        .take(MAX_MANIFEST)
+        .map_err(|e| e.to_string())?
+        .take(MAX_JSON)
         .read_to_end(&mut raw)
-        .map_err(|e| bad(e.to_string()))?;
+        .map_err(|e| e.to_string())?;
     if hex::encode(Sha256::digest(&raw)) != sha256 {
-        return Err(bad("the file no longer has the hash it was captured with".to_owned()));
+        return Err("the file no longer has the hash it was captured with".to_owned());
     }
-    let manifest: Value = serde_json::from_slice(&raw).map_err(|e| bad(e.to_string()))?;
+    serde_json::from_slice(&raw).map_err(|e| e.to_string())
+}
+
+fn read_bundle(store: &FilesystemBlobStore, sha256: &str) -> Result<Bundle> {
+    let manifest = read_json(store, sha256)
+        .map_err(|why| GatherError::Evidence(format!("the location's bundle {sha256}: {why}")))?;
     let pairs = |list: &str, key: &str| -> Vec<(String, String)> {
         let entries = manifest.get(list).and_then(Value::as_array);
         entries

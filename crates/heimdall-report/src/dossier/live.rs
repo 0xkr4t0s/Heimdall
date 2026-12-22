@@ -189,8 +189,8 @@ async fn hold(conn: &mut PgConnection, case_id: &str, ids: impl IntoIterator<Ite
     .collect();
     let members: Vec<String> = root_of.keys().map(|id| (*id).to_owned()).collect();
     let rows = sqlx::query!(
-        "SELECT entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, \
-                ai_status, ai_meta->>'model' AS model \
+        "SELECT id, entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, \
+                ai_status, ai_meta->>'model' AS model, ai_meta->>'quote' AS quote \
          FROM graph.statement \
          WHERE case_id = $1 AND entity_id = ANY($2::varchar[]) \
            AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') \
@@ -216,9 +216,11 @@ async fn hold(conn: &mut PgConnection, case_id: &str, ids: impl IntoIterator<Ite
             prop_type: r.prop_type,
             value,
             source: Source {
+                statement_id: r.id,
                 evidence_sha256: r.evidence_sha256,
                 origin: r.origin,
                 adapter: r.adapter,
+                quote: r.ai_status.as_ref().and(r.quote),
                 model: r.ai_status.map(|_| r.model.unwrap_or_else(|| "unknown model".to_owned())),
                 first_seen: r.first_seen,
             },
