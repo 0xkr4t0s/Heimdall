@@ -4,14 +4,13 @@
 //! `MEDIA_KEYFRAMES_PARITY_DIR` points the tests at a generated set (`--fuzz N --out DIR`).
 #![allow(clippy::unwrap_used)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use heimdall_adapter_media_keyframes::{
     KeyframesInput, Selected, adapter, extract_argv, keep_distinct, out_time_s, parse_frame_log, probe_argv,
     reason,
 };
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, AdapterInput, InputError};
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -137,10 +136,9 @@ fn mv002_progress_lines_select_expressions_and_argv_are_pythons() {
 /// The fake tools' directory for one run, as the generator writes it.
 fn write_case_dir(dir: &Path, spec: &Value) {
     std::fs::create_dir_all(dir).unwrap();
-    let script = std::fs::read(committed().join("fake_tool.sh")).unwrap();
+    let script = std::fs::read_to_string(committed().join("fake_tool.sh")).unwrap();
     for tool in ["ffmpeg", "ffprobe"] {
-        std::fs::write(dir.join(tool), &script).unwrap();
-        std::fs::set_permissions(dir.join(tool), std::fs::Permissions::from_mode(0o755)).unwrap();
+        fake_tool(&dir.join(tool), &script).unwrap();
     }
     std::os::unix::fs::symlink(committed().join("frames"), dir.join("frames")).unwrap();
     let put = |name: &str, value: &Value| {

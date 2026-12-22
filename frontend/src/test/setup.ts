@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest"
-import { cleanup } from "@testing-library/react"
+import { cleanup, configure } from "@testing-library/react"
 import { afterAll, afterEach, beforeAll, vi } from "vitest"
 
 import { setupApiClient } from "@/api/setup"
@@ -7,6 +7,9 @@ import { FakeEventSource } from "./event-source"
 import { server } from "./msw"
 
 setupApiClient()
+
+// The default second is too short for a whole screen on a busy CI machine.
+configure({ asyncUtilTimeout: 5000 })
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 afterEach(() => {

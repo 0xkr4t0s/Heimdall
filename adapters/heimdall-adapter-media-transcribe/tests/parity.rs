@@ -4,7 +4,6 @@
 //! `MEDIA_TRANSCRIBE_PARITY_DIR` points the tests at a generated set (`--fuzz N --out DIR`).
 #![allow(clippy::unwrap_used)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use heimdall_adapter_media_transcribe::parse::{float_str, is_language};
@@ -12,7 +11,7 @@ use heimdall_adapter_media_transcribe::{
     EngineOptions, Line, LineError, ProbeError, Segment, TranscribeInput, adapter, clock, decode_argv,
     engine_argv, out_time_s, parse_line, parse_probe, probe_argv, py_path_join, text_of, timestamp, to_vtt,
 };
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, AdapterInput, InputError};
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -192,10 +191,9 @@ fn ai005_arguments_and_model_paths_are_pythons() {
 /// The fake tools' directory for one run, as the generator writes it.
 fn write_case_dir(dir: &Path, spec: &Value) {
     std::fs::create_dir_all(dir).unwrap();
-    let script = std::fs::read(committed().join("fake_tool.sh")).unwrap();
+    let script = std::fs::read_to_string(committed().join("fake_tool.sh")).unwrap();
     for tool in ["ffprobe", "ffmpeg", "heimdall-transcribe"] {
-        std::fs::write(dir.join(tool), &script).unwrap();
-        std::fs::set_permissions(dir.join(tool), std::fs::Permissions::from_mode(0o755)).unwrap();
+        fake_tool(&dir.join(tool), &script).unwrap();
     }
     let put = |name: &str, value: &Value| {
         let text = match value {
