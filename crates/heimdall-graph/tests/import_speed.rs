@@ -103,6 +103,15 @@ fn repeating(rows: u32) -> Batch {
     batch
 }
 
+/// How long the screens then wait.
+async fn look(api: &Api, case: &str, out: &mut String) {
+    for uri in ["graph", "graph/facets", "entities"] {
+        let started = Instant::now();
+        assert_eq!(api.send("GET", &format!("/api/cases/{case}/{uri}"), None).await.0, 200);
+        writeln!(out, "  then {uri} in {:.2} s", started.elapsed().as_secs_f64()).unwrap();
+    }
+}
+
 #[tokio::test]
 #[ignore = "a measurement, takes minutes"]
 async fn graph010_speed() {
@@ -151,17 +160,14 @@ async fn graph010_speed() {
             report.suggestions_left_out,
         )
         .unwrap();
+        look(&api, &case, &mut out).await;
         let started = Instant::now();
         let mut tx = api.runtime.begin().await.unwrap();
         let import = imports::undo(&mut tx, &import.id, "operator").await.unwrap();
         tx.commit().await.unwrap();
         writeln!(out, "  undone in {:.1} s ({:?})", started.elapsed().as_secs_f64(), import.undone.unwrap())
             .unwrap();
-        for uri in ["graph", "graph/facets", "entities"] {
-            let started = Instant::now();
-            assert_eq!(api.send("GET", &format!("/api/cases/{case}/{uri}"), None).await.0, 200);
-            writeln!(out, "  then {uri} in {:.2} s", started.elapsed().as_secs_f64()).unwrap();
-        }
+        look(&api, &case, &mut out).await;
         println!("{out}");
         out.clear();
     }

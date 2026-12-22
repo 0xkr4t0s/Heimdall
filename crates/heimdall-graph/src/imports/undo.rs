@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::PgConnection;
 
-use super::load::{SUGGESTIONS, plan_for_growth};
+use super::load::{SUGGESTIONS, plan_for_growth, refresh_statistics};
 use super::{Import, get};
 use crate::error::{GraphError, Result};
 use crate::matching::{Matcher, Merge, SameEntity};
@@ -118,6 +118,7 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     )
     .execute(&mut *conn)
     .await?;
+    refresh_statistics(conn, report.retracted).await?;
     for entry in entries {
         audit::append(conn, entry).await?;
     }

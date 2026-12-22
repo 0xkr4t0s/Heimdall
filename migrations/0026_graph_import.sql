@@ -72,3 +72,14 @@ SELECT NOT EXISTS (SELECT 1 FROM member JOIN graph.statement st ON st.entity_id 
                JOIN graph.import i ON i.id = l.import_id
                WHERE i.undone_at IS NOT NULL)
 $$;
+
+-- Postgres's statistics of the graph, taken anew at the end of a big load or undo. Until autovacuum gets
+-- there, up to a minute later, they say that the tables are as small as before, and listing the case's
+-- entities takes minutes. Only the owner of a table may do this, so the application asks for it here.
+CREATE FUNCTION graph.refresh_statistics() RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog
+    AS $$
+BEGIN
+    ANALYZE graph.entity, graph.statement, graph.edge, graph.import_statement;
+END
+$$;

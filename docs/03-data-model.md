@@ -127,16 +127,21 @@ The blob itself is in the BlobStore at `sha256/<aa>/<bb>/<hash>`. The same blob 
 
 ### `graph`
 ```
-entity(id pk, case_id, schema, base_schema, caption, fingerprint, merged_into null, created_at, updated_at)
+entity(id pk, case_id, schema, base_schema, caption, fingerprint, merged_into null, created_at, updated_at,
+       emptied bool default false)
 statement(id bigserial, key, entity_id, case_id, prop, prop_type, value text, value_norm text null, lang null,
           origin ['adapter'|'operator'|'ai'], adapter null, run_id null, evidence_sha256 null,
           confidence real default 1.0, observed_at, first_seen, last_seen,
-          ai_status null ['proposed'|'accepted'|'rejected'], ai_meta jsonb null, retracted_at null)
+          ai_status null ['proposed'|'accepted'|'rejected'], ai_meta jsonb null, retracted_at null,
+          import_only bool default false)
 edge(id bigserial, case_id, entity_id, source_id, target_id, rel_entity_id null, schema, prop null, directed)
 merge_suggestion(id, case_id, entity_a, entity_b, reason, score, status ['open'|'accepted'|'rejected'],
                  created_at, updated_at)                                         -- M2.3, one row per pair
 merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, suggestion_id null,
           ts, undone_at null)                                                   -- M2.3
+import(id, case_id, kind ['ftm'|…], evidence_sha256, source null, actor, created_at, report jsonb,
+       undone_at null, undone_by null, undo_report jsonb null)                  -- Q1a, one row per load
+import_statement(statement_id, import_id, sheet null, line)                     -- Q1a, pk (statement_id, import_id)
 ```
 Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Migration `0008` (M2.13) adds `statement.search_tsv`, a generated tsvector over `value` (entity references left out) with a GIN index, so global search finds entities by their live statements (CORE-007, [ADR-0019](adr/0019-global-search-with-postgres-fts.md)). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
 - `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
@@ -147,6 +152,7 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - `value_norm` is the pivot form of a value: the §3 rule for its type or strong-identifier property, otherwise case-folded with whitespace collapsed. `text`, `html` and `json` values and values over 1,000 characters aren't pivots and have no `value_norm`. It's indexed (btree + trigram) for pivots ("all entities with this email", `queries.find_by_value`, within a case or across cases).
 - An entity that stands for one of the case's evidence items (`Image`, `Video`, `Audio`, `Document`, `HdMediaFrame`, ...) carries the item's SHA-256 in `contentHash`; pivots use it to offer the media adapters (04 §4, GRAPH-007).
 - **Entity resolution** (GRAPH-003/004, migration `0007`, [ADR-0022](adr/0022-merges-keep-statements-in-place.md)). A merge never moves a statement: the merged entity keeps its statements and gets `merged_into`, and the kept entity (the root) shows the statements, caption and edges of its whole cluster; references to a member resolve to the root. Writes aimed at a member stay on the member (the root shows them), so undo is exact. `schema` is the most specific of the entity's own `base_schema` and the schemata merged into it (a Company merged into a LegalEntity makes it a Company); schemata where neither is a kind of the other don't merge. Undo sets `undone_at` and restores both sides exactly. Split copies the chosen statements, with their provenance, onto a new `hd-u-` entity and retracts the originals; a strong identifier that moves takes its fingerprint along. A `rejected` suggestion row also records pairs the operator split or un-merged; neither auto-merge nor suggestions pair them again. Every graph change in a case takes the case's advisory lock first, so they run one at a time.
+- **Imports** (GRAPH-010, migration `0026`, [ADR-0055](adr/0055-an-import-is-a-batch-that-can-be-undone.md)). `import_statement` links each statement to every import that states it, with its place in the file. `statement.import_only` is true while nothing but imports states it. `entity.emptied` marks an entity (the root of its cluster) about which nothing is stated any more because the imports that did were undone; the graph's queries leave it out, and any new statement clears it. §5.1 says what undoing does.
 - Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status; entities known only from proposals aren't listed until one is accepted.
 - **Cross-case matches** (GRAPH-006, M2.5, `heimdall.graph.crosscase`). Entity resolution's strong rules applied across cases: the same §3 fingerprint, or, for people and organisations, the same email unless their strong identifiers differ; the schemata must fit together, as for a merge. Cases never share rows and nothing is merged or stored: the match is computed on each read from the indexed `fingerprint` and `value_norm`. A merged cluster matches as its root (any member's fingerprint or email counts), and only live values count: a strong identifier or email that was retracted or is still an AI proposal matches nothing. An answer holds at most 500 matches and says when more were left out.
 - `ai_meta` (migration `0009`, M2.7) holds what AI-002 asks for on `origin='ai'` statements: `{provider, model, prompt, quote, start, end}`, the model that answered, the prompt version, and the cited passage with its character offsets in the evidence item's `text_content`. A partial index on open proposals by case serves the proposals queue ([ADR-0024](adr/0024-ai-adapters-reach-the-llm-through-the-run-context.md)).
@@ -237,7 +243,27 @@ A case's entities leave and enter as FollowTheMoney JSON lines (`application/jso
 2. An entity with a strong identifier gets the id that identifier gives it (§3).
 3. Any other gets `hd-i-` + SHA-1 of (case, source, id in the file). Without a `source` the source is the file itself, so the same id in two files is two entities. Files imported under one `source` name share their ids: a dataset's next edition, or a stream cut into parts.
 
-Lines with the same id are one entity, under the more specific schema. A value its type can't hold, a schema or property the model doesn't have, and a reference to something neither in the file nor in the case are left out and reported by line; the rest is imported. A malformed strong identifier is kept as a value but doesn't identify the entity. Importing the same file twice adds nothing. Entity resolution runs once everything is stated, so an import can merge with and suggest matches to what the case holds. Limits: 64 MB, 5,000 entities and 50,000 values a file; the case's graph is locked while an import runs (about 36 s for 5,000 entities on four cores), other cases aren't.
+Lines with the same id are one entity, under the more specific schema. A value its type can't hold, a schema or property the model doesn't have, and a reference to something neither in the file nor in the case are left out and reported by line; the rest is imported. A malformed strong identifier is kept as a value but doesn't identify the entity. Importing the same file twice adds no statement, but both imports then state its values. Entity resolution runs once everything is stated, so an import can merge with and suggest matches to what the case holds. It suggests at most 2,000 pairs, best first, and none because of a name, phone number or address that more than 50 entities share; the answer counts the rest.
+
+Limits: 64 MB, 150,000 entities and 600,000 values a file. The case's graph is locked while an import runs, other cases aren't. On four cores (`tests/import_speed.rs`):
+
+| File | Entities | Values | Load | Undo |
+|------|----------|--------|------|------|
+| 5,000 people | 5,000 | 25,000 | 3 s | 2 s |
+| 50,000 people | 50,000 | 250,000 | 33 s | 18 s |
+| 50,000 people with many duplicates (10,000 merges) | 50,000 | 220,000 | 38 s | 32 s |
+| 50,000 table rows, each with a person, a post and a company | 112,501 | 487,503 | 67 s | 38 s |
+| 5,000 people into a case of 50,000 (2,000 merges) | 5,000 | 25,000 | 4 s | 5 s |
+
+**Imports are batches** (GRAPH-010, [ADR-0055](adr/0055-an-import-is-a-batch-that-can-be-undone.md), `heimdall_graph::imports`). Each one is listed with its file and counts, and each statement says which imports state it and where: the line, or the sheet and row. Undoing one leaves the case as if its file had never been loaded:
+
+- Values that only it stated are retracted. A value stays that another standing import states, or that the operator or an adapter stated apart.
+- Merges the system made come apart unless what is left still supports them. The pairs aren't kept apart, so importing the file again merges them again.
+- The operator's own merges, splits and pairs kept apart stay.
+- Suggestions that nothing supports any more go.
+- Entities nothing is stated about any more are no longer shown. If a value still names one and a single entity is left of what it was merged with, it leads there.
+
+An import is undone once and for good; importing the file again is a new import that gives the same ids. After an undo an entity with a `hd-i-` id can come back under another schema, for a table loaded again with other columns chosen.
 
 ## 6. Confidence
 

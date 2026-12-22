@@ -61,7 +61,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
 - **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and alerts on any break.
-- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file), case export (`case.export`, on the ZIP, with the choice and the counts).
+- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), import of a file's entities (`graph.import`, on the file, with its counts; one row for all its entities, and an `entity.merge` for each merge) and its undo (`graph.import_undo`, with an `entity.merge_undo` for each merge taken back), case export (`case.export`, on the ZIP, with the choice and the counts).
 
 ## 4. Integrity verification (EVD-005)
 

@@ -123,6 +123,7 @@ pub async fn load(conn: &mut PgConnection, case_id: &str, batch: Batch, what: Lo
     )
     .execute(&mut *conn)
     .await?;
+    refresh_statistics(conn, statements.len()).await?;
     // Last, because an append holds the one lock of the audit chain until the transaction ends.
     for entry in resolved.audit {
         audit::append(conn, entry).await?;
@@ -161,6 +162,15 @@ pub(super) async fn plan_for_growth(conn: &mut PgConnection) -> Result<()> {
         "SET LOCAL work_mem = '64MB'",
     ] {
         sqlx::query(setting).execute(&mut *conn).await?;
+    }
+    Ok(())
+}
+
+/// Tell Postgres how big the tables are by now, when that changed by many rows: whoever looks at the case
+/// next would else wait for minutes.
+pub(super) async fn refresh_statistics(conn: &mut PgConnection, changed: usize) -> Result<()> {
+    if changed >= CHUNK {
+        sqlx::query("SELECT graph.refresh_statistics()").execute(&mut *conn).await?;
     }
     Ok(())
 }
