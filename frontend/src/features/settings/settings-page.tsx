@@ -31,6 +31,7 @@ import {
 } from "@/hooks/use-density"
 import { readPreference, writePreference } from "@/lib/preferences"
 
+import { AssistantsSection } from "./assistants"
 import { SpendCapsField } from "./spend-caps"
 
 type Option<T extends string> = {
@@ -162,6 +163,7 @@ export function SettingsPage() {
           />
         </section>
         <AiSection />
+        <AssistantsSection />
       </div>
     </>
   )

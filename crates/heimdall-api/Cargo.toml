@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-api"
-description = "Layer 6: the axum application. Mounts every domain crate's router under /api behind the operator sign-in, security headers and fallbacks, serves the SPA, the health check and the merged OpenAPI document."
+description = "Layer 7: the axum application. Mounts every domain crate's router under /api behind the operator sign-in, security headers and fallbacks, serves the SPA, the health check and the merged OpenAPI document."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -27,6 +27,7 @@ heimdall-graph.workspace = true
 heimdall-http.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
+heimdall-mcp.workspace = true
 heimdall-monitors.workspace = true
 heimdall-recipes.workspace = true
 heimdall-report.workspace = true

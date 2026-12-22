@@ -878,3 +878,16 @@ New in Rust, so there are no Python fixtures. The engine's tests run the real ti
 - EVD-005, CORE-006: the weekly check and `heimdall verify` raise the critical alerts (`heimdall-worker/tests/worker.rs`, `heimdall-cli`), and so does the Verify button (`heimdall-api/tests/integrity.rs`).
 - Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on. In "Waiting for you" (`features/inbox/`), alerts show what they found, also without a case, and are marked as seen there.
 - Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).
+
+### Critical test cases, `heimdall-mcp` (card W2.6)
+
+New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messages without a server; `tests/server.rs` goes through the HTTP endpoint on the test Postgres and Redis.
+
+- CORE-014, getting in: off until turned on; no token, a wrong, revoked or doubled one, and the operator's session don't get in; a request with an `Origin` never does. `heimdall-api/tests/openapi.rs` sends a bearer token of that shape to every guarded route.
+- CORE-014, audit: every tool answers and leaves one entry, refusals included; a call that can't be recorded has no answer and leaves no job.
+- CORE-014, runs: an ordinary job with the token as its actor; not for a reading token, a tool that is off, a noisy tool in a case that doesn't allow it, an archived case or an AI adapter; only jobs an assistant started can be cancelled.
+- AI-006: a case that isn't open to hosted models answers like one that doesn't exist, in every tool and by every id.
+- AI-008: an image goes out without its metadata. NFR-008: a token is shown once, kept as a hash, and secrets in arguments stay out of the audit log.
+- The rate per token, and one audit entry a minute past it.
+- Both generations of the protocol: `initialize`, and version, method and name in each request with their headers checked.
+- Frontend (`features/settings/assistants.test.tsx`): the switch, a new token shown once, and Revoke after a question.

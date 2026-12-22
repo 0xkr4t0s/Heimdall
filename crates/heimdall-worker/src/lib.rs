@@ -1,4 +1,4 @@
-//! Layer 6 of the Heimdall backend (docs/02 §5.1, ADR-0043): the worker process. Port of
+//! Layer 7 of the Heimdall backend (docs/02 §5.1, ADR-0043): the worker process. Port of
 //! `heimdall/workers/` (`worker.py`, `collector.py`), with arq replaced by runs claimed from Postgres
 //! (ADR-0044).
 //!
