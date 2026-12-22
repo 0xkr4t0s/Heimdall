@@ -1,0 +1,17 @@
+{
+  "ip": "216.90.108.31", "rir": "ARIN", "hostname": "host.example.com",
+  "is_bogon": false, "is_mobile": false, "is_satellite": false, "is_anycast": false, "is_crawler": false,
+  "is_datacenter": true, "is_tor": true, "is_proxy": false, "is_vpn": false, "is_abuser": true,
+  "datacenter": {"datacenter": "HostPapa", "domain": "hostpapa.com", "network": "216.90.0.0 - 216.90.255.255"},
+  "abuser": {"source_count": 3, "total_sources": 54},
+  "company": {"name": "VPS ACE", "abuser_score": "0.1016 (High)", "domain": "vpsace.com", "type": "business",
+    "network": "216.90.108.0 - 216.90.108.255", "netname": "CC-216-90-108-0-24"},
+  "abuse": {"name": "VPS ACE", "address": "350 Main Street, Buffalo", "email": "support@vpsace.com", "phone": "+1"},
+  "asn": {"asn": 36352, "abuser_score": "0.0374 (High)", "route": "216.90.108.0/24",
+    "descr": "AS-COLOCROSSING - HostPapa, US", "country": "us", "active": true, "org": "HostPapa",
+    "domain": "hostpapa.com", "type": "hosting", "created": "2005-12-12", "rir": "ARIN"},
+  "location": {"is_eu_member": false, "continent": "NA", "country": "United States", "country_code": "US",
+    "state": "New York", "city": "Buffalo", "latitude": 42.88645, "longitude": -78.87837, "zip": "14205",
+    "timezone": "America/New_York", "accuracy": "VERY_HIGH"},
+  "elapsed_ms": 0.05
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.operator SET totp_last_counter = $2 WHERE id = $1 AND totp_last_counter < $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "91ca434037855b4c3071d13baac8eb5186ab1ab39b1baf3a11f26c6ee684da8f"
+}

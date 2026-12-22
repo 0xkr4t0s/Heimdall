@@ -57,6 +57,29 @@ fn statement(prop: &str, prop_type: PropertyType, value: &str) -> Statement {
 }
 
 #[tokio::test]
+async fn graph007_an_email_value_is_offered_as_an_address() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let pool = db.runtime();
+    let mut conn = pool.acquire().await.unwrap();
+    let email = |value: &str, ai_status: Option<&str>| Statement {
+        prop: "email".to_owned(),
+        prop_type: PropertyType::Email.to_string(),
+        ai_status: ai_status.map(str::to_owned),
+        ..content_hash(value)
+    };
+    let statements = [
+        email("alice@example.com", None),
+        email("alice@example.com", None),
+        email("guess@example.com", Some("proposed")),
+        email("bob@example.com", Some("accepted")),
+    ];
+    let values = pivot_values(&mut conn, &entity(), Some(&statements)).await.unwrap();
+    let expected = ["alice@example.com", "bob@example.com"]
+        .map(|v| PivotValue { kind: "EmailAddress".to_owned(), value: v.to_owned() });
+    assert_eq!(values, expected);
+}
+
+#[tokio::test]
 async fn graph007_text_evidence_is_offered_as_text() {
     let Some(db) = TestDatabase::migrated().await else { return };
     sqlx::raw_sql(
@@ -105,4 +128,31 @@ async fn graph007_each_phone_number_is_offered_as_phone() {
         .map(|value| PivotValue { kind: "Phone".to_owned(), value: value.to_owned() })
         .collect();
     assert_eq!(values, expected);
+}
+
+/// INV-005: a company offers its LEI and its register number, each read from one member of a merged
+/// cluster, so a number never goes with another member's country.
+#[tokio::test]
+async fn inv005_company_identifiers_give_company_id_values() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let mut conn = db.runtime().acquire().await.unwrap();
+    let state = |entity: &str, prop: &str, prop_type: &str, value: &str| Statement {
+        entity_id: entity.to_owned(),
+        prop: prop.to_owned(),
+        prop_type: prop_type.to_owned(),
+        value: value.to_owned(),
+        ..content_hash("")
+    };
+    let mut proposal = state("e3", "leiCode", "identifier", "213800LH1BZH3DI6G760");
+    proposal.ai_status = Some("proposed".to_owned());
+    let statements = [
+        state("e1", "leiCode", "identifier", "529900T8BM49AURSDO55"),
+        state("e2", "jurisdiction", "country", "gb"),
+        state("e2", "registrationNumber", "identifier", "00445790"),
+        state("e1", "registrationNumber", "identifier", "77"),
+        proposal,
+    ];
+    let values = pivot_values(&mut conn, &entity(), Some(&statements)).await.unwrap();
+    let ids: Vec<&str> = values.iter().filter(|v| v.kind == "CompanyId").map(|v| v.value.as_str()).collect();
+    assert_eq!(ids, ["lei:529900T8BM49AURSDO55", "gb:00445790"]);
 }

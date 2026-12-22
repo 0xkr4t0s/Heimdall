@@ -1,0 +1,12 @@
+{
+  "data": {
+    "type": "reporting-exceptions",
+    "id": "e",
+    "attributes": {
+      "lei": "TESTXX0000ULTIMAT106",
+      "category": "ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT",
+      "reason": "NO_KNOWN_PERSON",
+      "reference": null
+    }
+  }
+}

@@ -27,6 +27,9 @@ import {
   boundsOfPoints,
   caseOverlay,
   confirmedLocation,
+  conflictJobIds,
+  conflictKey,
+  conflictPlaces,
   evidenceGps,
   GEOLOCATION_SCHEMA,
   gpsKey,
@@ -34,16 +37,19 @@ import {
   metadataJobIds,
   type CaseMapColors,
 } from "./case-map"
+import { ConflictSection } from "./conflict-section"
 import { MapView, type MapClick } from "./map-view"
 
 // The case Map tab (GEO-003 part, MG.8a): the locations the operator confirmed in the geolocation
-// workbench, read from the graph, and the GPS positions files carry in their own metadata (MV-007).
-// Tracks, events and the time slider come with M5. Everything on the map is also in the list.
+// workbench, read from the graph, the GPS positions files carry in their own metadata (MV-007), and
+// the news reports of conflict events the case searched for (GEO-006). Tracks and the time slider
+// come with W3.5. Everything on the map is also in the list.
 
 function readColors(): CaseMapColors {
   return {
     confirmed: token("--success", "#1f6b45"),
     gps: token("--primary", "#3d66d6"),
+    conflict: token("--chart-3", "#1f8f86"),
     ring: token("--canvas", "#fcfcfc"),
   }
 }
@@ -68,6 +74,11 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
       jobResultsOptions({ path: { job_id } })
     ),
   })
+  const conflictSearches = useQueries({
+    queries: conflictJobIds(jobs.data?.items ?? []).map((job_id) =>
+      jobResultsOptions({ path: { job_id } })
+    ),
+  })
   const investigations = useQuery(listInvestigationsOptions({ path }))
 
   const locations = details.flatMap((d) => {
@@ -75,31 +86,38 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     return l ? [l] : []
   })
   const gps = evidenceGps(metadata.flatMap((m) => m.data ?? []))
+  const conflicts = conflictPlaces(
+    conflictSearches.flatMap((c) => c.data ?? [])
+  )
   const loading =
     entities.isPending ||
     jobs.isPending ||
     details.some((d) => d.isPending) ||
-    metadata.some((m) => m.isPending)
+    metadata.some((m) => m.isPending) ||
+    conflictSearches.some((c) => c.isPending)
 
   const [selected, setSelected] = React.useState<string | null>(null)
+  const [showConflicts, setShowConflicts] = React.useState(true)
   const [colors, setColors] = React.useState(readColors)
   React.useEffect(() => observeTheme(() => setColors(readColors())), [])
   const map = React.useRef<maplibregl.Map | null>(null)
-  const overlayKey = JSON.stringify([locations, gps, selected, colors])
+  const drawn = showConflicts ? conflicts : []
+  const overlayKey = JSON.stringify([locations, gps, drawn, selected, colors])
   const overlay = React.useMemo(
-    () => caseOverlay(locations, gps, selected, colors),
+    () => caseOverlay(locations, gps, drawn, selected, colors),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the lists are rebuilt each render; the key says when they change
     [overlayKey]
   )
 
-  const latest = React.useRef({ locations, gps })
+  const latest = React.useRef({ locations, gps, conflicts })
   React.useEffect(() => {
-    latest.current = { locations, gps }
+    latest.current = { locations, gps, conflicts }
   })
   const fitAll = React.useCallback((m: maplibregl.Map) => {
     const b = boundsOfPoints([
       ...latest.current.locations,
       ...latest.current.gps,
+      ...latest.current.conflicts,
     ])
     if (!b) return
     m.fitBounds(
@@ -111,7 +129,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     )
   }, [])
   // Fit once the points are in, whichever of the map and the data arrives first.
-  const pointCount = locations.length + gps.length
+  const pointCount = locations.length + gps.length + conflicts.length
   React.useEffect(() => {
     if (!loading && pointCount > 0 && map.current) fitAll(map.current)
   }, [loading, pointCount, fitAll])
@@ -141,7 +159,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
           <EmptyDescription>
             Open an image or a video frame in Evidence and choose Geolocate. A
             location you confirm shows here, and so does the GPS position a file
-            carries in its metadata.
+            carries in its metadata. News reports of conflict events show after
+            a job with Conflict events in the news (GDELT).
           </EmptyDescription>
         </EmptyHeader>
         <Link
@@ -320,6 +339,15 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
             </ul>
           )}
         </section>
+        {conflicts.length > 0 ? (
+          <ConflictSection
+            places={conflicts}
+            shown={showConflicts}
+            onShownChange={setShowConflicts}
+            selected={selected}
+            onSelect={(p) => show(conflictKey(p), p.latitude, p.longitude)}
+          />
+        ) : null}
         {investigations.data?.items.length ? (
           <section
             aria-labelledby="map-investigations"

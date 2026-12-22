@@ -35,7 +35,9 @@ pub mod territory;
 pub mod types;
 
 pub use data::VERSIONS;
-pub use identity::{IdentityError, entity_id, fingerprint, strong_key};
+pub use identity::{
+    IdentityError, entity_id, fingerprint, numbers_are_national, record_id, register_number, strong_key,
+};
 pub use model::{Model, Property, Schema, model};
 pub use normalize::NormalizationError;
 pub use props::{CleanValue, InvalidProps, Props, caption, clean_props, pivot_forms, value_norm};
