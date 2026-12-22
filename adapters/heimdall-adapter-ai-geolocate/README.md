@@ -43,6 +43,8 @@ same file holds the live run (`live_rounds`, ignored): every image of a folder t
 rounds with the hosted model, its trail printed.
 
 ```
+docker compose -f deploy/docker-compose.test.yml up -d --wait
+export HEIMDALL_AI__ANTHROPIC_API_KEY=...        # and HEIMDALL_GEOINT__EXTRA_SKILLS_DIR for the skill pack
 HEIMDALL_LIVE_PHOTOS=/path/to/photos \
   cargo test -p heimdall-worker --test geolocate -- --ignored --nocapture live_rounds
 ```
