@@ -211,7 +211,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W3.1, W3.2, W3.7, W3.8 | a new crate, `heimdall-monitors` | G3; W3.2 and W3.8 after W3.1; W3.7 after W3.1 and W3.4 |
 | W3.3, W3.4 | a new crate, `heimdall-collector` (W3.3 also `heimdall-adapter-geo-opensky`) | G3; W3.4 after W3.3 |
 | W3.5 | frontend | W3.3 |
-| W3.6 | a new adapter crate | G3 |
+| W3.6 | `heimdall-adapter-geo-gdelt`, plus its layer in the frontend | G3 |
 | X.1 | frontend | now |
 | X.2 | `heimdall-graph` | R9 |
 | X.3 | `heimdall-evidence` | R8 |
@@ -497,7 +497,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated. **Built** (2026-12-22: `heimdall-collector`, `geo_opensky`, ADR-0053; to be checked against the real services, and OpenSky with the operator's account) | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
 | W3.4 | Ship tracking: a persistent aisstream connection with reconnect and backoff, positions and static data | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 (if needed) |
 | W3.5 | Tracks and time slider on the shared map | GEO-003 (rest) | W3.3 | W3-B | Fable 5.2 medium | — |
-| W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
+| W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows). **Built** (Rust, checked live; without ACLED, whose API needs an institution's account) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
 | W3.7 | Area alerts (enter, leave, dark, loiter) over the position series; whether Skylight's free vessel detections fit, recorded in 11 | GEO-007 | W3.1, W3.4 | W3-C | Fable 5.2 medium | — |
 | W3.8 | Channel archiving: a monitor that captures a followed public channel's new posts as evidence and queues new media for the `new_video` recipe | CORE-015 | W3.1 | W3-B | Fable 5.2 medium | migration 0019 (if needed), ADR-0042 |
 

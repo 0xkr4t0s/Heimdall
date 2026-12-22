@@ -155,8 +155,16 @@ The solver (GEO-012, [13 §4.1](13-geolocation.md#41-the-solver-geo-012-mg6)) wo
 
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
-| GDELT | `geo_gdelt` | Free; raw files, DOC/GEO APIs, BigQuery. Rate limits ❓ | ◐ |
-| ACLED | `geo_acled` | Free myACLED account, but **a public email domain (e.g. Gmail) gets only the Open tier**; API access may need a request. Bans scraping, so use the API or exports. Check what your account gets before building. | ◐ |
+| GDELT (event database) | `geo_gdelt` (W3.6, GEO-006) | Free, no account: zipped tables on a public bucket, read at `https://storage.googleapis.com/data.gdeltproject.org/` (`data.gdeltproject.org` itself answers over plain HTTP only). No published request limit; Heimdall asks for at most 40 files a second, eight at a time. | ✅ (2026-12-22) |
+| ACLED | not built | Checked 2026-12-22 in ACLED's own FAQ: a myACLED account on **a public email domain (e.g. Gmail) gets the Open level: aggregated data only, no API**. Event data and the API start at the Research level, which goes with an institution's email address. With such an account the API is `https://acleddata.com/api/acled/read`, with an OAuth token from `https://acleddata.com/oauth/token`. Bans scraping. | ◐ |
+
+How GDELT's files are laid out, checked 2026-12-22 on all files of 2026-12-20:
+
+- **By the quarter hour,** since 2015-02-19: `gdeltv2/YYYYMMDDHHMMSS.export.CSV.zip` for news in English and `….translation.export.CSV.zip` for news in other languages, 61 columns, 50 to 100 KB each. The two never share an event.
+- **By the day,** since 2013-04-01: `events/YYYYMMDD.export.CSV.zip`, 58 columns, English only, about 3 MB, out at 07:00 UTC the next morning. It holds exactly the events of that day's English quarter-hour files, so one file replaces 96. The translated news has no such file.
+- **Gaps:** no daily file from 2025-06-14 to 2025-07-01 nor on 2014-01-23 to 25 and 2014-03-19. The quarter-hour files are missing too for most of the first gap. A run says which days have none.
+- **A file's day is the day GDELT read the article.** An event's own day is nearly always the same; a few rows are dated a day, a month, a year or ten years earlier, and count only if that day is in the range.
+- **Quality:** software wrote every row and nobody checked it. Of 18 violent events of that day picked at random, several were no conflict at all (a celebrity's Christmas presents, a football transfer) and others sat on the capital the article named. One article gives a row per pair of actors: 4,971 violent events with a named place were 3,115 articles and places. Every event in a town has the town's one coordinate, and an event known only by region or country has its middle point.
 
 ## Graph and interop references
 

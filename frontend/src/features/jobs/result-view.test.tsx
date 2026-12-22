@@ -498,6 +498,31 @@ describe("result views", () => {
     expect(screen.queryByRole("img")).toBeNull()
   })
 
+  it("shows a conflict event with its place and article (GEO-006)", () => {
+    const event = {
+      event_id: "1",
+      date: "2026-12-20",
+      event_type: "Air strike",
+      actors: ["RUSSIA"],
+      lat: 49,
+      lon: 32,
+      place: "Ukraine",
+      precision: "country",
+      url: "https://news.test/a",
+      mentions: 17,
+    }
+    render(<ResultView result={result("ConflictEvent", event)} caseId={CASE} />)
+    expect(screen.getByText("Air strike, Ukraine")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /2026-12-20 · 49.0000, 32.0000 \(the middle of the country\)/
+      )
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "https://news.test/a" })
+    ).toHaveAttribute("href", "https://news.test/a")
+  })
+
   const phone = {
     searched: "020 7946 0018",
     e164: "+442079460018",

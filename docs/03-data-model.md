@@ -37,7 +37,7 @@ Defined in `heimdall-ftm`'s `heimdall.yml` and loaded with FtM's own schemata in
 | `HdMediaFrame` | `Image` | `sourceMedia` → Video, `offsetMs`, `phash` | (sourceMedia, offsetMs) |
 | `HdOnionService` | `Thing` | `onionAddress` (v3 onion), `title` | `onionAddress` |
 | `HdAreaOfInterest` | `Thing` | `name`, `geometry` (GeoJSON) | ULID |
-| `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location` | (source, sourceEventId) |
+| `HdConflictEvent` | `Event` | `source` (gdelt/acled), `sourceEventId`, `eventType`, `fatalities`, `location`. `geo_gdelt` also gives `name`, `startDate`, `sourceUrl` (the article) and `summary`, and never `fatalities`, which GDELT doesn't have | (source, sourceEventId) |
 | `HdGeolocation` | `Thing` | `name`, `subject` → the media entity (`Image`/`Video`/`HdMediaFrame`, any `Document`), `latitude`, `longitude`, `accuracyM`, `method` (`agent-assisted`, `manual`), `investigation` (ULID), `confirmedAt`, `timeRange` | (subject, investigation) |
 | `HdAirplane` | `Airplane` | `icao24` (FtM's `icaoCode` is the type designator, e.g. A320), plus `Airplane`'s `registrationNumber`, `type` | `icao24` |
 
