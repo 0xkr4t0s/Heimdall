@@ -23,7 +23,7 @@ Overpass API instance. Hits are run results only; nothing goes to the graph. Por
 schema; 161 answers through `json.loads` and `parse_answer`, 150 features and areas through
 `build_query` and 211 rings through `ring_area_km2` (compared bit for bit: `math.radians` is
 `x * (pi / 180)` and both sides take `sin` and `pow` from glibc); and 162 runs of the Python adapter
-behind an `httpx.MockTransport` playing Overpass (method, URL and form sent, captures with their
+behind an `httpx.MockTransport` playing Overpass (method, URL, User-Agent and form sent, captures with their
 transform, results, progress, summary or error). `--fuzz N --seed S --out DIR` writes a bigger set;
 `GEO_OVERPASS_PARITY_DIR=DIR cargo test -p heimdall-adapter-geo-overpass --test parity` runs on it
 (checked on two seeds of 4,009 inputs, 1,241 answers, 1,500 queries, 2,011 areas and 1,512 runs).

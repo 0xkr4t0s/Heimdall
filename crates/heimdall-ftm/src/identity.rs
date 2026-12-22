@@ -89,6 +89,15 @@ fn role_link(props: &Props) -> KeyResult {
     }
 }
 
+/// Two accounts that share an avatar are one link whichever is named first (INV-003).
+fn same_avatar(props: &Props) -> KeyResult {
+    let mut key = pair(props, ("subject", plain), ("object", plain))?;
+    if let Some(ends) = &mut key {
+        ends.sort();
+    }
+    Ok(key)
+}
+
 fn web_result(props: &Props) -> KeyResult {
     let url = first(props, "canonicalUrl").or_else(|| first(props, "url"));
     Ok(url.map(|url| vec![n::canonical_url(url)]))
@@ -151,7 +160,7 @@ const fn legal(schema: &'static str) -> StrongId {
 }
 
 /// The schemata that have a strong identifier.
-pub const STRONG_IDS: [StrongId; 21] = [
+pub const STRONG_IDS: [StrongId; 22] = [
     // Heimdall extensions (03 §2.2)
     strong("HdDomain", |p| one(p, "name", n::domain)),
     strong("HdIpAddress", |p| one(p, "ipAddress", n::ip)),
@@ -162,6 +171,7 @@ pub const STRONG_IDS: [StrongId; 21] = [
     strong("HdWebResult", web_result),
     strong("HdMediaFrame", media_frame),
     strong("HdProfileLink", |p| pair(p, ("account", plain), ("page", plain))),
+    strong("HdSameAvatar", same_avatar),
     strong("HdOnionService", |p| one(p, "onionAddress", n::onion)),
     strong("HdConflictEvent", |p| pair(p, ("source", n::platform), ("sourceEventId", plain))),
     strong("HdAirplane", |p| one(p, "icao24", n::icao24)),
@@ -201,6 +211,27 @@ pub fn entity_id(case_id: &str, schema: &str, props: &Props) -> Result<String, I
         Some(key) => format!("hd-{}", sha1([case_id.to_owned(), schema.to_owned()].into_iter().chain(key))),
         None => format!("hd-u-{}", new_id()),
     })
+}
+
+/// `hd-r-<sha1>`: the ID of an entity that has no strong identifier but comes from a source's own
+/// numbered record (an officer of a company register, one appointment). The same record read again
+/// lands on the same entity. It says nothing across sources or cases, so it gives no fingerprint:
+/// two records of one person stay two entities until they are merged.
+pub fn record_id(case_id: &str, schema: &str, source: &str, record: &str) -> String {
+    format!("hd-r-{}", sha1([case_id, schema, source, record].map(str::to_owned)))
+}
+
+/// The number a company has in its country's register, as [`n::company`] writes it without an LEI
+/// (`gb:00445790`), whether or not an LEI is known too. `None` without a usable pair.
+pub fn register_number(props: &Props) -> Option<String> {
+    n::company(Some(first(props, "jurisdiction")?), Some(first(props, "registrationNumber")?), None).ok()
+}
+
+/// Whether numbers in this register are given out once for the whole country, so that (jurisdiction,
+/// number) names one company (03 §3). German numbers repeat between courts, and American, Canadian and
+/// Emirati ones between states.
+pub fn numbers_are_national(jurisdiction: &str) -> bool {
+    !matches!(jurisdiction, "de" | "us" | "ca" | "ae") && !jurisdiction.contains('-')
 }
 
 /// Case-independent SHA-1 of (schema family, strong identifier); `None` without one.

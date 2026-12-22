@@ -1,0 +1,182 @@
+{
+  "results": [
+    {
+      "submitter": {},
+      "canonical": {
+        "task": {
+          "url": "iana.org"
+        },
+        "page": {
+          "url": "iana.org"
+        }
+      },
+      "task": {
+        "visibility": "public",
+        "method": "api",
+        "domain": "iana.org",
+        "apexDomain": "iana.org",
+        "time": "2026-12-22T02:07:57.769Z",
+        "uuid": "01a29b81-4aea-73c8-9e61-8e8c60f5a3ae",
+        "url": "https://iana.org/",
+        "tags": [
+          "osint-desk"
+        ]
+      },
+      "stats": {
+        "uniqIPs": 5,
+        "uniqCountries": 3,
+        "dataLength": 2864089,
+        "encodedDataLength": 1403277,
+        "requests": 17
+      },
+      "page": {
+        "server": "cloudflare",
+        "redirected": "parent-domain",
+        "ip": "104.18.24.232",
+        "apexDomainAgeDays": 5005,
+        "language": "en",
+        "mimeType": "text/html",
+        "title": "Internet Assigned Numbers Authority",
+        "url": "https://www.iana.org/",
+        "tlsValidDays": 59,
+        "tlsAgeDays": 4,
+        "domainAgeDays": 3577,
+        "tlsValidFrom": "2026-12-17T22:41:27.000Z",
+        "domain": "www.iana.org",
+        "umbrellaRank": 93406,
+        "apexDomain": "iana.org",
+        "asnname": "CLOUDFLARENET - Cloudflare, Inc., US",
+        "asn": "AS13335",
+        "tlsIssuer": "WE1",
+        "status": "200"
+      },
+      "labels": [],
+      "_id": "01a29b81-4aea-73c8-9e61-8e8c60f5a3ae",
+      "_score": null,
+      "sort": [
+        1797905277769,
+        "01a29b81-4aea-73c8-9e61-8e8c60f5a3ae"
+      ],
+      "result": "https://urlscan.io/api/v1/result/01a29b81-4aea-73c8-9e61-8e8c60f5a3ae/",
+      "screenshot": "https://urlscan.io/screenshots/01a29b81-4aea-73c8-9e61-8e8c60f5a3ae.png"
+    },
+    {
+      "canonical": {
+        "task": {
+          "url": "iana.org/assignments/tls-parameters"
+        },
+        "page": {
+          "url": "iana.org/assignments/tls-parameters"
+        }
+      },
+      "task": {
+        "visibility": "public",
+        "method": "manual",
+        "domain": "www.iana.org",
+        "apexDomain": "iana.org",
+        "time": "2026-12-21T21:44:28.387Z",
+        "uuid": "01a29a90-0c77-76cd-b162-c68bd33b1981",
+        "url": "https://www.iana.org/assignments/tls-parameters/"
+      },
+      "stats": {
+        "uniqIPs": 1,
+        "uniqCountries": 1,
+        "dataLength": 2649963,
+        "encodedDataLength": 1232434,
+        "requests": 10
+      },
+      "page": {
+        "server": "cloudflare",
+        "redirected": "same-domain",
+        "ip": "104.18.25.232",
+        "apexDomainAgeDays": 5005,
+        "language": "en",
+        "mimeType": "text/html",
+        "title": "Transport Layer Security (TLS) Parameters",
+        "url": "https://www.iana.org/assignments/tls-parameters",
+        "tlsValidDays": 59,
+        "tlsAgeDays": 3,
+        "domainAgeDays": 3576,
+        "tlsValidFrom": "2026-12-17T22:41:27.000Z",
+        "domain": "www.iana.org",
+        "umbrellaRank": 93406,
+        "apexDomain": "iana.org",
+        "asnname": "CLOUDFLARENET - Cloudflare, Inc., US",
+        "asn": "AS13335",
+        "tlsIssuer": "WE1",
+        "status": "200"
+      },
+      "labels": [],
+      "_id": "01a29a90-0c77-76cd-b162-c68bd33b1981",
+      "_score": null,
+      "sort": [
+        1797889468387,
+        "01a29a90-0c77-76cd-b162-c68bd33b1981"
+      ],
+      "result": "https://urlscan.io/api/v1/result/01a29a90-0c77-76cd-b162-c68bd33b1981/",
+      "screenshot": "https://urlscan.io/screenshots/01a29a90-0c77-76cd-b162-c68bd33b1981.png"
+    },
+    {
+      "submitter": {},
+      "canonical": {
+        "task": {
+          "url": "iana.org"
+        },
+        "page": {
+          "url": "iana.org"
+        }
+      },
+      "task": {
+        "visibility": "public",
+        "method": "api",
+        "domain": "iana.org",
+        "apexDomain": "iana.org",
+        "time": "2026-12-21T09:16:51.469Z",
+        "uuid": "01a297e3-9620-777e-a3d4-01fe49dd8e82",
+        "url": "https://iana.org/"
+      },
+      "stats": {
+        "uniqIPs": 5,
+        "uniqCountries": 1,
+        "dataLength": 2861107,
+        "encodedDataLength": 1403476,
+        "requests": 17
+      },
+      "page": {
+        "country": "US",
+        "server": "cloudflare",
+        "redirected": "parent-domain",
+        "ip": "2606:4700::6812:19e8",
+        "apexDomainAgeDays": 5004,
+        "language": "en",
+        "mimeType": "text/html",
+        "title": "Internet Assigned Numbers Authority",
+        "url": "https://www.iana.org/",
+        "tlsValidDays": 59,
+        "tlsAgeDays": 3,
+        "domainAgeDays": 3576,
+        "tlsValidFrom": "2026-12-17T22:41:27.000Z",
+        "domain": "www.iana.org",
+        "umbrellaRank": 114820,
+        "apexDomain": "iana.org",
+        "asnname": "CLOUDFLARENET - Cloudflare, Inc., US",
+        "asn": "AS13335",
+        "tlsIssuer": "WE1",
+        "status": "200"
+      },
+      "labels": [],
+      "_id": "01a297e3-9620-777e-a3d4-01fe49dd8e82",
+      "_score": null,
+      "sort": [
+        1797844611469,
+        "01a297e3-9620-777e-a3d4-01fe49dd8e82"
+      ],
+      "result": "https://urlscan.io/api/v1/result/01a297e3-9620-777e-a3d4-01fe49dd8e82/",
+      "screenshot": "https://urlscan.io/screenshots/01a297e3-9620-777e-a3d4-01fe49dd8e82.png"
+    }
+  ],
+  "total": 67,
+  "took": 926,
+  "has_more": false,
+  "search_date_limit_days": 30
+}

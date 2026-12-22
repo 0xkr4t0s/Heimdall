@@ -1,0 +1,44 @@
+{
+  "data": {
+    "type": "relationship-records",
+    "id": "r",
+    "attributes": {
+      "validFrom": "2020-01-01T00:00:00Z",
+      "validTo": null,
+      "relationship": {
+        "startNode": {
+          "id": "TESTXX0000HARBOUR182",
+          "type": "LEI"
+        },
+        "endNode": {
+          "id": "TESTXX0000ULTIMAT106",
+          "type": "LEI"
+        },
+        "type": "IS_ULTIMATELY_CONSOLIDATED_BY",
+        "status": "ACTIVE",
+        "periods": [
+          {
+            "startDate": "2025-01-01T00:00:00Z",
+            "endDate": "2025-12-31T00:00:00Z",
+            "type": "ACCOUNTING_PERIOD"
+          },
+          {
+            "startDate": "2019-03-04T00:00:00Z",
+            "endDate": null,
+            "type": "RELATIONSHIP_PERIOD"
+          }
+        ],
+        "qualifiers": [
+          {
+            "category": "ACCOUNTING_STANDARD",
+            "value": "IFRS"
+          }
+        ],
+        "quantifiers": []
+      },
+      "registration": {
+        "status": "PUBLISHED"
+      }
+    }
+  }
+}

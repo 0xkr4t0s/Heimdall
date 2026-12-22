@@ -1,0 +1,39 @@
+# W2.14 (TI-001, TI-002): who is behind an IP address. Reverse DNS and the announcing network over
+# DNS-over-HTTPS (ADR-0025), hosting provider and location from ipapi.is.
+name = "ti_ip_enrich"
+version = "1.0.0"
+kind = "api"
+title = "IP address owner and location"
+inputs = ["HdIpAddress"]
+outputs = ["HdIpAddress", "HdDomain", "HdResolvesTo"]
+source_key = "ip_enrich"
+enabled_by_default = true
+requires = []                      # HEIMDALL_ADAPTER__TI_IP_ENRICH__API_KEY is optional
+
+[rate_limit]
+# 11-data-sources: neither the resolver nor Team Cymru publishes a limit; ipapi.is counts per day and
+# is asked once per run. One token per request.
+rate = 5
+per_seconds = 1
+burst = 10
+concurrency = 2
+
+[timeouts]
+run_s = 240
+
+[egress]
+# Reverse DNS asks the name servers of whoever holds the address (06 §2).
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]
+HdIpAddress = "ip"
+
+[config]
+resolver_url = "https://cloudflare-dns.com/dns-query"   # any DoH resolver with the JSON format
+owner_url = "https://api.ipapi.is/"
+max_names = 5            # reverse DNS names checked by asking for their addresses
+max_bytes = 1000000      # per answer
