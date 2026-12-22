@@ -57,6 +57,7 @@ catalogue! {
     ai_summary => heimdall_adapter_ai_summary,
     browser_warmup => heimdall_adapter_browser_warmup,
     capture_channel => heimdall_adapter_capture_channel,
+    capture_onion => heimdall_adapter_capture_page::onion,
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
@@ -96,6 +97,7 @@ catalogue! {
     media_transcribe => heimdall_adapter_media_transcribe,
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
+    ti_ahmia => heimdall_adapter_ti_ahmia,
     ti_censys => heimdall_adapter_ti_censys,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
@@ -114,6 +116,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_investigate",        // U1d
     "ai_scene_change",       // Q10a
     "capture_channel",       // W3.8
+    "capture_onion",         // W2.16
     "fact_google",           // W1.6
     "geo_adsb_archive",      // Q5c
     "geo_cdse",              // W1.8
@@ -134,6 +137,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_ahmia",              // W2.16
     "ti_censys",             // W2.14
     "ti_hibp",               // W2.15
     "ti_ip_enrich",          // W2.14

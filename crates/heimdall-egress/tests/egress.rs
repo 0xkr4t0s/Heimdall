@@ -11,8 +11,8 @@ use heimdall_core::config::BrowserSettings;
 use heimdall_core::{AdapterError, ErrorClass, Settings};
 use heimdall_egress::{
     BROWSER_ARGS, BrowserProxy, DEFAULT_USER_AGENT, HttpClientOptions, ROUTE_CHECK_TIMEOUT, ResolvedRoute,
-    browser_launch_options, build_http_client, build_sdk_http_client, check_public_url, connect_websocket,
-    ensure_route_up, route_for,
+    browser_launch_options, build_http_client, build_sdk_http_client, check_public_url, check_url_on,
+    connect_websocket, ensure_route_up, is_onion_url, require_tor, route_for,
 };
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -306,6 +306,52 @@ fn nfr009_proxy_routes_and_exit_locale() {
         serde_json::to_value(tor.proxy).unwrap(),
         serde_json::json!({ "server": "socks5://tor:9050", "bypass": "" })
     );
+    assert_eq!(
+        tor.args.last().map(String::as_str),
+        Some("--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE tor")
+    );
+    assert_eq!(opts.args, BROWSER_ARGS);
+}
+
+// ---- onion services (TI-004, 06 §2) ----
+
+const ONION: &str = "http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/?q=1";
+
+#[test]
+fn ti004_only_a_socks_proxy_named_tor_is_the_tor_route() {
+    for proxy in ["socks5h://tor:9050", "socks5://127.0.0.1:9050"] {
+        require_tor(&ResolvedRoute::new("tor", Some(proxy))).unwrap();
+    }
+    for (label, proxy) in [
+        ("tor", None),
+        ("tor", Some("")),
+        ("tor", Some("http://gluetun:8888")),
+        ("vpn", Some("socks5h://tor:9050")),
+        ("direct", None),
+    ] {
+        let err = require_tor(&ResolvedRoute::new(label, proxy)).unwrap_err();
+        assert_eq!(err.class, ErrorClass::NotConfigured, "{label} {proxy:?}");
+    }
+}
+
+#[test]
+fn ti004_onion_addresses_are_refused_on_every_route_but_tor() {
+    let tor = ResolvedRoute::new("tor", Some("socks5h://tor:9050"));
+    let vpn = ResolvedRoute::new("vpn", Some("http://gluetun:8888"));
+    check_url_on(&tor, ONION).unwrap();
+    check_url_on(&vpn, "https://example.com/").unwrap();
+    for url in [ONION, "https://user@WWW.Example.ONION.:8443/x"] {
+        assert!(is_onion_url(url), "{url}");
+        for refused in [check_public_url(url), check_url_on(&vpn, url)] {
+            let err = refused.unwrap_err();
+            assert_eq!(err.class, ErrorClass::InvalidInput);
+            assert!(err.message.ends_with("it is reached over Tor only"), "{}", err.message);
+        }
+    }
+    // Over Tor internal names stay refused, and a name that only mentions an onion isn't one.
+    assert!(check_url_on(&tor, "http://redis:6379/").is_err());
+    assert!(check_url_on(&tor, "http://127.0.0.1/").is_err());
+    assert!(!is_onion_url("https://example.com/x.onion?u=http://a.onion"));
 }
 
 #[test]

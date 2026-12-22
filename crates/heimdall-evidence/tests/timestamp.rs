@@ -275,8 +275,12 @@ impl Env {
 
     /// A manifest as `capture_page` captures it (or a file of another name).
     async fn capture(&self, case_id: &str, name: &str, data: &[u8]) {
-        let mut p = Provenance::new("capture", "adapter:capture_page");
-        p.adapter = Some("capture_page".to_owned());
+        self.capture_as("capture_page", case_id, name, data).await;
+    }
+
+    async fn capture_as(&self, adapter: &str, case_id: &str, name: &str, data: &[u8]) {
+        let mut p = Provenance::new("capture", format!("adapter:{adapter}"));
+        p.adapter = Some(adapter.to_owned());
         p.original_name = Some(name.to_owned());
         let mut tx = self.pool.begin().await.unwrap();
         service::capture_bytes(&mut tx, &self.store, case_id, data.to_vec(), &p).await.unwrap();
@@ -362,9 +366,10 @@ async fn evd006_the_sweep_stamps_each_manifest_once() {
     env.capture(&a, "capture.json", MANIFEST).await;
     assert_eq!(sweep(&env.pool, &env.store, &Settings::default()).await.unwrap(), 0);
 
-    // The same manifest bytes in two cases (each gets a token); the bundle's other files don't.
+    // The same manifest bytes in two cases, one captured over Tor: each gets a token. The bundle's
+    // other files don't.
     let (_server, authority) = authority(2).await;
-    env.capture(&b, "capture.json", MANIFEST).await;
+    env.capture_as("capture_onion", &b, "capture.json", MANIFEST).await;
     env.capture(&a, "page.html", b"<p>page</p>").await;
     // Another sweep is running.
     let mut lock = env.pool.begin().await.unwrap();

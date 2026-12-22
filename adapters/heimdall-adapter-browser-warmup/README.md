@@ -42,6 +42,7 @@ and 1,252 runs each, all matching).
   `heimdall-browser`, so the Python test's fixture page and its live canary (example.com in a real
   browser) are `crates/heimdall-adapters/tests/browser_warmup.rs`. A failing `goto` in Rust is the `Timeout` or `SourceUnavailable` that `heimdall-browser`
   maps Playwright's errors to (Python: an uncaught Playwright error, an `InternalError`).
+- An onion address as the start page opens on the Tor route only (W2.16, 06 §2).
 - The SDK test kit gained `FakeContext::with_browser(FakeBrowser)` so a test can name the leased
   profile (Python's `FakeContext(browser=...)` takes any session).
 
