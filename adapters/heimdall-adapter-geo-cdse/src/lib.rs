@@ -108,44 +108,67 @@ fn catalogue_json(answer: &Answer) -> Result<Value, AdapterError> {
 }
 
 impl GeoCdse {
-    async fn search(&self, ctx: &dyn RunContext, input: &SearchInput) -> Result<RunSummary, AdapterError> {
+    /// The scenes of one satellite, newest first; its answer becomes evidence. One more than wanted
+    /// when there are more.
+    async fn scenes(
+        ctx: &dyn RunContext,
+        input: &SearchInput,
+        collection: Collection,
+    ) -> Result<Vec<SentinelScene>, AdapterError> {
         let stac_url = config_text(ctx, "stac_url");
         let max_bytes = config_size(ctx, "max_bytes")?;
+        let body = search_body(input, collection);
+        let url = format!("{}/search", stac_url.trim_end_matches('/'));
+        let answer = send(ctx, catalogue_request(&url, Payload::Json(body.clone()), max_bytes)).await?;
+        let data = catalogue_json(&answer)?;
+        ctx.capture(
+            answer.body.into(),
+            json_capture(
+                format!("cdse_search_{}.json", collection.id()),
+                &answer.url,
+                json!({"op": "stac_search", "method": "POST", "request": body}),
+            ),
+        )
+        .await?;
+        let (scenes, unread) = parse_search(&data, collection, &input.area, &stac_url)
+            .ok_or_else(|| AdapterError::parse_error(format!("{CATALOGUE}: not a search answer")))?;
+        if unread > 0 {
+            ctx.log().warning(
+                "geo_cdse.unread_scenes",
+                &[("collection", json!(collection.id())), ("count", json!(unread))],
+            );
+        }
+        Ok(scenes)
+    }
+
+    async fn search(&self, ctx: &dyn RunContext, input: &SearchInput) -> Result<RunSummary, AdapterError> {
         let wanted = usize::try_from(input.max_results).unwrap_or(usize::MAX);
-        let (mut counts, mut results) = (Vec::new(), 0_usize);
+        let (mut counts, mut found, mut failed) = (Vec::new(), Vec::new(), None);
         for (done, collection) in input.collections.iter().copied().enumerate() {
             #[allow(clippy::cast_precision_loss)] // at most two
             let share = done as f64 / input.collections.len() as f64;
             ctx.progress(100.0 * share, &format!("searching {}", collection.title())).await?;
-            let body = search_body(input, collection);
-            let url = format!("{}/search", stac_url.trim_end_matches('/'));
-            let answer = send(ctx, catalogue_request(&url, Payload::Json(body.clone()), max_bytes)).await?;
-            let data = catalogue_json(&answer)?;
-            ctx.capture(
-                answer.body.into(),
-                json_capture(
-                    format!("cdse_search_{}.json", collection.id()),
-                    &answer.url,
-                    json!({"op": "stac_search", "method": "POST", "request": body}),
-                ),
-            )
-            .await?;
-            let (scenes, unread) = parse_search(&data, collection, &input.area, &stac_url)
-                .ok_or_else(|| AdapterError::parse_error(format!("{CATALOGUE}: not a search answer")))?;
-            if unread > 0 {
-                ctx.log().warning(
-                    "geo_cdse.unread_scenes",
-                    &[("collection", json!(collection.id())), ("count", json!(unread))],
-                );
-            }
-            for scene in scenes.iter().take(wanted) {
-                emit_result(ctx, scene).await?;
-            }
-            let found = scenes.len().min(wanted);
+            let mut scenes = match Self::scenes(ctx, input, collection).await {
+                Ok(scenes) => scenes,
+                // A retry searches every satellite again, and scenes given now would be listed twice.
+                Err(e) if e.retryable() => return Err(e),
+                Err(e) => {
+                    failed = Some(e);
+                    break;
+                }
+            };
             let cut = if scenes.len() > wanted { " (the newest; there are more)" } else { "" };
-            counts.push(format!("{}{cut}", plural(found, &format!("{} scene", collection.title()))));
-            results += found;
+            scenes.truncate(wanted);
+            counts.push(format!("{}{cut}", plural(scenes.len(), &format!("{} scene", collection.title()))));
+            found.append(&mut scenes);
         }
+        for scene in &found {
+            emit_result(ctx, scene).await?;
+        }
+        if let Some(e) = failed {
+            return Err(e);
+        }
+        let results = found.len();
         ctx.progress(100.0, &plural(results, "scene")).await?;
         let mut message = format!("{} from {} to {}", counts.join(", "), input.date_from, input.date_to);
         if input.collections.contains(&Collection::Sentinel2) {

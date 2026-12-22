@@ -632,7 +632,7 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 
 There is no Python adapter to match; a scripted server plays the catalogue, the token endpoint and Sentinel Hub. The catalogue's answers are recordings of 2026-12-22 (the two single scenes without their file list); the token and 429 answers follow the documentation.
 
-- GEO-004 search: the request for each satellite (area as a box or polygon, both days included, cloud limit for optical scenes only); scenes become results with the share of the area they cover; the answer is evidence; a search cut at `max_results` says so.
+- GEO-004 search: the request for each satellite (area as a box or polygon, both days included, cloud limit for optical scenes only); scenes become results with the share of the area they cover; the answer is evidence; a search cut at `max_results` says so. When the second satellite's search fails, a retried error gives no scene yet, so none is listed twice; any other error keeps the first satellite's.
 - GEO-004 render: the scene's entry and the PNG are evidence, with the request, place and hash in the `transform`; radar asks for the scene's own mode, resolution and polarisation; a scene's name gives a time window that holds no other pass.
 - NFR-008: the client secret and the token appear in no evidence, result, summary, log or error text. Without an account a render names the two variables and sends nothing.
 - One token serves many renders, is replaced before it runs out or when the client changes, and once when it is refused.

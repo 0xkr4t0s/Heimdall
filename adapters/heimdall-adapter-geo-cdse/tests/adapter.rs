@@ -173,6 +173,29 @@ async fn catalogue_errors_are_typed() {
     }
 }
 
+#[tokio::test]
+async fn an_error_at_the_second_satellite_lists_no_scene_twice() {
+    // One that is retried gives no scene yet, because the next attempt searches both again. Any other
+    // keeps the scenes of the first satellite.
+    for (reply, class, kept) in [
+        (Reply::status(429), ErrorClass::RateLimited, 0),
+        (Reply::status(503), ErrorClass::SourceUnavailable, 0),
+        (Reply::status(403), ErrorClass::Blocked, 6),
+    ] {
+        let server = serve(move |request| {
+            if body(request)["collections"] == json!(["sentinel-1-grd"]) {
+                reply.clone()
+            } else {
+                well(request)
+            }
+        })
+        .await;
+        let ctx = context(&server, &json!({}));
+        let err = run(&ctx, search(json!({"satellite": "both"}))).await.unwrap_err();
+        assert_eq!((err.class, ctx.results().len()), (class, kept), "{err}");
+    }
+}
+
 // ---------- render ----------
 
 #[tokio::test]
