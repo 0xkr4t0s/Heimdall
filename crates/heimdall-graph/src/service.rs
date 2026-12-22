@@ -21,7 +21,7 @@ use sha1::{Digest, Sha1};
 use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 
-use crate::edges::edges_for;
+use crate::edges::{EdgeSpec, edges_for};
 use crate::error::{GraphError, Result};
 use crate::models::{Entity, Statement};
 use crate::pytext::{prefix, repr};
@@ -351,7 +351,23 @@ pub async fn own_props(conn: &mut PgConnection, entity_id: &str) -> Result<Props
     Ok(group_props(rows.into_iter().map(|r| (r.prop, r.value))))
 }
 
-fn group_props(pairs: impl IntoIterator<Item = (String, String)>) -> Props {
+/// [`own_props`] of several entities; one without live values is left out.
+pub(crate) async fn own_props_of(conn: &mut PgConnection, ids: &[String]) -> Result<HashMap<String, Props>> {
+    let rows = sqlx::query!(
+        "SELECT entity_id, prop, value FROM graph.statement WHERE entity_id = ANY($1::varchar[]) \
+         AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
+        ids,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut pairs: HashMap<String, Vec<(String, String)>> = HashMap::new();
+    for row in rows {
+        pairs.entry(row.entity_id).or_default().push((row.prop, row.value));
+    }
+    Ok(pairs.into_iter().map(|(id, pairs)| (id, group_props(pairs))).collect())
+}
+
+pub(crate) fn group_props(pairs: impl IntoIterator<Item = (String, String)>) -> Props {
     let mut grouped: Vec<(String, Vec<String>)> = Vec::new();
     for (prop, value) in pairs {
         match grouped.iter_mut().find(|(p, _)| *p == prop) {
@@ -409,7 +425,7 @@ async fn check_refs(conn: &mut PgConnection, case_id: &str, values: &[CleanValue
     Ok(())
 }
 
-async fn check_evidence(conn: &mut PgConnection, case_id: &str, sha256: Option<&str>) -> Result<()> {
+pub(crate) async fn check_evidence(conn: &mut PgConnection, case_id: &str, sha256: Option<&str>) -> Result<()> {
     let Some(sha256) = sha256 else { return Ok(()) };
     let found = sqlx::query_scalar!(
         "SELECT 1 AS one FROM evidence.item WHERE sha256 = $1 AND case_id = $2 AND deleted_at IS NULL",
@@ -481,54 +497,6 @@ pub async fn write_entity(
     source: &Source,
     opts: WriteOptions<'_>,
 ) -> Result<WriteResult> {
-    let audit = &mut Audit::Now;
-    Ok(write_entity_as(conn, case_id, schema, props, source, opts, None, audit).await?.0)
-}
-
-/// When a change's audit row is written. An append holds the one lock of the audit chain until the
-/// transaction ends, so a long import keeps its rows for the end; they are still in its transaction.
-pub(crate) enum Audit {
-    Now,
-    Later(Vec<Entry>),
-}
-
-impl Audit {
-    pub async fn record(&mut self, conn: &mut PgConnection, entry: Entry) -> Result<()> {
-        match self {
-            Self::Now => {
-                audit::append(conn, entry).await?;
-            }
-            Self::Later(entries) => entries.push(entry),
-        }
-        Ok(())
-    }
-
-    /// Append what was kept, in order.
-    pub async fn finish(self, conn: &mut PgConnection) -> Result<()> {
-        if let Self::Later(entries) = self {
-            for entry in entries {
-                audit::append(conn, entry).await?;
-            }
-        }
-        Ok(())
-    }
-}
-
-/// [`write_entity`], with the id a new entity gets when it has no usable strong identifier, instead
-/// of a fresh `hd-u-` one. With `unkeyed_id`, a malformed strong identifier is reported through
-/// `on_invalid` and doesn't fail the write: the value is stated, it just isn't the entity's key.
-/// Also returns the id of the entity that holds the statements, which a merge can keep from showing.
-#[allow(clippy::too_many_arguments)]
-pub(crate) async fn write_entity_as(
-    conn: &mut PgConnection,
-    case_id: &str,
-    schema: &str,
-    props: &Props,
-    source: &Source,
-    opts: WriteOptions<'_>,
-    unkeyed_id: Option<&str>,
-    audit: &mut Audit,
-) -> Result<(WriteResult, String)> {
     let WriteOptions { entity_id: given_id, citations, mut on_invalid, resolve } = opts;
     let reporting = on_invalid.is_some();
     let mut sink = |message: String| {
@@ -553,20 +521,9 @@ pub(crate) async fn write_entity_as(
     };
     let (entity_id, existing) = match given_id {
         None => {
-            let keyed = match unkeyed_id.map(|_| heimdall_ftm::strong_key(schema, props)) {
-                None | Some(Ok(Some(_))) => true,
-                Some(Ok(None)) => false,
-                Some(Err(err)) => {
-                    sink(format!("{err}; kept, but not used to identify the entity"));
-                    false
-                }
-            };
-            let entity_id = match unkeyed_id {
-                Some(id) if !keyed => id.to_owned(),
-                _ => heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?,
-            };
+            let entity_id = heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?;
             // An identifier that is only an AI proposal gets its fingerprint once accepted (AI-001).
-            if keyed && !source.is_proposal() {
+            if !source.is_proposal() {
                 fingerprint = heimdall_ftm::fingerprint(schema, props).map_err(identity_error)?;
             }
             let existing = get_entity_row(conn, &entity_id).await?;
@@ -629,7 +586,8 @@ pub(crate) async fn write_entity_as(
                    adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status, ai_meta)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $14, $15)
                ON CONFLICT (key) WHERE retracted_at IS NULL DO UPDATE
-                 SET last_seen = $13, confidence = greatest(graph.statement.confidence, excluded.confidence)
+                 SET last_seen = $13, confidence = greatest(graph.statement.confidence, excluded.confidence),
+                     import_only = false
                RETURNING (xmax = 0) AS "inserted!""#,
             statement_key(&entity_id, value, source),
             entity_id,
@@ -655,27 +613,26 @@ pub(crate) async fn write_entity_as(
     let mut entity = refresh_entity(conn, &entity_id).await?;
     if created || new > 0 {
         let props: BTreeSet<&str> = values.iter().map(|v| v.prop.as_str()).collect();
-        audit
-            .record(
-                conn,
-                Entry::new(&source.actor, "statement.create")
-                    .case(case_id)
-                    .subject("entity", &entity_id)
-                    .details(obj(json!({
-                        "schema": schema,
-                        "created": created,
-                        "statements": new,
-                        "props": props.into_iter().collect::<Vec<_>>(),
-                        "run_id": source.run_id,
-                        "evidence_sha256": source.evidence_sha256,
-                    }))),
-            )
-            .await?;
+        audit::append(
+            conn,
+            Entry::new(&source.actor, "statement.create")
+                .case(case_id)
+                .subject("entity", &entity_id)
+                .details(obj(json!({
+                    "schema": schema,
+                    "created": created,
+                    "statements": new,
+                    "props": props.into_iter().collect::<Vec<_>>(),
+                    "run_id": source.run_id,
+                    "evidence_sha256": source.evidence_sha256,
+                }))),
+        )
+        .await?;
     }
     if resolve && !source.is_proposal() {
         entity = crate::resolution::resolve_entity(conn, &entity_id).await?;
     }
-    Ok((WriteResult { entity, created, new_statements: new }, entity_id))
+    Ok(WriteResult { entity, created, new_statements: new })
 }
 
 fn identity_error(err: IdentityError) -> GraphError {
@@ -698,75 +655,133 @@ fn ai_meta(source: &Source, value: &CleanValue, citations: Option<&Citations>) -
     Some(Value::Object(out))
 }
 
-pub(crate) async fn touch_caption(
-    conn: &mut PgConnection,
-    entity_id: &str,
-    caption: &str,
-) -> Result<OffsetDateTime> {
-    let at = now();
-    sqlx::query!(
-        "UPDATE graph.entity SET caption = $2, updated_at = $3 WHERE id = $1",
-        entity_id,
-        caption,
-        at
-    )
-    .execute(&mut *conn)
-    .await?;
-    Ok(at)
-}
-
 /// Recompute the caption and rebuild the edges of the entity's root from the live statements of
 /// its whole cluster, with references to merged entities resolved to their roots. Call after any
 /// change to its statements, in the same transaction. Returns the root.
 pub async fn refresh_entity(conn: &mut PgConnection, entity_id: &str) -> Result<Entity> {
     let root_id = root_of(conn, entity_id).await?;
-    let Some(mut entity) = get_entity_row(conn, &root_id).await? else {
-        return Err(GraphError::new(404, "entity not found"));
-    };
-    let members = cluster_of(conn, &root_id).await?;
+    refresh_roots(conn, &[root_id]).await?.pop().ok_or_else(|| GraphError::new(404, "entity not found"))
+}
+
+/// Entities refreshed at a time: their statements are held in memory.
+const REFRESH_CHUNK: usize = 5_000;
+
+/// [`refresh_entity`] for many entities, given as distinct roots. Unknown ids are passed over.
+pub(crate) async fn refresh_roots(conn: &mut PgConnection, roots: &[String]) -> Result<Vec<Entity>> {
+    let mut out = Vec::with_capacity(roots.len());
+    for chunk in roots.chunks(REFRESH_CHUNK) {
+        refresh_chunk(conn, chunk, &mut out).await?;
+    }
+    Ok(out)
+}
+
+async fn refresh_chunk(conn: &mut PgConnection, roots: &[String], out: &mut Vec<Entity>) -> Result<()> {
+    let clusters = clusters_of(conn, roots).await?;
+    let members: Vec<String> = clusters.values().flatten().cloned().collect();
+    let root_of: HashMap<&str, &str> =
+        clusters.iter().flat_map(|(root, ids)| ids.iter().map(|id| (id.as_str(), root.as_str()))).collect();
     let rows = sqlx::query!(
-        "SELECT prop, prop_type, value FROM graph.statement WHERE entity_id = ANY($1::varchar[]) \
+        "SELECT entity_id, prop, prop_type, value FROM graph.statement WHERE entity_id = ANY($1::varchar[]) \
          AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
         &members as &[String],
     )
     .fetch_all(&mut *conn)
     .await?;
-    let refs: Vec<String> =
+    let named: Vec<String> =
         rows.iter().filter(|r| r.prop_type == "entity").map(|r| r.value.clone()).collect();
-    let roots = roots_of(conn, refs).await?;
-    let values: Vec<(String, String)> = rows
-        .into_iter()
-        .map(|r| {
-            let value = if r.prop_type == "entity" {
-                roots.get(&r.value).cloned().unwrap_or(r.value)
-            } else {
-                r.value
-            };
-            (r.prop, value)
-        })
-        .collect();
-    entity.caption = heimdall_ftm::caption(&entity.schema, &values).unwrap_or_default();
-    entity.updated_at = touch_caption(conn, &entity.id, &entity.caption).await?;
+    let named = roots_of(conn, named).await?;
+    let mut values: HashMap<&str, Vec<(String, String)>> = HashMap::new();
+    for row in rows {
+        let Some(root) = root_of.get(row.entity_id.as_str()) else { continue };
+        let value = if row.prop_type == "entity" {
+            named.get(&row.value).cloned().unwrap_or(row.value)
+        } else {
+            row.value
+        };
+        values.entry(root).or_default().push((row.prop, value));
+    }
+    let mut entities = entities_by_id(conn, roots).await?;
+    let place: HashMap<&str, usize> = roots.iter().enumerate().map(|(i, id)| (id.as_str(), i)).collect();
+    entities.sort_by_key(|e| place.get(e.id.as_str()).copied());
+    let at = now();
+    let (mut ids, mut captions) = (Vec::new(), Vec::new());
+    let mut edges = Edges::default();
+    for entity in &mut entities {
+        let values = values.remove(entity.id.as_str()).unwrap_or_default();
+        entity.caption = heimdall_ftm::caption(&entity.schema, &values).unwrap_or_default();
+        entity.updated_at = at;
+        ids.push(entity.id.clone());
+        captions.push(entity.caption.clone());
+        for edge in edges_for(&entity.schema, &entity.id, &values) {
+            edges.push(entity, edge);
+        }
+    }
+    sqlx::query!(
+        "UPDATE graph.entity e SET caption = n.caption, updated_at = $3 \
+         FROM unnest($1::varchar[], $2::text[]) AS n(id, caption) WHERE e.id = n.id",
+        &ids as &[String],
+        &captions,
+        at,
+    )
+    .execute(&mut *conn)
+    .await?;
     sqlx::query!("DELETE FROM graph.edge WHERE entity_id = ANY($1::varchar[])", &members as &[String])
         .execute(&mut *conn)
         .await?;
-    for e in edges_for(&entity.schema, &entity.id, &values) {
+    edges.insert(conn).await?;
+    out.extend(entities);
+    Ok(())
+}
+
+/// Rows of `graph.edge`, by column.
+#[derive(Default)]
+struct Edges {
+    case_id: Vec<String>,
+    entity_id: Vec<String>,
+    source_id: Vec<String>,
+    target_id: Vec<String>,
+    rel_entity_id: Vec<Option<String>>,
+    schema: Vec<String>,
+    prop: Vec<Option<String>>,
+    directed: Vec<bool>,
+}
+
+impl Edges {
+    fn push(&mut self, entity: &Entity, edge: EdgeSpec) {
+        self.case_id.push(entity.case_id.clone());
+        self.entity_id.push(entity.id.clone());
+        self.source_id.push(edge.source_id);
+        self.target_id.push(edge.target_id);
+        self.rel_entity_id.push(edge.rel_entity_id);
+        self.schema.push(edge.schema);
+        self.prop.push(edge.prop);
+        self.directed.push(edge.directed);
+    }
+
+    async fn insert(self, conn: &mut PgConnection) -> Result<()> {
+        if self.entity_id.is_empty() {
+            return Ok(());
+        }
         sqlx::query!(
             "INSERT INTO graph.edge (case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-            entity.case_id,
-            entity.id,
-            e.source_id,
-            e.target_id,
-            e.rel_entity_id,
-            e.schema,
-            e.prop,
-            e.directed,
+             SELECT case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed \
+             FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::varchar[], $5::varchar[], $6::varchar[], \
+                         $7::varchar[], $8::boolean[]) WITH ORDINALITY \
+               AS n(case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed, at) \
+             ORDER BY at",
+            &self.case_id as &[String],
+            &self.entity_id as &[String],
+            &self.source_id as &[String],
+            &self.target_id as &[String],
+            &self.rel_entity_id as &[Option<String>],
+            &self.schema as &[String],
+            &self.prop as &[Option<String>],
+            &self.directed,
         )
         .execute(&mut *conn)
         .await?;
+        Ok(())
     }
-    Ok(entity)
 }
 
 /// Mark a statement retracted. It stays on record with its provenance; captions and edges stop

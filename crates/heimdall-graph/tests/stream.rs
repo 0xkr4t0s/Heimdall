@@ -509,7 +509,7 @@ async fn graph008_a_file_that_cant_be_imported_changes_nothing() {
     );
     std::fs::remove_file(api.dir.join(&sha256)).unwrap();
     assert_eq!(api.try_import(&case, &sha256, None).await.0, 409);
-    let many: String = (0..=heimdall_graph::stream::MAX_ENTITIES)
+    let many: String = (0..=heimdall_graph::imports::MAX_ENTITIES)
         .map(|i| format!("{{\"id\":{i},\"schema\":\"Person\"}}\n"))
         .collect();
     let many = api.evidence(&case, &many).await;

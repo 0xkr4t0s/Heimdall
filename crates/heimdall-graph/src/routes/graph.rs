@@ -1,7 +1,7 @@
 //! Entities with their statements, operator statements and the graph view (`api/routes/graph.py`,
 //! GRAPH-002, GRAPH-005).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -16,6 +16,7 @@ use time::OffsetDateTime;
 use super::input::{Body, EntityIn, EntityPatch, datetime};
 use super::output::{self, Pairs};
 use super::{Answer, begin, commit, path_param, require_case};
+use crate::imports::{self, Origin};
 use crate::models::{Edge, Entity, Statement};
 use crate::queries::{self, GraphFilter, MAX_DEPTH, MAX_NODES};
 use crate::service::{self, Source, WriteOptions};
@@ -78,10 +79,14 @@ struct StatementOut<'a> {
     ai_meta: Option<Value>,
     #[serde(serialize_with = "output::opt_time")]
     retracted_at: Option<OffsetDateTime>,
+    /// The imports that state it, each with the place in its file (GRAPH-010). Only on what came from
+    /// one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    imports: Option<&'a [Origin]>,
 }
 
 impl<'a> StatementOut<'a> {
-    fn of(st: &'a Statement) -> Self {
+    fn of(st: &'a Statement, origins: &'a HashMap<i64, Vec<Origin>>) -> Self {
         Self {
             id: st.id,
             entity_id: &st.entity_id,
@@ -99,6 +104,7 @@ impl<'a> StatementOut<'a> {
             ai_status: st.ai_status.as_deref(),
             ai_meta: st.ai_meta.clone(),
             retracted_at: st.retracted_at,
+            imports: origins.get(&st.id).map(Vec::as_slice),
         }
     }
 }
@@ -116,6 +122,8 @@ struct EntityDetail<'a> {
 /// The entity with its live statements (`entity_detail`), as a response.
 pub(super) async fn entity_detail(conn: &mut PgConnection, entity: &Entity, status: StatusCode) -> Answer {
     let statements = queries::statements_of(conn, &entity.id, false).await?;
+    let ids: Vec<i64> = statements.iter().map(|st| st.id).collect();
+    let origins = imports::origins(conn, &ids).await?;
     let mut properties: Vec<(String, Vec<&str>)> = Vec::new();
     for st in &statements {
         if !matches!(st.ai_status.as_deref(), None | Some("accepted")) {
@@ -135,7 +143,7 @@ pub(super) async fn entity_detail(conn: &mut PgConnection, entity: &Entity, stat
     let body = EntityDetail {
         entity: EntityOut::of(entity),
         properties: Pairs(&properties),
-        statements: statements.iter().map(StatementOut::of).collect(),
+        statements: statements.iter().map(|st| StatementOut::of(st, &origins)).collect(),
     };
     Ok(output::json(status, &body))
 }
