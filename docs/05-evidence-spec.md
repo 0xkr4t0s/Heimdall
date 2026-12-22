@@ -61,7 +61,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 - Table `core.audit_log` is **append-only**. The DB role used by the app has `INSERT, SELECT` on it but no `UPDATE`/`DELETE`, and a trigger rejects modifications.
 - **Hash chain:** `row_hash = SHA-256(prev_hash || canonical_json(row without row_hash))`. A verification job walks the chain (weekly and on demand) and alerts on any break.
-- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file).
+- Logged actions (minimum): case create/update/archive/delete, job create/cancel, adapter run start/end (with versions and config hash), evidence capture/delete, entity merge/split, statement create/retract, AI proposal accept/reject, settings changes, login success/failure, export (`graph.export` with the counts and the SHA-256 of what left), entity stream import (`graph.import`, on the file), case export (`case.export`, on the ZIP, with the choice and the counts).
 
 ## 4. Integrity verification (EVD-005)
 
@@ -80,7 +80,7 @@ Optionally, each capture manifest's SHA-256 is sent to an RFC 3161 time-stamp au
 Built in `heimdall-evidence` (`timestamp`, card X.3):
 
 - **Configuration.** `HEIMDALL_TIMESTAMP__URL` turns it on. `HEIMDALL_TIMESTAMP__CA_FILE` (PEM), the authority's root certificate, is required with it: a token that doesn't lead to that root isn't stored. `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`) is the egress route, and nothing is sent while it is down. `HEIMDALL_TIMESTAMP__INTERVAL_S` (default 15) is the pause between queries.
-- **When.** The default worker looks every minute for `capture_page` manifests (`capture.json`) without a token and stamps up to three, oldest first. After a failure it stops, logs `cron.failed`, and tries again the next minute. Manifests captured before the authority was configured are stamped too; their token shows the later time. `timestamp::stamp_item` stamps any live item, for other callers such as the case export (W1.1).
+- **When.** The default worker looks every minute for `capture_page` manifests (`capture.json`) without a token and stamps up to three, oldest first. After a failure it stops, logs `cron.failed`, and tries again the next minute. Manifests captured before the authority was configured are stamped too; their token shows the later time. `timestamp::stamp_item` stamps any live item: a case export (§7) uses it for the verification bundles it holds and for its own ZIP.
 - **What is sent.** The SHA-256, a random nonce, and a request for the signer's certificates. No URL, name or content.
 - **Checks before storing.** Granted; the token is for this hash and this nonce; the signature is valid and names the signer's certificate; that certificate is for time stamping only and leads to the configured root at the token's time. RSA (PKCS#1) and ECDSA with SHA-256, SHA-384 or SHA-512; replies must be DER. Revocation isn't checked.
 - **What is stored.** The reply byte for byte, `origin = derived`, `derived_from` the manifest, `source_url` the authority, named `<item>.tsr`, audited as `evidence.capture` by `system`. `transform` holds `tool: "rfc3161"`, `hash`, `timestamp` (the token's time), `accuracy_us`, `policy`, `serial`, `nonce`, `signer_sha256`, `root_sha256`, `root_pem` and `egress_route`. A token the operator deletes isn't asked for again.
@@ -95,13 +95,38 @@ openssl ts -verify -digest <sha256 of the stamped item> -in <token>.tsr -CAfile 
 
 ## 7. Export (CORE-011)
 
-A case export ZIP contains:
+An export is made by a job (`case_export`, card W1.1, crate `heimdall-report`, [ADR-0036](adr/0036-a-case-export-is-a-run-and-is-itself-evidence.md)) and gives two evidence items: the report, one HTML file, and the ZIP derived from it. The ZIP holds:
 ```
-report.html                 # human-readable report
-manifest.json               # every included evidence item: sha256, size, mime, captured_at, source_url, adapter@version
-manifest.sha256             # sha256sum-compatible list of all files in the ZIP
-evidence/<sha256>.<ext>     # blobs
-graph.ftm.jsonl             # FtM entity stream of included entities (GRAPH-008, 03 §5.1: `heimdall_graph::stream::export`)
-audit.jsonl                 # audit log rows for the case, with the hash chain
+report.html                 # the report; opens anywhere, loads nothing, prints to PDF
+manifest.json               # what was chosen, and every evidence item with its provenance
+manifest.sha256             # sha256sum-compatible list of all other files in the ZIP
+evidence/<sha256>.<ext>     # the files as they were captured
+graph.ftm.jsonl             # FtM entity stream of the entities (GRAPH-008, 03 §5.1)
+audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per line
 ```
-A `verify` script (`scripts/verify_export.py`, standard library only) checks the hashes and the audit chain of an export offline. For trusted timestamps (§6) an export carries, per token, the `.tsr` blob and in `manifest.json` its `derived_from` and `transform`. The standard library can't check RSA or ECDSA signatures, so the script runs the `openssl ts -verify` command of §6 when `openssl` is installed, and otherwise reports the tokens as not checked.
+
+**What goes in.** The operator picks entities (all, or some), evidence (what the entities cite, all, or some) and notes (all, or some).
+
+- An entity that was merged stands for the one it was merged into. Only live statements count: nothing retracted, and no AI proposal that wasn't accepted. A value an AI proposed and the operator accepted says so, with the model.
+- Relationships between two included entities come along. A link to an entity that isn't included is only counted.
+- A confirmed location (`HdGeolocation`) brings its media's entity, its verification bundle (§2 rule 9: the manifest and every part) and the media, whatever evidence was picked.
+- Included evidence brings what it was derived from when "cited" is picked, and its time-stamp tokens always.
+- Cited evidence that isn't in the ZIP is in `left_out` with its hash and the reason: not chosen, or deleted from the case.
+- With only some entities, a note about another entity stays out. The case description isn't put in the report; with everything picked, audit rows may quote it.
+- Files of an earlier export never are.
+- Audit rows: all of the case's when everything was picked; otherwise only those about an included entity, file, note or investigation, and of these none that names an entity, file or note outside the export. Rows about the case itself (tags, earlier titles) stay out too. The rest is counted in `audit.withheld`.
+
+**`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row) and `left_out`.
+
+**Integrity.** Each file is hashed as it is copied. A file that is missing or changed fails the run, and nothing is captured.
+
+**Time stamps (§6).** With an authority configured, included bundles without a token are stamped first and their tokens go into the ZIP. The ZIP is stamped last: its token is evidence beside it (`<name>.zip.tsr`), offered as a download of its own. A failure is reported with the export and doesn't stop it.
+
+**Checking an export offline.**
+
+```bash
+python3 scripts/verify_export.py export.zip                                              # also takes an unpacked folder
+python3 scripts/verify_export.py export.zip --stamp export.zip.tsr --root authority.pem  # and the ZIP's own token
+```
+
+The script uses only Python's standard library (3.9 or newer) and is not in the ZIP: get it from the repository. It checks that `manifest.sha256` lists exactly the files there with their hashes, that evidence has the hash in its name and in `manifest.json`, that the report and every bundle part are the ones the manifests name, and that every audit row gives its hash and follows the row before it where that one is included. Tokens are checked with the `openssl ts -verify` command of §6 when `openssl` is installed, and otherwise reported as not checked. It exits with 0 when nothing is wrong, 1 when something is, and 2 when the file isn't an export.

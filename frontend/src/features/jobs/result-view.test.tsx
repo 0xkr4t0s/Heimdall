@@ -401,6 +401,53 @@ describe("result views", () => {
     expect(screen.queryByRole("img")).toBeNull()
   })
 
+  const phone = {
+    searched: "020 7946 0018",
+    e164: "+442079460018",
+    calling_code: 44,
+    country: "GB",
+    country_name: "United Kingdom",
+    possible_countries: [],
+    line_type: "fixed_line",
+    valid: true,
+    problem: null,
+    extension: null,
+    variants: [
+      { style: "E.164", text: "+442079460018" },
+      { style: "National", text: "020-7946-0018" },
+    ],
+    search_query: '"+442079460018" OR "020 7946 0018"',
+  }
+
+  it("shows a phone number's country, line type and written forms (INV-009)", () => {
+    render(<ResultView result={result("PhoneNumber", phone)} caseId={CASE} />)
+    expect(screen.getByText("United Kingdom (GB)")).toBeInTheDocument()
+    expect(screen.getByText("Fixed line")).toBeInTheDocument()
+    expect(screen.getByText("020-7946-0018")).toBeInTheDocument()
+    expect(screen.getByText(phone.search_query)).toBeInTheDocument()
+    expect(screen.queryByText(/Not a valid number/)).toBeNull()
+  })
+
+  it("says what is wrong with a phone number and which countries it may be of (INV-009)", () => {
+    const unclear = {
+      ...phone,
+      calling_code: 7,
+      country: null,
+      country_name: null,
+      possible_countries: ["Russia", "Kazakhstan"],
+      line_type: null,
+      valid: false,
+      problem: "too short",
+    }
+    render(<ResultView result={result("PhoneNumber", unclear)} caseId={CASE} />)
+    expect(
+      screen.getByText("Not a valid number: too short")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("Unclear. +7 is shared by Russia, Kazakhstan")
+    ).toBeInTheDocument()
+  })
+
   it("falls back to JSON for other kinds", () => {
     render(<ResultView result={result("Echo", { step: 2 })} caseId={CASE} />)
     expect(screen.getByText('{"step":2}')).toBeInTheDocument()

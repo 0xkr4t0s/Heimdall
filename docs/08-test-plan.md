@@ -179,7 +179,7 @@ The backend was ported from Python crate by crate and switched at gate G3 ([09](
 5. **A changed query or migration refreshes `.sqlx/`.** With a database of the test Postgres that the owner role owns and that has PostGIS installed: `export DATABASE_URL=postgres://heimdall:test-owner@127.0.0.1:55432/<database>`, `cargo sqlx migrate run`, `cargo sqlx prepare --workspace` (`cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features postgres,rustls`). Tests and the test kit use the unchecked `sqlx::query`, so `.sqlx/` holds library queries only.
 6. **Tests may `unwrap`; other code may not.** Helpers in an integration test file sit outside `#[test]` functions, so the file starts with `#![allow(clippy::unwrap_used)]`.
 
-**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. The `test` job also checks, builds and tests `heimdall-c2pa` (`tools/c2pa/`, its own workspace) and puts it on `PATH` for `media_c2pa`'s tests. The Python that remains (`tools/py/`, card R24) has its own workflow, `tools-py.yml`: ruff, the tests (the canary runner's and the fixture scrubber's too) and the two generators that never needed Heimdall's Python code (`sdk_pyjson_fixtures.py --check`, `ftm_stream_fixtures.py --check`); each tool's lock installed with its hashes and the tool started (the transcription CLI's tests on Whisper tiny); the image's `tools-nomodel` stage built and each tool started in it.
+**CI** (`.github/workflows/rust.yml`, on changes to the Rust tree): `fmt → check-layers → clippy → build tests → tests offline` with the test Postgres and Redis as services, and beside them `queries` (`cargo sqlx prepare --workspace --check` against a database the migrations just built) and `cargo deny`. The `test` job also checks, builds and tests `heimdall-c2pa` (`tools/c2pa/`, its own workspace) and puts it on `PATH` for `media_c2pa`'s tests. The Python that remains (`tools/py/`, card R24) has its own workflow, `tools-py.yml`: ruff, the tests (the canary runner's and the fixture scrubber's too) and the three generators that never needed Heimdall's Python code (`sdk_pyjson_fixtures.py`, `ftm_stream_fixtures.py` and `phone_data.py`, each with `--check`); each tool's lock installed with its hashes and the tool started (the transcription CLI's tests on Whisper tiny); the image's `tools-nomodel` stage built and each tool started in it.
 
 ### Critical test cases, `heimdall-core` (card R0)
 
@@ -704,6 +704,18 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - GEO-012 (`heimdall-adapter-ai-geolocate`): the hits and the searched area in the evidence reach the solver before the model is asked, marked truncated when the answer isn't complete.
 - Live, from any machine: `cargo test --release -p heimdall-adapter-geo-overture --test live -- --ignored --nocapture` (Luxembourg, about 80 MB). Checked on 2026-12-22 against a separate search with pyarrow, shapely and pyproj over 23,469 km² of western Germany: each of the 687 stretches of bridge that search found near a river is in a hit, and each of the adapter's 631 places is on such a bridge.
 
+### Critical test cases, `heimdall-report` (card W1.1)
+
+`tests/export.rs` starts each export through the route, runs it with the job runner on the test Postgres and Redis, unpacks the ZIP and gives it to `scripts/verify_export.py`; the time-stamp authority is a local one made with `openssl`.
+
+- CORE-011, a whole case: every live item under its hash, the deleted one named with the reason, the bundle with its pictures; text with markup in names, notes and addresses stays text; the page has no script and loads nothing, and every link in it leads somewhere; an AI proposal that wasn't accepted is absent and an accepted one is marked; both files are evidence and the export is in the audit log; the next export doesn't contain it.
+- CORE-011, part of a case: nothing about an entity that wasn't chosen (name, id, note, file, audit row) is anywhere in the ZIP; relationships between chosen entities and the location's bundle come along; what is cited but not chosen is named by its hash only.
+- CORE-011, the script: passes on the ZIP and on the unpacked folder; finds a changed, missing or added file, evidence replaced together with its line in the list, a changed report, and a changed or removed audit row; says when the file isn't an export.
+- CORE-011, refusals: a missing or damaged evidence file fails the run and nothing is captured; ids of another case, a file of an earlier export and an empty choice are 422, an unknown case 404.
+- EVD-006: a bundle without a token gets one and it is in the ZIP; the ZIP's own token checks with the authority's root and not with another; without `openssl` the script says what it didn't check; an authority that doesn't answer doesn't stop the export.
+- `heimdall-graph` `export_selected` and `heimdall-store` `audit::read_case` (CORE-011 in their own tests): no id of an entity left out; a case's rows give their hashes without the rows between them.
+- The tab (`frontend/src/features/report/`): what is sent for each choice, live progress to the download links, a failed export, a missing time stamp, deleted files, and an archived case.
+
 ### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)
 
 New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
@@ -808,3 +820,13 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
+
+### Critical test cases, `heimdall-adapter-inv-phone` (card W2.9)
+
+There is no Python adapter to match, but the reading and formatting are held to the Python `phonenumbers` library: `scripts/phone_data.py` writes the numbering plans and the cases, and CI runs it with `--check`.
+
+- INV-009, the library's answers (`heimdall-ftm/tests/phone.rs`): the example number of every region and type, in E.164 and as dialled at home, and 600 changed ones give the same calling code, region, type, length check, validity, extension and three formats. `--fuzz` writes more; 40,000 agreed on 2026-12-22.
+- INV-009, a result (`tests/adapter.rs`): country, line type and each written form once; `(0)` only where a 0 is dialled at home and not from abroad; a national number needs its country, given by code or name; a number the plan doesn't have says why; a shared calling code names its countries; a number of no country is one.
+- A run gives one result, captures nothing and emits nothing. Text that can't be read as a number is refused when the job is made.
+- GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
+- Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.

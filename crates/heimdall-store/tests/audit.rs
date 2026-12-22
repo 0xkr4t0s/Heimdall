@@ -255,3 +255,24 @@ async fn core006_the_chain_is_read_in_batches() {
     drop(conn);
     test_db.drop().await;
 }
+
+#[tokio::test]
+async fn core011_a_cases_rows_can_be_checked_without_the_others() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let mut tx = db.runtime().begin().await.unwrap();
+    for (n, case) in ["a", "b", "a"].into_iter().enumerate() {
+        append(&mut tx, Entry::new("operator", "case.update").case(case).detail("n", n)).await.unwrap();
+    }
+    let rows = audit::read_case(&mut tx, "a").await.unwrap();
+    assert_eq!(rows.len(), 2);
+    assert!(rows[0].id < rows[1].id && rows.iter().all(|r| r.case_id.as_deref() == Some("a")));
+    // Case b's row lies between them.
+    assert!(rows[1].prev_hash != rows[0].row_hash);
+    for row in &rows {
+        assert_eq!(row.content_hash(), row.row_hash);
+        let canonical: Value = serde_json::from_str(&row.canonical_row()).unwrap();
+        assert_eq!(canonical["prev_hash"], row.prev_hash.as_str());
+    }
+    drop(tx);
+    db.drop().await;
+}

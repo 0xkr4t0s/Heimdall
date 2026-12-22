@@ -12,4 +12,4 @@ cd ../heimdall-python/backend && uv sync --frozen     # Python 3.12; the fixture
 uv run python ../scripts/rust_parity/<name>_fixtures.py --check     # each script's docstring has its options
 ```
 
-Two generators are still here, because they never needed the backend; `tools-py.yml` runs both with `--check`. `sdk_pyjson_fixtures.py` needs only the standard library, and holds `heimdall_adapter_sdk::pyjson` to CPython's `json` module. `ftm_stream_fixtures.py` needs only `followthemoney`, and writes the entity stream `heimdall-graph` is tested on (GRAPH-008).
+Two generators are still here, because they never needed the backend; `tools-py.yml` runs both with `--check`. `sdk_pyjson_fixtures.py` needs only the standard library, and holds `heimdall_adapter_sdk::pyjson` to CPython's `json` module. `ftm_stream_fixtures.py` needs only `followthemoney`, and writes the entity stream `heimdall-graph` is tested on (GRAPH-008). [scripts/phone_data.py](../phone_data.py), which reads the `phonenumbers` library (INV-009), is run there too.

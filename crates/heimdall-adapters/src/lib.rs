@@ -72,6 +72,7 @@ catalogue! {
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
     geo_weather => heimdall_adapter_geo_weather,
+    inv_phone => heimdall_adapter_inv_phone,
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
@@ -104,6 +105,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_satellite_history", // W1.9
     "geo_streetlevel",       // MG.5c
     "geo_weather",           // W1.3
+    "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
     "ti_hibp",               // W2.15
