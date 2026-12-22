@@ -82,7 +82,7 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_geolocate", // MG.7b
+    "ai_geolocate",    // MG.7b
     "geo_streetlevel", // MG.5c
 ];
 
