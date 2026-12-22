@@ -1,6 +1,6 @@
 # heimdall-ask
 
-Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-question-is-a-line-of-stored-searches.md)): the operator asks, a model searches the cases with tools that only read, and answers with the entities and files it rests on. The screen is card Q8b.
+Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-question-is-a-line-of-stored-searches.md)): the operator asks, a model searches the cases with tools that only read, and answers with the entities and files it rests on. The screen is `frontend/src/features/ask/` (card Q8b).
 
 | Module | Holds |
 |--------|-------|
@@ -21,7 +21,7 @@ Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-questi
 
 `POST /api/questions/{id}/steps/{seq}` with `{input}` changes a step, and with `{}` runs it again as it was. `POST /api/questions/{id}/follow-up` asks further. Both answer with the id of a new question. `line` lists the questions that hang together.
 
-## For the screen (Q8b)
+## For a screen
 
 - `find`, `count`, `find_chains` and `most_connected` have as `input` the body of `POST /api/explore`, `/explore/counts`, `/explore/chains` and `/explore/connected`. Opened there they aren't held to the question's cases, so a case that was left out can show up.
 - `nearby` has the body of `POST /api/nearby`, which isn't held to the question's cases there either. The operator can put an `area` in place of the point.

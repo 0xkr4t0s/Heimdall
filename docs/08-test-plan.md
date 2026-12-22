@@ -127,6 +127,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 6. Command palette (`frontend/e2e/command-palette.spec.ts`, X.1; UI-004), by keyboard: jump to a case by title → find an entity by part of its name and open it in the graph → run a tool on it → start a `demo_echo` job from the palette → Succeeded.
 7. One thing across cases (`frontend/e2e/across.spec.ts`, Q4b; GRAPH-013): find a person by search → open their page → say that a person of another case is the same, with a reason → both birth dates stand side by side → a note kept in the other case → look back to before anything was known → take the word back → its links open in the Explorer.
 8. A file into a case and out again (`frontend/e2e/import.spec.ts`, Q1c; GRAPH-009, GRAPH-008, GRAPH-010): from the empty graph, upload a call list → use a column from the sheet → say which way its dates are written → preview → import → undo it from the list → import an entity stream → open the graph.
+9. A question no model can answer (`frontend/e2e/ask.spec.ts`, Q8b; AI-015), as the stack has no key: ask it from the palette → its page says why there is no answer and links to Settings → it is listed in the case → delete it.
 
 ## 5. Live canaries
 
@@ -1240,6 +1241,7 @@ New in Rust, so there are no Python fixtures. `tests/ask.rs` goes through the ro
 - EVD-007: a deleted file empties the questions that read it; a deleted case takes its questions along.
 - AI-011: each call is in the ledger with its question; the case's cap holds a question about it, the caps per day all.
 - A dead worker's question is taken over without running a search twice; one that shuts down gives it back; stopping; the limits on turns and searches; a model that can't converse. `heimdall-worker/tests/worker.rs`: the `ai` worker answers one.
+- The screen (card Q8b, `frontend/src/features/ask/`, `features/command-palette/command-palette.test.tsx`): a question asked from the box and from the palette, where Enter asks only what ends in a question mark; the answer with its sources; each step in words with where it opens; a search opened from a step is held to the question's cases and comes back without that filter; one changed in the Explorer or in place, run again, and asked further each lead to the new question; "Changed by you"; what is cut, missing or failed says so; a case that no hosted model may see. `frontend/e2e/ask.spec.ts`: a question that no model can answer, on the real API.
 - Not covered: what a real model makes of it ([10](10-runbook.md#the-first-questions-in-plain-words)).
 
 ### Critical test cases, `heimdall-mcp` (card W2.6)

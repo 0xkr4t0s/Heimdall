@@ -308,11 +308,11 @@ $eval                               # after a skill, prompt or model change: rec
 
 ### The first questions in plain words
 
-Card Q8a was tested with a scripted model only. With the real one, ask of a case you know well and look at the steps:
+Cards Q8a and Q8b were tested with a scripted model only. With the real one, ask of a case you know well, on its Ask tab, and look at the steps:
 
 1. A question with one right answer, one that needs a chain ("how is A connected to B?"), one that needs a file read, one the case can't answer, and one in another language than the case.
-2. In each: does every sentence follow from what it cites, does `not_held` come when it should, and do searches fail because the query was written wrong (`error` in a step)?
-3. What it cost is in `cost` of `GET /api/questions/{id}`.
+2. In each: does every sentence follow from what it cites, does `not_held` come when it should, and do searches fail because the query was written wrong ("Didn't work" on a step)?
+3. What it cost stands under the question (`cost` of `GET /api/questions/{id}`).
 
 What goes wrong there is mostly put right in `crates/heimdall-ai/prompts/ask_case.v1.md` and the descriptions of the tools (`crates/heimdall-ask/src/tools/`).
 

@@ -13,18 +13,21 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdaptersRouteImport } from './routes/_app/adapters'
+import { Route as AppAskRouteImport } from './routes/_app/ask'
 import { Route as AppCodeRouteImport } from './routes/_app/code'
 import { Route as AppExploreRouteImport } from './routes/_app/explore'
 import { Route as AppMapRouteImport } from './routes/_app/map'
 import { Route as AppMonitorsRouteImport } from './routes/_app/monitors'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppAskQuestionIdRouteImport } from './routes/_app/ask_.$questionId'
 import { Route as AppCasesIndexRouteImport } from './routes/_app/cases/index'
 import { Route as AppCasesCaseIdRouteImport } from './routes/_app/cases/$caseId'
 import { Route as AppCodeSessionIdRouteImport } from './routes/_app/code_.$sessionId'
 import { Route as AppEntitiesEntityIdRouteImport } from './routes/_app/entities.$entityId'
 import { Route as AppExploreConnectionsRouteImport } from './routes/_app/explore_.connections'
 import { Route as AppCasesCaseIdIndexRouteImport } from './routes/_app/cases/$caseId/index'
+import { Route as AppCasesCaseIdAskRouteImport } from './routes/_app/cases/$caseId/ask'
 import { Route as AppCasesCaseIdDossiersRouteImport } from './routes/_app/cases/$caseId/dossiers'
 import { Route as AppCasesCaseIdEvidenceRouteImport } from './routes/_app/cases/$caseId/evidence'
 import { Route as AppCasesCaseIdExploreRouteImport } from './routes/_app/cases/$caseId/explore'
@@ -37,6 +40,7 @@ import { Route as AppCasesCaseIdProposalsRouteImport } from './routes/_app/cases
 import { Route as AppCasesCaseIdReportRouteImport } from './routes/_app/cases/$caseId/report'
 import { Route as AppCasesCaseIdReverseSearchRouteImport } from './routes/_app/cases/$caseId/reverse-search'
 import { Route as AppCasesCaseIdTimelineRouteImport } from './routes/_app/cases/$caseId/timeline'
+import { Route as AppCasesCaseIdAskQuestionIdRouteImport } from './routes/_app/cases/$caseId/ask_.$questionId'
 import { Route as AppCasesCaseIdDossiersDossierIdRouteImport } from './routes/_app/cases/$caseId/dossiers_.$dossierId'
 import { Route as AppCasesCaseIdEvidenceImportRouteImport } from './routes/_app/cases/$caseId/evidence_.import'
 import { Route as AppCasesCaseIdGraphConnectionsRouteImport } from './routes/_app/cases/$caseId/graph_.connections'
@@ -63,6 +67,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAdaptersRoute = AppAdaptersRouteImport.update({
   id: '/adapters',
   path: '/adapters',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAskRoute = AppAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCodeRoute = AppCodeRouteImport.update({
@@ -95,6 +104,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAskQuestionIdRoute = AppAskQuestionIdRouteImport.update({
+  id: '/ask_/$questionId',
+  path: '/ask/$questionId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCasesIndexRoute = AppCasesIndexRouteImport.update({
   id: '/cases/',
   path: '/cases/',
@@ -123,6 +137,11 @@ const AppExploreConnectionsRoute = AppExploreConnectionsRouteImport.update({
 const AppCasesCaseIdIndexRoute = AppCasesCaseIdIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppCasesCaseIdRoute,
+} as any)
+const AppCasesCaseIdAskRoute = AppCasesCaseIdAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
 const AppCasesCaseIdDossiersRoute = AppCasesCaseIdDossiersRouteImport.update({
@@ -186,6 +205,12 @@ const AppCasesCaseIdTimelineRoute = AppCasesCaseIdTimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
+const AppCasesCaseIdAskQuestionIdRoute =
+  AppCasesCaseIdAskQuestionIdRouteImport.update({
+    id: '/ask_/$questionId',
+    path: '/ask/$questionId',
+    getParentRoute: () => AppCasesCaseIdRoute,
+  } as any)
 const AppCasesCaseIdDossiersDossierIdRoute =
   AppCasesCaseIdDossiersDossierIdRouteImport.update({
     id: '/dossiers_/$dossierId',
@@ -237,17 +262,20 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/ask': typeof AppAskRoute
   '/code': typeof AppCodeRoute
   '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
   '/monitors': typeof AppMonitorsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
+  '/ask/$questionId': typeof AppAskQuestionIdRoute
   '/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/code/$sessionId': typeof AppCodeSessionIdRoute
   '/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/explore/connections': typeof AppExploreConnectionsRoute
   '/cases/': typeof AppCasesIndexRoute
+  '/cases/$caseId/ask': typeof AppCasesCaseIdAskRoute
   '/cases/$caseId/dossiers': typeof AppCasesCaseIdDossiersRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -261,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
+  '/cases/$caseId/ask/$questionId': typeof AppCasesCaseIdAskQuestionIdRoute
   '/cases/$caseId/dossiers/$dossierId': typeof AppCasesCaseIdDossiersDossierIdRoute
   '/cases/$caseId/evidence/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/cases/$caseId/graph/connections': typeof AppCasesCaseIdGraphConnectionsRoute
@@ -273,6 +302,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/ask': typeof AppAskRoute
   '/code': typeof AppCodeRoute
   '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
@@ -280,10 +310,12 @@ export interface FileRoutesByTo {
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
+  '/ask/$questionId': typeof AppAskQuestionIdRoute
   '/code/$sessionId': typeof AppCodeSessionIdRoute
   '/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/explore/connections': typeof AppExploreConnectionsRoute
   '/cases': typeof AppCasesIndexRoute
+  '/cases/$caseId/ask': typeof AppCasesCaseIdAskRoute
   '/cases/$caseId/dossiers': typeof AppCasesCaseIdDossiersRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -297,6 +329,7 @@ export interface FileRoutesByTo {
   '/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/cases/$caseId': typeof AppCasesCaseIdIndexRoute
+  '/cases/$caseId/ask/$questionId': typeof AppCasesCaseIdAskQuestionIdRoute
   '/cases/$caseId/dossiers/$dossierId': typeof AppCasesCaseIdDossiersDossierIdRoute
   '/cases/$caseId/evidence/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/cases/$caseId/graph/connections': typeof AppCasesCaseIdGraphConnectionsRoute
@@ -311,6 +344,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/adapters': typeof AppAdaptersRoute
+  '/_app/ask': typeof AppAskRoute
   '/_app/code': typeof AppCodeRoute
   '/_app/explore': typeof AppExploreRoute
   '/_app/map': typeof AppMapRoute
@@ -318,11 +352,13 @@ export interface FileRoutesById {
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/ask_/$questionId': typeof AppAskQuestionIdRoute
   '/_app/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/_app/code_/$sessionId': typeof AppCodeSessionIdRoute
   '/_app/entities/$entityId': typeof AppEntitiesEntityIdRoute
   '/_app/explore_/connections': typeof AppExploreConnectionsRoute
   '/_app/cases/': typeof AppCasesIndexRoute
+  '/_app/cases/$caseId/ask': typeof AppCasesCaseIdAskRoute
   '/_app/cases/$caseId/dossiers': typeof AppCasesCaseIdDossiersRoute
   '/_app/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/_app/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
@@ -336,6 +372,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/_app/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/_app/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
+  '/_app/cases/$caseId/ask_/$questionId': typeof AppCasesCaseIdAskQuestionIdRoute
   '/_app/cases/$caseId/dossiers_/$dossierId': typeof AppCasesCaseIdDossiersDossierIdRoute
   '/_app/cases/$caseId/evidence_/import': typeof AppCasesCaseIdEvidenceImportRoute
   '/_app/cases/$caseId/graph_/connections': typeof AppCasesCaseIdGraphConnectionsRoute
@@ -351,17 +388,20 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/adapters'
+    | '/ask'
     | '/code'
     | '/explore'
     | '/map'
     | '/monitors'
     | '/search'
     | '/settings'
+    | '/ask/$questionId'
     | '/cases/$caseId'
     | '/code/$sessionId'
     | '/entities/$entityId'
     | '/explore/connections'
     | '/cases/'
+    | '/cases/$caseId/ask'
     | '/cases/$caseId/dossiers'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -375,6 +415,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/reverse-search'
     | '/cases/$caseId/timeline'
     | '/cases/$caseId/'
+    | '/cases/$caseId/ask/$questionId'
     | '/cases/$caseId/dossiers/$dossierId'
     | '/cases/$caseId/evidence/import'
     | '/cases/$caseId/graph/connections'
@@ -387,6 +428,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/adapters'
+    | '/ask'
     | '/code'
     | '/explore'
     | '/map'
@@ -394,10 +436,12 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/'
+    | '/ask/$questionId'
     | '/code/$sessionId'
     | '/entities/$entityId'
     | '/explore/connections'
     | '/cases'
+    | '/cases/$caseId/ask'
     | '/cases/$caseId/dossiers'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/explore'
@@ -411,6 +455,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/reverse-search'
     | '/cases/$caseId/timeline'
     | '/cases/$caseId'
+    | '/cases/$caseId/ask/$questionId'
     | '/cases/$caseId/dossiers/$dossierId'
     | '/cases/$caseId/evidence/import'
     | '/cases/$caseId/graph/connections'
@@ -424,6 +469,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/adapters'
+    | '/_app/ask'
     | '/_app/code'
     | '/_app/explore'
     | '/_app/map'
@@ -431,11 +477,13 @@ export interface FileRouteTypes {
     | '/_app/search'
     | '/_app/settings'
     | '/_app/'
+    | '/_app/ask_/$questionId'
     | '/_app/cases/$caseId'
     | '/_app/code_/$sessionId'
     | '/_app/entities/$entityId'
     | '/_app/explore_/connections'
     | '/_app/cases/'
+    | '/_app/cases/$caseId/ask'
     | '/_app/cases/$caseId/dossiers'
     | '/_app/cases/$caseId/evidence'
     | '/_app/cases/$caseId/explore'
@@ -449,6 +497,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId/reverse-search'
     | '/_app/cases/$caseId/timeline'
     | '/_app/cases/$caseId/'
+    | '/_app/cases/$caseId/ask_/$questionId'
     | '/_app/cases/$caseId/dossiers_/$dossierId'
     | '/_app/cases/$caseId/evidence_/import'
     | '/_app/cases/$caseId/graph_/connections'
@@ -494,6 +543,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdaptersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ask': {
+      id: '/_app/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AppAskRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/code': {
       id: '/_app/code'
       path: '/code'
@@ -536,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ask_/$questionId': {
+      id: '/_app/ask_/$questionId'
+      path: '/ask/$questionId'
+      fullPath: '/ask/$questionId'
+      preLoaderRoute: typeof AppAskQuestionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cases/': {
       id: '/_app/cases/'
       path: '/cases'
@@ -576,6 +639,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/cases/$caseId/'
       preLoaderRoute: typeof AppCasesCaseIdIndexRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
+    '/_app/cases/$caseId/ask': {
+      id: '/_app/cases/$caseId/ask'
+      path: '/ask'
+      fullPath: '/cases/$caseId/ask'
+      preLoaderRoute: typeof AppCasesCaseIdAskRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
     '/_app/cases/$caseId/dossiers': {
@@ -662,6 +732,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdTimelineRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
+    '/_app/cases/$caseId/ask_/$questionId': {
+      id: '/_app/cases/$caseId/ask_/$questionId'
+      path: '/ask/$questionId'
+      fullPath: '/cases/$caseId/ask/$questionId'
+      preLoaderRoute: typeof AppCasesCaseIdAskQuestionIdRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
     '/_app/cases/$caseId/dossiers_/$dossierId': {
       id: '/_app/cases/$caseId/dossiers_/$dossierId'
       path: '/dossiers/$dossierId'
@@ -722,6 +799,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppCasesCaseIdRouteChildren {
+  AppCasesCaseIdAskRoute: typeof AppCasesCaseIdAskRoute
   AppCasesCaseIdDossiersRoute: typeof AppCasesCaseIdDossiersRoute
   AppCasesCaseIdEvidenceRoute: typeof AppCasesCaseIdEvidenceRoute
   AppCasesCaseIdExploreRoute: typeof AppCasesCaseIdExploreRoute
@@ -735,6 +813,7 @@ interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdReverseSearchRoute: typeof AppCasesCaseIdReverseSearchRoute
   AppCasesCaseIdTimelineRoute: typeof AppCasesCaseIdTimelineRoute
   AppCasesCaseIdIndexRoute: typeof AppCasesCaseIdIndexRoute
+  AppCasesCaseIdAskQuestionIdRoute: typeof AppCasesCaseIdAskQuestionIdRoute
   AppCasesCaseIdDossiersDossierIdRoute: typeof AppCasesCaseIdDossiersDossierIdRoute
   AppCasesCaseIdEvidenceImportRoute: typeof AppCasesCaseIdEvidenceImportRoute
   AppCasesCaseIdGraphConnectionsRoute: typeof AppCasesCaseIdGraphConnectionsRoute
@@ -744,6 +823,7 @@ interface AppCasesCaseIdRouteChildren {
 }
 
 const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
+  AppCasesCaseIdAskRoute: AppCasesCaseIdAskRoute,
   AppCasesCaseIdDossiersRoute: AppCasesCaseIdDossiersRoute,
   AppCasesCaseIdEvidenceRoute: AppCasesCaseIdEvidenceRoute,
   AppCasesCaseIdExploreRoute: AppCasesCaseIdExploreRoute,
@@ -757,6 +837,7 @@ const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdReverseSearchRoute: AppCasesCaseIdReverseSearchRoute,
   AppCasesCaseIdTimelineRoute: AppCasesCaseIdTimelineRoute,
   AppCasesCaseIdIndexRoute: AppCasesCaseIdIndexRoute,
+  AppCasesCaseIdAskQuestionIdRoute: AppCasesCaseIdAskQuestionIdRoute,
   AppCasesCaseIdDossiersDossierIdRoute: AppCasesCaseIdDossiersDossierIdRoute,
   AppCasesCaseIdEvidenceImportRoute: AppCasesCaseIdEvidenceImportRoute,
   AppCasesCaseIdGraphConnectionsRoute: AppCasesCaseIdGraphConnectionsRoute,
@@ -772,6 +853,7 @@ const AppCasesCaseIdRouteWithChildren = AppCasesCaseIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAdaptersRoute: typeof AppAdaptersRoute
+  AppAskRoute: typeof AppAskRoute
   AppCodeRoute: typeof AppCodeRoute
   AppExploreRoute: typeof AppExploreRoute
   AppMapRoute: typeof AppMapRoute
@@ -779,6 +861,7 @@ interface AppRouteChildren {
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAskQuestionIdRoute: typeof AppAskQuestionIdRoute
   AppCasesCaseIdRoute: typeof AppCasesCaseIdRouteWithChildren
   AppCodeSessionIdRoute: typeof AppCodeSessionIdRoute
   AppEntitiesEntityIdRoute: typeof AppEntitiesEntityIdRoute
@@ -790,6 +873,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdaptersRoute: AppAdaptersRoute,
+  AppAskRoute: AppAskRoute,
   AppCodeRoute: AppCodeRoute,
   AppExploreRoute: AppExploreRoute,
   AppMapRoute: AppMapRoute,
@@ -797,6 +881,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAskQuestionIdRoute: AppAskQuestionIdRoute,
   AppCasesCaseIdRoute: AppCasesCaseIdRouteWithChildren,
   AppCodeSessionIdRoute: AppCodeSessionIdRoute,
   AppEntitiesEntityIdRoute: AppEntitiesEntityIdRoute,
