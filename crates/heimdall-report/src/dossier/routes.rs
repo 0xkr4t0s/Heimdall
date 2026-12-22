@@ -200,6 +200,7 @@ fn now_json(now: &Now) -> Option<Value> {
         Now::Text(_) | Now::Missing(_) => None,
         Now::Entity(x) => serde_json::to_value(x).ok(),
         Now::Set(x) => serde_json::to_value(x).ok(),
+        Now::Chain(x) => serde_json::to_value(x).ok(),
         Now::Map(x) => serde_json::to_value(x).ok(),
         Now::Timeline(x) => serde_json::to_value(x).ok(),
         Now::Evidence(x) => Some(json!({

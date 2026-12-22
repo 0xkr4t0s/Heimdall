@@ -61,7 +61,14 @@ export function ReportPage({ caseId }: { caseId: string }) {
   )
 }
 
-function ExportRow({ caseId, item }: { caseId: string; item: ExportOut }) {
+/** An export with its progress, then its files. */
+export function ExportRow({
+  caseId,
+  item,
+}: {
+  caseId: string
+  item: ExportOut
+}) {
   const active = !TERMINAL_JOB.has(item.status)
   return (
     <li className="flex flex-col gap-3 rounded-xl border bg-card p-5">

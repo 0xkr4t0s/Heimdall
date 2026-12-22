@@ -26,6 +26,7 @@ import {
   ConnectEntity,
   SearchesFromHere,
 } from "@/features/connections/connect-entity"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
 import { EntityReference } from "@/features/entities/reference-shelf"
@@ -139,6 +140,10 @@ export function EntityPanel({
               onConnect={onConnect}
             />
           ) : null}
+          <AddToDossier
+            caseId={caseId}
+            block={{ kind: "entity", entity: entityId }}
+          />
         </div>
       )}
       {entity.isError ? (

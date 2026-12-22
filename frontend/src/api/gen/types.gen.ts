@@ -3425,6 +3425,8 @@ export type DossierBlock = ({
 } & DossierEntity) | ({
     kind: 'set';
 } & DossierSet) | ({
+    kind: 'chain';
+} & DossierChain) | ({
     kind: 'map';
 } & DossierMap) | ({
     kind: 'evidence';
@@ -3482,6 +3484,139 @@ export type DossierBundle = {
      * Subject Sha256
      */
     subject_sha256: string | null;
+};
+
+/**
+ * DossierChain
+ *
+ * How two sets are connected (GRAPH-012), within the case: `across` changes nothing here
+ */
+export type DossierChain = {
+    chains: ExploreChainsIn;
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'chain';
+};
+
+/**
+ * DossierChainLink
+ *
+ * One of the things that link an entity of a chain to the next
+ */
+export type DossierChainLink = {
+    /**
+     * Forward
+     *
+     * From the earlier entity to the later; null when it has no direction
+     */
+    forward: boolean | null;
+    /**
+     * Kind
+     *
+     * `value`: both hold the same one
+     */
+    kind: 'relation' | 'property' | 'value';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Props
+     *
+     * What the relationship says of itself
+     */
+    props: Array<DossierProp>;
+    /**
+     * Relation
+     *
+     * The relationship's own entity
+     */
+    relation: string | null;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+    /**
+     * Values
+     *
+     * The value both hold, as each of them writes it
+     */
+    values: Array<string>;
+};
+
+/**
+ * DossierChainNow
+ */
+export type DossierChainNow = {
+    /**
+     * Both
+     *
+     * Entities at both ends
+     */
+    both: number;
+    /**
+     * Chains
+     *
+     * The shortest first
+     */
+    chains: Array<DossierOneChain>;
+    /**
+     * Cut Short
+     *
+     * It wasn't all that was asked for: too much lies between the two, or it took too long
+     */
+    cut_short: boolean;
+    /**
+     * From
+     *
+     * Entities at that end
+     */
+    from: number;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * In Both
+     *
+     * The first of them
+     */
+    in_both: Array<DossierStation>;
+    /**
+     * More
+     *
+     * There can be more than were counted
+     */
+    more: boolean;
+    /**
+     * Searched
+     *
+     * Every chain of up to this many links was looked at
+     */
+    searched: number;
+    /**
+     * To
+     *
+     * Entities at the other end
+     */
+    to: number;
+    /**
+     * Total
+     *
+     * Chains found, listed or not
+     */
+    total: number;
 };
 
 /**
@@ -3740,12 +3875,54 @@ export type DossierLiveBlock = ({
 } & DossierLiveEntity) | ({
     kind: 'set';
 } & DossierLiveSet) | ({
+    kind: 'chain';
+} & DossierLiveChain) | ({
     kind: 'map';
 } & DossierLiveMap) | ({
     kind: 'evidence';
 } & DossierLiveEvidence) | ({
     kind: 'timeline';
 } & DossierLiveTimeline);
+
+/**
+ * DossierLiveChain
+ */
+export type DossierLiveChain = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'chain';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierChainNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
 
 /**
  * DossierLiveEntity
@@ -4125,6 +4302,24 @@ export type DossierNew = {
 };
 
 /**
+ * DossierOneChain
+ */
+export type DossierOneChain = {
+    /**
+     * Links
+     *
+     * What links each to the next; one shorter than `things`
+     */
+    links: Array<Array<DossierChainLink>>;
+    /**
+     * Things
+     *
+     * From one end to the other
+     */
+    things: Array<DossierStation>;
+};
+
+/**
  * DossierOut
  */
 export type DossierOut = {
@@ -4331,6 +4526,32 @@ export type DossierSource = {
      * Origin
      */
     origin: string;
+};
+
+/**
+ * DossierStation
+ *
+ * An entity a chain ends at or goes through
+ */
+export type DossierStation = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Schema
+     */
+    schema: string;
 };
 
 /**
@@ -6073,6 +6294,12 @@ export type ExportOut = {
      * Created At
      */
     created_at: string;
+    /**
+     * Dossier Id
+     *
+     * The dossier it is of, also before it is done
+     */
+    dossier_id: string | null;
     /**
      * Error
      *

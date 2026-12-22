@@ -10,7 +10,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use sqlx::PgConnection;
 
-use super::live::{EntityNow, Named, Now, Reader};
+use super::live::{EntityNow, Named, Now, Reader, Said};
 use crate::gather::{
     AboutIds, Contents, GatherError, Location, Source, Taken, add_parents, read_audit, read_items, take,
 };
@@ -40,8 +40,24 @@ pub struct Frozen {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Extent {
     All,
-    /// These properties, and its name.
-    Props(BTreeSet<String>),
+    /// Its name, and these.
+    Part(Part),
+}
+
+/// What is shown of an entity that isn't shown whole.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Part {
+    /// Properties with all their values.
+    props: BTreeSet<String>,
+    /// Single values of others.
+    values: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl Part {
+    fn has(&self, prop: &str, value: &Value) -> bool {
+        self.props.contains(prop)
+            || self.values.get(prop).zip(value.as_str()).is_some_and(|(values, value)| values.contains(value))
+    }
 }
 
 /// Everything the blocks show of the case, put together.
@@ -59,11 +75,18 @@ struct Shown {
 
 impl Shown {
     fn add(&mut self, id: &str, props: Option<BTreeSet<String>>) {
-        let extent = self.entities.entry(id.to_owned()).or_insert_with(|| Extent::Props(BTreeSet::new()));
+        let extent = self.entities.entry(id.to_owned()).or_insert_with(|| Extent::Part(Part::default()));
         match (props, extent) {
             (None, extent) => *extent = Extent::All,
-            (Some(props), Extent::Props(there)) => there.extend(props),
+            (Some(props), Extent::Part(part)) => part.props.extend(props),
             (Some(_), Extent::All) => {}
+        }
+    }
+
+    fn add_value(&mut self, said: &Said) {
+        self.add(&said.entity, Some(BTreeSet::new()));
+        if let Some(Extent::Part(part)) = self.entities.get_mut(&said.entity) {
+            part.values.entry(said.prop.clone()).or_default().insert(said.value.clone());
         }
     }
 
@@ -95,6 +118,14 @@ impl Shown {
             Now::Text(_) | Now::Missing(_) => {}
             Now::Entity(x) => self.entity(x),
             Now::Set(x) => x.rows.iter().for_each(|row| self.entity(row)),
+            Now::Chain(x) => {
+                let things = x.chains.iter().flat_map(|chain| &chain.things).chain(&x.in_both);
+                things.for_each(|thing| self.add(&thing.is.id, Some(BTreeSet::new())));
+                for link in x.chains.iter().flat_map(|chain| chain.links.iter().flatten()) {
+                    link.says.iter().for_each(|said| self.add_value(said));
+                    self.cite(&link.sources);
+                }
+            }
             Now::Map(x) => {
                 for place in &x.places {
                     let accuracy = place.accuracy_m.map(|_| "accuracyM");
@@ -249,17 +280,20 @@ fn trim(jsonl: &[u8], entities: &BTreeMap<String, Extent>) -> Result<Vec<u8>> {
                 out.extend_from_slice(line);
                 out.push(b'\n');
             }
-            Some(Extent::Props(props)) => {
+            Some(Extent::Part(part)) => {
                 let caption = text("caption");
                 let names = model().get(text("schema")).map(|s| s.caption.as_slice()).unwrap_or_default();
                 let mut properties = BTreeMap::new();
                 for (prop, values) in
                     entity.get("properties").and_then(Value::as_object).into_iter().flatten()
                 {
-                    let all = props.contains(prop);
                     let is_name = |v: &Value| names.contains(prop) && v.as_str() == Some(caption);
-                    let kept: Vec<&Value> =
-                        values.as_array().into_iter().flatten().filter(|v| all || is_name(v)).collect();
+                    let kept: Vec<&Value> = values
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|v| part.has(prop, v) || is_name(v))
+                        .collect();
                     if !kept.is_empty() {
                         properties.insert(prop.as_str(), kept);
                     }
@@ -287,6 +321,15 @@ pub fn manifest(frozen: &Frozen) -> Value {
                 Now::Text(_) | Now::Missing(_) => {}
                 Now::Entity(x) => out["entities"] = json!([x.is.id]),
                 Now::Set(x) => out["entities"] = json!(ids(x.rows.iter().map(|r| &r.is))),
+                Now::Chain(x) => {
+                    let things = x.chains.iter().flat_map(|chain| &chain.things).chain(&x.in_both);
+                    let links = x.chains.iter().flat_map(|chain| chain.links.iter().flatten());
+                    let ids: BTreeSet<&str> = things
+                        .map(|thing| thing.is.id.as_str())
+                        .chain(links.filter_map(|link| link.relation.as_deref()))
+                        .collect();
+                    out["entities"] = json!(ids);
+                }
                 Now::Map(x) => out["entities"] = json!(ids(x.places.iter().map(|p| &p.is))),
                 Now::Evidence(x) => out["evidence"] = json!([x.item.sha256]),
                 Now::Timeline(x) => {
@@ -310,7 +353,7 @@ mod tests {
         let line = json!({"id": "a", "caption": "Ada", "schema": "Person", "referents": ["old"],
             "first_seen": "2026-01-01", "last_seen": "2026-01-02",
             "properties": {"name": ["Ada", "The Clerk"], "email": ["a@example.org"], "position": ["Clerk"]}});
-        let props = Extent::Props(["position".to_owned()].into());
+        let props = Extent::Part(Part { props: ["position".to_owned()].into(), ..Part::default() });
         let raw = format!("{line}\n");
         let out = trim(raw.as_bytes(), &[("a".to_owned(), props)].into()).unwrap();
         assert_eq!(
@@ -318,6 +361,10 @@ mod tests {
             "{\"id\":\"a\",\"caption\":\"Ada\",\"schema\":\"Person\",\
              \"properties\":{\"name\":[\"Ada\"],\"position\":[\"Clerk\"]}}\n"
         );
+        let one =
+            Part { values: [("name".to_owned(), ["The Clerk".to_owned()].into())].into(), ..Part::default() };
+        let out = trim(raw.as_bytes(), &[("a".to_owned(), Extent::Part(one))].into()).unwrap();
+        assert!(std::str::from_utf8(&out).unwrap().ends_with("{\"name\":[\"Ada\",\"The Clerk\"]}}\n"));
         assert_eq!(trim(raw.as_bytes(), &[("a".to_owned(), Extent::All)].into()).unwrap(), raw.as_bytes());
         assert!(trim(raw.as_bytes(), &BTreeMap::new()).unwrap().is_empty());
     }
@@ -327,7 +374,8 @@ mod tests {
         let mut shown = Shown::default();
         shown.add("a", Some(["x".to_owned()].into()));
         shown.add("a", Some(["y".to_owned()].into()));
-        assert_eq!(shown.entities["a"], Extent::Props(["x".to_owned(), "y".to_owned()].into()));
+        let props = ["x".to_owned(), "y".to_owned()].into();
+        assert_eq!(shown.entities["a"], Extent::Part(Part { props, ..Part::default() }));
         shown.add("a", None);
         shown.add("a", Some(["z".to_owned()].into()));
         assert_eq!(shown.entities["a"], Extent::All);

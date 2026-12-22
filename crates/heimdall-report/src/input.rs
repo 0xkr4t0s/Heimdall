@@ -454,7 +454,7 @@ mod tests {
         assert!(!input.is_whole_case());
         assert_eq!(ExportInput::validate(&input.dump().unwrap()).unwrap(), input);
         let mut bad = raw;
-        bad["dossier"]["blocks"][0]["kind"] = json!("chain");
+        bad["dossier"]["blocks"][0]["kind"] = json!("graph");
         let errors = ExportInput::validate(&bad).unwrap_err();
         assert!(errors[0].to_string().starts_with("dossier.blocks.0.kind: "), "{}", errors[0]);
     }

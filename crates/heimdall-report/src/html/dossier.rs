@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 use heimdall_timeline::{Claim, Estimate, Relation, Span, Trust};
 
 use super::{Heading, Report, esc, is_sha256, plural, when};
-use crate::dossier::change::claim_name;
+use crate::dossier::change::{claim_name, link_words};
 use crate::dossier::freeze::{Frozen, FrozenBlock};
-use crate::dossier::live::{EntityNow, ItemNow, MapNow, Now, SetNow, TimelineNow, Value};
+use crate::dossier::live::{ChainNow, EntityNow, ItemNow, MapNow, Now, SetNow, Station, TimelineNow, Value};
 
 /// Writing to a string doesn't fail.
 macro_rules! put {
@@ -141,6 +141,7 @@ impl Report<'_> {
             Now::Text(words) => text(out, words),
             Now::Entity(entity) => self.shown_entity(out, entity),
             Now::Set(set) => self.table(out, set),
+            Now::Chain(chains) => self.chains(out, chains),
             Now::Map(map) => self.map(out, &block.id, map),
             Now::Evidence(item) => self.shown_item(out, item),
             Now::Timeline(timeline) => self.timeline(out, timeline),
@@ -224,6 +225,67 @@ impl Report<'_> {
     fn rest(out: &mut String, listed: usize, total: i64) {
         if usize::try_from(total).is_ok_and(|total| total > listed) {
             put!(out, "<p class=\"hint\">{listed} of {total} are shown.</p>");
+        }
+    }
+
+    fn chains(&self, out: &mut String, found: &ChainNow) {
+        Self::block_heading(out, &found.heading);
+        let station = |thing: &Station| {
+            let (caption, kind) = (esc(caption(&thing.is.caption)), esc(&thing.kind));
+            format!("<bdi>{caption}</bdi> <span class=\"type\">{kind}</span>")
+        };
+        if found.both > 0 {
+            let named: Vec<String> = found.in_both.iter().map(station).collect();
+            put!(out, "<p>At both ends: {}", named.join(", "));
+            if found.both > named.len() {
+                put!(out, " and {} more", found.both - named.len());
+            }
+            out.push_str("</p>");
+        }
+        for chain in &found.chains {
+            out.push_str("<ol class=\"links\">");
+            for (n, thing) in chain.things.iter().enumerate() {
+                put!(out, "<li>{}", station(thing));
+                let links = chain.links.get(n).map(Vec::as_slice).unwrap_or_default();
+                for link in links {
+                    let arrow = match link.forward {
+                        Some(true) => "↓ ",
+                        Some(false) => "↑ ",
+                        None => "",
+                    };
+                    put!(
+                        out,
+                        "<div class=\"link\">{arrow}<span dir=\"auto\">{}</span>",
+                        esc(&link_words(link))
+                    );
+                    for prop in &link.props {
+                        let values: Vec<String> = prop.values.iter().map(Self::shown_value).collect();
+                        put!(out, "<div>{}: {}</div>", esc(&prop.label), values.join(", "));
+                    }
+                    put!(out, "<div class=\"by\">{}</div></div>", self.sources(&link.sources));
+                }
+                out.push_str("</li>");
+            }
+            out.push_str("</ol>");
+        }
+        let hint = if found.chains.is_empty() {
+            let links = plural(found.searched, "link", "links");
+            Some(if found.searched == 0 {
+                "The search was cut short before it found anything.".to_owned()
+            } else {
+                format!("No chain of up to {links} connects them in this case.")
+            })
+        } else if found.total > found.chains.len() || found.more {
+            let least = if found.more { "at least " } else { "" };
+            Some(format!("{} of {least}{} chains are shown.", found.chains.len(), found.total))
+        } else {
+            None
+        };
+        if let Some(hint) = hint {
+            put!(out, "<p class=\"hint\">{hint}</p>");
+        }
+        if found.cut_short && found.searched > 0 {
+            out.push_str("<p class=\"hint\">The search was cut short, so there can be more.</p>");
         }
     }
 

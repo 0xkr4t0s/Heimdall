@@ -24,6 +24,7 @@ const done: ExportOut = {
   created_at: "2026-12-22T10:00:00Z",
   finished_at: "2026-12-22T10:01:00Z",
   error: null,
+  dossier_id: null,
   result: {
     title: "For the insurer",
     report_sha256: "a".repeat(64),

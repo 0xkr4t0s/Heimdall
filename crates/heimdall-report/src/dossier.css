@@ -8,6 +8,8 @@
 .set th,.set td{width:auto;padding:5px 12px 5px 0;border-bottom:1px solid var(--line)}
 .set .number{width:32px;font-variant-numeric:tabular-nums}
 .caption{color:var(--ink);display:block}
+.links{list-style:none;padding:0;margin:14px 0}
+.links .link{margin:4px 0 4px 6px;padding:2px 0 2px 14px;border-left:2px solid var(--line)}
 .made{margin:14px 0}
 .map{display:block;width:100%;height:auto;background:#e4edf3;border-radius:8px;overflow:hidden;margin-bottom:8px}
 .map .land path{fill:#f7f5ef;stroke:#a9b3bd;stroke-width:.8;fill-rule:evenodd}
@@ -21,4 +23,4 @@
 .map .places text{font-size:10.5px;font-weight:600;text-anchor:middle;fill:#fff}
 .map .scale path{fill:none;stroke:var(--ink);stroke-width:1.4}
 .map .scale text{text-anchor:end;fill:var(--ink)}
-@media print{.map,.made,.block figure{break-inside:avoid}.wide{overflow:visible}}
+@media print{.map,.made,.links li,.block figure{break-inside:avoid}.wide{overflow:visible}}
