@@ -132,6 +132,18 @@ pub async fn case_timeline(
     Ok(Some(out))
 }
 
+/// The media item that the image or video `sha256` is or was taken from, with its claims.
+pub async fn media_timeline(
+    conn: &mut PgConnection,
+    case_id: &str,
+    sha256: &str,
+) -> Result<Option<MediaTimeline>, sqlx::Error> {
+    let Some(all) = case_timeline(conn, case_id).await? else { return Ok(None) };
+    let items = media(conn, case_id).await?;
+    let original = original(&items, sha256);
+    Ok(all.into_iter().find(|t| Some(t.sha256.as_str()) == original))
+}
+
 /// The list of the original of `sha256`, which makes it a media item if it wasn't one yet.
 fn of<'a>(
     items: &Items,

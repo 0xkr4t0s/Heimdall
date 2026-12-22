@@ -28,12 +28,13 @@ use std::sync::Arc;
 pub use heimdall_adapter_sdk::registry::DuplicateAdapter;
 use heimdall_adapter_sdk::{Adapter, DynAdapter, Registry};
 
-/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list.
+/// Writes the re-exports, [`adapters`] and [`ADAPTER_NAMES`] from one `name => crate` list. Where a
+/// crate holds a second adapter, it names that one's module (`crate::module`).
 macro_rules! catalogue {
-    ($($name:ident => $krate:ident),* $(,)?) => {
+    ($($name:ident => $($krate:ident)::+),* $(,)?) => {
         $(
             #[doc = concat!("The `", stringify!($name), "` adapter crate.")]
-            pub use $krate as $name;
+            pub use $($krate)::+ as $name;
         )*
 
         /// The names of the compiled-in adapters, in catalogue order.
@@ -56,6 +57,7 @@ catalogue! {
     capture_page => heimdall_adapter_capture_page,
     demo_echo => heimdall_adapter_demo_echo,
     demo_geolocate => heimdall_adapter_demo_geolocate,
+    geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_streetlevel => heimdall_adapter_geo_streetlevel,
@@ -63,6 +65,7 @@ catalogue! {
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
+    geo_weather => heimdall_adapter_geo_weather,
     inv_username => heimdall_adapter_inv_username,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
@@ -82,8 +85,10 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_geolocate",    // MG.7b
-    "geo_streetlevel", // MG.5c
+    "ai_geolocate",     // MG.7b
+    "geo_chronolocate", // W1.3
+    "geo_streetlevel",  // MG.5c
+    "geo_weather",      // W1.3
 ];
 
 /// An adapter as the registry, API and runner hold it.

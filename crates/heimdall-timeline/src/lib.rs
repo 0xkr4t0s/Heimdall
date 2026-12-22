@@ -23,4 +23,4 @@ pub use claim::{Claim, Kind, Provenance, Relation, Trust, Zone};
 pub use estimate::{Estimate, resolve};
 pub use routes::router;
 pub use span::Span;
-pub use store::{MediaKind, MediaTimeline, case_timeline};
+pub use store::{MediaKind, MediaTimeline, case_timeline, media_timeline};

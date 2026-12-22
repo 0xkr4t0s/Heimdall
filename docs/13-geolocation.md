@@ -258,6 +258,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over a box or a polygon (its outer ring); areas over `max_area_km2` (2,500) are refused before any request, hits are cut at `max_results` (500). Query and answer are evidence; hits are run results (point, tags, radius), not graph writes. |
 | Geocode a place name | `geo_nominatim` | MG.5a (GEO-015) | yes | Forward (a name, optionally limited to countries or a box) and reverse (a point to its address). 1 req/s, a User-Agent naming the application, identical requests cached for a day. Used for readable text and for leads (place names on pages found). |
 | Sun position | `geo_suncalc` | MG.5b (GEO-016) | yes | Local computation, no network. Absorbs MV-012. |
+| Weather on past days | `geo_weather` | W1.3 (GEO-025, §6.6) | yes | Open-Meteo's archive by place and dates: what the weather was each day, and which hours fit the sky, precipitation and ground a picture shows. Sends the place rounded to a hundredth of a degree and the dates, no case media. |
 | Street-level imagery near a point | `geo_streetlevel` | exists (MG.5c, GEO-017, §6.4) | yes | Mapillary (key-gated) by point; sends coordinates, no case media; images captured as evidence for side-by-side comparison. |
 | Browse street view at a position | `geo_streetview` | exists (MG.5d, GEO-022, §6.2) | yes | A browser adapter on the warm, leased profiles (`ctx.browser`). The agent gives a position, heading, pitch and zoom (or a "walk": steps along the road with a heading sweep near a candidate); the adapter builds the viewer URL itself and screenshots the view, so navigation is deterministic and rounds and image tokens stay bounded. Google Maps Street View first; other web viewers (Yandex Panoramas, Apple Look Around where reachable on the web, Baidu, Kakao and Naver road views, Mapy.cz, KartaView) are later additions by selector file. Each view is evidence with source, panorama id, capture date, requested and actual position and heading; older capture dates feed `change_over_time`. Challenges and login walls go to the operator through the live view (UI-003), and in verification the operator can take over the same session. Sends coordinates, no case media. It is in the closed tool list in `geoint/vocab.py`. |
 | Web search for a term | `web_search` | exists (MG.5e, GEO-023) | **once allowed** | A browser adapter on the warm profiles: search terms in (a name, a phrase, the text of a sign; optional region), ranked results out (title, address, snippet), with the results page captured as evidence (screenshot and HTML). One engine: DuckDuckGo's HTML results page ([11](11-data-sources.md)). With `read` set (up to 5), it also opens the first result pages and keeps the text each one shows as text evidence, so it is searchable and can go to entity extraction; a page it can't read (error status, challenge, download, no text) is reported and skipped. Pages read are written to the graph as a web result with the text as proof; results that were only listed are not. Sends the terms to a third party, so every run is noisy and it is an outside tool. Result links, redirects and anything a read page loads are refused when they point into the platform's own network ([06 §8](06-security-opsec.md)). |
@@ -326,6 +327,37 @@ Photos other people took near a point, from Mapillary. Where `geo_streetview` lo
 - **Evidence.** The search answer (JSON), and the first `capture` listed photos: 2,048 px wide, or the original size for a 360° photo, whose pixels are spread over the full circle. The photo's `transform` (`op: street_level_image`) holds the same record, the point asked for, the search answer's hash and where the picture came from. A photo that can't be fetched is still listed, with `capture_error`; when the quota runs out, so are the photos after it.
 - **Nearest means nearest.** Mapillary cuts a full answer short in no stated order. A search that comes back full, or is refused as too big, is repeated over half the radius (at most five times) until one is complete. The run's summary says beyond which distance the list may have gaps.
 - **For the agent.** No photos near a place is weak evidence: coverage is patchy. Several `captured_at` dates at one spot feed `change_over_time`.
+
+### 6.6 Past weather and when it was taken (`geo_weather`, `geo_chronolocate`, GEO-025)
+
+Two adapters in one crate, `heimdall-adapter-geo-weather`, on one source (11, Open-Meteo's archive).
+
+**What a picture shows** (`seen`) is said in four words, each optional: `sky` (`clear`, `partly_cloudy`, `overcast`), `precipitation` (`none`, `rain`, `snow`), `ground` (`dry`, `wet`, `snow`) and `sun_out` (true when something casts a shadow). A `weather_season` clue gives them under the same keys in its `value`; other keys are for people to read.
+
+**Which hours fit.** The archive is a model on a grid of 9 to 25 km, so an hour is ruled out only when it clearly disagrees, the hour before or after may match in its place, and an hour without data is kept and counted. "Clouds" are low and middle clouds, because high ones can pass for a clear sky.
+
+| Seen | An hour fits when |
+|------|-------------------|
+| `clear` | clouds cover at most 40% |
+| `partly_cloudy` | the whole sky is at least 10% covered, high clouds included, and clouds cover at most 95% |
+| `overcast` | the whole sky is at least 70% covered, high clouds included |
+| `sun_out` | clouds cover at most 90% |
+| `none` falling | at most 0.5 mm fell (models drizzle) |
+| `rain`, `snow` | at least 0.1 mm of rain, or 0.1 cm of snow, fell |
+| `dry` ground | at most 1 mm fell in the hour and the three before, and no more than 10 cm of snow lies (the model overstates it) |
+| `wet` ground | at least 0.2 mm fell from six hours before to one after, or at least 1 cm of snow lies |
+| `snow` on the ground | at least 1 cm of snow lies, or at least 0.1 cm fell in the day before |
+
+**`geo_weather`** takes a place, `date_from` and `date_to` (at most 366 days) and optionally `seen`. The result (`WeatherHistory`) has the weather by day (UTC), and with `seen` the days and windows that fit; the archive's answer is evidence. Lists are cut (14 days, 20 windows) and the totals say so. Nothing goes to the graph.
+
+**`geo_chronolocate`** answers "when was this taken" for a confirmed location. The operator starts it with **Work out when it was taken** on the confirmed candidate, or through the route in 07 §2; the agent isn't offered it, because it writes to the graph. The route gathers the input:
+
+- the media's time claims from the timeline ([03 §7](03-data-model.md#7-time-claims)): when Heimdall saved it, the upload, the earliest copies reverse search found, the dates of accepted clues. The file's own date and the dates of street and satellite pictures are compared with the outcome and set no limit; what a dated picture shows does, as a `change_over_time` clue with a `time_range`;
+- the `sun` constraints and the weather of accepted clues, or the weather in the request. What the agent only proposed has no say (AI-001).
+
+It then narrows the time left, one thing after the other: the claims from the most trusted to the least, the shadows, the weather. What would leave no time at all is `set_aside`, not used and named; the others are `narrowed` or `fits`. Shadows imply `sun_out`. Shadows and weather are checked back from the latest possible time over at most 1,096 days (`max_days`); when the claims allow an earlier time than that, the start stays open and the result says what was `searched`.
+
+The result (`Chronolocation`) has the `time_range` from the first to the last possible moment, the windows left inside it (often a few minutes on each of several days), every claim, shadow and the weather with its effect and evidence, and `trust`, the least among what narrowed the time. The whole working is captured as a JSON report derived from the media, whose `transform` lists the evidence it rests on. The finding is `timeRange` on the location's `HdGeolocation` (03 §2), citing that report, with confidence 0.95, 0.8 or 0.5 for high, medium or low trust. A second run, after another clue was accepted, adds its own.
 
 ## 7. Data model
 

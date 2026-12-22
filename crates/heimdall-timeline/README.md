@@ -7,7 +7,7 @@ The verified-time timeline (card W1.4, MV-018): for each media item of a case, e
 | `claim` | One function per source that turns what is stored into a `Claim`: `capture`, `upload`, `first_seen`, `file_metadata`, `sun_window`, `scene_clues`, `imagery`. Pure |
 | `span` | `Span`, a closed range of time with open ends, and the set operations on sorted lists of them. Pure |
 | `estimate` | `resolve`: which claims fit together, which conflict, and the `best` and `firm` estimates. Pure |
-| `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate |
+| `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate; `media_timeline(conn, case_id, sha256)` gives the one of an image, video or frame |
 | `routes` | `router()`: `GET /cases/{case_id}/timeline`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
 
 Nothing is stored: the timeline is computed on each call in one read-only snapshot, so a new run, an accepted clue or a deleted item shows at once.

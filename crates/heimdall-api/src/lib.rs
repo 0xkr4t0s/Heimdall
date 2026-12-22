@@ -26,6 +26,7 @@
 //! peer, as the Python server ran with `proxy_headers=False`: behind a reverse proxy every client is
 //! the proxy (an open question for the owner, kept as Python has it).
 
+pub mod chronolocation;
 pub mod health;
 pub mod mimetypes;
 pub mod openapi;
@@ -73,6 +74,7 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_graph::routes::router::<AppState>())
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
+        .merge(chronolocation::router().with_state::<AppState>(state.clone()))
         .merge(heimdall_jobs::router::<AppState>(JobsState {
             db: state.db.clone(),
             redis: state.redis.clone(),

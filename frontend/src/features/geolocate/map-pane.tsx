@@ -31,6 +31,7 @@ import { MapView, type MapClick } from "@/features/map/map-view"
 import { readPreference, writePreference } from "@/lib/preferences"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
+import { ChronolocateButton } from "./chronolocate-button"
 import {
   boundsOf,
   buildOverlay,
@@ -793,6 +794,12 @@ function CandidateDetail({
                 Open in the graph
               </Link>
             ) : null}
+            {readOnly ? null : (
+              <ChronolocateButton
+                caseId={caseId}
+                investigationId={investigation.id}
+              />
+            )}
           </>
         ) : null}
       </div>

@@ -277,7 +277,7 @@ impl Default for FusionSettings {
 
 /// 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a
 /// prefix.
-pub const DEFAULT_AUTO_TOOLS: [&str; 14] = [
+pub const DEFAULT_AUTO_TOOLS: [&str; 15] = [
     "media_crop",
     "media_ocr",
     "media_metadata",
@@ -292,6 +292,7 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 14] = [
     "geo_terrain",
     "geo_satellite_history",
     "geo_match",
+    "geo_weather",
 ];
 
 /// Geolocation workbench (docs/13). Each new investigation's default budget (13 §4); the operator
