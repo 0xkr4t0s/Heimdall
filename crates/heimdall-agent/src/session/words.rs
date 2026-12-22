@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 
 use crate::rules::cut;
 use crate::session::looking::Name;
+use crate::session::reader::{self, Contents};
 
 /// Pictures of one result shown to the model at once; it can look at the others.
 pub const PICTURES_PER_RESULT: usize = 4;
@@ -23,7 +24,8 @@ pub const SAY_SOMETHING: &str =
     "You ended your turn without saying anything. Go on, or write your conclusion.";
 
 /// A tool on offer as the model sees it, or `None` when its input schema can't be given to a model.
-pub fn job_tool(offer: &ToolOffer) -> Option<SessionTool> {
+/// `leaves`: whether its input goes out of the machine.
+pub fn job_tool(offer: &ToolOffer, leaves: bool) -> Option<SessionTool> {
     let mut schema = offer.input_schema.clone();
     if !schema.get("properties").is_some_and(Value::is_object) {
         schema.insert("properties".into(), json!({}));
@@ -48,6 +50,12 @@ pub fn job_tool(offer: &ToolOffer) -> Option<SessionTool> {
     if offer.approval != ToolApproval::Auto {
         description.push_str(
             " It leaves traces outside this machine, so its first call waits for the operator's approval.",
+        );
+    }
+    if leaves {
+        description.push_str(
+            " Its input goes out, so a call with a name, address, number or note on record in the case waits \
+             for the operator.",
         );
     }
     Some(SessionTool { name: offer.tool.clone(), description, input_schema: schema })
@@ -92,20 +100,38 @@ pub fn put_hashes(value: &mut Value, hashes: &BTreeMap<String, String>) {
 }
 
 /// A finished job as the answer to the model's call. **Everything a tool brings from outside reaches the
-/// model through this function and no other**, so this is where it can be quoted or held back (AI-013).
-pub fn job_answer(result: &ToolResult) -> SessionAnswer {
+/// model through this function and no other**, and each such text goes through `outside`, which gets the
+/// field or file it is from and says what stands in its place (AI-013, [`reader`]). `contents` are the
+/// texts of the captured files.
+pub fn job_answer(
+    result: &ToolResult,
+    contents: &Contents,
+    outside: &mut dyn FnMut(&str, &str) -> Value,
+) -> SessionAnswer {
     let mut out = Map::new();
     out.insert("status".into(), json!(result.status));
-    let mut text = |name: &str, value: &str| {
-        if !value.is_empty() {
-            out.insert(name.into(), json!(value));
-        }
-    };
-    text("detail", &result.detail);
-    text("error_class", result.error_class.as_deref().unwrap_or_default());
-    text("summary", &result.summary);
+    if !result.detail.is_empty() {
+        out.insert("detail".into(), outside("error", &result.detail));
+    }
+    if let Some(class) = result.error_class.as_deref().filter(|c| !c.is_empty()) {
+        out.insert("error_class".into(), json!(class));
+    }
+    if !result.summary.is_empty() {
+        out.insert("summary".into(), outside("summary", &result.summary));
+    }
     if result.results_total > 0 {
-        out.insert("results".into(), json!(result.results));
+        let results: Vec<Value> = result
+            .results
+            .iter()
+            .map(|r| {
+                // `kind` is the adapter's own; the rest is the payload, or the start of its JSON.
+                let field = |(k, v): (&String, &Value)| {
+                    (k.clone(), if k == "kind" { v.clone() } else { reader::walk(k, v, outside) })
+                };
+                Value::Object(r.iter().map(field).collect())
+            })
+            .collect();
+        out.insert("results".into(), json!(results));
         out.insert("results_total".into(), json!(result.results_total));
     }
     let mut pictures = Vec::new();
@@ -113,7 +139,15 @@ pub fn job_answer(result: &ToolResult) -> SessionAnswer {
         let captured: Vec<Value> = result
             .evidence
             .iter()
-            .map(|e| json!({"evidence": picture_label(&e.sha256), "type": e.mime, "bytes": e.size}))
+            .map(|e| {
+                let label = picture_label(&e.sha256);
+                let text = contents.get(&e.sha256).map(|text| outside(&label, text));
+                let mut item = json!({"evidence": label, "type": e.mime, "bytes": e.size});
+                if let Some(text) = text {
+                    item["text"] = text;
+                }
+                item
+            })
             .collect();
         out.insert("captured".into(), json!(captured));
         out.insert("captured_total".into(), json!(result.evidence_total));
@@ -161,18 +195,18 @@ mod tests {
     fn ai012_a_job_tool_asks_for_a_reason_and_the_job_never_sees_it() {
         let own = json!({"type": "object", "properties": {"q": {"type": "string"}}, "required": ["q"]});
         let offered = offer(own);
-        let tool = job_tool(&offered).unwrap();
+        let tool = job_tool(&offered, false).unwrap();
         assert_eq!(tool.input_schema["required"], json!(["q", "reason"]));
         let (input, reason) = job_input(&json!({"q": "a", "reason": "why"}), &offered.input_schema);
         assert_eq!((json!(input), reason.as_str()), (json!({"q": "a"}), "why"));
         // Its own field of that name stays its own.
         let offered = offer(json!({"type": "object", "properties": {"reason": {"type": "string"}}}));
-        assert_eq!(job_tool(&offered).unwrap().input_schema, json!(offered.input_schema));
+        assert_eq!(job_tool(&offered, false).unwrap().input_schema, json!(offered.input_schema));
         let (input, reason) = job_input(&json!({"reason": "why"}), &offered.input_schema);
         assert_eq!((json!(input), reason.as_str()), (json!({"reason": "why"}), ""));
         // No fields at all, and a schema no model takes.
-        assert!(job_tool(&offer(json!({"type": "object"}))).is_some());
-        assert!(job_tool(&offer(json!({"type": "object", "properties": {"q": {}}}))).is_none());
+        assert!(job_tool(&offer(json!({"type": "object"})), true).is_some());
+        assert!(job_tool(&offer(json!({"type": "object", "properties": {"q": {}}})), true).is_none());
     }
 
     #[test]
@@ -214,7 +248,7 @@ mod tests {
             job_id: None,
             run_id: None,
         };
-        let answer = job_answer(&result);
+        let answer = job_answer(&result, &Contents::new(), &mut |_, text| json!(text));
         assert!(!answer.is_error);
         assert_eq!(answer.pictures.len(), PICTURES_PER_RESULT);
         assert_eq!(answer.pictures[0], "01".repeat(32));
@@ -223,7 +257,7 @@ mod tests {
         assert!(said.get("results").is_none() && said.get("detail").is_none());
         let refused =
             ToolResult { status: ToolStatus::Refused, detail: "off".into(), evidence_total: 0, ..result };
-        let answer = job_answer(&refused);
+        let answer = job_answer(&refused, &Contents::new(), &mut |_, text| json!(text));
         assert!(answer.is_error && answer.pictures.is_empty() && answer.text.contains("\"off\""));
     }
 
