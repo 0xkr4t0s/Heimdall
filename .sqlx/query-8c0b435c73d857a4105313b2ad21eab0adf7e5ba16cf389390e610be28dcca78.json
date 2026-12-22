@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.setting (key, value) VALUES ($1, $2)\n           ON CONFLICT (key) DO UPDATE SET value = core.setting.value RETURNING value AS \"value!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.setting",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8c0b435c73d857a4105313b2ad21eab0adf7e5ba16cf389390e610be28dcca78"
+}

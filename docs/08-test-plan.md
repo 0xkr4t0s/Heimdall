@@ -1050,3 +1050,17 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - NFR-008: the key is in the request header and in no URL, capture, result, log line or error. Without a key the search still runs and sends no such header.
 - Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
 - The canary is `#[ignore = "live: …"]` and needs no key; it passed on 2026-12-22.
+
+### Critical test cases, `heimdall-mcp` (card W2.6)
+
+New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messages without a server; `tests/server.rs` goes through the HTTP endpoint on the test Postgres and Redis.
+
+- CORE-014, getting in: off until turned on; no token, a wrong, revoked or doubled one, and the operator's session don't get in; a request with an `Origin` never does. `heimdall-api/tests/openapi.rs` sends a bearer token of that shape to every guarded route.
+- CORE-014, audit: every tool answers and leaves one entry, refusals included; a call that can't be recorded has no answer and leaves no job.
+- CORE-014, runs: an ordinary job with the token as its actor; not for a reading token, a tool that is off, a noisy tool in a case that doesn't allow it, an archived case or an AI adapter; only jobs an assistant started can be cancelled.
+- AI-006: a case that isn't open to hosted models answers like one that doesn't exist, in every tool and by every id.
+- GRAPH-011, AI-006: a graph query reads the open cases only, also through a link, by id or without a case; naming a case that isn't open says what naming a missing one says; saved sets are refused; an error says which test is wrong; pages join up.
+- AI-008: an image goes out without its metadata. NFR-008: a token is shown once, kept as a hash, and secrets in arguments stay out of the audit log.
+- The rate per token, and one audit entry a minute past it.
+- Both generations of the protocol: `initialize`, and version, method and name in each request with their headers checked.
+- Frontend (`features/settings/assistants.test.tsx`): the switch, a new token shown once, and Revoke after a question.

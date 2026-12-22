@@ -410,7 +410,7 @@ Chosen by the owner on 2026-12-22 ([ADR-0054](adr/0054-load-ask-and-act-inside-o
 
 **Beside other cards**
 
-- **W2.6** (MCP server) offers Q2a's query as one of its reads, if Q2a is on `main` by then; otherwise Q2a adds it.
+- **W2.6** (MCP server) offers Q2a's query as `find_entities` and `count_entities`.
 - **W3.7** raises alerts on what ships and aircraft do from now on; Q5d answers for the past. Whichever comes second uses the first one's SQL for "within a distance of each other".
 - **W1.2** drafts the report's text. After Q9a its draft is a text block in a dossier.
 - **V4b, V3b:** marks and "Waiting for you" are used as they are.
@@ -478,7 +478,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.3 | Investigation agent workspace: goal entry, plan review with edit and approve, trail, budget and spend, hand-off to the Proposals tab | AI-009 | W2.2 | W2-C | Fable 5.2 medium | — |
 | W2.4 | Server-side recipes: the recipes of 07 §3 made real (named chains with post-steps and `waiting_for_input`); first `username_sweep`, `domain_pivot`, `new_video`. **Done** (2026-12-22): `heimdall-recipes` ([07 §3](07-api-spec.md#3-recipes)); W2.14 fills the passive DNS and address steps of `domain_pivot` without a change to it | CORE-013 | — | W2-A | Fable 5.2 medium | migration 0016, ADR-0039 |
 | W2.5 | Translation `ai_translate`: OCR text, transcripts, page text and fields translated through `ctx.llm` as derived text evidence, searchable beside the original | AI-010 | — | W2-A | Opus 5.5 medium | — |
-| W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
+| W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job. **Done** (2026-12-22): `heimdall-mcp` ([07 §5](07-api-spec.md#5-mcp-server)) | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
 | W2.7 | Avatar capture and perceptual hashing; merge suggestions for accounts sharing an avatar | INV-003 | — | W2-A | Opus 5.5 medium | — |
 | W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar. **Built** (2026-12-22, Rust; live run still to do): hits are tested with an address nobody has, and any email value in the graph is a pivot | INV-004 | — | W2-A | Opus 5.5 medium | — |
 | W2.9 | Phone pivot (local, libphonenumber). **Done** (2026-12-22): `inv_phone` on `heimdall_ftm::phone`, a new pivot kind `Phone`, and a readable result in the job view; no network, nothing written to the graph | INV-009 | — | W2-A | Opus 5.5 medium | — |

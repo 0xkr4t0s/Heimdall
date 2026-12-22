@@ -1,6 +1,6 @@
 # heimdall-api
 
-Layer 6 (card R21, docs/02 §5.1): the axum application. Ports `create_app`, `AppState`, the health route, the SPA mount and the routing behaviour of `backend/heimdall/api/app.py` (FastAPI 0.142.2, Starlette 1.7.0, uvicorn 0.54.0).
+Layer 7 (card R21, docs/02 §5.1): the axum application. Ports `create_app`, `AppState`, the health route, the SPA mount and the routing behaviour of `backend/heimdall/api/app.py` (FastAPI 0.142.2, Starlette 1.7.0, uvicorn 0.54.0).
 
 | Module | Holds | Python |
 |--------|-------|--------|

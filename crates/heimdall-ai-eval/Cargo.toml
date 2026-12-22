@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-ai-eval"
-description = "Layer 6: the AI evaluation (08 §6, AI-007). Sends the eval corpus to a provider the way ai_extract does, scores entity and relation precision and recall and citation validity, and checks the merge gate against the stored baseline; and the geolocation evaluation (GEO-021), which runs the agent on photos with a known position; and the test set of planted instructions (08 §6.2, AI-013)."
+description = "Layer 7: the AI evaluation (08 §6, AI-007). Sends the eval corpus to a provider the way ai_extract does, scores entity and relation precision and recall and citation validity, and checks the merge gate against the stored baseline; and the geolocation evaluation (GEO-021), which runs the agent on photos with a known position; and the test set of planted instructions (08 §6.2, AI-013)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

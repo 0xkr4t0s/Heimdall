@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-cli"
-description = "Layer 7: the one binary, `heimdall`. Serves the API, runs a worker or the collector, migrates and adopts the database, manages the operator account, checks evidence and the audit chain, and the map, skills, AI and canary commands."
+description = "Layer 8: the one binary, `heimdall`. Serves the API, runs a worker or the collector, migrates and adopts the database, manages the operator account, checks evidence and the audit chain, and the map, skills, AI and canary commands."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
