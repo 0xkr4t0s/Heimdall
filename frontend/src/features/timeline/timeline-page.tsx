@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
+import { Copies } from "./copies"
 import { Axis, Legend, MediaRow, ROW } from "./media-row"
 import { domainOf } from "./model"
 
 // MV-018: every time claim about each media item of the case, with its evidence and trust, on one
-// time axis. Everything the axis shows is also in words beside it.
+// time axis. Everything the axis shows is also in words beside it. An open item also lists where it
+// was posted, earliest first (INV-010).
 
 export function TimelinePage({ caseId }: { caseId: string }) {
   const timeline = useQuery(getTimelineOptions({ path: { case_id: caseId } }))
@@ -71,6 +73,7 @@ export function TimelinePage({ caseId }: { caseId: string }) {
               item={item}
               domain={domain}
               open={isOpen(item.sha256)}
+              more={<Copies caseId={caseId} item={item} />}
               onToggle={() =>
                 setToggled((t) => ({
                   ...t,

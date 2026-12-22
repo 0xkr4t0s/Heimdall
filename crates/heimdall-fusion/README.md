@@ -7,16 +7,28 @@ Cross-engine reverse-image result fusion in Rust (card R16, ADR-0043): the searc
 | `hits` | `RevImgHit`, read back from `jobs.run_result` as `RevImgHit.model_validate` reads it (lax Python mode, `HttpUrl` as pydantic-core parses and writes it) | `fusion/hits.py` |
 | `fuse` | `fuse()`: grouping by canonical URL, single-linkage merge by pHash distance, score, order, hints. Pure | `fusion/fuse.py` |
 | `store` | A job's hits, the case's thumbnail copies (`case_thumbnails`), thumbnail run statuses, `mark_in_graph`, `add_group` (one `HdWebResult` per page, each hit citing its run and live results page, the pHash citing the `media_thumbs` copy) | `jobs/promote.py`, `case_thumbnails` of `jobs/thumbs.py` |
-| `routes` | `router(FusionState)`: `GET /fusion/{job_id}`, `POST /fusion/{job_id}/graph`, `GET /thumbs` | `api/routes/fusion.py` |
+| `routes` | `router(FusionState)`: `GET /fusion/{job_id}`, `POST /fusion/{job_id}/graph`, `GET /thumbs`, and the finder's two; `openapi()`, the finder's part of the document (`data/openapi.json`) | `api/routes/fusion.py` |
+| `post` | What a post's address says: platform, account, and the time in an X, TikTok or Instagram number. Pure | new in Rust |
+| `copies` | `CaseCopies::read(conn, case_id, looks)` and `.of(original)`: the copies of an image or video, ranked (INV-010) | new in Rust |
+| `accounts` | The account of a copy as a `UserAccount` linked to the media | new in Rust |
 | `url` | `domain_of` and the `urlsplit(...).hostname` it reads (Python 3.12.3) | `fusion/fuse.py` |
 
 Every database function takes the caller's `&mut PgConnection`; `add_group` writes the graph through `heimdall_graph::write_entity`, so it must run in a transaction. `heimdall-api` (R21) mounts `router(state)` under `/api` behind the operator sign-in, security headers and fallbacks. `FusionState` holds the runtime pool, the blob store, `settings.fusion` and `kinds`, the adapter registry's kind by adapter name (it decides the default confidence of a promoted hit: R21 passes `move |name| registry.get(name).map(|r| r.kind())`).
+
+## The first-uploader finder
+
+Card W2.13 (INV-010); the rules are in [docs/03 §9](../../docs/03-data-model.md#9-copies-and-who-posted-them-first). `heimdall-timeline` reads the same copies without `looks`, so only exact matches date the media there.
+
+- **A new platform** is a function in `post` (and its profile address in `profile_url`); if yt-dlp puts the account's name in an unusual field, also a line in `copies::poster`. Its `service` must be the name `inv_username` gives the platform, or one account becomes two entities.
+- The formulas in `post` were checked against the 48 posts that yt-dlp 2026.12.12 names in its tests with a time; ten of them are the unit test. 26 of 30 on X agree to within a second; the other four are two reposts and two live broadcasts, for which yt-dlp gives the time of the original or of the broadcast. All 15 on TikTok are 2 to 37 seconds early. Instagram rests on three posts only, up to 88 seconds early. Not checked on live search results.
+- Bluesky's numbers hold a time too, but the poster's app makes them, so it isn't used. Telegram, Facebook and Threads numbers hold none that is documented.
+- A search engine that finds a page with the picture in a reply or a sidebar makes the page's post a copy. Open the page before relying on it.
 
 Not here: queuing a `media_thumbs` run after an engine run (`add_thumbs_run`) is part of the job runner and comes with `heimdall-jobs` (R18), which can use `store::case_thumbnails` to skip copies the case holds.
 
 ## Checking it against Python
 
-All fixtures are written by the Python reference (`docs/08` §8 rule 2), by `scripts/rust_parity/fusion_fixtures.py`:
+All fixtures of the ported parts are written by the Python reference (`docs/08` §8 rule 2), by `scripts/rust_parity/fusion_fixtures.py`:
 
 - `tests/parity.rs`, `hits.json`: 1,058 stored payloads (hand-written edge cases, seeded mutations, and URLs built from awkward parts for the WHATWG parser's corners) are read or refused as pydantic reads them, with the values it holds.
 - `tests/parity.rs`, `fuse.json`: **the golden set is the gate** (`backend/tests/unit/fusion_golden.json`, read through the payloads engines store), with 25 cases from the unit tests and beyond (URL variants, the pHash threshold at and past the distance, transitive merges, unfetched and unhashable thumbnails, weights, ties, dates with and without zones, hints, the first-truthy fields, domains) and 60 seeded random cases; every group must equal Python's `model_dump(mode="json")`. `domain_of` on 83 URLs (the edge cases and every page URL `HttpUrl` wrote in `hits.json`).

@@ -265,7 +265,7 @@ A **claim** is one source's word. Its `relation` says what it means: `at` (made 
 | Claim (`kind`) | Read from | Relation | Trust |
 |----------------|-----------|----------|-------|
 | `capture` | The evidence item's `captured_at` | before | high |
-| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low | before | medium / low |
+| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low. Also each post where a search engine found an exact match (§9): the platform's time if the case downloaded the post, else the time in the post's number | before | medium / low |
 | `first_seen` | `RevImgHit` results with match type `exact` and a date, one claim per page (its earliest date). Medium when the engine dates its own crawl (TinEye), low when it passes on the page's date | before | medium / low |
 | `file_metadata` | The newest `MediaMetadata` result of the original. The best creation tag and the GPS time say `at`; other tags, and container dates in a platform's copy, say `before`. Tags with the same time make one claim. 1904-01-01, 1970-01-01 and 1980-01-01 are clocks that were never set: `reference` | at / before | low |
 | `sun_window` | `SunResult` results (mode `times`) of an investigation's jobs. Medium when checked within 25 km of the confirmed location. The check speaks only for the dates it searched; the rest of time stays possible. A result cut off at its window limit is a `reference` | within | medium / low |
@@ -291,3 +291,32 @@ The incident view (MV-019, `heimdall_timeline::incident`) shows the images and v
 - **Its times** are the item's timeline (§7).
 - **Together:** `together` is the time that all items' estimates have in common, once from `best` and once from `firm`; empty means that they can't be from one moment, which is no contradiction for an event that lasted. `apart_from` names the pairs whose `best` estimates have nothing in common. `spread_m` is the distance between the two confirmed locations that are farthest apart. Videos are not aligned with each other.
 - The event's own `date`, `startDate`, `endDate` and `location` are shown as stated and compared with nothing.
+
+## 9. Copies and who posted them first
+
+The first-uploader finder (INV-010, `heimdall_fusion::copies`) lists where the case has seen an image or video and who posted it there. It is computed on each call from reverse-search hits and downloads. Only an account the operator adds is stored, in the graph.
+
+**A copy** is one post or one page. X, TikTok, Instagram, Telegram, Facebook, Bluesky and Threads posts are recognised by their number, so two addresses of one post are one copy; any other page is known by its canonical URL (§3). Frames and crops count for their original, as in §7. How the case knows that it is a copy (`match`):
+
+| `match` | Meaning |
+|---------|---------|
+| `same_file` | The case's file was downloaded there |
+| `exact` | A search engine calls it an exact match |
+| `looks_same` | A page of a fused group (04 §5.5) that holds an exact match, or whose thumbnail has the searched picture's pHash within `fusion.phash_max_distance`; or another download that looks the same: an image with nearly that pHash, a video that shares at least half the keyframes of the shorter one (and two). Nearly flat pictures, such as black frames, are not compared |
+
+**Dates.** A copy keeps the earliest date of each kind:
+
+| Kind | From | Verified |
+|------|------|----------|
+| `platform` | The platform's time of the post, from a `MediaItem` | yes |
+| `post_id` | The post's number: X, TikTok and Instagram build the time into it. TikTok's and Instagram's is up to a minute and a half before the post in the posts checked, which fits the start of the upload | yes |
+| `crawl` | The day a search engine's crawler found the picture there (TinEye) | yes; the copy can be older |
+| `page` | The page's own date, passed on by an engine or the generic extractor | no |
+
+Each has the first and last moment it can mean (`from`, `until`), with a day or a time without a zone widened as in §7.
+
+**The order** is by the latest moment of the earliest verified date: by then the copy was certainly there. Copies with only a page's date follow, then those without a date. `may_be_earlier` marks a copy that ranks after the first but has a date that leaves room for it to be older, such as a day against a time on that day, or a page that dates itself before the first post. The first copy is the earliest the case knows, not proof that there was none before.
+
+**The account** is the one the platform names as the poster (`confirmed`), else the one in the post's address. X shows a post under any name, and a repost's download names the account that posted the media first, so the platform's word comes before the address. A page that no platform stands behind has no account.
+
+**In the graph**, adding an account writes the statements of the adapter that found it, citing its run and evidence: a `UserAccount` (`service`, `username`, `name`, `sourceUrl`), and an `UnknownLink` with role `posted` from it to the media's `Image` or `Video` (created if the case has none), with the post's address as `sourceUrl` and its verified time as `date`. The link says that the account posted the media, not that it was first; the dates of the links tell the order, also after an older copy turns up.

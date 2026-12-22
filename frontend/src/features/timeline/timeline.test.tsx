@@ -3,11 +3,19 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { beforeEach, describe, expect, it } from "vitest"
 
-import type { MediaTimeline } from "@/api/gen/types.gen"
+import type { MediaCopy, MediaTimeline } from "@/api/gen/types.gen"
 import { writePreference } from "@/lib/preferences"
 import { api, makeCase, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
-import { makeClaim, makeEstimate, makeMedia } from "./testing"
+import {
+  makeAccount,
+  makeClaim,
+  makeCopies,
+  makeCopy,
+  makeCopyDate,
+  makeEstimate,
+  makeMedia,
+} from "./testing"
 
 const CASE = makeCase().id
 const URL = `/cases/${CASE}/timeline`
@@ -75,7 +83,14 @@ const photo = makeMedia({
   ],
 })
 
-beforeEach(() => writePreference("time-display", "utc"))
+const COPIES = api(`/cases/${CASE}/copies/:sha256`)
+const serveCopies = (copies: MediaCopy[]) =>
+  server.use(http.get(COPIES, () => HttpResponse.json(makeCopies(copies))))
+
+beforeEach(() => {
+  writePreference("time-display", "utc")
+  serveCopies([])
+})
 
 describe("MV-018 the Timeline tab", () => {
   it("lists the media in the server's order with their best estimates", async () => {
@@ -179,5 +194,122 @@ describe("MV-018 the Timeline tab", () => {
     await waitFor(() =>
       expect(screen.getByText("Internal Server Error")).toBeInTheDocument()
     )
+  })
+})
+
+describe("INV-010 where an item was posted", () => {
+  const news = makeCopy({
+    key: "https://news.example/fire",
+    url: "https://news.example/fire",
+    title: "News of the fire",
+    domain: "news.example",
+    dates: [
+      makeCopyDate({
+        kind: "page",
+        verified: false,
+        stated: "2026-10-01",
+        from: "2026-09-30T10:00:00Z",
+        until: "2026-10-02T12:00:00Z",
+        evidence_deleted: true,
+      }),
+    ],
+    account: null,
+    may_be_earlier: true,
+  })
+  const undated = makeCopy({
+    key: "telegram:rybar/5",
+    url: "https://t.me/rybar/5",
+    title: null,
+    domain: "t.me",
+    match: "looks_same",
+    dates: [],
+    account: makeAccount({
+      service: "Telegram",
+      username: "rybar",
+      confirmed: false,
+      linked: true,
+    }),
+  })
+
+  it("lists the copies with their dates, what is doubtful about them, and who posted them", async () => {
+    serve([video])
+    serveCopies([makeCopy(), news, undated])
+    await renderApp(URL)
+    const list = await screen.findByRole("list", {
+      name: "Copies of harbour.mp4",
+    })
+    const rows = within(list).getAllByRole("listitem")
+    expect(rows).toHaveLength(3)
+    const [first, second, third] = rows.map((r) => within(r))
+    expect(
+      first.getByText("Posted 3 Oct 2026, 10:00:00 UTC")
+    ).toBeInTheDocument()
+    expect(first.getByText("Earliest known")).toBeInTheDocument()
+    expect(first.getByText("source on Twitter")).toBeInTheDocument()
+    expect(first.getByRole("link", { name: "Job" })).toHaveAttribute(
+      "href",
+      `/cases/${CASE}/jobs/01K6JOB0000000000000000001`
+    )
+    expect(second.getByText("The page says 1 Oct 2026")).toBeInTheDocument()
+    expect(second.getByText("Not verified")).toBeInTheDocument()
+    expect(second.getByText("May be earlier")).toBeInTheDocument()
+    expect(second.getByText("Its evidence was deleted")).toBeInTheDocument()
+    expect(second.queryByRole("button")).not.toBeInTheDocument()
+    expect(third.getByText("No date known")).toBeInTheDocument()
+    expect(
+      third.getByText("rybar on Telegram, by the address of the post")
+    ).toBeInTheDocument()
+    expect(third.getByText("t.me · Looks the same")).toBeInTheDocument()
+    expect(third.getByRole("link", { name: "In graph" })).toBeInTheDocument()
+  })
+
+  it("adds the account to the graph", async () => {
+    const user = userEvent.setup()
+    serve([video])
+    serveCopies([makeCopy()])
+    let sent: unknown
+    server.use(
+      http.post(`${COPIES}/account`, async ({ request, params }) => {
+        sent = { sha256: params.sha256, body: await request.json() }
+        serveCopies([makeCopy({ account: makeAccount({ linked: true }) })])
+        return HttpResponse.json({
+          account_id: "hd-1",
+          caption: "source",
+          media_id: "hd-2",
+          link_id: "hd-3",
+          created: true,
+        })
+      })
+    )
+    await renderApp(URL)
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Add account to graph: source",
+      })
+    )
+    expect(
+      await screen.findByRole("link", { name: "In graph" })
+    ).toBeInTheDocument()
+    expect(sent).toEqual({ sha256: video.sha256, body: { key: "twitter:1" } })
+  })
+
+  it("folds a long list, and says what to do when it is empty", async () => {
+    const user = userEvent.setup()
+    serve([video])
+    serveCopies(
+      Array.from({ length: 7 }, (_, n) =>
+        makeCopy({ key: `twitter:${n}`, title: `Copy ${n}` })
+      )
+    )
+    const { unmount } = await renderApp(URL)
+    await screen.findByText("Copy 4")
+    expect(screen.queryByText("Copy 5")).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Show 2 more" }))
+    expect(screen.getByText("Copy 6")).toBeInTheDocument()
+    unmount()
+
+    serveCopies([])
+    await renderApp(URL)
+    expect(await screen.findByText(/No copies known yet/)).toBeInTheDocument()
   })
 })
