@@ -6,6 +6,8 @@
 **/.pytest_cache
 **/.ruff_cache
 frontend/dist
+target
+tools/c2pa/target
 frontend/test-results
 frontend/playwright-report
 deploy/.env

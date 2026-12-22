@@ -17,7 +17,7 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 ## 2. Shell and navigation
 
 - **Rail** (shadcn `sidebar`, `collapsible="icon"`): Cases, Search, Monitors, Adapter health; Settings at the bottom.
-- **Case workspace**: a header with the case title, then tabs Overview · Graph · Map · Evidence · Jobs · Notes (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
+- **Case workspace**: a header with the case title, then tabs Overview · Graph · Proposals · Map · Timeline · Evidence · Jobs · Notes (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
 - Tools (reverse search, username search, etc.) open as jobs inside the case. Their working views live under the Jobs tab, e.g. `/cases/:id/jobs/:jobId`.
 - Page content is capped at 1360–1400 px wide with 40 px side padding. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
 - The command palette (`command`, ⌘K or Ctrl+K, or its button on the rail) is available everywhere after sign-in (UI-004), except over an open dialog. Top to bottom it offers:
@@ -240,6 +240,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Case map: the map beside a list of what is on it. Confirmed geolocations (success colour, from `HdGeolocation` entities, linking to the investigation and the graph) and GPS in file metadata (accent colour, labelled as the file's own claim, linking to the evidence item), plus the case's geolocation investigations (MG.8a). Tracks, events and the time slider later (W3.5) | `/cases/:id/map` | GEO-003 | MG / W3 |
 | Command palette | everywhere (§2) | UI-004 | any (X.1) |
 | Notes, Monitors, empty and error states | — | CORE-010, CORE-008 | Not designed yet |
+| Timeline: the case's images and videos on one time axis, sorted by best estimate. Each row has the estimate in words, its trust, a warning when a date doesn't fit, and a lane with the possible time as a band and a mark per claim. Trust is how filled a mark is (full, half, hollow); a claim that was set aside is a warning-coloured diamond. A row opens to every claim with its source, the reason for its trust, conflicts, and links to the evidence, job, geolocation or page. The axis follows all media or only the open items; dates far outside it are an arrow at the edge ([03 §7](03-data-model.md#7-time-claims)) | `/cases/:id/timeline` | MV-018 | W1 |
 
 Settings shows only whether each API key is set; values never reach the UI (NFR-008). The Anthropic key can be entered there in a password field: after saving, Settings shows only its last 4 characters, with Replace and Remove ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). Under it, Spend caps (AI-011) shows today's AI use and takes the caps per case and per day, in tokens or US dollars, and the hosted model's price per million tokens; an empty field means no cap.
 
