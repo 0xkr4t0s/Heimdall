@@ -22,10 +22,12 @@ fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("the expressions of this module compile")
 }
 
-/// Elements whose content isn't what the page says, comments, and block boundaries. The page is
+/// Elements whose content isn't what the page says, comments, and block boundaries. `form` isn't one
+/// of them: some sites wrap the whole page in a form. The page is
 /// read as flat text and never as a tree, so nesting depth in a hostile page costs nothing.
 static HIDDEN: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    let tags = ["script", "style", "noscript", "template", "svg", "nav", "footer", "aside", "form", "button"];
+    let tags =
+        ["script", "style", "noscript", "template", "svg", "nav", "footer", "aside", "button", "select"];
     let mut out = vec![re(r"(?s)<!--.*?-->")];
     out.extend(tags.iter().map(|t| re(&format!(r"(?is)<{t}(?:\s[^>]*)?>.*?</{t}\s*>"))));
     out

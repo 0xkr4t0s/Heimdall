@@ -75,9 +75,11 @@ struct Search<'a> {
     source_sha256: Option<&'a str>,
 }
 
-/// What a run has kept so far.
+/// What a run has found so far.
 #[derive(Default)]
 struct Kept {
+    /// Each fact check with the answer that listed it, in the order found.
+    hits: Vec<(FactCheckHit, EvidenceRef)>,
     /// Canonical URL and claim: one article may check several claims.
     seen: HashSet<(String, Option<String>)>,
     pages: HashSet<String>,
@@ -176,9 +178,8 @@ async fn search(
             hit.query = search.query.to_owned();
             hit.source_sha256 = search.source_sha256.map(str::to_owned);
             hit.evidence_sha256 = Some(answer.sha256.to_string());
-            emit_result(ctx, &hit).await?;
-            emit_web_result(ctx, &hit, &answer).await?;
-            kept.pages.insert(hit.canonical_url);
+            kept.pages.insert(hit.canonical_url.clone());
+            kept.hits.push((hit, answer.clone()));
         }
         token = page.next;
         if token.is_none() || found == wanted {
@@ -267,6 +268,7 @@ impl Adapter for FactGoogle {
             Subject::Evidence(sha) => (evidence_passages(ctx, sha).await?, false, Some(sha.as_str())),
         };
         let mut kept = Kept::default();
+        let mut failed = None;
         for (i, query) in queries.iter().enumerate() {
             if ctx.cancelled().is_set() {
                 return Err(cancelled());
@@ -275,7 +277,23 @@ impl Adapter for FactGoogle {
             let pct = 5.0 + 90.0 * i as f64 / queries.len() as f64;
             ctx.progress(pct, &format!("Searching fact checks for {}", pystr::repr(text::cut(query, 80))))
                 .await?;
-            search(ctx, &input, &Search { query, image, source_sha256: source }, &mut kept).await?;
+            let subject = Search { query, image, source_sha256: source };
+            if let Err(e) = search(ctx, &input, &subject, &mut kept).await {
+                failed = Some(e);
+                break;
+            }
+        }
+        // An error that is retried runs all searches again, and results given now would then be listed
+        // twice. After any other error, what was found before it is kept.
+        if let Some(e) = failed.take_if(|e| e.retryable()) {
+            return Err(e);
+        }
+        for (hit, answer) in &kept.hits {
+            emit_result(ctx, hit).await?;
+            emit_web_result(ctx, hit, answer).await?;
+        }
+        if let Some(e) = failed {
+            return Err(e);
         }
         let count = |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
         let message = format!(

@@ -156,6 +156,11 @@ fn pages_and_transcripts_give_the_words_shown() {
             "Nobody was hurt when it fell.",
         ]
     );
+    // ASP.NET pages are one form.
+    let form = "<form id=f><select><option>Choose one of the countries</option></select>".to_owned()
+        + &"<p>The harbour bridge collapsed on Monday.</p>".repeat(10)
+        + "</form>";
+    assert_eq!(found("text/html", &form, 3), ["The harbour bridge collapsed on Monday."]);
     let vtt = "WEBVTT\n\nNOTE made by a machine\n\n1\n00:00.000 --> 00:02.000 align:start\n<v Ann>The harbour bridge\n\n\
                00:02.000 --> 00:04.000\ncollapsed on Monday.\n";
     assert_eq!(found("text/vtt", vtt, 3), ["The harbour bridge collapsed on Monday."]);
@@ -301,6 +306,31 @@ async fn mv010_text_evidence_is_searched_by_its_passages_and_repeats_are_dropped
     assert_eq!(summary.message, "1 fact check on 1 page for 2 passages of the text");
     assert_eq!((summary.results, summary.evidence), (1, 2));
     assert_eq!(ctx.results()[0]["source_sha256"], json!(sha));
+}
+
+#[tokio::test]
+async fn a_failed_search_gives_no_result_twice_when_the_run_is_retried() {
+    let body =
+        "The harbour bridge collapsed on Monday. ".to_owned() + &"Nobody was hurt when it fell. ".repeat(10);
+    // The second passage's search fails: a retried error leaves the results to the next attempt, any
+    // other keeps what the first passage found.
+    for (status, results) in [(503, 0), (429, 0), (400, 1)] {
+        let server = ScriptedServer::start(move |req| {
+            if req.query_pairs().iter().any(|(k, v)| k == "query" && v.starts_with("Nobody")) {
+                Reply::status(status)
+            } else {
+                Reply::ok(fixture("search_page_2.json"))
+            }
+        })
+        .await
+        .unwrap();
+        let ctx = context(&server);
+        let dir = tempfile::tempdir().unwrap();
+        let sha = add_text(&ctx, &dir, "text/plain", &body);
+        let err = run(&ctx, json!({"evidence_sha256": sha})).await.unwrap_err();
+        assert_eq!(err.retryable(), results == 0, "{status}");
+        assert_eq!((ctx.results().len(), ctx.emits().len()), (results, results), "{status}");
+    }
 }
 
 #[tokio::test]
