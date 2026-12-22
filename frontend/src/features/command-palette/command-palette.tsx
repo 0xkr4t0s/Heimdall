@@ -35,6 +35,7 @@ import {
   useRunPivot,
 } from "@/features/graph/use-run-pivot"
 import { NewJobDialog } from "@/features/jobs/new-job-dialog"
+import { useDebounced } from "@/hooks/use-debounced"
 import { SelectionContext, type PaletteSelection } from "./selection"
 
 const CASES_SHOWN = 6
@@ -46,6 +47,7 @@ const PAGES = [
   { to: "/", label: "Waiting for you" },
   { to: "/cases", label: "Cases" },
   { to: "/explore", label: "Explorer" },
+  { to: "/explore/connections", label: "Connections" },
   { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
   { to: "/monitors", label: "Monitors" },
@@ -58,6 +60,7 @@ const CASE_PAGES = [
   { to: "/cases/$caseId", label: "Case overview" },
   { to: "/cases/$caseId/graph", label: "Case graph" },
   { to: "/cases/$caseId/explore", label: "Case explorer" },
+  { to: "/cases/$caseId/graph/connections", label: "Case connections" },
   { to: "/cases/$caseId/proposals", label: "Case proposals" },
   { to: "/cases/$caseId/map", label: "Case map" },
   { to: "/cases/$caseId/timeline", label: "Case timeline" },
@@ -87,15 +90,6 @@ function matches(query: string, ...text: string[]): boolean {
     .toLowerCase()
     .split(/\s+/)
     .every((word) => haystack.includes(word))
-}
-
-function useDebounced(value: string, ms: number): string {
-  const [settled, setSettled] = React.useState(value)
-  React.useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms)
-    return () => clearTimeout(timer)
-  }, [value, ms])
-  return settled
 }
 
 // UI-004: ⌘K or Ctrl+K anywhere in the app. Jump to a case, a page or an entity, start a tool in

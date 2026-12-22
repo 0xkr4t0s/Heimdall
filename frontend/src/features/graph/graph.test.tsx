@@ -171,6 +171,53 @@ describe("graph view (GRAPH-005)", () => {
     expect(await screen.findByText("photo.png")).toBeInTheDocument()
   })
 
+  it("asks how an entity is connected to the next one chosen (GRAPH-012)", async () => {
+    mockGraph(() => ({ nodes: [jane, photo], edges: [], truncated: false }))
+    let asked: unknown
+    server.use(
+      http.get(api("/entities/:id"), () => HttpResponse.json(detail)),
+      http.get(api("/entities/:id/pivots"), () => HttpResponse.json([])),
+      http.post(api("/explore"), () =>
+        HttpResponse.json({ items: [], next_cursor: null, total: 0 })
+      ),
+      http.post(api("/explore/chains"), async ({ request }) => {
+        asked = await request.json()
+        return HttpResponse.json({
+          chains: [],
+          total: 0,
+          more: false,
+          from: 1,
+          to: 1,
+          both: 0,
+          in_both: [],
+          searched: 5,
+          stopped: null,
+          hubs: [],
+          hubs_total: 0,
+        })
+      })
+    )
+    await renderApp(`/cases/${CASE}/graph`)
+    const list = await screen.findByRole("navigation", {
+      name: "Entities in view",
+    })
+    const user = userEvent.setup()
+    await user.click(await within(list).findByText("photo.png"))
+    await user.click(
+      await screen.findByRole("button", { name: "Connected to…" })
+    )
+    expect(
+      screen.getByText(/Choose what photo.png should be connected to/)
+    ).toBeInTheDocument()
+    await user.click(within(list).getByText("Jane Doe"))
+    await waitFor(() =>
+      expect(asked).toMatchObject({
+        from: { ids: ["e-photo"] },
+        to: { ids: ["e-jane"] },
+      })
+    )
+  })
+
   it("filters by source and type and expands an entity's neighbours", async () => {
     const queries: URLSearchParams[] = []
     mockGraph((q) => {

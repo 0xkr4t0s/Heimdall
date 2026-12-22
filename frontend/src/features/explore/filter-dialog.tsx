@@ -175,10 +175,13 @@ export function FilterDialog({
     ...listSetsOptions({ query: caseId ? { case_id: caseId } : {} }),
     enabled: open,
   })
-  const setItems = (sets.data?.items ?? []).map((s) => ({
-    value: s.id,
-    label: s.name,
-  }))
+  const setItems = (sets.data?.items ?? [])
+    // One that asks what to start from is no set until it is started (Saved sets does that).
+    .filter((s) => !s.starts_from)
+    .map((s) => ({
+      value: s.id,
+      label: s.name,
+    }))
   const kind = d.prop ? words.kind(d.prop) : undefined
   const isDate = kind === "date"
   const hows: { value: Draft["how"]; label: string }[] =

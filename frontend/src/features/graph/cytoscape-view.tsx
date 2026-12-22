@@ -9,14 +9,28 @@ import { edgeKey, propLabel, schemaLabel, schemaToken } from "./model"
 // variables at runtime and are re-applied when the theme changes (docs/12-ui-design.md §7).
 // Clicking a node selects it; double-clicking expands its neighbours.
 
+type ViewNode = Pick<GraphNode, "id" | "caption" | "schema" | "depth">
+type ViewEdge = Pick<
+  GraphEdge,
+  "source_id" | "target_id" | "schema" | "prop" | "rel_entity_id" | "directed"
+> & {
+  /** In place of the name of its type or property. */
+  label?: string
+  dashed?: boolean
+}
+
 type Props = {
-  nodes: GraphNode[]
-  edges: GraphEdge[]
+  nodes: ViewNode[]
+  edges: ViewEdge[]
   /** Entities with values nobody has checked: drawn with a dashed outline. */
   unchecked: ReadonlyMap<string, number>
   selected: string | null
   onSelect: (id: string | null) => void
-  onExpand: (id: string) => void
+  onExpand?: (id: string) => void
+  /** Where each node goes, instead of a layout of its own. The picture then always fits. */
+  positions?: ReadonlyMap<string, { x: number; y: number }>
+  /** Nodes and edges (`edgeKey`) to bring out; the others fade. */
+  lit?: ReadonlySet<string> | null
 }
 
 function stylesheet(): cytoscape.StylesheetJson {
@@ -86,10 +100,16 @@ function stylesheet(): cytoscape.StylesheetJson {
       selector: "edge[?directed]",
       style: { "target-arrow-shape": "triangle", "arrow-scale": 0.8 },
     },
+    { selector: "edge[?dashed]", style: { "line-style": "dashed" } },
+    {
+      selector: "edge.lit",
+      style: { width: 2.5, "line-color": ring, "target-arrow-color": ring },
+    },
+    { selector: ".faded", style: { opacity: 0.3 } },
   ]
 }
 
-function nodeData(n: GraphNode, unchecked: ReadonlyMap<string, number>) {
+function nodeData(n: ViewNode, unchecked: ReadonlyMap<string, number>) {
   return {
     id: n.id,
     label: n.caption || schemaLabel(n.schema),
@@ -99,15 +119,18 @@ function nodeData(n: GraphNode, unchecked: ReadonlyMap<string, number>) {
   }
 }
 
-function edgeData(e: GraphEdge) {
+function edgeData(e: ViewEdge) {
   return {
     id: edgeKey(e),
     source: e.source_id,
     target: e.target_id,
-    label: e.prop ? propLabel(e.prop) : schemaLabel(e.schema),
+    label: e.label ?? (e.prop ? propLabel(e.prop) : schemaLabel(e.schema)),
     directed: e.directed,
+    dashed: e.dashed ?? false,
   }
 }
+
+const PADDING = 40
 
 const reducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
@@ -119,11 +142,14 @@ export function CytoscapeView({
   selected,
   onSelect,
   onExpand,
+  positions,
+  lit,
 }: Props) {
   const container = React.useRef<HTMLDivElement>(null)
   const cy = React.useRef<cytoscape.Core | null>(null)
   const layout = React.useRef<cytoscape.Layouts | null>(null)
   const handlers = React.useRef({ onSelect, onExpand })
+  const fixed = positions !== undefined
   React.useEffect(() => {
     handlers.current = { onSelect, onExpand }
   })
@@ -142,7 +168,7 @@ export function CytoscapeView({
       if (e.target === instance) handlers.current.onSelect(null)
     })
     instance.on("dbltap", "node", (e) =>
-      handlers.current.onExpand(e.target.id())
+      handlers.current.onExpand?.(e.target.id())
     )
     cy.current = instance
     // Theme switches toggle .dark on <html>: restyle from the new tokens.
@@ -153,7 +179,11 @@ export function CytoscapeView({
     })
     // The canvas narrows when the entity panel opens: tell Cytoscape, but keep the zoom and pan.
     // Re-fitting here would move the node between the two taps of a double-click.
-    const resized = new ResizeObserver(() => instance.resize())
+    // With places of their own there is nothing to expand, and all of it should stay in view.
+    const resized = new ResizeObserver(() => {
+      instance.resize()
+      if (fixed) instance.fit(undefined, PADDING)
+    })
     if (container.current) resized.observe(container.current)
     return () => {
       resized.disconnect()
@@ -162,7 +192,7 @@ export function CytoscapeView({
       instance.destroy()
       cy.current = null
     }
-  }, [])
+  }, [fixed])
 
   // Add what's new, drop what's gone, and lay out again around the nodes already placed. A new
   // node starts next to a placed neighbour (an expansion grows from the node expanded), and the
@@ -218,7 +248,13 @@ export function CytoscapeView({
           changed = true
         }
     })
-    if (!changed || instance.nodes().length === 0) return
+    if (instance.nodes().length === 0) return
+    if (positions) {
+      instance.nodes().positions((n) => positions.get(n.id()) ?? n.position())
+      instance.fit(undefined, PADDING)
+      return
+    }
+    if (!changed) return
     // One layout at a time: two running together both write positions.
     layout.current?.stop()
     layout.current = instance.layout({
@@ -227,14 +263,26 @@ export function CytoscapeView({
       animationDuration: 300,
       randomize: fresh,
       fit: true,
-      padding: 40,
+      padding: PADDING,
       nodeDimensionsIncludeLabels: true,
       nodeRepulsion: () => 40000,
       idealEdgeLength: () => 110,
       componentSpacing: 90,
     } as cytoscape.LayoutOptions)
     layout.current.run()
-  }, [nodes, edges, unchecked])
+  }, [nodes, edges, unchecked, positions])
+
+  React.useEffect(() => {
+    const instance = cy.current
+    if (!instance) return
+    instance.batch(() =>
+      instance.elements().forEach((el) => {
+        const on = lit?.has(el.id()) ?? false
+        el.toggleClass("lit", on)
+        el.toggleClass("faded", !!lit && !on)
+      })
+    )
+  }, [lit, nodes, edges])
 
   React.useEffect(() => {
     const instance = cy.current
@@ -247,7 +295,7 @@ export function CytoscapeView({
     <div
       ref={container}
       role="img"
-      aria-label={`Graph of ${nodes.length} entities and ${edges.length} links${unchecked.size ? `, ${unchecked.size} with values you haven't checked` : ""}. Double-click an entity to expand it.`}
+      aria-label={`Graph of ${nodes.length} entities and ${edges.length} links${unchecked.size ? `, ${unchecked.size} with values you haven't checked` : ""}.${onExpand ? " Double-click an entity to expand it." : ""}`}
       className="h-full min-h-[420px] w-full"
     />
   )

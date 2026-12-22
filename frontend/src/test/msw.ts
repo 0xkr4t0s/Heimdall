@@ -287,6 +287,10 @@ export const handlers = [
       total: 0,
     })
   ),
+  http.get(api("/explore/vocabulary"), () =>
+    HttpResponse.json({ types: [], properties: [] })
+  ),
+  http.get(api("/sets"), () => HttpResponse.json({ items: [] })),
   http.get(api("/entities/:id/sanctions"), ({ params }) =>
     HttpResponse.json({
       entity_id: params.id,
