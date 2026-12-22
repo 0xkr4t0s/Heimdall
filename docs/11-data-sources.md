@@ -72,6 +72,7 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
 | Maigret | `inv_username` (primary) | Active; v0.6.6 (2026-09-18); MIT; ~5,900 sites (top 500 by default, `top_sites`); recursive search; profile parsing; JSON/HTML/PDF/XMind/CSV output. Pinned in `tools/py/maigret/requirements.txt`. Run with `--no-autoupdate`, so the site list is the one in the pinned release. Rate: 1 tool run / 10 s, burst 4, 1 concurrent (shared `username` bucket; each run makes one request per site, 50 in parallel). Checked 2026-10-12 | ✅ |
+| Platforms' image hosts | `inv_avatar` (INV-003, W2.7): the avatar addresses Maigret parsed from profiles | Plain `GET` over `vpn`, the search's own exit, one request per address (redirects checked hop by hop). No published limits; the adapter takes 4 / s, burst 8, over all hosts. One that refuses or is slow (10 s) is left out. GitHub's checked live 2026-12-22 | ✅ |
 | Sherlock | `inv_username` (secondary) | Active; v0.16.2 (2026-09-08); MIT; ~480 sites. Pinned in `tools/py/sherlock/requirements.txt`; run with `--local` (bundled site list), but it still asks the GitHub API for a newer release on each start, through the run's route. Same `username` bucket. Checked 2026-10-12 | ✅ |
 | holehe | `inv_holehe` | Open source; maintenance status ❓ | ❓ |
 | UK Companies House | `inv_companies_house` | Free account plus API key; **600 requests / 5 min**; HTTP 429 when exceeded; meant for live lookups, not bulk | ✅ limit, ◐ free |

@@ -1,8 +1,8 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
-// checks, OCR, Content Credentials, extraction and username results get a readable view; other
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-003: metadata, fact-check, forensic
+// checks, OCR, Content Credentials, extraction, username and avatar results get a readable view; other
 // kinds show their JSON.
 export function ResultView({
   result,
@@ -20,6 +20,13 @@ export function ResultView({
     )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "AccountAvatar")
+    return (
+      <AvatarView
+        data={result.payload as unknown as AccountAvatar}
+        caseId={caseId}
+      />
+    )
   if (result.kind === "ContentCredentials")
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
@@ -69,6 +76,19 @@ type MediaMetadata = {
   codecs: string[]
   warnings: string[]
   tags: Record<string, unknown>
+}
+
+type AccountAvatar = {
+  account: string
+  platform: string
+  username: string
+  url: string
+  sha256: string
+  phash: string | null
+  width: number
+  height: number
+  compared: boolean
+  note: string | null
 }
 
 type AccountHit = {
@@ -511,6 +531,31 @@ function FactCheckView({ data }: { data: FactCheckHit }) {
         )}
         <Row label="Searched for">{data.query}</Row>
       </dl>
+    </div>
+  )
+}
+
+// The case's own copy, from this origin.
+function AvatarView({ data, caseId }: { data: AccountAvatar; caseId: string }) {
+  return (
+    <div className="flex items-center gap-3 font-sans break-normal">
+      <img
+        src={`/api/evidence/${data.sha256}/content?case_id=${encodeURIComponent(caseId)}`}
+        alt={`Avatar of ${data.username} on ${data.platform}`}
+        loading="lazy"
+        className="size-12 shrink-0 rounded-md bg-media object-contain"
+      />
+      <div className="min-w-0">
+        <div className="font-medium break-words">
+          {data.platform} · {data.username}
+        </div>
+        <div className="text-muted-foreground">
+          {data.width}×{data.height} px
+          {data.compared
+            ? " · compared with the case's other avatars"
+            : ` · not compared: ${data.note ?? "no reason given"}`}
+        </div>
+      </div>
     </div>
   )
 }

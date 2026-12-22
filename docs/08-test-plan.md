@@ -783,3 +783,12 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
+
+### Critical test cases, `heimdall-adapter-inv-avatar` (card W2.7)
+
+New in Rust, so no parity fixtures. The pictures are drawn by the tests; the image hosts are the SDK's scripted server, reached as the run's proxy.
+
+- INV-003 (`tests/adapter.rs`): each avatar is evidence with its address, type and pHash, one request per address; the same picture at another size and in another format is within 6 bits; a plain picture and a stand-in address are kept but marked not compared; redirects never lead to internal hosts; what is gone, too big, not an image, refused or unreachable is left out; the run is retried only when nothing came and trying again may help; a slow host ends with the fetch budget and costs nothing already fetched. Canary: GitHub's public mascot avatar.
+- INV-003 (`src/picture.rs`): a blank square and a letter on a colour are plain, a scene is not; addresses that name a stand-in, and those that only look like it.
+- INV-003 (`heimdall-jobs`, `src/avatars.rs` and `tests/avatars.rs`): a run's avatars match each other and the case's earlier ones, never two of the older; a picture several accounts of one platform list matches nobody; accounts already merged aren't linked; past the limit every account stays connected; through the runner, the job waits for the added run, the link cites both pictures, a second search links across jobs without repeating, and no run is added without avatars or with the adapter off.
+- INV-003 (`heimdall-graph`, `tests/routes.rs`): a link suggests a merge and never makes one, is one link in either order, isn't drawn from a merged account to itself, and doesn't ask again about a rejected pair.

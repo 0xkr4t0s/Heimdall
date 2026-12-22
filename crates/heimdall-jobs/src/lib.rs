@@ -10,6 +10,7 @@
 //!   [`llm`], [`geoint`] and [`skills`] for `ai` adapters.
 //! - [`events`] and [`signals`]: run events in Postgres and on Redis pub/sub; the cancel and resume
 //!   keys running workers poll.
+//! - [`avatars`]: avatar runs for username searches, and the links between accounts sharing one.
 //! - [`thumbs`], [`pivots`], [`findings`], [`canaries`], [`adapter_state`]: thumbnail runs for
 //!   reverse-search jobs, pivots, `ctx.read_case`, live canary results, operator overrides.
 //! - [`routes`]: `router()` with the jobs, captures, adapters, pivots and extraction routes.
@@ -22,6 +23,7 @@
 
 pub mod adapter_state;
 pub mod agent;
+pub mod avatars;
 pub mod canaries;
 pub mod context;
 pub mod error;
