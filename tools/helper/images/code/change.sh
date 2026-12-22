@@ -16,9 +16,9 @@ base=$(plain merge-base "$head" "refs/remotes/origin/$2") || {
     exit 1
 }
 printf '%s\n%s\n' "$base" "$head"
-plain status --porcelain -z --no-renames | head -c 20000 | base64 -w 0
+plain status --porcelain -z --no-renames | head -c 20000 | base64 | tr -d '\n'
 echo
-plain log --reverse --format=%B%x00 "$base..$head" | head -c 20000 | base64 -w 0
+plain log --reverse --format=%B%x00 "$base..$head" | head -c 20000 | base64 | tr -d '\n'
 echo
 exec git -c core.fsmonitor=false diff --binary --full-index --no-renames --no-ext-diff --no-textconv \
     --no-color --src-prefix=a/ --dst-prefix=b/ "$base" "$head"
