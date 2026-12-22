@@ -29,6 +29,7 @@ use time::OffsetDateTime;
 use crate::browser_kit::BrowserPage;
 use crate::cancel::Cancelled;
 use crate::http::Http;
+use crate::session::{SessionAgent, SessionEnd};
 
 // ---------- logging and rate ----------
 
@@ -351,6 +352,11 @@ pub trait LlmSession: Send + Sync {
     /// The size the runner fits each picture to before the model sees it. An adapter that reads
     /// positions in a picture prepares its own copy with the same limits to know their scale.
     async fn image_limits(&self) -> Result<ImageLimits, AdapterError>;
+    /// True when the case's model holds a conversation with tools, which [`RunContext::session`] needs
+    /// (AI-012). A local model doesn't.
+    async fn converses(&self) -> Result<bool, AdapterError> {
+        Ok(false)
+    }
     /// The call, its output as the JSON the provider checked against `request.schema`. Each call
     /// takes a rate-limit token and is written to the spend ledger first (AI-011); a model without
     /// vision asked to look at images is `NotConfigured`.
@@ -553,6 +559,18 @@ pub trait RunContext: Send + Sync {
     /// may be gone the next time, and the adapter keeps its size in bounds itself.
     fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
         Err(AdapterError::not_configured("this context keeps no cache"))
+    }
+
+    /// Carries on the investigation's session until it has to wait or is done (AI-012, ADR-0049), and
+    /// ends the round with it: the caller doesn't call [`GeointSession::finish_round`]. Only in the round
+    /// the agent runtime started, on a model that [`converses`](LlmSession::converses).
+    async fn session(
+        &self,
+        investigation_id: &str,
+        agent: &dyn SessionAgent,
+    ) -> Result<SessionEnd, AdapterError> {
+        let _ = (investigation_id, agent);
+        Err(AdapterError::not_configured("this context runs no sessions"))
     }
 
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError>;

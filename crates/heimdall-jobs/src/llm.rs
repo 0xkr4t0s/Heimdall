@@ -88,14 +88,32 @@ impl WorkerLlm {
     }
 
     /// An AI error as the adapter sees it; the real class is kept for the run.
-    fn ai_error(&self, err: AiError) -> AdapterError {
+    pub fn ai_error(&self, err: AiError) -> AdapterError {
         if !matches!(err.class, AiErrorClass::Adapter(_)) {
             self.failure.ai_class(err.class.as_str(), &err.message);
         }
         err.into_adapter_error()
     }
 
-    async fn get(&self) -> Result<Arc<dyn LlmProvider>, AdapterError> {
+    /// The settings its calls are counted and capped by.
+    pub fn settings(&self) -> &AiSettings {
+        &self.ai
+    }
+
+    pub fn prompts(&self) -> &Prompts {
+        &self.prompts
+    }
+
+    /// The case's model, once the adapter's rate limit allows a call: for the runtime's session, which
+    /// takes its turns itself (AI-012). The case's policy is read after the wait, right before anything
+    /// is sent.
+    pub async fn next_call(&self) -> Result<Arc<dyn LlmProvider>, AdapterError> {
+        self.rate.acquire().await?;
+        self.get().await
+    }
+
+    /// The case's model as its policy allows now.
+    pub async fn get(&self) -> Result<Arc<dyn LlmProvider>, AdapterError> {
         let policy: Option<String> = {
             let mut conn = self.db.acquire().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
             sqlx::query_scalar!(r#"SELECT llm_policy FROM core."case" WHERE id = $1"#, self.case_id)
@@ -166,6 +184,10 @@ impl LlmSession for WorkerLlm {
 
     async fn image_limits(&self) -> Result<ImageLimits, AdapterError> {
         Ok(self.get().await?.image_limits())
+    }
+
+    async fn converses(&self) -> Result<bool, AdapterError> {
+        Ok(self.get().await?.converses())
     }
 
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {

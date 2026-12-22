@@ -103,8 +103,8 @@ export function SearchSetup({
         <p
           className={
             search.error
-              ? "text-sm text-destructive"
-              : "text-sm text-muted-foreground"
+              ? "text-base text-destructive"
+              : "text-base text-muted-foreground"
           }
           role={search.error ? "alert" : undefined}
         >

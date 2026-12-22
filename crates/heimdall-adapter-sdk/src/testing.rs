@@ -683,6 +683,7 @@ impl FakeContext {
             origin: origin.to_owned(),
             source_url: None,
             original_name: None,
+            transform: None,
         };
         lock(&self.evidence_items).insert(sha, item.clone());
         Ok(item)

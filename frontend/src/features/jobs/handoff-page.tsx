@@ -153,7 +153,7 @@ function LiveBrowser({ runId, adapter }: { runId: string; adapter: string }) {
 
   return (
     <section className="flex flex-col gap-3" aria-label="Live browser">
-      <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-secondary">
+      <div className="flex flex-wrap items-center gap-3 text-sm text-text-secondary">
         <span role="status">
           {connection === "connecting" && "Connecting to the browser…"}
           {connection === "connected" &&

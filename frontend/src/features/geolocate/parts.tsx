@@ -8,21 +8,21 @@ import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { getInvestigationQueryKey } from "@/api/gen/@tanstack/react-query.gen"
+import type { InvestigationView } from "@/api/gen/types.gen"
+import { StateMark } from "@/components/state-mark"
 import { cn } from "@/lib/utils"
+import { needsYou, statusText } from "./model"
 
 // Small shared pieces of the Geolocate workspace.
 
-export type Tone = "neutral" | "accent" | "success" | "destructive" | "ai"
+export type Tone = "neutral" | "accent"
 
 const TONES: Record<Tone, string> = {
   neutral: "bg-secondary text-muted-foreground",
   accent: "bg-accent text-accent-foreground",
-  success: "bg-success-muted text-success",
-  destructive: "bg-destructive-muted text-destructive",
-  ai: "bg-ai-muted text-ai",
 }
 
-/** A status in words, with its tone; colour never says it alone (docs/12-ui-design.md §6). */
+/** A plain tag, e.g. "Web lead". The states of 12 §6 are a `StateMark`, never a pill. */
 export function Pill({
   tone,
   children,
@@ -35,7 +35,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11.5px] font-semibold whitespace-nowrap",
+        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-semibold whitespace-nowrap",
         TONES[tone],
         className
       )}
@@ -45,23 +45,27 @@ export function Pill({
   )
 }
 
-export const CLUE_TONE: Record<string, Tone> = {
-  proposed: "ai",
-  accepted: "accent",
-  rejected: "neutral",
+/** An investigation's status: a mark once it waits for the operator or is confirmed. */
+export function InvestigationMark({
+  investigation: inv,
+}: {
+  investigation: Pick<InvestigationView, "status" | "agent">
+}) {
+  const text = statusText(inv)
+  if (needsYou(inv)) return <StateMark state="needs_you" label={text} />
+  if (inv.status === "confirmed") return <StateMark state="checked" />
+  return (
+    <Pill tone={inv.status === "running" ? "accent" : "neutral"}>{text}</Pill>
+  )
 }
 
-export const CLUE_STATUS: Record<string, string> = {
-  proposed: "Proposed",
-  accepted: "Accepted",
-  rejected: "Rejected",
-}
-
-export const CANDIDATE_TONE: Record<string, Tone> = {
-  proposed: "accent",
-  confirmed: "success",
-  rejected: "destructive",
-  eliminated: "neutral",
+/** Who said it (AI-002): the state mark alone doesn't tell a model's claim from the operator's. */
+export function FromAgent({ origin }: { origin: string }) {
+  return origin === "ai" ? (
+    <span className="text-xs whitespace-nowrap text-muted-foreground">
+      From the agent
+    </span>
+  ) : null
 }
 
 export function PaneHeader({
@@ -73,9 +77,7 @@ export function PaneHeader({
 }) {
   return (
     <div className="flex min-h-11 flex-wrap items-center gap-2 border-b bg-card px-3 py-1.5">
-      <h2 className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
       <div className="flex-1" />
       {children}
     </div>
@@ -83,7 +85,7 @@ export function PaneHeader({
 }
 
 export const inputClass =
-  "h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
+  "h-8 w-full rounded-md border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50"
 
 /** A workspace mutation: on success the investigation is read again, on failure the error shows. */
 export function useGeointMutation<TData, TError, TVariables>(

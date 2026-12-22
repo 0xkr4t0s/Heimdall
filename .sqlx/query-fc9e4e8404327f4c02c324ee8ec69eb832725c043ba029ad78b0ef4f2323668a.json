@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO geoint.session_picture (session_id, sha256) SELECT $1, * FROM unnest($2::varchar[])\n             ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc9e4e8404327f4c02c324ee8ec69eb832725c043ba029ad78b0ef4f2323668a"
+}
