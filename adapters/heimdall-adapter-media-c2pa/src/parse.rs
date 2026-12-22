@@ -64,6 +64,9 @@ pub struct Ingredient {
     pub relationship: Option<String>,
     /// Its own manifest, when it has one in this file.
     pub manifest: Option<String>,
+    /// The checks it failed when this file was made, as the signer recorded them. They don't count
+    /// against this file, whose own signature can hold all the same.
+    pub problems: Vec<Problem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -94,6 +97,8 @@ pub struct Reading {
     /// The file's own manifest first, then those of the files it was made from.
     pub manifests: Vec<Manifest>,
     pub problems: Vec<Problem>,
+    /// A file this one was made from had failed its own checks.
+    pub broken_ingredient: bool,
     /// A manifest says AI made some or all of the picture.
     pub ai_claimed: bool,
 }
@@ -118,6 +123,8 @@ const VALID: &str = "The signature holds and the file has not changed since it w
 const CHANGED: &str = "The Content Credentials don't match this file: it, or its manifest, was changed after signing. \
                        Don't rely on what they say.";
 const FAILED: &str = "The Content Credentials failed their checks. Don't rely on what they say.";
+const BAD_INGREDIENT: &str = " A file it was made from had already failed its own checks, so don't rely on what that \
+                              file's credentials say.";
 const NO_REVOCATION: &str = " Whether the signer's certificate was revoked was not checked.";
 
 fn text(value: &Value, key: &str) -> Option<String> {
@@ -187,6 +194,7 @@ fn manifest(label: &str, value: &Value, time_trusted: Option<bool>) -> Manifest 
                 format: text(i, "format"),
                 relationship: text(i, "relationship"),
                 manifest: text(i, "active_manifest"),
+                problems: ingredient_problems(i),
             })
             .collect(),
     }
@@ -232,8 +240,42 @@ fn problems(results: &Value) -> Vec<Problem> {
     found
 }
 
+/// Codes of checks that passed, which older manifests list among the others.
+fn passed(code: &str) -> bool {
+    matches!(
+        code.rsplit('.').next(),
+        Some("validated" | "trusted" | "match" | "accessible" | "insideValidity" | "notRevoked")
+    )
+}
+
+/// What an ingredient failed when it was added: `validation_results`, or the flat list of older
+/// manifests.
+fn ingredient_problems(ingredient: &Value) -> Vec<Problem> {
+    if let Some(results) = ingredient.get("validation_results").filter(|r| r.is_object()) {
+        return problems(results);
+    }
+    items(ingredient, "validation_status")
+        .iter()
+        .filter_map(|c| Some(Problem { code: text(c, "code")?, explanation: text(c, "explanation") }))
+        .filter(|p| !passed(&p.code))
+        .collect()
+}
+
+/// More than a signer nobody vouches for.
+fn is_broken(ingredient: &Ingredient) -> bool {
+    ingredient.problems.iter().any(|p| p.code != "signingCredential.untrusted")
+}
+
 fn without_manifest(status: Status, meaning: String, remote_url: Option<String>) -> Reading {
-    Reading { status, meaning, remote_url, manifests: Vec::new(), problems: Vec::new(), ai_claimed: false }
+    Reading {
+        status,
+        meaning,
+        remote_url,
+        manifests: Vec::new(),
+        problems: Vec::new(),
+        broken_ingredient: false,
+        ai_claimed: false,
+    }
 }
 
 /// Reads one report.
@@ -275,8 +317,12 @@ pub fn read(report: &Value) -> Result<Reading, ReportError> {
     {
         meaning.push_str(NO_REVOCATION);
     }
+    let broken_ingredient = manifests.iter().flat_map(|m| &m.ingredients).any(is_broken);
+    if broken_ingredient && matches!(status, Status::Trusted | Status::Valid) {
+        meaning.push_str(BAD_INGREDIENT);
+    }
     let ai_claimed = manifests.iter().flat_map(|m| &m.actions).any(|a| {
         a.source_type.as_deref().is_some_and(|s| s.to_ascii_lowercase().contains("trainedalgorithmicmedia"))
     });
-    Ok(Reading { status, meaning, remote_url: None, manifests, problems, ai_claimed })
+    Ok(Reading { status, meaning, remote_url: None, manifests, problems, broken_ingredient, ai_claimed })
 }

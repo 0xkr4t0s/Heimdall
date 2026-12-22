@@ -50,21 +50,26 @@ fn main() -> Outcome<()> {
     let mut tampered = signed.clone();
     let at = tampered.len() - 200;
     tampered[at] ^= 1;
-    fs::write(out.join("tampered.jpg"), tampered)?;
+    fs::write(out.join("tampered.jpg"), &tampered)?;
 
-    // An AI edit of the signed picture, which stays inside as the parent ingredient.
-    let edited = json!([
-        {"action": "c2pa.edited", "softwareAgent": {"name": "Test editor"},
-         "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"},
-    ]);
-    let mut edit = builder(manifest("edited.jpg", edited))?;
-    edit.set_intent(c2pa::BuilderIntent::Edit);
-    edit.add_ingredient_from_stream(
-        json!({"title": "signed.jpg", "relationship": "parentOf"}).to_string(),
-        "image/jpeg",
-        &mut Cursor::new(&signed),
-    )?;
-    fs::write(out.join("edited.jpg"), sign(edit, signer.as_ref(), "image/jpeg", &plain)?)?;
+    // An AI edit of the signed picture, which stays inside as the parent ingredient; and the same edit
+    // of the changed one, whose failed check the edit's own signature covers.
+    for (name, parent, bytes) in
+        [("edited.jpg", "signed.jpg", &signed), ("laundered.jpg", "tampered.jpg", &tampered)]
+    {
+        let edited = json!([
+            {"action": "c2pa.edited", "softwareAgent": {"name": "Test editor"},
+             "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"},
+        ]);
+        let mut edit = builder(manifest(name, edited))?;
+        edit.set_intent(c2pa::BuilderIntent::Edit);
+        edit.add_ingredient_from_stream(
+            json!({"title": parent, "relationship": "parentOf"}).to_string(),
+            "image/jpeg",
+            &mut Cursor::new(bytes),
+        )?;
+        fs::write(out.join(name), sign(edit, signer.as_ref(), "image/jpeg", &plain)?)?;
+    }
 
     // Only a link to a manifest kept elsewhere.
     let mut remote = builder(manifest("remote.jpg", created.clone()))?;

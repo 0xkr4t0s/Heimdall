@@ -152,6 +152,9 @@ fn message(reading: &Reading) -> String {
         Status::Valid => format!("signed by {who}, who is not on the trust list"),
         Status::Trusted => format!("signed by {who}, who is on the trust list"),
     };
+    if reading.broken_ingredient {
+        text.push_str(", made from a file that failed its checks");
+    }
     if reading.ai_claimed {
         text.push_str(", AI use declared");
     }

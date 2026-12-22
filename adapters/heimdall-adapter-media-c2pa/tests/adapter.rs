@@ -152,6 +152,25 @@ async fn mv017_an_edit_shows_the_ai_claim_and_the_picture_it_came_from() {
 }
 
 #[tokio::test]
+async fn mv017_a_sound_edit_of_a_changed_picture_says_the_original_failed() {
+    if !installed() {
+        return;
+    }
+    let ran = run("laundered.jpg", "image/jpeg", true).await;
+    // The edit's own signature holds.
+    assert_eq!((ran.result["status"].clone(), ran.result["problems"].clone()), (json!("trusted"), json!([])));
+    let parent = &ran.result["manifests"][0]["ingredients"][0];
+    let codes: Vec<&str> =
+        parent["problems"].as_array().unwrap().iter().map(|p| p["code"].as_str().unwrap()).collect();
+    assert!(codes.contains(&"assertion.dataHash.mismatch"), "{codes:?}");
+    assert!(ran.result["meaning"].as_str().unwrap().contains("had already failed its own checks"));
+    assert!(ran.message.contains(", made from a file that failed its checks"), "{}", ran.message);
+    // The untouched original has at most a signer the editor didn't know.
+    let ran = run("edited.jpg", "image/jpeg", true).await;
+    assert!(!ran.result["meaning"].as_str().unwrap().contains("already failed"));
+}
+
+#[tokio::test]
 async fn mv017_a_missing_manifest_proves_nothing_and_a_remote_one_is_not_fetched() {
     if !installed() {
         return;

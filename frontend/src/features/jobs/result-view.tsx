@@ -1,8 +1,8 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-016 / MV-017 / AI-001 / INV-001: metadata, OCR, Content Credentials, extraction and username results get a
-// readable view; other kinds show their JSON.
+// MV-007 / MV-016 / MV-017 / AI-001 / INV-001: metadata, OCR, Content Credentials, extraction and
+// username results get a readable view; other kinds show their JSON.
 export function ResultView({ result }: { result: ResultOut }) {
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
@@ -232,6 +232,7 @@ type CredentialsManifest = {
     format: string | null
     relationship: string | null
     manifest: string | null
+    problems: { code: string; explanation: string | null }[]
   }[]
 }
 
@@ -362,6 +363,13 @@ function ManifestDetails({ manifest }: { manifest: CredentialsManifest }) {
         <Row key={i} label={i === 0 ? "Made from" : ""}>
           {g.title ?? "an unnamed file"}
           {g.manifest ? "" : " (without its own credentials)"}
+          {g.problems.length ? (
+            <span className="text-warning">
+              {" "}
+              (failed when added:{" "}
+              {g.problems.map((p) => p.explanation ?? p.code).join("; ")})
+            </span>
+          ) : null}
         </Row>
       ))}
     </dl>

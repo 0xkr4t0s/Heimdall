@@ -105,6 +105,12 @@ describe("result views", () => {
             format: "image/jpeg",
             relationship: "parentOf",
             manifest: "urn:c2pa:original",
+            problems: [
+              {
+                code: "assertion.dataHash.mismatch",
+                explanation: "asset hash error",
+              },
+            ],
           },
         ],
       },
@@ -146,6 +152,9 @@ describe("result views", () => {
     expect(screen.getByText(/AI made some or all/)).toBeInTheDocument()
     expect(
       screen.getByText(/Made from original.jpg with its own credentials/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/failed when added: asset hash error/)
     ).toBeInTheDocument()
     expect(
       screen.getByText(/signing certificate untrusted/)

@@ -20,6 +20,9 @@ The last three give a result and no evidence item. A format without support for 
 ends the run as `InvalidInput`.
 
 `manifests` holds the file's own manifest first, then those of the files it was made from.
+Each file it was made from carries the checks it had failed by then (`ingredients[].problems`): a
+trusted editor can sign its own work on a picture that was changed before, so `meaning` says so, though
+the status is about this file only.
 `ai_claimed` is true when an action in any of them names an AI source type (IPTC's
 `trainedAlgorithmicMedia` and `compositeWithTrainedAlgorithmicMedia`); false means only that nobody
 declared it. A time stamp is what fixes the signing time; without one `time` is null.

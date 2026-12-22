@@ -76,6 +76,25 @@ fn mv017_failures_of_the_file_and_its_ingredients_are_listed_once() {
 }
 
 #[test]
+fn mv017_what_an_older_manifest_recorded_against_its_original_is_kept() {
+    let with = |codes: &[&str]| {
+        let checks: Vec<Value> = codes.iter().map(|c| json!({"code": c})).collect();
+        let manifests = json!({"a": {"ingredients": [{"title": "o.jpg", "validation_status": checks}]}});
+        read(&report("valid", manifests, json!({}))).unwrap()
+    };
+    let reading =
+        with(&["claimSignature.validated", "assertion.hashedURI.match", "assertion.bmffHash.mismatch"]);
+    let codes: Vec<&str> =
+        reading.manifests[0].ingredients[0].problems.iter().map(|p| p.code.as_str()).collect();
+    assert_eq!(codes, ["assertion.bmffHash.mismatch"]);
+    assert!(reading.broken_ingredient && reading.meaning.contains("had already failed"));
+    // An unknown signer is named and is no reason to doubt the file.
+    let reading = with(&["signingCredential.untrusted"]);
+    assert_eq!(reading.manifests[0].ingredients[0].problems.len(), 1);
+    assert!(!reading.broken_ingredient && !reading.meaning.contains("had already failed"));
+}
+
+#[test]
 fn parts_of_an_odd_type_are_left_out() {
     let manifests = json!({"a": {
         "title": 7, "claim_generator_info": {"name": "x"}, "signature_info": "none", "ingredients": [1, null],
