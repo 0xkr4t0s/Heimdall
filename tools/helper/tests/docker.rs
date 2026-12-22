@@ -97,8 +97,10 @@ fn plain(shown: &str) -> String {
 }
 
 async fn ask(actions: &Actions, action: &str, given: Value) -> Value {
-    let ((events, _heard), (_say, messages)) = (mpsc::channel(1), mpsc::channel(1));
-    actions.run(action, given, messages, &CancellationToken::new(), &events).await.unwrap()
+    // Nobody listens to its progress. A listener that never reads would hold it up for ever.
+    let (events, (_say, messages)) = (mpsc::channel(1).0, mpsc::channel(1));
+    let cancel = CancellationToken::new();
+    timeout(PATIENCE, actions.run(action, given, messages, &cancel, &events)).await.unwrap().unwrap()
 }
 
 async fn storage(actions: &Actions) -> StorageReport {
