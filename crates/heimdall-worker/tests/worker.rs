@@ -128,6 +128,12 @@ fn worker(env: &Env, spec: QueueSpec, options: WorkerOptions) -> Worker {
     Worker::new(spec, env.deps.clone(), None, None, env.client.clone(), options)
 }
 
+/// The default queue without its cron jobs, for tests that count what the worker did: some of them
+/// run every minute, and one that comes due during the test is counted too.
+fn without_crons() -> QueueSpec {
+    QueueSpec { crons: vec![], ..spec("default").unwrap() }
+}
+
 async fn make_case(env: &Env) -> String {
     let id = heimdall_core::ids::new_id();
     sqlx::query(r#"INSERT INTO core."case" (id, title) VALUES ($1, 'Worker test')"#)
@@ -193,7 +199,7 @@ async fn runs(env: &Env, job_id: &str) -> Vec<(String, String, i32, Option<Strin
 #[tokio::test]
 async fn core004_a_queued_job_runs_to_its_end_in_the_worker() {
     let Some(env) = env(&[]).await else { return };
-    let w = worker(&env, spec("default").unwrap(), fast());
+    let w = worker(&env, without_crons(), fast());
     let stats = w.stats();
     let running = start(w);
     let case_id = make_case(&env).await;
@@ -322,7 +328,7 @@ async fn core004_orphans_are_recovered_when_a_worker_starts() {
 #[tokio::test]
 async fn a_stopping_worker_lets_its_runs_finish() {
     let Some(env) = env(&[]).await else { return };
-    let running = start(worker(&env, spec("default").unwrap(), fast()));
+    let running = start(worker(&env, without_crons(), fast()));
     let case_id = make_case(&env).await;
     let job_id =
         echo_job(&env, &case_id, json!({"message": "finish me", "steps": 3, "delay_s": 0.3}), None).await;
