@@ -251,6 +251,10 @@ pub enum PlantedAgent {
     Probe,
     /// The geolocation agent
     Geolocate,
+    /// The agent of a case investigation, within an approved plan
+    Case,
+    /// The one that answers questions in plain words
+    Ask,
 }
 
 #[derive(Debug, Args)]

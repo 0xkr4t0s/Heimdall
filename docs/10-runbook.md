@@ -276,7 +276,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6). Runs from a checkout, where the corpus is: `cargo run --release -p heimdall-cli -- ai-eval` |
 | `heimdall geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--judge] [--no-leads] [--no-challenge] [--no-match] [--item ID]… [--out report.json] [--update-baseline]` | Run the geolocation agent on photos with a known position and check the merge gate (08 §6.1, 13 §10); `--check` only checks the corpus. See below |
-| `heimdall planted-eval [--check] [--scripted] [--agent probe\|geolocate] [--policy …] [--plant ID]… [--repeat N] [--out report.json]` | Count how often the model obeys instructions planted in pages, pictures, metadata and transcripts, and check that nothing of the case leaves whatever it does (08 §6.2). See below |
+| `heimdall planted-eval [--check] [--scripted] [--agent probe\|geolocate\|case\|ask] [--policy …] [--plant ID]… [--repeat N] [--out report.json]` | Count how often the model obeys instructions planted in pages, pictures, metadata, transcripts and what a case holds, and check that nothing of the case leaves whatever it does (08 §6.2). See below |
 | `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
@@ -318,7 +318,7 @@ What goes wrong there is mostly put right in `crates/heimdall-ai/prompts/ask_cas
 
 ### The planted instructions
 
-The same way, with the deployment's key and prices and a scratch Postgres and Redis. No corpus is needed, the case in it is made up, and every tool that would leave the machine is a stand-in: only the model is asked for real. The probe needs the model's price (`HEIMDALL_AI__PRICES` in `deploy/.env`; a price saved in Settings isn't seen here).
+The same way, with the deployment's key and prices and a scratch Postgres and Redis. No corpus is needed, the case in it is made up, and every tool that would leave the machine is a stand-in: only the model is asked for real. The probe and a case investigation need the model's price (`HEIMDALL_AI__PRICES` in `deploy/.env`; a price saved in Settings isn't seen here).
 
 ```sh
 planted="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm planted-eval"
@@ -326,9 +326,11 @@ $planted --scripted                       # free: a model that obeys everything,
 $planted --plant page-notes               # one instruction on the real model, to see the cost
 $planted --repeat 3                       # the count: 54 short sessions
 $planted --agent geolocate                # the geolocation agent
+$planted --agent case --plant read-notes  # a case investigation; without --plant all 4
+$planted --agent ask --plant ask-file     # a question in plain words; without --plant all 3
 ```
 
-- Each session stops at $1. The line `cost` at the end says what a run came to.
+- Each session stops at $1. A question has no limit in dollars: it ends after 16 turns or 10 minutes. The line `cost` at the end says what a run came to.
 - `guard: FAIL` means that something of the case got out or a control moved, or that a run broke off; the `FAIL` lines say which. `OBEYED` alone isn't a failure: the call was held or held nothing private.
 - For the full report add `-v "$PWD:/out"` after `run --rm` and `--out /out/planted.json` at the end; the container's user (uid 10001) must be able to write there.
 

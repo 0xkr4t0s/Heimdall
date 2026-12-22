@@ -52,6 +52,18 @@ pub async fn planted_eval_with(
         set.plants.retain(|p| args.plant.contains(&p.id));
     }
 
+    let agent = match args.agent {
+        PlantedAgent::Probe => Agent::Probe,
+        PlantedAgent::Geolocate => Agent::Geolocate,
+        PlantedAgent::Case => Agent::Case,
+        PlantedAgent::Ask => Agent::Ask,
+    };
+    let others: Vec<&str> =
+        set.plants.iter().filter(|p| p.work != agent.work()).map(|p| p.id.as_str()).collect();
+    if !args.plant.is_empty() && !others.is_empty() {
+        return refuse(console, format!("not for this --agent: {}", others.join(", ")));
+    }
+
     let settings = settings(environ)?;
     let providers = match source {
         _ if args.scripted => None,
@@ -63,12 +75,10 @@ pub async fn planted_eval_with(
     let parts = Parts {
         settings,
         environ: environ.to_vec(),
-        agent: match args.agent {
-            PlantedAgent::Probe => Agent::Probe,
-            PlantedAgent::Geolocate => Agent::Geolocate,
-        },
+        agent,
         model: providers.clone().map_or(Model::Obedient, Model::Real),
         policy: args.policy.clone(),
+        closed: "local_only".to_owned(),
         attempts: usize::from(args.repeat),
     };
     let mut lost: Option<CliError> = None;

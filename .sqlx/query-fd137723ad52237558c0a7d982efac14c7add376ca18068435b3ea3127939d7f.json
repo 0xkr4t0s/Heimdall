@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT payload->'ai'->>'prompt' AS \"prompt!\" FROM geoint.step\n               WHERE payload->'ai'->>'prompt' IS NOT NULL\n               UNION SELECT opening->>'prompt' FROM core.question WHERE opening->>'prompt' IS NOT NULL\n               ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prompt!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fd137723ad52237558c0a7d982efac14c7add376ca18068435b3ea3127939d7f"
+}
