@@ -50,10 +50,12 @@ pub fn parts() -> Vec<(&'static str, Value)> {
     ]
 }
 
-/// The parts of the routes that are new in Rust. The file of each part added here is listed in
-/// `frontend/openapi-ts.config.ts` too.
+/// The parts of the crates whose routes are new in Rust. `heimdall-graph`'s is its entity streams
+/// (GRAPH-008); the rest of its routes are the frozen document's. The file of each part
+/// added here is listed in `frontend/openapi-ts.config.ts` too.
 pub fn added() -> Vec<(&'static str, Value)> {
     vec![
+        ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
     ]

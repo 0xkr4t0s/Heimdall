@@ -67,6 +67,7 @@ catalogue! {
     geo_tiles => heimdall_adapter_geo_tiles,
     geo_weather => heimdall_adapter_geo_weather,
     inv_username => heimdall_adapter_inv_username,
+    media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
     media_ingest => heimdall_adapter_media_ingest,
     media_keyframes => heimdall_adapter_media_keyframes,
@@ -89,6 +90,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_chronolocate", // W1.3
     "geo_streetlevel",  // MG.5c
     "geo_weather",      // W1.3
+    "media_c2pa",       // W1.5
 ];
 
 /// An adapter as the registry, API and runner hold it.
@@ -143,6 +145,14 @@ mod tests {
         let mut sorted = names.clone();
         sorted.sort();
         assert_eq!(names, sorted, "catalogue lines are kept in name order");
+    }
+
+    #[test]
+    fn core012_adapters_without_a_reference_are_in_the_catalogue_once_and_in_order() {
+        assert!(WITHOUT_REFERENCE.iter().all(|name| ADAPTER_NAMES.contains(name)));
+        assert!(WITHOUT_REFERENCE.is_sorted_by(|a, b| a < b));
+        let reference = reference_registry(&[]).unwrap();
+        assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.
