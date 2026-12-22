@@ -2,7 +2,7 @@
 
 Two evaluations: entity extraction (below) and the geolocation agent ([`geoint_eval`](#geoint_eval)).
 
-The AI evaluation (08 §6, AI-007; card R23, docs/02 §5.1 layer 6). Port of
+The AI evaluation (08 §6, AI-007; card R23, docs/02 §5.1 layer 7). Port of
 `backend/heimdall/ai_eval/` (`corpus.py`, `score.py`, `run.py`); the command, `heimdall ai-eval`,
 is in `heimdall-cli` (`src/commands/eval.rs`, port of `ai_eval` in `cli.py`).
 

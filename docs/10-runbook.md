@@ -75,6 +75,22 @@ Its limits are in `config.toml` in its folder (`~/Library/Application Support/he
   | An area with 50 aircraft at any time | 144,000 | 26 MB | 5 MB | 0.5 GB | 2 MB a day, 0.8 GB a year |
   | An area with 500 aircraft at any time | 1.4 million | 260 MB | 50 MB | 5 GB | 20 MB a day, 8 GB a year |
 
+### Connecting an AI assistant
+
+Optional (CORE-014). What the assistant reads goes to whoever runs its model; [06 §12](06-security-opsec.md#12-ai-assistants-over-mcp-core-014) says what it can and can't do.
+
+1. In Settings, under **AI assistants**, turn on "Let assistants connect" and make a token. Leave "may start tools" off for one that only reads. The token is shown once.
+2. Give it to the assistant, on the computer Heimdall runs on. For Claude Code, with the token in an environment variable so that it isn't in the shell's history or a project file:
+   ```
+   read -rs HEIMDALL_MCP_TOKEN && export HEIMDALL_MCP_TOKEN
+   claude mcp add --transport http --scope user heimdall http://127.0.0.1:8080/api/mcp \
+     --header 'Authorization: Bearer ${HEIMDALL_MCP_TOKEN}'
+   ```
+   `claude mcp list` then says it is connected. Any other client that takes an HTTP address and a header works too. One that runs in a browser or on its provider's servers doesn't.
+3. The assistant sees cases whose AI policy is "Claude API". Set a case to local only to hide it.
+
+To see what it did: `mcp.call` entries in the audit log. If a token leaks, press Revoke; it stops at once.
+
 ## 4. Updating
 
 ```bash
