@@ -79,7 +79,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-015 | C | M6+ | Deepfake / synthetic-media detection using an open-source model, presented as a probability with model name and version. Advisory only. | planned |
 | MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | done (extraction in M1.3; searchable since M2.9) |
 | MV-017 | S | W1 | **Content Credentials.** For images and video, the system shall read C2PA Content Credentials (manifest, signer, claimed actions, validation status), save them as derived evidence and show them beside the metadata. A missing manifest is shown as proving nothing. | planned |
-| MV-018 | S | W1 | **Verified-time timeline.** For each media item in a case, the system shall gather every time claim (EXIF times, platform upload date, first seen from fusion, capture time, sun window, imagery dates), each with its evidence and a trust level, and show them on one timeline sorted by best estimate. | planned |
+| MV-018 | S | W1 | **Verified-time timeline.** For each media item in a case, the system shall gather every time claim (EXIF times, platform upload date, first seen from fusion, capture time, sun window, imagery dates), each with its evidence and a trust level, and show them on one timeline sorted by best estimate. | done (W1.4, 2026-12-22: `heimdall-timeline`, rules in 03 §7, and the Timeline tab; the tab shows data once the Rust API serves the deployment) |
 | MV-019 | C | W1 | **Incident view.** Several images and videos of one event may be grouped (an FtM `Event`) and shown with each confirmed geolocation and verified time on one map and one timeline. Video time alignment is out of scope. | planned |
 
 ## TI — Threat intel / cyber
@@ -162,7 +162,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Evidence, Jobs, Notes), adapter health page, settings. | done (R21, 2026-12-18: the Rust API serves the built SPA as the Python one did) |
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Timeline, Evidence, Jobs, Notes), adapter health page, settings. | done (R21, 2026-12-18: the Rust API serves the built SPA as the Python one did) |
 | UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | done |
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | done (R25, 2026-12-19: the browser runtime, live-view address and live-view routes in Rust, `heimdall-browser`, mounted by `heimdall-api`; A22, 2026-12-19: the `browser_warmup` adapter in Rust) |
 | UI-004 | S | any | A keyboard-driven command palette (search entities, run adapters, jump to case). | planned |
