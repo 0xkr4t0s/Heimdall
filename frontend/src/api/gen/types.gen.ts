@@ -255,6 +255,142 @@ export type AgentState = {
 };
 
 /**
+ * AiPlan
+ */
+export type AiPlan = {
+    /**
+     * Account
+     */
+    account: string | null;
+    /**
+     * Company
+     */
+    company: string;
+    /**
+     * Connected
+     */
+    connected: boolean;
+    /**
+     * Connects With
+     */
+    connects_with: 'sign_in' | 'key';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key Hint
+     */
+    key_hint: string | null;
+    /**
+     * Manage Url
+     */
+    manage_url: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Problem
+     */
+    problem: string | null;
+    /**
+     * Says
+     */
+    says: string;
+    /**
+     * Says Url
+     */
+    says_url: string;
+    /**
+     * Standing
+     */
+    standing: 'allowed' | 'unclear' | 'ruled_out';
+};
+
+/**
+ * AiPlanChoice
+ */
+export type AiPlanChoice = {
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Vision
+     */
+    vision?: boolean;
+};
+
+/**
+ * AiPlanKeyIn
+ */
+export type AiPlanKeyIn = {
+    /**
+     * Accept Risk
+     */
+    accept_risk?: boolean;
+    /**
+     * Api Key
+     */
+    api_key: string;
+};
+
+/**
+ * AiPlanModel
+ */
+export type AiPlanModel = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * AiPlanModels
+ */
+export type AiPlanModels = {
+    /**
+     * Models
+     */
+    models: Array<AiPlanModel>;
+};
+
+/**
+ * AiPlans
+ */
+export type AiPlans = {
+    /**
+     * Choice
+     */
+    choice: AiPlanChoice | null;
+    /**
+     * Choice Problem
+     */
+    choice_problem: string | null;
+    /**
+     * Key Storage Ready
+     */
+    key_storage_ready: boolean;
+    /**
+     * Plans
+     */
+    plans: Array<AiPlan>;
+    /**
+     * Sign In Waiting
+     */
+    sign_in_waiting: boolean;
+};
+
+/**
  * AiStatus
  */
 export type AiStatus = {
@@ -1347,6 +1483,51 @@ export type CaseSanctionsOut = {
      * People and organisations in the case.
      */
     total: number;
+};
+
+/**
+ * ChatGptFinishIn
+ */
+export type ChatGptFinishIn = {
+    /**
+     * Address
+     */
+    address: string;
+};
+
+/**
+ * ChatGptSignIn
+ */
+export type ChatGptSignIn = {
+    /**
+     * Returns Here
+     */
+    returns_here: boolean;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * ChatGptSignOutIn
+ */
+export type ChatGptSignOutIn = {
+    /**
+     * Forget
+     */
+    forget?: boolean;
+};
+
+/**
+ * ChatGptSignedOut
+ */
+export type ChatGptSignedOut = {
+    /**
+     * Confirmed
+     */
+    confirmed: boolean;
+    plans: AiPlans;
 };
 
 /**
@@ -9275,6 +9456,235 @@ export type SetAnthropicKeyResponses = {
 };
 
 export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
+
+export type ClearAiPlanChoiceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plan-choice';
+};
+
+export type ClearAiPlanChoiceResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ClearAiPlanChoiceResponse = ClearAiPlanChoiceResponses[keyof ClearAiPlanChoiceResponses];
+
+export type ChooseAiPlanData = {
+    body: AiPlanChoice;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plan-choice';
+};
+
+export type ChooseAiPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ChooseAiPlanError = ChooseAiPlanErrors[keyof ChooseAiPlanErrors];
+
+export type ChooseAiPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ChooseAiPlanResponse = ChooseAiPlanResponses[keyof ChooseAiPlanResponses];
+
+export type GetAiPlansData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans';
+};
+
+export type GetAiPlansResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type GetAiPlansResponse = GetAiPlansResponses[keyof GetAiPlansResponses];
+
+export type ChatgptCallbackData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/callback';
+};
+
+export type ChatgptCallbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ChatgptCallbackResponse = ChatgptCallbackResponses[keyof ChatgptCallbackResponses];
+
+export type FinishChatgptSignInData = {
+    body: ChatGptFinishIn;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/finish';
+};
+
+export type FinishChatgptSignInErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type FinishChatgptSignInError = FinishChatgptSignInErrors[keyof FinishChatgptSignInErrors];
+
+export type FinishChatgptSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type FinishChatgptSignInResponse = FinishChatgptSignInResponses[keyof FinishChatgptSignInResponses];
+
+export type StartChatgptSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/sign-in';
+};
+
+export type StartChatgptSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChatGptSignIn;
+};
+
+export type StartChatgptSignInResponse = StartChatgptSignInResponses[keyof StartChatgptSignInResponses];
+
+export type SignOutOfChatgptData = {
+    body?: ChatGptSignOutIn;
+    path?: never;
+    query?: never;
+    url: '/api/ai/plans/chatgpt/sign-out';
+};
+
+export type SignOutOfChatgptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignOutOfChatgptError = SignOutOfChatgptErrors[keyof SignOutOfChatgptErrors];
+
+export type SignOutOfChatgptResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChatGptSignedOut;
+};
+
+export type SignOutOfChatgptResponse = SignOutOfChatgptResponses[keyof SignOutOfChatgptResponses];
+
+export type ClearAiPlanKeyData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/key';
+};
+
+export type ClearAiPlanKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ClearAiPlanKeyError = ClearAiPlanKeyErrors[keyof ClearAiPlanKeyErrors];
+
+export type ClearAiPlanKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type ClearAiPlanKeyResponse = ClearAiPlanKeyResponses[keyof ClearAiPlanKeyResponses];
+
+export type SetAiPlanKeyData = {
+    body: AiPlanKeyIn;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/key';
+};
+
+export type SetAiPlanKeyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetAiPlanKeyError = SetAiPlanKeyErrors[keyof SetAiPlanKeyErrors];
+
+export type SetAiPlanKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlans;
+};
+
+export type SetAiPlanKeyResponse = SetAiPlanKeyResponses[keyof SetAiPlanKeyResponses];
+
+export type GetAiPlanModelsData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/ai/plans/{plan}/models';
+};
+
+export type GetAiPlanModelsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetAiPlanModelsError = GetAiPlanModelsErrors[keyof GetAiPlanModelsErrors];
+
+export type GetAiPlanModelsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AiPlanModels;
+};
+
+export type GetAiPlanModelsResponse = GetAiPlanModelsResponses[keyof GetAiPlanModelsResponses];
 
 export type AcceptProposalData = {
     body: AcceptIn;

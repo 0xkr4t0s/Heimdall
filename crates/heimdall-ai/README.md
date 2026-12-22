@@ -17,14 +17,23 @@ The AI layer in Rust (card R10, ADR-0043): the provider trait every AI task uses
 | `policy` | `Providers` (`for_policy`, `embedder_for`), `build_providers`, `load_providers`, `LLM_POLICIES` | `ai/policy.py` |
 | `keys` | The Anthropic key's `core.setting` row (`put`, `clear`, `info`, `get`); the cipher is `heimdall_core::vault` | `core/vault.py` (database half) |
 | `limits` | `SpendLimits`, `TokenPrice`, `refusal`, the limits and key bodies checked as pydantic checks them | `ai/ledger.py` (models), `AnthropicKeyIn` |
+| `plans` | The operator's coding subscriptions in place of the Claude API (AI-014, ADR-0060): the catalogue `PLANS`, the `Choice`, `PlanProvider`, the ChatGPT sign-in, their routes, and `PlanDesk`, through which the routes ask the `ai` worker | new (AI-014) |
 | `ledger` | `reserve`, `reserve_estimate`, `settle`, `release`, `totals`, `load_limits`/`save_limits`/`clear_limits`, estimates | `ai/ledger.py` |
-| `routes` | `router()`, the 7 routes; `openapi()` | `api/routes/ai.py` (status, key), `api/routes/spend.py` |
+| `routes` | `router()`, the 7 routes and those of `plans`; `openapi()` | `api/routes/ai.py` (status, key), `api/routes/spend.py` |
 | `testing` | `FakeProvider`, `ScriptedTurn`, `fixed_providers` | `ai/testing.py` |
 | `types` | `Completion`, `Structured`, `Provenance`, `Usage`, `AiError` | `ai/types.py` |
 
-Database functions take the caller's `&mut PgConnection`. `reserve` must run in a transaction (the advisory lock is transaction-scoped) that the caller commits before calling the provider. `routes::router(AiState { db, settings, sessions })` puts every route behind the operator check; `heimdall-api` (R21) merges it. Each request is one transaction.
+Database functions take the caller's `&mut PgConnection`. `reserve` must run in a transaction (the advisory lock is transaction-scoped) that the caller commits before calling the provider. `routes::router(AiState { db, settings, sessions, desk })` puts every route behind the operator check, except the page a ChatGPT sign-in returns to; `heimdall-api` (R21) merges it. Each request is one transaction.
 
 Not here: extraction, summaries and suggestions start and read jobs (R18); the proposals queue is `heimdall-graph`'s; `ctx.llm` (the worker side that reserves, calls and settles) is R18's.
+
+## Subscriptions
+
+`load_providers` reads the choice of `core.setting` `ai.plan`. A chosen plan is the hosted provider; one that can't be used leaves a problem in its place and never the Claude API. ChatGPT speaks the Responses API (streamed, nothing stored, structured output by schema). The others speak Chat Completions: the schema goes into the system text, the answer is checked here and asked for once more when it doesn't fit, and both answers are counted. `converses()` is false for all of them. The ledger counts a plan's tokens at no cost, so token caps hold and dollar caps don't apply.
+
+ChatGPT's refresh token changes with every use, so `chatgpt::fresh_token` renews under an advisory lock: two workers never spend the same one. `tests/plans.rs` runs all of it against a stand-in on loopback. No real provider has been called from the tests or the cloud.
+
+To add a plan with a key: an entry in `PLANS`, a `PlanId`, and what is special about its requests in `plans/provider.rs`.
 
 ## A conversation with tools
 

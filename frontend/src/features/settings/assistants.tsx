@@ -42,9 +42,9 @@ export function AssistantsSection() {
       </h2>
       <p className="text-muted-foreground">
         Lets an assistant you already use, such as Claude Code, read your cases
-        and start tools. It sees only cases set to the Claude API, and what it
-        reads goes to whoever runs the assistant's model. Every call is in the
-        audit log.
+        and start tools. It sees only cases that allow a hosted model, and what
+        it reads goes to whoever runs the assistant's model. Every call is in
+        the audit log.
       </p>
       {access.data ? (
         <>

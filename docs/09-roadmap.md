@@ -440,6 +440,15 @@ Chosen by the owner on 2026-12-22 ([ADR-0062](adr/0062-coding-agent-behind-a-loc
 
 **Proposed, not chosen.** Installing a merged change from Heimdall with a backup and a way back, confirmed in the helper; scripts Claude wrote for a case, run on chosen evidence in a container without a network (upgrade 4 of [that proposal](https://claude.ai/artifact/USRaZsRXf5anL5Y4ankWYk), private to the owner). Until the first is built, a merged change is installed as in [10](10-runbook.md).
 
+## S — Bring your own coding subscription
+
+Asked for by the owner on 2026-12-22 ([ADR-0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)): a coding plan the operator already pays for can take the place of the Claude API. One row is one thread and one pull request.
+
+| WP | Work | Reqs | Lands in | Depends | Model | Reserved |
+|----|------|------|----------|---------|-------|----------|
+| S1 | Plans that need no local program: ChatGPT by its documented sign-in, OpenCode Go, MiniMax, Kimi, GLM and Qwen by key, with the provider's words and the operator's acceptance in Settings, one plan chosen in place of the Claude API, token caps and the secret guard as before. **Built** (2026-12-22), tested against stand-ins; the first use with a real account is open for each plan | AI-014 | `heimdall-ai`, then its callers and the frontend | — | Opus 5.6 | ADR-0060 |
+| S2 | Plans that need the provider's own tool: Claude Code, GitHub Copilot and Grok, unmodified and signed in by the operator, asked through the local helper. Adds the helper actions `ask`, `ask_status` and `ask_models`, a container per provider, and the relay over Redis from `ai-worker` to the API, where the helper's connection ends. Check first how each tool signs in inside a container and that it answers without its own tools | AI-014 | `heimdall-ai`, `heimdall-helper-link`, `tools/helper/` | K1 | Opus 5.6 | — |
+
 ## Waves W1–W3 — after MG
 
 From 2026-12-18 the open work of M3–M6, plus the overhaul's new features, is built in three waves after MG, then monitoring last (ADR-0032). A requirement a wave card builds carries the wave as its milestone in [01](01-requirements.md); a wave is done when every **M** requirement assigned to it is `done`. Cards with the same start group (W1-A, W1-B, …) can run in parallel; "Depends" lists only cards not on `main`. The order of the waves is proposed and still the owner's to confirm (it reorders waves, not cards). Re-read each card against `main` when its wave opens, because MG will have moved the code under it. Cards whose Depends column reads — do not depend on MG and can fill spare threads while MG runs, once P0 has merged: first W1.4 to W1.8, W1.11 and the X cards.

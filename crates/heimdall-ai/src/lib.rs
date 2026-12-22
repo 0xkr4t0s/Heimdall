@@ -26,6 +26,7 @@ pub mod ledger;
 pub mod limits;
 pub mod ojson;
 pub mod ollama;
+pub mod plans;
 pub mod policy;
 pub mod prompts;
 pub mod provider;

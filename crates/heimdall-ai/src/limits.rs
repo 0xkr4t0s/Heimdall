@@ -53,6 +53,13 @@ impl SpendLimits {
             || self.day_usd.is_some()
     }
 
+    /// The limits for a call that runs on the operator's subscription: its tokens count, and it costs
+    /// nothing beyond the plan, so the dollar caps have no say (AI-014).
+    #[must_use]
+    pub fn on_a_plan(&self) -> Self {
+        Self { case_usd: None, day_usd: None, prices: Vec::new(), ..self.clone() }
+    }
+
     /// The model's price: its exact id, else the longest listed id it starts with (so
     /// `claude-opus-5-6` prices `claude-opus-5-6-20261221`).
     pub fn price_for(&self, model: &str) -> Option<TokenPrice> {

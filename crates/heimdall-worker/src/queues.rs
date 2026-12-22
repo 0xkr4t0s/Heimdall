@@ -54,6 +54,8 @@ pub struct QueueSpec {
     pub max_jobs: usize,
     /// Serves the API's imagery tile requests (the default queue).
     pub tiles: bool,
+    /// Does what the API asks for the operator's subscriptions (the ai queue).
+    pub plans: bool,
     pub crons: Vec<CronJob>,
     pub job_timeout: Duration,
     /// Where the health line is written (arq's `health_check_key` was `arq:health-check:<queue>`).
@@ -136,6 +138,7 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
         queue: queue.to_owned(),
         max_jobs: if queue == "browser" { 1 } else { 10 },
         tiles: queue == "default",
+        plans: queue == "ai",
         crons,
         job_timeout: JOB_TIMEOUT,
         health_check_key: format!("heimdall:health-check:{queue}"),

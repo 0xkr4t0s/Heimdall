@@ -152,6 +152,7 @@ async fn ai_routes_answer_as_the_python_api_did() {
         db: test_db.runtime(),
         settings: Arc::new(recording_settings()),
         sessions: Sessions::new(Anyone),
+        desk: Arc::new(heimdall_ai::plans::NoDesk),
     };
     let app: Router = router(state).layer(from_fn(security_headers));
     let recording = Recording::bundled().unwrap();
@@ -203,7 +204,7 @@ fn the_openapi_part_is_the_frozen_documents() {
         serde_json::from_str(include_str!("../../../frontend/src/api/openapi.json")).unwrap();
     let ours = heimdall_ai::routes::openapi();
     let paths = ours["paths"].as_object().unwrap();
-    assert_eq!(paths.len(), 5);
+    assert_eq!(paths.len(), 13);
     for (path, item) in paths {
         assert_eq!(item, &frozen["paths"][path], "{path}");
     }
