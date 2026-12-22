@@ -4,6 +4,8 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location, and gives each state one mark ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
+
 ## 1. Direction: "Light table"
 
 Heimdall is a verification workbench. The look is named after a photographer's light table: calm, evenly lit surfaces where media and evidence are the brightest things on screen.

@@ -2,7 +2,7 @@
 
 Version 0.1 · 2026-10-03
 
-Each requirement has an ID, a MoSCoW priority (**M**/**S**/**C**/**W**), a target milestone (see [09-roadmap.md](09-roadmap.md): M0–M2, MG, the waves W1–W3 that build the rest of M3–M6 since 2026-12-18, `any` for cards that can run at any time, M6+ for later), and a status. Statements use "shall" and are written to be testable. Acceptance criteria refine the statement. Where none are given, the statement itself is the test.
+Each requirement has an ID, a MoSCoW priority (**M**/**S**/**C**/**W**), a target milestone (see [09-roadmap.md](09-roadmap.md): M0–M2, MG, the waves W1–W3 that build the rest of M3–M6 since 2026-12-18, U and V for the upgrades chosen on 2026-12-22, `any` for cards that can run at any time, M6+ for later), and a status. Statements use "shall" and are written to be testable. Acceptance criteria refine the statement. Where none are given, the statement itself is the test.
 
 Terms: **case**, an investigation container. **Job**, one run of one or more adapters. **Adapter**, a wrapper around one source or tool. **Entity**, a node in the graph. **Evidence item**, an immutable captured artifact. See [03-data-model.md](03-data-model.md).
 
@@ -171,6 +171,9 @@ Details are in [03-data-model.md](03-data-model.md).
 | UI-004 | S | any | A keyboard-driven command palette (search entities, run adapters, jump to case). | done (X.1, 2026-12-22) |
 | UI-005 | S | M0 | Dark and light themes. Usable at a laptop width of 1280 px or more. | done |
 | UI-006 | M | MG | Geolocate workspace: media pane with clue boxes, map pane with candidates and the candidate space, trail pane with rounds, tool-call approvals and feedback; mode switch and budget ([13 §11](13-geolocation.md#11-ui-the-geolocate-workspace-ui-006)). | done (MG.8a, 2026-12-18: the three-pane workspace worked by hand; MG.8b, 2026-12-22: running the agent, the mode switch and budget, the outside-tools approval, the tool layers, the shortlist and the confirm dialog that builds the verification bundle) |
+| UI-007 | M | V | **Waiting for you.** The first screen after sign-in shall list everything that needs the operator, across cases: a browser that needs a person, an investigation that waits and why, proposals and merge suggestions to review. Each item shall say what is asked, in which case and since when, and shall carry its action. The count shall show on the rail and in the page title on every screen. | planned |
+| UI-008 | M | V | **Checking a location.** Confirming a candidate shall start from a comparison: the subject and a reference side by side, and each clue of the place marked by the operator as same, different or can't tell. The agent's reasoning shall be closed until the operator opens it. A place that has clues shall not be confirmed while one is unmarked. The marks shall be kept and named in the verification bundle. | planned |
+| UI-009 | S | V | **Marks that don't mislead.** One mark per state on every screen (needs you, not checked, checked by you, ruled out), told apart by shape and words as well as colour; a score drawn at its value; tools named by their titles. An error in one screen shall leave the others working. | planned |
 
 ## NFR — Non-functional
 
