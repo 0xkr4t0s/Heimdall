@@ -324,6 +324,71 @@ describe("result views", () => {
     expect(document.querySelector("img")).toBeNull()
   })
 
+  it("shows the accounts of an email address (INV-004)", () => {
+    const empty = {
+      email: "alice@example.com",
+      username: null,
+      profile_url: null,
+      method: null,
+      control: null,
+      recovery_email: null,
+      recovery_phone: null,
+      name: null,
+      bio: null,
+      location: null,
+      job_title: null,
+      company: null,
+      avatar_url: null,
+      created_at: null,
+      links: [],
+    }
+    const { rerender } = render(
+      <ResultView
+        caseId={CASE}
+        result={result("EmailAccount", {
+          ...empty,
+          platform: "Gravatar",
+          found_by: "gravatar",
+          username: "aliceexample",
+          profile_url: "https://gravatar.com/aliceexample",
+          job_title: "Photographer",
+          company: "Example Pictures",
+          links: [{ service: "GitHub", url: "https://github.com/alice" }],
+        })}
+      />
+    )
+    expect(
+      screen.getByRole("link", { name: "https://gravatar.com/aliceexample" })
+    ).toHaveAttribute("rel", "noreferrer noopener")
+    expect(
+      screen.getByText("Photographer, Example Pictures")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("GitHub https://github.com/alice")
+    ).toBeInTheDocument()
+
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("EmailAccount", {
+          ...empty,
+          platform: "shop.example",
+          found_by: "holehe",
+          method: "register",
+          control: "unanswered",
+          recovery_phone: "+44 *** 12",
+        })}
+      />
+    )
+    expect(screen.getByText("shop.example")).toBeInTheDocument()
+    expect(screen.getByText("alice@example.com")).toBeInTheDocument()
+    expect(
+      screen.getByText(/holehe · asked by register · less certain/)
+    ).toBeInTheDocument()
+    expect(screen.getByText("+44 *** 12")).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
+
   const check = {
     check: "copied_areas",
     title: "Copied areas",

@@ -30,7 +30,7 @@ adapters/heimdall-adapter-revimg-yandex/
 └── tests/               # contract + parse tests (offline), canary test (#[ignore = "live: …"])
 ```
 
-Naming: `<area>_<source>` with areas `revimg`, `capture`, `media`, `ti`, `inv`, `geo`, `ai`, `fact`, `web`. Examples: `revimg_google_lens`, `ti_crtsh`, `inv_maigret`, `geo_opensky`. The adapter's name (`adapter.toml` `name`, job rows, API) keeps the underscore; the crate name uses dashes.
+Naming: `<area>_<source>` with areas `revimg`, `capture`, `media`, `ti`, `inv`, `geo`, `ai`, `fact`, `web`. Examples: `revimg_google_lens`, `ti_crtsh`, `inv_username`, `geo_opensky`. The adapter's name (`adapter.toml` `name`, job rows, API) keeps the underscore; the crate name uses dashes.
 
 ## 3. The contract
 
@@ -140,7 +140,7 @@ on = ["RateLimited", "SourceUnavailable", "Timeout"]
 Image = "image_sha256"
 ```
 
-`[pivot]` makes the adapter a pivot from entities in the graph view (GRAPH-007, `heimdall.jobs.pivots`). Each key is an input kind and each value the field of the adapter's input that receives the entity's value; the other fields keep their defaults. Kinds: `Url` and `Phone` (each value of the entity of that type), `Image`, `Video`, `Audio`, `Text` (the case's evidence item the entity stands for, by its SHA-256 in `contentHash`, matched on MIME type), `Evidence` (any such item), or an FtM/`Hd*` schema name (the entity's caption, for that schema and its descendants). A pivot is offered only when the resulting input validates. An adapter without `[pivot]` offers none, e.g. one whose input needs more than one value (`media_crop`).
+`[pivot]` makes the adapter a pivot from entities in the graph view (GRAPH-007, `heimdall.jobs.pivots`). Each key is an input kind and each value the field of the adapter's input that receives the entity's value; the other fields keep their defaults. Kinds: `Url` and `Phone` (each value of the entity of that type), `EmailAddress` (each email-typed value), `Image`, `Video`, `Audio`, `Text` (the case's evidence item the entity stands for, by its SHA-256 in `contentHash`, matched on MIME type), `Evidence` (any such item), or an FtM/`Hd*` schema name (the entity's caption, for that schema and its descendants). A pivot is offered only when the resulting input validates. An adapter without `[pivot]` offers none, e.g. one whose input needs more than one value (`media_crop`).
 
 ## 5. Browser adapters
 
@@ -255,6 +255,7 @@ Changing a default weight changes the golden set (`tests/unit/fusion_golden.json
 - Prefer machine-readable output (`maigret --json`, `exiftool -j -G -n`, `ffprobe -print_format json`).
 - Pin tool versions in the image, and record `tool_version` per run. A tool written in Python lives under `tools/py/<tool>/` in its own hash-locked environment and is installed by the image's `tools` stage (`deploy/images/heimdall.Dockerfile`, card R24; [`tools/py/README.md`](../tools/py/README.md)); Whisper runs as `heimdall-transcribe`, which prints JSON lines. A Rust library that can't be linked into the workspace is wrapped the same way: Content Credentials are read by `heimdall-c2pa` (`tools/c2pa/`), which prints one JSON object.
 - Maigret and Sherlock both run under `inv_username` ([ADR-0027](adr/0027-username-tools-in-their-own-venvs-recursion-in-the-adapter.md)); a thin orchestrator adapter merges their output by platform. Maigret's parsed profile fields take precedence. Each runs offline-first (`maigret --no-autoupdate`, `sherlock --local`: the site lists bundled with the pinned versions), once per identifier, with one rate token each. Recursion (INV-002) is the adapter's, not Maigret's (`--no-recursion`): each hop searches the usernames and IDs the previous hop's profiles named. A search with no hits whose site checks mostly failed (`max_error_ratio`) is `SourceUnavailable` for the operator's username, so a dead route fails closed instead of reporting "no accounts". Sherlock's site names are mapped to Maigret's by `platforms.json` (regenerate with `scripts/username_platforms.py` after a bump).
+- holehe runs under `inv_email` through `heimdall-holehe` (`tools/py/holehe/`), not its own command, which installs updates on start and prints no data. Each site that says it knows the address is asked about a control address nobody has (same provider, made from the run ID); a site that knows that one too is `unreliable` and no hit. A run where no service answered over HTTPS is `SourceUnavailable`. Gravatar is asked by the adapter through `ctx.http`; if one of the two fails the other's results are kept and the run's message names the failure.
 
 ## 7. Collector sources
 - What the collector asks around the clock is not an adapter: no job runs it. The ADS-B services are entries in `heimdall-collector`'s `source.rs` ([ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)). A lookup that a job makes once, such as OpenSky's history, is an adapter like any other.

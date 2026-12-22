@@ -1,8 +1,8 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009: metadata, fact-check,
-// forensic checks, OCR, Content Credentials, extraction, username and phone results get a readable
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009 / INV-004: metadata, fact-check,
+// forensic checks, OCR, Content Credentials, extraction, username, phone and email results get a readable
 // view; other kinds show their JSON.
 export function ResultView({
   result,
@@ -24,6 +24,8 @@ export function ResultView({
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
     )
+  if (result.kind === "EmailAccount")
+    return <EmailAccountView data={result.payload as unknown as EmailAccount} />
   if (result.kind === "ExtractionResult")
     return <ExtractionView data={result.payload as unknown as Extraction} />
   if (result.kind === "FactCheckHit")
@@ -90,6 +92,26 @@ type AccountHit = {
   created_at: string | null
   links: string[]
   discovered: Record<string, string>
+}
+
+type EmailAccount = {
+  platform: string
+  found_by: "gravatar" | "holehe"
+  email: string
+  username: string | null
+  profile_url: string | null
+  method: string | null
+  control: "not_registered" | "unanswered" | null
+  recovery_email: string | null
+  recovery_phone: string | null
+  name: string | null
+  bio: string | null
+  location: string | null
+  job_title: string | null
+  company: string | null
+  avatar_url: string | null
+  created_at: string | null
+  links: { service: string | null; url: string }[]
 }
 
 type FactCheckHit = {
@@ -647,6 +669,61 @@ function PhoneView({ data }: { data: PhoneNumber }) {
         From the country&apos;s numbering plan. It doesn&apos;t show whether the
         number is in use, who has it, or whether it moved to another carrier.
       </p>
+    </div>
+  )
+}
+
+function EmailAccountView({ data }: { data: EmailAccount }) {
+  const rows: [string, string | null][] = [
+    ["Name", data.name],
+    ["Bio", data.bio],
+    ["Location", data.location],
+    ["Work", [data.job_title, data.company].filter(Boolean).join(", ")],
+    ["Joined", data.created_at],
+    ["Avatar", data.avatar_url],
+    [
+      "Links",
+      data.links
+        .map((l) => (l.service ? `${l.service} ${l.url}` : l.url))
+        .join(" · "),
+    ],
+    ["Recovery email", data.recovery_email],
+    ["Recovery phone", data.recovery_phone],
+  ]
+  const known = rows.filter(([, value]) => value)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="font-medium">{data.platform}</span>
+        {data.profile_url ? (
+          <a
+            href={data.profile_url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="break-all text-accent-foreground hover:underline"
+          >
+            {data.profile_url}
+          </a>
+        ) : (
+          <span className="break-all">{data.email}</span>
+        )}
+      </div>
+      <div className="text-muted-foreground">
+        {data.found_by}
+        {data.method ? ` · asked by ${data.method}` : ""}
+        {data.control === "unanswered"
+          ? " · less certain: it gave no answer about a made-up address"
+          : ""}
+      </div>
+      {known.length > 0 && (
+        <dl className="flex flex-col gap-1">
+          {known.map(([label, value]) => (
+            <Row key={label} label={label}>
+              {value}
+            </Row>
+          ))}
+        </dl>
+      )}
     </div>
   )
 }

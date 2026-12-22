@@ -9,6 +9,7 @@
 //! - `Image`, `Video`, `Audio`, `Text`, `Evidence`: the case's evidence item an entity stands for, named by
 //!   its SHA-256 in `contentHash`; the kind follows the item's MIME type, and `Evidence` takes any
 //!   live item.
+//! - `EmailAddress`: each email-typed value of the entity (FtM's `Email` schema is a message).
 //! - An FtM or `Hd*` schema name: the entity's caption, for entities of that schema or one
 //!   extending it.
 //!
@@ -28,7 +29,7 @@ use sqlx::PgConnection;
 use crate::adapter_state::{AdapterState, adapter_state};
 
 /// Statement types that give pivot values besides the caption.
-pub const PIVOT_TYPES: [&str; 3] = ["url", "phone", "checksum"];
+pub const PIVOT_TYPES: [&str; 4] = ["url", "phone", "checksum", "email"];
 pub const MEDIA_KINDS: [(&str, &str); 4] =
     [("image/", "Image"), ("video/", "Video"), ("audio/", "Audio"), ("text/", "Text")];
 
@@ -93,6 +94,8 @@ pub async fn pivot_values(
             add("Url", &st.value);
         } else if st.prop_type == "phone" {
             add("Phone", &st.value);
+        } else if st.prop_type == "email" {
+            add("EmailAddress", &st.value);
         } else if st.prop_type == "checksum" && SHA256.is_match(&st.value.to_lowercase()) {
             hashes.push(st.value.to_lowercase());
         }

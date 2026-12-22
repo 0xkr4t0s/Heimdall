@@ -57,6 +57,29 @@ fn statement(prop: &str, prop_type: PropertyType, value: &str) -> Statement {
 }
 
 #[tokio::test]
+async fn graph007_an_email_value_is_offered_as_an_address() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let pool = db.runtime();
+    let mut conn = pool.acquire().await.unwrap();
+    let email = |value: &str, ai_status: Option<&str>| Statement {
+        prop: "email".to_owned(),
+        prop_type: PropertyType::Email.to_string(),
+        ai_status: ai_status.map(str::to_owned),
+        ..content_hash(value)
+    };
+    let statements = [
+        email("alice@example.com", None),
+        email("alice@example.com", None),
+        email("guess@example.com", Some("proposed")),
+        email("bob@example.com", Some("accepted")),
+    ];
+    let values = pivot_values(&mut conn, &entity(), Some(&statements)).await.unwrap();
+    let expected = ["alice@example.com", "bob@example.com"]
+        .map(|v| PivotValue { kind: "EmailAddress".to_owned(), value: v.to_owned() });
+    assert_eq!(values, expected);
+}
+
+#[tokio::test]
 async fn graph007_text_evidence_is_offered_as_text() {
     let Some(db) = TestDatabase::migrated().await else { return };
     sqlx::raw_sql(
