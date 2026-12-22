@@ -171,6 +171,11 @@ pub struct EmitOptions {
     /// The reference's `on_invalid`: when true, a value the schema can't hold is skipped and its
     /// message returned in [`Emitted::skipped`] instead of failing the emit with `ParseError`.
     pub skip_invalid: bool,
+    /// The source's own id of the record this entity comes from (`officer:Ab12…`). An entity without
+    /// a strong identifier then gets the same ID each time the adapter reads that record in the case
+    /// ([`heimdall_ftm::record_id`]), so a repeated run adds statements and not another entity. A
+    /// strong identifier among the props wins; a malformed one is left as a plain value.
+    pub record: Option<String>,
 }
 
 /// What `ctx.emit_entity` returns.

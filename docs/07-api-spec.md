@@ -102,7 +102,7 @@ A recipe is a named, server-defined job template that wires several adapters and
 | `media_inspect` | `media_metadata` → `media_c2pa` → `media_ocr` → `media_forensics` |
 | `domain_pivot` | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*`, then IP enrichment of resolved IPs |
 | `username_sweep` | `inv_username` (Maigret + Sherlock) → avatar capture and phash |
-| `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |
+| `company_lookup` | `inv_company` (Companies House, GLEIF, OpenCorporates?), `inv_opensanctions_match` |
 | `page_capture` | `capture_page` (+ archive if enabled) |
 | `geolocate_round` · `geolocate_tool` | Started only by the geolocation agent runtime (13 §4.2), never by the UI: one `geolocate_round` job per agent round (the agent adapter, input `{investigation_id, round}`) and one `geolocate_tool` job per tool call the round asked for. Both carry `investigation_id` |
 

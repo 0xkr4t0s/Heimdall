@@ -11,8 +11,9 @@
 //! Pairs the operator keeps apart (a rejected suggestion, an undone merge, a split) are stored as
 //! rejected suggestions, and neither auto-merge nor suggestions bring them together again.
 //!
-//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint) or, for people
-//! and organisations, the same email. Weaker matches only become suggestions ([`RULES`]). Two
+//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint), for people and
+//! organisations the same email, or for organisations the same number in the same country's register
+//! (unless their LEIs differ). Weaker matches only become suggestions ([`RULES`]). Two
 //! entities whose strong identifiers differ are never matched, and schemata merge only when one is
 //! a kind of the other.
 
@@ -32,6 +33,8 @@ use crate::service::{
 };
 
 pub const SYSTEM: &str = "system";
+/// Why two companies merged that share a register number but not a fingerprint.
+const SAME_NUMBER: &str = "same register number";
 /// Strong merges per write; a write rarely makes more than one.
 pub const MAX_ROUNDS: usize = 50;
 
@@ -561,6 +564,41 @@ async fn sharers(
     Ok(shared.map(|r| (r.entity_id, r.prop)).collect())
 }
 
+/// The numbers these entities have in their countries' company registers, each read from one
+/// entity's own values.
+async fn register_numbers(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<(String, String)>> {
+    let mut out = Vec::new();
+    for id in ids {
+        if let Some(number) = heimdall_ftm::register_number(&own_props(conn, id).await?) {
+            out.push((id.clone(), number));
+        }
+    }
+    Ok(out)
+}
+
+/// Companies of the case with the register number of one of `members`. An LEI is the stronger
+/// identifier (03 §3), so a company known by its LEI has another fingerprint than the same company
+/// known by its number alone; this is what brings the two together.
+async fn same_register_number(
+    conn: &mut PgConnection,
+    case_id: &str,
+    members: &[String],
+) -> Result<Vec<String>> {
+    let mine: BTreeSet<String> =
+        register_numbers(conn, members).await?.into_iter().map(|(_, number)| number).collect();
+    if mine.is_empty() {
+        return Ok(Vec::new());
+    }
+    // A number written with spaces or dots also finds the one stored plainly.
+    let mut numbers = norms(conn, members, &["registrationNumber"]).await?;
+    let plain = mine.iter().filter_map(|key| key.split_once(':')).map(|(_, number)| number.to_lowercase());
+    numbers.entry("registrationNumber".to_owned()).or_default().extend(plain);
+    let ids: BTreeSet<String> =
+        holders(conn, case_id, &numbers, members).await?.into_iter().map(|(id, _)| id).collect();
+    let found = register_numbers(conn, &ids.into_iter().collect::<Vec<_>>()).await?;
+    Ok(found.into_iter().filter(|(_, number)| mine.contains(number)).map(|(id, _)| id).collect())
+}
+
 /// Another entity of the case that is the same thing by a strong identifier, with the reason.
 async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(Entity, &'static str)>> {
     let members = cluster_of(conn, &root.id).await?;
@@ -584,6 +622,11 @@ async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(
         .await?;
         for eid in rows {
             add(&mut candidates, eid, "same strong identifier");
+        }
+    }
+    if root.schema == "LegalEntity" || is_a(&root.schema, "Organization") {
+        for eid in same_register_number(conn, &root.case_id, &members).await? {
+            add(&mut candidates, eid, SAME_NUMBER);
         }
     }
     if is_a(&root.schema, "LegalEntity") {
@@ -619,6 +662,17 @@ async fn strong_match(conn: &mut PgConnection, root: &Entity) -> Result<Option<(
             let theirs = fingerprints(conn, &other_members).await?;
             if !fps.is_empty() && !theirs.is_empty() && fps.is_disjoint(&theirs) {
                 continue; // different strong identifiers: two things that share a mailbox
+            }
+        }
+        if reason == SAME_NUMBER {
+            let (mine, theirs) = (
+                norms(conn, &members, &["leiCode"]).await?,
+                norms(conn, &other_members, &["leiCode"]).await?,
+            );
+            if let (Some(mine), Some(theirs)) = (mine.get("leiCode"), theirs.get("leiCode"))
+                && mine.is_disjoint(theirs)
+            {
+                continue; // two LEIs are two companies, whatever number they were filed under
             }
         }
         if kept_apart(conn, &members, &other_members).await? {

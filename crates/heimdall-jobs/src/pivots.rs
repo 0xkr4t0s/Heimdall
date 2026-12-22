@@ -9,6 +9,8 @@
 //! - `Image`, `Video`, `Audio`, `Text`, `Evidence`: the case's evidence item an entity stands for, named by
 //!   its SHA-256 in `contentHash`; the kind follows the item's MIME type, and `Evidence` takes any
 //!   live item.
+//! - `CompanyId`: what identifies a company in its register, as 03 §3 writes it: `lei:<LEI>` and
+//!   `<jurisdiction>:<registration number>`.
 //! - An FtM or `Hd*` schema name: the entity's caption, for entities of that schema or one
 //!   extending it.
 //!
@@ -19,6 +21,8 @@ use std::sync::LazyLock;
 
 use heimdall_adapter_sdk::Registry;
 use heimdall_ftm::model::model;
+use heimdall_ftm::normalize::lei;
+use heimdall_ftm::{Props, register_number};
 use heimdall_graph::models::{Entity, Statement};
 use heimdall_graph::queries::statements_of;
 use regex::Regex;
@@ -28,9 +32,12 @@ use sqlx::PgConnection;
 use crate::adapter_state::{AdapterState, adapter_state};
 
 /// Statement types that give pivot values besides the caption.
-pub const PIVOT_TYPES: [&str; 2] = ["url", "checksum"];
+pub const PIVOT_TYPES: [&str; 4] = ["url", "checksum", "identifier", "country"];
 pub const MEDIA_KINDS: [(&str, &str); 4] =
     [("image/", "Image"), ("video/", "Video"), ("audio/", "Audio"), ("text/", "Text")];
+
+/// What [`company_ids`] reads.
+const COMPANY_PROPS: [&str; 3] = ["leiCode", "jurisdiction", "registrationNumber"];
 
 static SHA256: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
@@ -85,10 +92,11 @@ pub async fn pivot_values(
         }
     };
     let mut hashes: Vec<String> = Vec::new();
-    for st in statements {
-        if !matches!(st.ai_status.as_deref(), None | Some("accepted")) {
-            continue;
-        }
+    let live = || statements.iter().filter(|st| matches!(st.ai_status.as_deref(), None | Some("accepted")));
+    for company in company_ids(live()) {
+        add("CompanyId", &company);
+    }
+    for st in live() {
         if st.prop_type == "url" {
             add("Url", &st.value);
         } else if st.prop_type == "checksum" && SHA256.is_match(&st.value.to_lowercase()) {
@@ -117,6 +125,25 @@ pub async fn pivot_values(
         }
     }
     Ok(out)
+}
+
+/// `lei:…` and `gb:00445790` for each company an entity's statements identify. A number is read with
+/// the jurisdiction of the same member of a merged cluster, never with another's.
+fn company_ids<'a>(statements: impl Iterator<Item = &'a Statement>) -> Vec<String> {
+    let mut members: Vec<(&str, Props)> = Vec::new();
+    for st in statements.filter(|st| COMPANY_PROPS.contains(&st.prop.as_str())) {
+        let at = members.iter().position(|(id, _)| *id == st.entity_id).unwrap_or_else(|| {
+            members.push((&st.entity_id, Props::new()));
+            members.len() - 1
+        });
+        let mut values = members[at].1.get(&st.prop).to_vec();
+        values.push(st.value.clone());
+        members[at].1.set(st.prop.as_str(), values);
+    }
+    let leis = members.iter().flat_map(|(_, p)| p.get("leiCode")).filter_map(|v| lei(v).ok());
+    let mut out: Vec<String> = leis.map(|lei| format!("lei:{lei}")).collect();
+    out.extend(members.iter().filter_map(|(_, props)| register_number(props)));
+    out
 }
 
 /// The pivots for an entity, one per (adapter, value), adapters in the registry's (name) order.

@@ -289,7 +289,7 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 
 ## M3 — Investigations
 
-`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
+`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_company` (Companies House, GLEIF and, key-gated, OpenCorporates) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
 Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
 
 **Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Not in scope: avatar capture and same-avatar links (INV-003) and the `username_sweep` recipe.
@@ -412,6 +412,8 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
+
+**Status (2026-12-22), W2.10:** built, waiting for a live check (INV-005). `inv_company` takes a name, a register number or an LEI, asks GLEIF, Companies House and OpenCorporates (the last two once their keys are set), and writes the company, officers, owners, subsidiaries and addresses to the graph; other companies of a similar name are only listed. It is one adapter and not one per register, because what one says leads to the next. It needed three additions outside its crate: record ids for entities without a strong identifier (`EmitOptions::record`), an automatic merge of a company known by LEI with the same one known by register number, and the pivot kind `CompanyId`. The answers it is tested on are written by hand after the registers' documentation; the crate's README lists what to check live.
 
 ### W3 — Watch over time
 

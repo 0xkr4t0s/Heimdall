@@ -471,6 +471,8 @@ pub struct FakeContext {
     pub run_id: String,
     pub case_id: String,
     pub job_id: String,
+    /// The adapter's name, which [`EmitOptions::record`] ids carry.
+    pub adapter: String,
     pub config: Map<String, Value>,
     pub cancelled: Cancelled,
     pub log: FakeLog,
@@ -510,6 +512,7 @@ impl FakeContext {
             run_id: "run".to_owned(),
             case_id: "case".to_owned(),
             job_id: "job".to_owned(),
+            adapter: adapter.meta().name.clone(),
             config: adapter.meta().config.clone(),
             cancelled: Cancelled::new(),
             log: FakeLog::default(),
@@ -911,13 +914,21 @@ impl RunContext for FakeContext {
         {
             panic!("emit_entity cites {}, which is not evidence of this run", evidence.sha256);
         }
-        let id = heimdall_ftm::entity_id(&self.case_id, schema, &stated).map_err(|e| {
-            if options.skip_invalid {
-                AdapterError::parse_error(format!("emit_entity({schema}): {e}"))
-            } else {
-                AdapterError::parse_error(e.to_string())
-            }
-        })?;
+        let by_record = options.record.as_deref().and_then(|record| {
+            let keyed = heimdall_ftm::strong_key(schema, &stated);
+            (!matches!(keyed, Ok(Some(_))))
+                .then(|| heimdall_ftm::record_id(&self.case_id, schema, &self.adapter, record))
+        });
+        let id = match by_record {
+            Some(id) => id,
+            None => heimdall_ftm::entity_id(&self.case_id, schema, &stated).map_err(|e| {
+                if options.skip_invalid {
+                    AdapterError::parse_error(format!("emit_entity({schema}): {e}"))
+                } else {
+                    AdapterError::parse_error(e.to_string())
+                }
+            })?,
+        };
         {
             let mut entities = lock(&self.entities);
             let entity = entities.entry(id.clone()).or_insert_with(|| EmittedEntity {

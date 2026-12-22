@@ -772,3 +772,14 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Errors: a 429 waits milliseconds at Sentinel Hub and seconds elsewhere (NFR-005); a spent quota, refusal, outage, unreadable answer and wrong-sized picture become their typed errors and leave no picture; an empty picture is an error, a partly empty one says how much has data.
 - An unknown scene, one that doesn't cover the area, an area too big for the resolution and a style the scene can't have are refused before any quota is spent.
 - Live canaries: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`. The search one needs no account and passed on 2026-12-22. Left: the render one, once an account is set, and one look at a scene through the tile service (the `PopularWebMercator256` tile grid is not in Copernicus' own example).
+
+### Critical test cases, `heimdall-adapter-inv-company` (card W2.10)
+
+There is no Python adapter to match; a scripted server plays the three registers. The answers are written by hand after their documentation, about made-up companies and people, because real ones hold people's names, birth months and addresses.
+
+- INV-005 input: what is an LEI, a register number of which country, and a name; a wrong check digit, an unknown country and a number that can't be a UK one are refused with the field named. Two names are the same but for case, dots and the spelling of a legal form.
+- INV-005 run: a name opens the company of that name and lists the others with the query that finds them; an LEI leads to Companies House and a UK number to GLEIF; officers, owners, addresses, both parents and subsidiaries become entities citing the answer they were read from; an owner who is also an officer is one person, and one of another birth month isn't; a German or Delaware number doesn't key a company; a second run gives the same entity ids; long lists are read page by page up to `max_officers`.
+- INV-005 failures: a register that fails is named and the others' answers are kept; with no answer at all the error is returned and nothing is given out, so a retry lists nothing twice; a refused key and a used-up quota aren't retried; a register without a key isn't asked, and the run names the setting.
+- NFR-008: the keys are in request headers and in no URL, capture or error.
+- The shared parts: `heimdall-graph/tests/routes.rs` (a company known by LEI and one known by register number merge, unless their LEIs differ; an entity without a strong identifier is found again by its record), `heimdall-jobs/tests/pivots.rs` (`CompanyId`), `frontend/src/features/jobs/company-view.test.tsx` (the three result views).
+- Live canaries: `cargo test -p heimdall-adapter-inv-company -- --ignored canary`; two need their key.

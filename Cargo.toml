@@ -64,6 +64,7 @@ heimdall-adapter-geo-suncalc = { path = "adapters/heimdall-adapter-geo-suncalc" 
 heimdall-adapter-geo-terrain = { path = "adapters/heimdall-adapter-geo-terrain" }
 heimdall-adapter-geo-tiles = { path = "adapters/heimdall-adapter-geo-tiles" }
 heimdall-adapter-geo-weather = { path = "adapters/heimdall-adapter-geo-weather" }
+heimdall-adapter-inv-company = { path = "adapters/heimdall-adapter-inv-company" }
 heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-c2pa = { path = "adapters/heimdall-adapter-media-c2pa" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }
