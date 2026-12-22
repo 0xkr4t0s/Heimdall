@@ -88,7 +88,9 @@ async fn a_program_is_told_when_its_terminal_closes() {
 
 #[tokio::test]
 async fn what_it_started_doesnt_keep_it_open() {
-    let mut t = Terminal::start("trap '' HUP; (while :; do echo still here; sleep 0.2; done) & exit");
+    // A Mac takes the terminal away from all of them when the program exits, so it waits until the other
+    // has written.
+    let mut t = Terminal::start("trap '' HUP; (while :; do echo still here; sleep 0.2; done) & sleep 1");
     t.until("still here").await;
     let ended = t.child.wait();
     assert!(timeout(Duration::from_secs(10), ended).await.is_ok());
