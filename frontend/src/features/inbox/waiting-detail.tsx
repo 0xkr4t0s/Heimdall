@@ -56,8 +56,10 @@ import {
 import { HeldCalls } from "@/features/geolocate/outside-tools"
 import { schemaLabel } from "@/features/graph/model"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
-import { AlertBody } from "@/features/monitors/alert-card"
-import { invalidateMonitors } from "@/features/monitors/model"
+import { AlertBody, canHaveRule } from "@/features/monitors/alert-card"
+import { invalidateMonitors, ruleOf } from "@/features/monitors/model"
+import { RuleDialog } from "@/features/rules/rule-dialog"
+import { AlertStarts, StartedByRule } from "@/features/rules/started-by"
 import { keyFor } from "./keys"
 import {
   aboutText,
@@ -120,17 +122,28 @@ function Heading({ title, text }: { title: string; text?: React.ReactNode }) {
 
 function CaseLink({ item }: { item: WaitingItem }) {
   if (!item.case) return null
+  const work =
+    item.kind === "run"
+      ? { jobId: item.job_id, investigationId: item.investigation_id }
+      : item.kind === "recipe"
+        ? { jobId: item.job_id }
+        : item.kind === "investigation"
+          ? { investigationId: item.investigation_id }
+          : {}
   return (
-    <p className="text-sm text-muted-foreground">
-      In{" "}
-      <Link
-        to="/cases/$caseId"
-        params={{ caseId: item.case.id }}
-        className="text-accent-foreground hover:underline"
-      >
-        {item.case.title}
-      </Link>
-    </p>
+    <>
+      <StartedByRule {...work} />
+      <p className="text-sm text-muted-foreground">
+        In{" "}
+        <Link
+          to="/cases/$caseId"
+          params={{ caseId: item.case.id }}
+          className="text-accent-foreground hover:underline"
+        >
+          {item.case.title}
+        </Link>
+      </p>
+    </>
   )
 }
 
@@ -354,6 +367,9 @@ function AlertsDetail({ item, ...shared }: { item: InboxAlerts } & Shared) {
   const shown = own?.slice(0, ALERTS_SHOWN)
   const more = item.alerts - (shown?.length ?? 0)
   const { title, detail } = describe(item, sourceTitle)
+  const [ruling, setRuling] = React.useState(false)
+  const newest = own?.[0]
+  const rule = newest ? ruleOf(newest) : null
   return (
     <div className="flex flex-col gap-3.5">
       <Heading title={title} text={`${detail}.`} />
@@ -366,6 +382,7 @@ function AlertsDetail({ item, ...shared }: { item: InboxAlerts } & Shared) {
               <p className="text-sm font-medium break-words">{a.title}</p>
             ) : null}
             <AlertBody alert={a} />
+            <AlertStarts alert={a} />
           </div>
         ))
       ) : (
@@ -380,10 +397,11 @@ function AlertsDetail({ item, ...shared }: { item: InboxAlerts } & Shared) {
       <Actions {...shared}>
         <Link
           to="/monitors"
+          search={rule ? { rule } : {}}
           className={buttonVariants()}
           {...pressedBy("Enter")}
         >
-          Open Monitors
+          {rule ? "Go to the rule" : "Open Monitors"}
           <Key name="Enter" />
         </Link>
         <Button
@@ -397,7 +415,22 @@ function AlertsDetail({ item, ...shared }: { item: InboxAlerts } & Shared) {
             : "Mark as seen"}
           <Key name="Y" />
         </Button>
+        {newest && canHaveRule(newest) ? (
+          <Button variant="outline" onClick={() => setRuling(true)}>
+            When this happens again…
+          </Button>
+        ) : null}
       </Actions>
+      {ruling && newest?.case_id ? (
+        <RuleDialog
+          target={{
+            caseId: newest.case_id,
+            monitorId: newest.monitor_id,
+            alert: newest,
+          }}
+          onClose={() => setRuling(false)}
+        />
+      ) : null}
     </div>
   )
 }

@@ -27,6 +27,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { evidenceUrl } from "@/features/geolocate/model"
+import { mayBeByRule } from "@/features/rules/model"
+import { RuleSuffix } from "@/features/rules/started-by"
 import { formatTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { keyFor } from "./keys"
@@ -269,6 +271,7 @@ function WaitingList({
               ) : null}
               <span className="truncate text-xs text-muted-foreground">
                 {w.case?.title ?? "Across cases"}
+                <WaitingRule item={w} />
               </span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground">
@@ -279,6 +282,36 @@ function WaitingList({
         )
       })}
     </div>
+  )
+}
+
+/** Which rule started what waits here (CORE-016). */
+function WaitingRule({ item: w }: { item: WaitingItem }) {
+  switch (w.kind) {
+    case "run":
+      return (
+        <RuleSuffix jobId={w.job_id} investigationId={w.investigation_id} />
+      )
+    case "recipe":
+      return <RuleSuffix jobId={w.job_id} />
+    case "investigation":
+      return <RuleSuffix investigationId={w.investigation_id} />
+    default:
+      return null
+  }
+}
+
+/** The case of a job, and the rule that started it. */
+function JobSub({
+  job,
+}: {
+  job: { job_id: string; recipe: string | null; case: { title: string } }
+}) {
+  return (
+    <>
+      {job.case.title}
+      {mayBeByRule(job.recipe) ? <RuleSuffix jobId={job.job_id} /> : null}
+    </>
   )
 }
 
@@ -363,7 +396,7 @@ function Section({
 const rowClass =
   "flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-5 py-2.5 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 
-function RowText({ title, sub }: { title: string; sub: string }) {
+function RowText({ title, sub }: { title: string; sub: React.ReactNode }) {
   return (
     <span className="flex min-w-0 flex-1 basis-60 flex-col">
       <span className="font-medium break-words">{title}</span>
@@ -391,7 +424,12 @@ function Running({ out }: { out: InboxOut }) {
             >
               <RowText
                 title={`Where was ${evidenceName(r.subject)} taken?`}
-                sub={r.case.title}
+                sub={
+                  <>
+                    {r.case.title}
+                    <RuleSuffix investigationId={r.investigation_id} />
+                  </>
+                }
               />
               <span className="text-sm text-muted-foreground">
                 {r.round ? `Round ${r.round}` : "Starting"}
@@ -403,7 +441,10 @@ function Running({ out }: { out: InboxOut }) {
               params={{ caseId: r.case.id, jobId: r.job_id }}
               className={rowClass}
             >
-              <RowText title={workTitle(r, sourceTitle)} sub={r.case.title} />
+              <RowText
+                title={workTitle(r, sourceTitle)}
+                sub={<JobSub job={r} />}
+              />
               {r.runs > 1 ? (
                 <Progress
                   value={(100 * r.runs_ended) / r.runs}
@@ -480,7 +521,7 @@ function Finished({ out, since }: { out: InboxOut; since: string | null }) {
             >
               <RowText
                 title={workTitle(job, sourceTitle)}
-                sub={job.case.title}
+                sub={<JobSub job={job} />}
               />
               <span
                 title={text}
