@@ -92,6 +92,7 @@ catalogue! {
     revimg_yandex => heimdall_adapter_revimg_yandex,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
+    ti_hibp => heimdall_adapter_ti_hibp,
     ti_ip_enrich => heimdall_adapter_ti_ip_enrich,
     ti_rdap => heimdall_adapter_ti_rdap,
     ti_urlscan => heimdall_adapter_ti_urlscan,
@@ -119,6 +120,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_hibp",               // W2.15
     "ti_ip_enrich",          // W2.14
     "ti_urlscan",            // W2.15
 ];
