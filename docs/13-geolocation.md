@@ -451,6 +451,25 @@ Finds features of one kind near others over a whole country ("rail bridges over 
 - A history opens with its oldest and newest picture under a divider to swipe, or side by side, up to 4×. **Save comparison** starts `geo_compare`, whose page shows the saved pair in the same view.
 - A `geo_cdse` search lists its scenes, each pass once. Up to six can be drawn over the searched area, as a history.
 
+### 6.10 What changed between two satellite pictures (`ai_scene_change`, GEO-031)
+
+The case's vision model compares two pictures that `geo_cdse` or `geo_satellite_history` drew of one area in one style, and says what is different on the ground and where. It is run as a job, isn't one of the agent's tools, captures nothing and writes nothing to the graph. The site watch (Q10b) will run it for each new scene.
+
+- **Input.** `before_sha256` and `after_sha256`, in either order. Date, area and scale come from what was recorded when the pictures were captured. Pictures of another area, of the same moment or in another style are refused before the model is asked.
+- **Output.** One `SceneChange` with a `verdict`:
+
+  | Verdict | Means |
+  |---------|-------|
+  | `changed` | At least one change on the ground that the model is at least 50% sure of (`sure`) |
+  | `no_visible_change` | Most of the ground could be compared, and nothing large enough to see is different |
+  | `cant_tell` | Cloud, missing data or doubt; not an all-clear |
+
+  Each of the `changes` says what the earlier and the later picture show there, with its `box` as fractions of the picture, its `bbox` on the map, its size in metres, a kind and the model's confidence. `before` and `after` name the two pictures by hash with their scene, date and credit. `not_counted` lists differences that are only season, light, weather or tide, `hidden` what one picture doesn't show, and `hidden_share` how much of the place that is.
+- **What is checked.** A change without words for both pictures, without a box inside them, over ground one of them has no data of, or over identical pixels is dropped and listed in `dropped`. An answer that loses its changes this way, or gives an all-clear with more than half of the place hidden (`max_hidden`), becomes `cant_tell`, and `verdict_note` says why.
+- **What the model is told.** The two dates, the latitude to the degree (for the season), the style, and the finest detail on the ground: 10 m for Sentinel-2 and Sentinel-1, 20 m for `swir`, coarser for a picture of a wide area. Buildings, earthworks, clearings and large ships show at that size; cars and single houses don't. It isn't told where the place is.
+- **What it sees.** Both pictures at one size, small ones enlarged, brightened by one curve. The evidence stays as it was.
+- **Cost.** One call with two pictures. None when the two have almost no ground in common.
+
 ## 7. Data model
 
 New schema `geoint` (migration `0010`, renumbered if another PR takes it first). Full columns in [03 §4](03-data-model.md#geoint-geolocation-workbench).

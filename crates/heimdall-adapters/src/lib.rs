@@ -51,6 +51,7 @@ catalogue! {
     // One line per adapter card, in name order.
     ai_extract => heimdall_adapter_ai_extract,
     ai_geolocate => heimdall_adapter_ai_geolocate,
+    ai_scene_change => heimdall_adapter_ai_scene_change,
     ai_suggest => heimdall_adapter_ai_suggest,
     ai_summary => heimdall_adapter_ai_summary,
     browser_warmup => heimdall_adapter_browser_warmup,
@@ -105,6 +106,7 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",          // MG.7b
+    "ai_scene_change",       // Q10a
     "fact_google",           // W1.6
     "geo_cdse",              // W1.8
     "geo_chronolocate",      // W1.3
@@ -195,6 +197,12 @@ mod tests {
     #[test]
     fn geo005_a_comparison_knows_the_pictures_geo_cdse_draws() {
         assert_eq!(geo_compare::PICTURE_OP, geo_cdse::render::RENDER_OP);
+    }
+
+    /// `ai_scene_change` reads the same pictures.
+    #[test]
+    fn geo031_a_scene_change_knows_the_pictures_geo_cdse_draws() {
+        assert_eq!(ai_scene_change::picture::PICTURE_OP, geo_cdse::render::RENDER_OP);
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.

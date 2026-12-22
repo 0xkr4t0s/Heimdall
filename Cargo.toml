@@ -51,6 +51,7 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
 heimdall-adapter-ai-geolocate = { path = "adapters/heimdall-adapter-ai-geolocate" }
+heimdall-adapter-ai-scene-change = { path = "adapters/heimdall-adapter-ai-scene-change" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
