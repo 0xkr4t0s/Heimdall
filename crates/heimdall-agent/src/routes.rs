@@ -1,6 +1,7 @@
 //! The agent's control routes (GEO-011, GEO-014; 13 §4, §6), ported from the agent section of
 //! `api/routes/geoint.py`: run, next round, pause, resume, cancel, allow and withdraw outside tools,
-//! and the tools on offer. New in Rust: an investigation's session and its budget (AI-012).
+//! and the tools on offer. New in Rust: an investigation's session and its budget (AI-012), and the
+//! release of calls held for private details of the case (AI-013).
 //!
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer, security
 //! headers and fallbacks, beside `heimdall_geoint::router`. Each operation is one transaction of the
@@ -16,6 +17,7 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use heimdall_geoint::service::GeointError;
+use heimdall_geoint_types::MAX_CALLS_PER_ROUND;
 use heimdall_graph::routes::output;
 use heimdall_http::{PathParams, Problem};
 use serde_json::Value;
@@ -46,6 +48,7 @@ where
             "/geoint/investigations/{investigation_id}/outside-tools/withdraw",
             post(withdraw_outside_tools),
         )
+        .route("/geoint/investigations/{investigation_id}/held/release", post(release_held))
         .route("/geoint/investigations/{investigation_id}/tools", get(agent_tools))
         .route(
             "/geoint/investigations/{investigation_id}/session",
@@ -59,7 +62,7 @@ pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
-/// The part for the routes the Python API never had: the session.
+/// The part for the routes the Python API never had: the session, and the release of held calls.
 pub fn openapi_added() -> Value {
     serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }
@@ -118,6 +121,24 @@ async fn allow_outside_tools(State(st): State<AgentRoutes>, path: PathParams) ->
 /// `POST .../outside-tools/withdraw`: take the approval back.
 async fn withdraw_outside_tools(State(st): State<AgentRoutes>, path: PathParams) -> Response {
     answer(st.runtime.withdraw_outside_tools(&id(&path)).await)
+}
+
+/// What a release names.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReleaseIn {
+    calls: Vec<String>,
+}
+
+/// `POST .../held/release`: let calls send the private details of the case they are held for.
+async fn release_held(State(st): State<AgentRoutes>, path: PathParams, body: Bytes) -> Response {
+    match serde_json::from_slice::<ReleaseIn>(&body) {
+        Ok(ReleaseIn { calls }) if (1..=MAX_CALLS_PER_ROUND).contains(&calls.len()) => {
+            answer(st.runtime.release_held(&id(&path), calls).await)
+        }
+        Ok(_) => Problem::new(422, format!("calls names 1 to {MAX_CALLS_PER_ROUND} calls")).into_response(),
+        Err(why) => Problem::new(422, why.to_string()).into_response(),
+    }
 }
 
 /// `GET .../tools`: what the agent is offered now and what is left of the budget.

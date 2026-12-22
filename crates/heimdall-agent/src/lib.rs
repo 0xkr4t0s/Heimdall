@@ -11,6 +11,7 @@
 //! - The runtime implements `heimdall_jobs::agent::AgentHook` (the worker hands it to the runner
 //!   as `Deps::agent`) and `heimdall_geoint::AgentHook` (the investigation routes' `agent`).
 
+pub mod guard;
 pub mod hooks;
 pub mod routes;
 pub mod rules;

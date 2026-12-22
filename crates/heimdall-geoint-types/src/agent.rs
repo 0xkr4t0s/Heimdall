@@ -26,6 +26,9 @@ str_enum! {
         Paused = "paused",
         /// Calls are held until the operator allows outside tools, or goes on without.
         OutsideTools = "outside_tools",
+        /// Calls are held because their input would send something of the case out of the machine; the
+        /// operator sends them as they are, or goes on without (AI-013).
+        PrivateValues = "private_values",
         /// The round budget is used up.
         BudgetRounds = "budget.rounds",
         /// The tool-call budget is used up.
@@ -66,6 +69,46 @@ str_enum! {
 str_enum! {
     /// How a tool call ended.
     ToolStatus { Succeeded = "succeeded", Failed = "failed", Cancelled = "cancelled", Refused = "refused", }
+}
+
+str_enum! {
+    /// What a private value of the case is (AI-013).
+    PrivateKind {
+        Name = "name",
+        Address = "address",
+        /// An e-mail address, a phone number, a web or IP address, an account's name.
+        Contact = "contact",
+        /// The number or code of a document, a vehicle, an account or a company.
+        Number = "number",
+        /// A passage of a note, or of the case's title or description.
+        Note = "note",
+        /// Evidence that is neither the investigation's subject nor made from it.
+        Evidence = "evidence",
+    }
+}
+
+/// A private value of the case found in the input of a call that leaves the machine (AI-013).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+pub struct PrivateValue {
+    /// What it is.
+    pub kind: PrivateKind,
+    /// As the case has it; for evidence its SHA-256.
+    pub value: String,
+    /// The input's field it was found in, such as `query` or `tags.name`; empty when only the fields
+    /// together hold it.
+    #[serde(default)]
+    pub field: String,
+}
+
+/// A private value the operator let one tool send, for the rest of the investigation (AI-013).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+pub struct ReleasedValue {
+    /// The adapter.
+    pub tool: String,
+    /// [`PrivateValue::value`].
+    pub value: String,
 }
 
 /// The most tool calls one round may ask for.
@@ -121,6 +164,10 @@ pub struct ToolCall {
     /// The round's run.
     #[serde(default)]
     pub requested_by: Option<String>,
+    /// What of the case it would send and the operator hasn't released: why it is held, unless outside
+    /// tools still have to be allowed (AI-013).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub private: Vec<PrivateValue>,
 }
 
 /// Why and since when the runtime waits.
@@ -132,7 +179,7 @@ pub struct Wait {
     /// More about it.
     #[serde(default)]
     pub detail: String,
-    /// `outside_tools`: the tools the held calls would run.
+    /// `outside_tools` and `private_values`: the tools the held calls would run.
     #[serde(default)]
     pub tools: Vec<String>,
     /// Since when.
@@ -184,6 +231,9 @@ pub struct AgentState {
     /// The same for output tokens.
     #[serde(default, deserialize_with = "lax::de_i64")]
     pub ledger_output_tokens: i64,
+    /// The private values of the case the operator released, each for one tool (AI-013).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub released: Vec<ReleasedValue>,
 }
 
 #[allow(clippy::derivable_impls)] // the enum comes from `str_enum!`, which derives no Default
@@ -320,6 +370,8 @@ pub fn tool_results<'a>(
 
 crate::lax::object_only!(
     ToolRequest,
+    PrivateValue,
+    ReleasedValue,
     ToolCall,
     Wait,
     AgentState,
