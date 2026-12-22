@@ -49,6 +49,7 @@ macro_rules! catalogue {
 
 catalogue! {
     // One line per adapter card, in name order.
+    ai_columns => heimdall_adapter_ai_columns,
     ai_extract => heimdall_adapter_ai_extract,
     ai_geolocate => heimdall_adapter_ai_geolocate,
     ai_investigate => heimdall_adapter_ai_investigate,
@@ -112,6 +113,7 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
+    "ai_columns",            // Q1c
     "ai_geolocate",          // MG.7b
     "ai_investigate",        // U1d
     "ai_scene_change",       // Q10a

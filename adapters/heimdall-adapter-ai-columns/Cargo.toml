@@ -1,0 +1,24 @@
+[package]
+name = "heimdall-adapter-ai-columns"
+description = "Adapter ai_columns (card Q1c, GRAPH-009): asks the case's model what the columns of a spreadsheet mean and returns a mapping for the import form, checked against the FollowTheMoney model."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-ftm.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

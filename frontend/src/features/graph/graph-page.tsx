@@ -1,6 +1,6 @@
 import * as React from "react"
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { ChevronDownIcon, RouteIcon, XIcon } from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
@@ -12,7 +12,7 @@ import {
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { GetGraphData, GraphOut } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -189,6 +190,15 @@ export function GraphPage({
             Entities appear here as tools find them, or when you add them.
           </EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <Link
+            to="/cases/$caseId/evidence/import"
+            params={{ caseId }}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Import a spreadsheet
+          </Link>
+        </EmptyContent>
       </Empty>
     )
 
