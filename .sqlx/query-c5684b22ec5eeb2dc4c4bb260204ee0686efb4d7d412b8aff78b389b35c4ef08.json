@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sanctions.listing (dataset, id, entity_id, authority, program, reason, status, start_date, end_date, source_url, content_hash) SELECT $1, r.id, r.entity_id, r.authority, r.program, r.reason, r.status, r.start_date, r.end_date, r.source_url, r.content_hash FROM json_to_recordset($2::text::json) AS r(id text, entity_id text, authority text, program text, reason text, status text, start_date text, end_date text, source_url text, content_hash bigint) ON CONFLICT (dataset, id) DO UPDATE SET entity_id = excluded.entity_id, authority = excluded.authority, program = excluded.program, reason = excluded.reason, status = excluded.status, start_date = excluded.start_date, end_date = excluded.end_date, source_url = excluded.source_url, content_hash = excluded.content_hash",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c5684b22ec5eeb2dc4c4bb260204ee0686efb4d7d412b8aff78b389b35c4ef08"
+}
