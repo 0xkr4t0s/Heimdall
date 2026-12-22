@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mmsi, name AS \"name!\" FROM geo.vessel WHERE mmsi = ANY($1) AND name <> ''",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "599a63eeb5780f28c1cfc5b8b808041512a7fa1736bd4ccc6effde5b51567593"
+}

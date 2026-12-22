@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.aoi_id FROM monitors.area_alert w JOIN geo.aoi a ON a.id = w.aoi_id\n                 LEFT JOIN core.\"case\" c ON c.id = a.case_id\n               WHERE a.active AND (c.id IS NULL OR c.status <> 'archived') ORDER BY w.aoi_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "aoi_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aoi_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7de7a9e3801fefb2d4c52ae3bd0248168478885800d33e082e6361381ca92c1b"
+}

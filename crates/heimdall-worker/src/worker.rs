@@ -38,6 +38,7 @@ use heimdall_jobs::tile_queue::{self, TileAnswer, TileRequest};
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
 use heimdall_monitors::Engine;
+use heimdall_monitors::areas::Areas;
 use heimdall_monitors::push::push_alerts;
 use heimdall_monitors::rules::Rules;
 use heimdall_store::Database;
@@ -601,6 +602,9 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
                 media: Some(&media),
             };
             engine.tick(now()).await?;
+        }
+        CronTask::WatchAreas => {
+            Areas { db: &deps.db, redis: &deps.redis }.tick(now()).await?;
         }
         CronTask::RunRules => {
             let starter = wiring::Starts::new(deps);

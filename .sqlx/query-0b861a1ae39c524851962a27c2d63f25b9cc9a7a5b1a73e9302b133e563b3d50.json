@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM monitors.area_alert w USING geo.aoi a\n         WHERE w.aoi_id = $1 AND a.id = w.aoi_id RETURNING a.case_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aoi",
+            "name": "case_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "0b861a1ae39c524851962a27c2d63f25b9cc9a7a5b1a73e9302b133e563b3d50"
+}

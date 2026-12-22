@@ -256,7 +256,7 @@ Public reference data: no case data is in it, nothing in the other schemas point
 Public data like that of `sanctions`: nothing points in or out, and backups leave the rows out.
 
 ### `monitors`
-Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)) and `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)).
+Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)), `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)) and `0037_area_alerts.sql` ([ADR-0069](adr/0069-area-alerts-are-read-from-the-stored-positions.md)).
 ```
 monitor(id, case_id, name, adapter, input jsonb, every_s, severity, media ['keep'|'search'|'geolocate'], active, paused_by ['operator'|'system'] null,
         next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
@@ -270,6 +270,10 @@ rule(id, case_id, name, active, active_since null, alert_kind, monitor_id null, 
      recipe null, input jsonb, take jsonb, run_micros, day_starts, day_micros, created_at, updated_at)
 rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['started'|'skipped'|'limit'|'failed'], reason null,
            input jsonb, left_out, job_id null, investigation_id null, max_micros, ts)   UNIQUE (rule_id, alert_id)
+area_alert(aoi_id, aircraft, vessels, who ['watched'|'any'], enter, leave, dark_min null, loiter_min null, severity, created_at,
+           updated_at, shape null, since null, checked_at null, loiter_checked_at null, aircraft_since null, vessels_since null)   PK aoi_id
+area_mover(aoi_id, kind ['aircraft'|'vessel'], mover_id, inside, entered_at null, ts, lat, lon, speed_kt null, course_deg null,
+           landed, dark, loitering)   PK (aoi_id, kind, mover_id)
 ```
 - A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
 - `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data. A check may run the adapter with a switch the operator's `input` doesn't have (`watch` for `geo_cdse`, `ti_crtsh` and `ti_dns`), so the `input` of its run can hold more than `monitor.input`.
@@ -281,10 +285,12 @@ rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['starte
   - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
   - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
   - `rule` (over a limit for the day, or refused): `{rule, rule_id, error}`.
+  - `area` (GEO-007): `{area, area_id, counts {enter, leave, dark, back, loiter}, events [{what, how, kind, id, name, ts, lat, lon, speed_kt, silent_s}]}`, at most 50 events, oldest first; `counts` has them all and leaves out what didn't happen. `how` is `crossed` (heard on both sides of the border), `edge` (first or last heard on its way across) or `appeared` (first heard well inside). `ts` and the place are those of the position that shows it: the last one of a ship that went dark, `silent_s` before.
   - An alert that a job raised names it as `job_id`. `rule_start_id` is the start of a rule whose work that job was, and such an alert starts nothing.
 - One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
+- `area_alert` is what the operator is told about an area of `geo.aoi`. `dark_min` is 30 to 10,080 minutes and `loiter_min` 20 to 1,440; null tells nothing. From `shape` on it is the tick's: what the area looked like (MD5), since when it has been looked at with that shape, and since when the collector has been hearing aircraft and ships there without a break. `area_mover` has who is in the area, with their last position and what was told of them. One that left stays a few minutes, `inside` false. Both can be rebuilt from the positions, and a changed shape empties `area_mover`.
 - A rule (CORE-016) listens to alerts of its case with `alert_kind`, raised since `active_since`. `input` holds a recipe's fixed fields and `take` `{field: source}`, where a source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>`; the agent's one field is `subject_sha256`. `*_micros` are millionths of a US dollar. `rule_start` has one row per alert a rule looked at, whatever came of it; `job_id` is the recipe's job or the agent's first round.
-- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items, the rules on it and what waits in `media`; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`.
+- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items, the rules on it and what waits in `media`; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`. Deleting an area deletes its settings; its alerts stay.
 
 ## 5. Adapter output → graph
 

@@ -22,7 +22,7 @@ Layer 3 of the Rust backend (cards W3.3, [ADR-0053](../../docs/adr/0053-flight-s
 
 - **The case map** (W3.5, W3.9, `frontend/src/features/map/`) draws every moving thing the same way. A third kind needs a `MoverKind` with its two converters in `movers.ts`, a shape in `marks.ts`, its queries in `use-movers.ts` and its words in `tracking-section.tsx`. `VESSEL_SHOWN_FOR` here and `heldFor` there have to agree.
 - **Parked aircraft in `/geo/positions`:** they are stored every ten minutes and the route looks five minutes back, so one that isn't watched comes and goes on the map. Watched ones don't: the map reads their tracks.
-- **W3.7 (alerts):** read `geo.aircraft_position` and `geo.vessel_position`; new rows are never older than an hour. A ship in port has a row every ten minutes, so one is dark only after more than that. For two that stay near each other use `near::meetings`.
+- **Alerts on areas (W3.7)** are in `heimdall-monitors` (`areas`). They read `geo.aircraft_position` and `geo.vessel_position`, `Area`, and from Redis the heartbeat and both status keys. Who changes how often a parked aircraft or a ship in port is stored (ten minutes), or what the status says, looks at `areas/presence.rs` and `areas/engine.rs` too. For two that stay near each other use `near::meetings`.
 - **A window of time:** `near::tracks` reads the whole positions as far back as they are kept and the samples before that; `fleet::placed_at` answers for a box and a moment. The tables have an index by time, none by place.
 
 ## Not obvious

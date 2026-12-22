@@ -1,0 +1,149 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.aoi_id, w.aircraft, w.vessels, w.who, w.enter, w.leave, w.dark_min, w.loiter_min, w.severity,\n                w.checked_at, w.updated_at\n         FROM monitors.area_alert w JOIN geo.aoi a ON a.id = w.aoi_id\n         WHERE ($1::varchar IS NULL OR a.case_id = $1) AND ($2::varchar IS NULL OR w.aoi_id = $2)\n         ORDER BY w.aoi_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "aoi_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aoi_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "aircraft",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aircraft"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "vessels",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "vessels"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "who",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "who"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "enter",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "enter"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "leave",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "leave"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "dark_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "dark_min"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "loiter_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "loiter_min"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "severity",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "severity"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "6d729dab92e215aee0965e4a9595114bdfe0156f66172873be14a9f7fcd3c26d"
+}

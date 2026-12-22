@@ -15,10 +15,12 @@
 //! - [`integrity`]: the integrity check's alerts (EVD-005, CORE-006).
 //! - [`looks`]: what a rule's work found about the alert that started it (GEO-031).
 //! - [`push`]: the optional webhook.
+//! - [`areas`]: aircraft and ships that enter, leave, go dark or loiter in an area (GEO-007).
 //! - [`rules`]: an alert starts a recipe or the agent (CORE-016).
-//! - [`routes`]: `/monitors`, `/monitor-kinds`, `/alerts`, `/rules`, `/rule-kinds` and `/rule-starts`.
+//! - [`routes`]: `/monitors`, `/monitor-kinds`, `/alerts`, `/area-alerts`, `/rules`, `/rule-kinds` and `/rule-starts`.
 
 pub mod alerts;
+pub mod areas;
 pub mod diff;
 pub mod engine;
 pub mod integrity;

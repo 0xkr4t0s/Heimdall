@@ -12,6 +12,7 @@ publish.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 heimdall-adapter-sdk.workspace = true
+heimdall-collector.workspace = true
 heimdall-core.workspace = true
 heimdall-egress.workspace = true
 heimdall-evidence.workspace = true

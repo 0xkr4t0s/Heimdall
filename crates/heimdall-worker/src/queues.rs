@@ -27,6 +27,8 @@ pub enum CronTask {
     RefreshSanctions,
     /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
     RunMonitors,
+    /// Reads the new positions for the alerts on areas (GEO-007).
+    WatchAreas,
     /// Starts what the operator's rules start on new alerts (CORE-016).
     RunRules,
     /// Sends new alerts to the webhook, when one is set (CORE-009).
@@ -104,6 +106,14 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
                 name: "cron:run_monitors",
                 task: CronTask::RunMonitors,
                 schedule: CronSchedule { second: Some(10), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+            // Apart from the monitors: it reads what the collector stored and starts nothing.
+            CronJob {
+                name: "cron:watch_areas",
+                task: CronTask::WatchAreas,
+                schedule: CronSchedule { second: Some(5), ..CronSchedule::default() },
                 run_at_startup: false,
                 unique: true,
             },

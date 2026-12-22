@@ -15,7 +15,7 @@ Everything is computed on each call in one read-only snapshot. There is no table
 | `kind` | One item is | `since` | Acted on with |
 |--------|-------------|---------|---------------|
 | `run` | A run in `needs_human` whose job isn't being cancelled | When it last stopped; `expires_at` is when it gives up | `run_id`, `job_id` |
-| `alerts` | The unseen alerts of one monitor, or about one lasting condition (damaged evidence, a broken audit chain); `case` is null when they are about no single case (CORE-009) | The newest of them, so an item put off comes back with the next alert | `alert_ids`, `monitor_id` |
+| `alerts` | The unseen alerts of one monitor, or about one lasting condition (damaged evidence, a broken audit chain), or about one area (GEO-007); `case` is null when they are about no single case (CORE-009) | The newest of them, so an item put off comes back with the next alert | `alert_ids`, `monitor_id` |
 | `recipe` | A recipe that asks for a choice of images (docs/07 §3) | When it asked | `job_id` |
 | `investigation` | An investigation in `waiting`, with the agent's reason (docs/13 §4.2), its held calls and the best open candidate | The agent's `wait.since` | `investigation_id`, `leading.candidate_id` |
 | `proposals` | The open AI proposals of one run, counted by schema | The oldest of them | `proposal_ids` |

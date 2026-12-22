@@ -341,7 +341,8 @@ async fn waiting_runs(conn: &mut PgConnection) -> Result<Page<WaitingRun>, sqlx:
 async fn waiting_alerts(conn: &mut PgConnection) -> Result<Page<WaitingAlerts>, sqlx::Error> {
     let rows = sqlx::query!(
         r#"WITH unseen AS (
-               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.id) AS subject, c.title AS case_title,
+               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.payload->>'area_id', a.id) AS subject,
+                      c.title AS case_title,
                       CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END AS rank
                FROM monitors.alert a LEFT JOIN core."case" c ON c.id = a.case_id
                WHERE a.seen_at IS NULL AND (a.case_id IS NULL OR c.status = 'open')

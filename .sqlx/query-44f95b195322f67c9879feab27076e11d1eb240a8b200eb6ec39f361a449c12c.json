@@ -1,0 +1,258 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.*, a.case_id, a.name, md5(ST_AsBinary(a.geom)) AS \"now_shape!\", ST_AsGeoJSON(a.geom)::jsonb AS \"geometry!\"\n           FROM monitors.area_alert w JOIN geo.aoi a ON a.id = w.aoi_id\n           WHERE w.aoi_id = $1 FOR UPDATE OF w SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "aoi_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aoi_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "aircraft",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aircraft"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "vessels",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "vessels"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "who",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "who"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "enter",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "enter"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "leave",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "leave"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "dark_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "dark_min"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "loiter_min",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "loiter_min"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "severity",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "severity"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "shape",
+        "type_info": "Bpchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "shape"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "since"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "loiter_checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "loiter_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "aircraft_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "aircraft_since"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "vessels_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.area_alert",
+            "name": "vessels_since"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aoi",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.aoi",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "now_shape!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "geometry!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "44f95b195322f67c9879feab27076e11d1eb240a8b200eb6ec39f361a449c12c"
+}

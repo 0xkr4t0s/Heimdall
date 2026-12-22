@@ -1083,7 +1083,7 @@ export type AlertOut = {
     /**
      * Kind
      */
-    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule' | 'area';
     /**
      * Monitor Id
      */
@@ -1298,6 +1298,118 @@ export type AoisOut = {
      * Items
      */
     items: Array<AoiOut>;
+};
+
+/**
+ * AreaAlertIn
+ */
+export type AreaAlertIn = {
+    /**
+     * Aircraft
+     */
+    aircraft?: boolean;
+    /**
+     * Dark Min
+     *
+     * Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.
+     */
+    dark_min?: number | null;
+    /**
+     * Enter
+     */
+    enter?: boolean;
+    /**
+     * Leave
+     */
+    leave?: boolean;
+    /**
+     * Loiter Min
+     *
+     * Minutes about one place that count as loitering; null tells nothing.
+     */
+    loiter_min?: number | null;
+    /**
+     * Severity
+     */
+    severity?: 'info' | 'warning' | 'critical';
+    /**
+     * Vessels
+     */
+    vessels?: boolean;
+    /**
+     * Who
+     *
+     * Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.
+     */
+    who?: 'watched' | 'any';
+};
+
+/**
+ * AreaAlertOut
+ */
+export type AreaAlertOut = {
+    /**
+     * Aircraft
+     */
+    aircraft: boolean;
+    /**
+     * Aoi Id
+     */
+    aoi_id: string;
+    /**
+     * Checked At
+     *
+     * When its positions were last looked at.
+     */
+    checked_at: string | null;
+    /**
+     * Dark Min
+     *
+     * Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.
+     */
+    dark_min: number | null;
+    /**
+     * Enter
+     */
+    enter: boolean;
+    /**
+     * Leave
+     */
+    leave: boolean;
+    /**
+     * Loiter Min
+     *
+     * Minutes about one place that count as loitering; null tells nothing.
+     */
+    loiter_min: number | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Vessels
+     */
+    vessels: boolean;
+    /**
+     * Who
+     *
+     * Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.
+     */
+    who: 'watched' | 'any';
+};
+
+/**
+ * AreaAlertsOut
+ */
+export type AreaAlertsOut = {
+    /**
+     * Items
+     */
+    items: Array<AreaAlertOut>;
 };
 
 /**
@@ -7606,7 +7718,7 @@ export type InboxAlerts = {
      *
      * The newest alert's.
      */
-    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule' | 'area';
     /**
      * Alerts
      *
@@ -15178,6 +15290,80 @@ export type UpdateAoiResponses = {
 };
 
 export type UpdateAoiResponse = UpdateAoiResponses[keyof UpdateAoiResponses];
+
+export type DeleteAreaAlertData = {
+    body?: never;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}/alerts';
+};
+
+export type DeleteAreaAlertResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAreaAlertResponse = DeleteAreaAlertResponses[keyof DeleteAreaAlertResponses];
+
+export type SetAreaAlertData = {
+    body: AreaAlertIn;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}/alerts';
+};
+
+export type SetAreaAlertErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetAreaAlertError = SetAreaAlertErrors[keyof SetAreaAlertErrors];
+
+export type SetAreaAlertResponses = {
+    /**
+     * Successful Response
+     */
+    200: AreaAlertOut;
+};
+
+export type SetAreaAlertResponse = SetAreaAlertResponses[keyof SetAreaAlertResponses];
+
+export type ListAreaAlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/area-alerts';
+};
+
+export type ListAreaAlertsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AreaAlertsOut;
+};
+
+export type ListAreaAlertsResponse = ListAreaAlertsResponses[keyof ListAreaAlertsResponses];
 
 export type LoginData = {
     body: LoginIn;
