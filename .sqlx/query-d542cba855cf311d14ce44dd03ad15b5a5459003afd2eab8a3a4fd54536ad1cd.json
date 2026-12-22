@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geoint.session SET heard_seq = $2, accepted_seq = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d542cba855cf311d14ce44dd03ad15b5a5459003afd2eab8a3a4fd54536ad1cd"
+}

@@ -1,15 +1,16 @@
 //! The runtime behind the two hooks the lower crates call: `heimdall_jobs::agent::AgentHook` (the
-//! worker that ends an investigation's job advances it, ADR-0033; a round's `ctx.geoint.tools` and
-//! `finish_round`) and `heimdall_geoint::AgentHook` (closing an investigation or confirming a
-//! candidate stops the agent).
+//! worker that ends an investigation's job advances it, ADR-0033; a round's `ctx.geoint.tools`,
+//! `finish_round` and `ctx.session`) and `heimdall_geoint::AgentHook` (closing an investigation or
+//! confirming a candidate stops the agent).
 
 use std::future::Future;
 use std::pin::Pin;
 
 use async_trait::async_trait;
+use heimdall_adapter_sdk::{AdapterError, SessionEnd};
 use heimdall_geoint::service::GeointError;
 use heimdall_geoint_types::ToolBox;
-use heimdall_jobs::agent::{AgentError, RoundEnd};
+use heimdall_jobs::agent::{AgentError, RoundEnd, SessionRun};
 
 use crate::runtime::AgentRuntime;
 
@@ -32,6 +33,10 @@ impl heimdall_jobs::agent::AgentHook for AgentRuntime {
 
     async fn finish_round(&self, end: RoundEnd) -> Result<(), AgentError> {
         AgentRuntime::finish_round(self, end).await.map_err(to_agent_error)
+    }
+
+    async fn session(&self, run: SessionRun<'_>) -> Result<SessionEnd, AdapterError> {
+        crate::session::run(self, run).await
     }
 }
 
