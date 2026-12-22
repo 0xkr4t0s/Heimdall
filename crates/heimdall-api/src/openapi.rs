@@ -39,6 +39,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         // The entity streams (GRAPH-008); the rest of the crate's routes are in this crate's part.
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+        ("heimdall-collector", heimdall_collector::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]

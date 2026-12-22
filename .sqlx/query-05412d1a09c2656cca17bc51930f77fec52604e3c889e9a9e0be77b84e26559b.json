@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE geo.watch SET label = COALESCE($2, label), active = COALESCE($3, active), updated_at = now()\n         WHERE id = $1 RETURNING case_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "case_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "05412d1a09c2656cca17bc51930f77fec52604e3c889e9a9e0be77b84e26559b"
+}

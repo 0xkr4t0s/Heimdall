@@ -62,6 +62,7 @@ catalogue! {
     geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
+    geo_opensky => heimdall_adapter_geo_opensky,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_overture => heimdall_adapter_geo_overture,
     geo_streetlevel => heimdall_adapter_geo_streetlevel,
@@ -96,6 +97,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_cdse",         // W1.8
     "geo_chronolocate", // W1.3
     "geo_embed",        // W1.11
+    "geo_opensky",      // W3.3
     "geo_overture",     // U3
     "geo_streetlevel",  // MG.5c
     "geo_weather",      // W1.3

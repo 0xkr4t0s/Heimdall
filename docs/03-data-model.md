@@ -153,15 +153,20 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
 ```
-aoi(id, case_id null, name, geom geometry(Polygon,4326), active, created_at)
-watch(id, case_id null, kind ['aircraft'|'vessel'], identifier, label, active)
-aircraft_position(ts timestamptz, icao24, callsign, lat, lon, alt_baro_ft, gs_kt, track_deg,
-                  squawk, source, geom geometry(Point,4326))          -- hypertable on ts
+aoi(id, case_id null, name, geom geometry(Polygon,4326), active, created_at, updated_at)
+watch(id, case_id null, kind ['aircraft'|'vessel'], id_type ['icao24'|'registration'|'callsign'|'mmsi'],
+      identifier, label, active, created_at, updated_at)              -- unique per case
+aircraft(icao24 pk, registration, type_code, military, callsign, first_seen, last_seen)
+aircraft_position(ts timestamptz, lat, lon, alt_baro_ft, gs_kt, track_deg, on_ground, icao24, callsign,
+                  squawk, method, source)                             -- pk (icao24, ts); hypertable on ts
+aircraft_sample(bucket, <the columns of aircraft_position>)           -- pk (icao24, bucket); hypertable on bucket
 vessel_position(ts, mmsi, lat, lon, sog_kt, cog_deg, heading, nav_status, source, geom) -- hypertable
 vessel_static(mmsi pk, imo, name, callsign, ship_type, dim jsonb, updated_at)
 conflict_event(source, source_event_id, ts, geom, event_type, payload jsonb)
 imagery_scene(id, provider, collection, scene_id, datetime, cloud_cover, footprint geometry, assets jsonb)
 ```
+Migration `0018` (W3.3, [ADR-0053](adr/0053-flight-sources-are-the-collectors-not-adapters.md)) has the areas, watches and aircraft tables; vessels, events and scenes come with their cards. `aircraft_position` is dropped by age (NFR-010); `aircraft_sample` holds the first position of each aircraft in each interval, unchanged, and is kept. Without TimescaleDB both are ordinary tables. `icao24` starts with `~` for an address that isn't an ICAO one, `method` says how the position was made (`adsb_icao`, `mlat`, ...), and `aircraft` is what the sources last said of it. The runtime role drops, compresses and measures the series through the functions `geo.drop_positions_before`, `geo.compress_next_chunk` and `geo.series_bytes`.
+
 Positions aren't entities. A track becomes evidence (a GeoJSON export, hashed) only when the operator saves it to a case, and the `Airplane`/`Vessel` entity links to that evidence.
 
 ### `geoint` (geolocation workbench)

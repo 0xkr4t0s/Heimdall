@@ -1,7 +1,7 @@
 //! The worker on the test Postgres and Redis (`deploy/docker-compose.test.yml`): runs claimed and
 //! run end to end with the compiled-in `demo_echo`, the wake on `NOTIFY`, the queue and concurrency
 //! limits, orphan recovery at start, the API's tile requests, cron ticks across workers, the
-//! integrity check and the collector's heartbeat. No network beyond loopback.
+//! integrity check. No network beyond loopback.
 #![allow(clippy::unwrap_used)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -29,7 +29,7 @@ use heimdall_worker::integrity::verify_integrity;
 use heimdall_worker::queues::{CronJob, CronTask, QueueSpec, spec};
 use heimdall_worker::wiring::Sweep;
 use heimdall_worker::worker::health_line;
-use heimdall_worker::{Worker, WorkerOptions, collector};
+use heimdall_worker::{Worker, WorkerOptions};
 use redis::AsyncCommands;
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
@@ -558,22 +558,6 @@ async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what
     let err = run(&env.deps).await.unwrap_err().to_string();
     assert!(err.contains("HEIMDALL_TIMESTAMP__CA_FILE"), "{err}");
     env.db.drop().await;
-}
-
-// ---------- collector ----------
-
-#[tokio::test]
-async fn geo001_the_collector_writes_its_heartbeat() {
-    let (_, conn) = redis().await;
-    let mut check = conn.clone();
-    let _: () = check.del(collector::HEARTBEAT_KEY).await.unwrap();
-    let before = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64();
-    collector::heartbeat(conn, Duration::from_secs(30), async {}).await.unwrap();
-    let value: String = check.get(collector::HEARTBEAT_KEY).await.unwrap();
-    let at: f64 = value.parse().unwrap();
-    assert!(at >= before - 1.0 && at < before + 5.0, "{value}");
-    let ttl: i64 = check.ttl(collector::HEARTBEAT_KEY).await.unwrap();
-    assert!((110..=120).contains(&ttl), "int(30 * 4) seconds: {ttl}");
 }
 
 #[tokio::test]

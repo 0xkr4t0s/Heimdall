@@ -85,10 +85,10 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 
 | Source | Adapter | Access / limits | Conf. |
 |--------|---------|-----------------|-------|
-| adsb.lol | `geo_adsblol` (primary) | Free API, same request format as the ADS-B Exchange API; free historical data downloads; rate limit varies with load; may require an API key from feeding in future | ◐ |
-| airplanes.live | `geo_airplaneslive` (fallback) | Free, no key; **1 request/s**; no SLA | ◐ |
-| adsb.fi | `geo_adsbfi` (fallback) | Free, no key, `opendata.adsb.fi/api`; **1 request/s** public; attribution requested | ✅ |
-| OpenSky Network | `geo_opensky` (history) | OAuth2 client credentials. Anonymous 400 credits/day; registered **4,000 credits/day**, 5 s resolution; tracks limited to the last 30 days; state vectors cost 1–4 credits depending on bbox | ✅ |
+| adsb.lol | collector source `adsb.lol` (primary, W3.3) | `https://api.adsb.lol`, ADS-B Exchange v2 format. Without a key **500 requests a day** per IP; a free key 1,000, a feeder's 7,200 (header `x-api-key`); then 429 with `Retry-After`. By address, registration or callsign, several in one request, or a circle of up to 250 nautical miles. Data under ODbL 1.0. Heimdall spreads the day's requests evenly, with a burst of a 25th of them. ([limits](https://www.adsb.lol/docs/open-data/free-adsb-api), checked 2026-12-22) | ✅ |
+| airplanes.live | collector source `airplanes.live` (1st fallback, W3.3) | `https://api.airplanes.live/v2`, no key, same format; **1 request/s**; circle up to 250 nautical miles; no SLA. Some clients get a 403 that asks them to get in touch; Heimdall then leaves it alone for an hour. ([guide](https://airplanes.live/api-guide), checked 2026-12-22) | ◐ |
+| adsb.fi | collector source `adsb.fi` (2nd fallback, W3.3) | `https://opendata.adsb.fi/api`, no key; **1 request/s**; answers of 4xx count towards a temporary block. Same format; circles are `v3/lat/…/lon/…/dist/…` (its v2 form is deprecated). Asks to be credited with a link. ([docs](https://github.com/adsbfi/opendata), checked 2026-12-22) | ✅ |
+| OpenSky Network | `geo_opensky` (history, W3.3) | OAuth2 client credentials of a registered account (token for 30 minutes). `flights/aircraft`: windows of up to 2 days, updated at night. `tracks/all`: the last 30 days, waypoints at least every 15 minutes, marked experimental. **4,000 credits a day** each for flights and for tracks; a request over one or two days costs 30, a live one 4. Heimdall: 1 request/s (burst 2), one run at a time. ([REST docs](https://openskynetwork.github.io/opensky-api/rest.html), checked 2026-12-22) | ✅ |
 | ADS-B Exchange | `geo_adsbx` (optional) | RapidAPI "Community API" ~$10/month for 10k requests | ◐ |
 
 ### Ships (AIS)

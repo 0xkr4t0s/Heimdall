@@ -17,6 +17,7 @@ heimdall-ai.workspace = true
 heimdall-auth.workspace = true
 heimdall-browser.workspace = true
 heimdall-cases.workspace = true
+heimdall-collector.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
 heimdall-fusion.workspace = true
