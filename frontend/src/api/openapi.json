@@ -484,6 +484,210 @@
         "title": "AiUsageOut",
         "type": "object"
       },
+      "AlertOut": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "case_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Title"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "changes",
+              "monitor",
+              "integrity",
+              "audit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "description": "By `kind`: docs/03 \u00a74.6.",
+            "title": "Payload",
+            "type": "object"
+          },
+          "push_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last try to send it failed.",
+            "title": "Push Error"
+          },
+          "pushed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the webhook took it.",
+            "title": "Pushed At"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "times": {
+            "description": "How often it was raised while unseen.",
+            "title": "Times",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "monitor_id",
+          "case_id",
+          "case_title",
+          "kind",
+          "severity",
+          "title",
+          "payload",
+          "times",
+          "ts",
+          "seen_at",
+          "pushed_at",
+          "push_error"
+        ],
+        "title": "AlertOut",
+        "type": "object"
+      },
+      "AlertsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "unseen_total": {
+            "description": "In every case, whatever the filter.",
+            "title": "Unseen Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "unseen_total"
+        ],
+        "title": "AlertsOut",
+        "type": "object"
+      },
+      "AlertsSeenIn": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "AlertsSeenIn",
+        "type": "object"
+      },
+      "AlertsSeenOut": {
+        "properties": {
+          "seen": {
+            "description": "How many were unseen until now.",
+            "title": "Seen",
+            "type": "integer"
+          },
+          "unseen_total": {
+            "title": "Unseen Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seen",
+          "unseen_total"
+        ],
+        "title": "AlertsSeenOut",
+        "type": "object"
+      },
       "AnthropicKeyIn": {
         "properties": {
           "api_key": {
@@ -4207,6 +4411,105 @@
         "title": "InboxAbout",
         "type": "object"
       },
+      "InboxAlerts": {
+        "description": "The unseen alerts of one monitor, or about one lasting condition (CORE-009).",
+        "properties": {
+          "alert_ids": {
+            "description": "The newest 200.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Alert Ids",
+            "type": "array"
+          },
+          "alert_kind": {
+            "description": "The newest alert's.",
+            "enum": [
+              "changes",
+              "monitor",
+              "integrity",
+              "audit"
+            ],
+            "title": "Alert Kind",
+            "type": "string"
+          },
+          "alerts": {
+            "description": "How many there are.",
+            "title": "Alerts",
+            "type": "integer"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxCase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they are about no single case."
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "alerts",
+            "enum": [
+              "alerts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "severity": {
+            "description": "The worst of them.",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "since": {
+            "description": "When the newest came.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "description": "The newest alert's.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "monitor_id",
+          "alert_kind",
+          "title",
+          "severity",
+          "alert_ids",
+          "alerts"
+        ],
+        "title": "InboxAlerts",
+        "type": "object"
+      },
       "InboxCase": {
         "properties": {
           "id": {
@@ -4645,6 +4948,7 @@
             "items": {
               "discriminator": {
                 "mapping": {
+                  "alerts": "#/components/schemas/InboxAlerts",
                   "investigation": "#/components/schemas/InboxInvestigation",
                   "merge": "#/components/schemas/InboxMerge",
                   "proposals": "#/components/schemas/InboxProposals",
@@ -4655,6 +4959,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxAlerts"
                 },
                 {
                   "$ref": "#/components/schemas/InboxInvestigation"
@@ -6069,6 +6376,389 @@
           "undone_at"
         ],
         "title": "MergeOut",
+        "type": "object"
+      },
+      "MonitorIn": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "every_s": {
+            "maximum": 7776000,
+            "minimum": 900,
+            "title": "Every S",
+            "type": "integer"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The tool's input, as for a job.",
+            "title": "Input",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "severity": {
+            "default": "info",
+            "description": "Of the alerts about changes.",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "name",
+          "adapter",
+          "input",
+          "every_s"
+        ],
+        "title": "MonitorIn",
+        "type": "object"
+      },
+      "MonitorKind": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "changed": {
+            "description": "Reports a new value of a `watched` field.",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "gone": {
+            "description": "Reports results that are no longer there.",
+            "title": "Gone",
+            "type": "boolean"
+          },
+          "new": {
+            "description": "Reports results no earlier check had.",
+            "title": "New",
+            "type": "boolean"
+          },
+          "noun": {
+            "description": "What one result is called.",
+            "title": "Noun",
+            "type": "string"
+          },
+          "nouns": {
+            "title": "Nouns",
+            "type": "string"
+          },
+          "watched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watched",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adapter",
+          "noun",
+          "nouns",
+          "new",
+          "changed",
+          "gone",
+          "watched"
+        ],
+        "title": "MonitorKind",
+        "type": "object"
+      },
+      "MonitorKindsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MonitorKind"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "max_every_s": {
+            "title": "Max Every S",
+            "type": "integer"
+          },
+          "min_every_s": {
+            "title": "Min Every S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "min_every_s",
+          "max_every_s"
+        ],
+        "title": "MonitorKindsOut",
+        "type": "object"
+      },
+      "MonitorOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "title": "Case Title",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "every_s": {
+            "title": "Every S",
+            "type": "integer"
+          },
+          "failures": {
+            "description": "Checks that failed since the last one that succeeded.",
+            "title": "Failures",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "items": {
+            "description": "What it knows of now.",
+            "title": "Items",
+            "type": "integer"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The check in flight.",
+            "title": "Job Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "last_ok_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last check that succeeded; null until the first one.",
+            "title": "Last Ok At"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_run_at": {
+            "format": "date-time",
+            "title": "Next Run At",
+            "type": "string"
+          },
+          "paused_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while active. `system`: a check couldn't go on, see `error_class`.",
+            "title": "Paused By"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "unseen_alerts": {
+            "title": "Unseen Alerts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "case_title",
+          "name",
+          "adapter",
+          "input",
+          "every_s",
+          "severity",
+          "active",
+          "paused_by",
+          "next_run_at",
+          "job_id",
+          "last_job_id",
+          "last_run_at",
+          "last_ok_at",
+          "failures",
+          "error_class",
+          "last_error",
+          "items",
+          "unseen_alerts",
+          "created_at"
+        ],
+        "title": "MonitorOut",
+        "type": "object"
+      },
+      "MonitorPatch": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "every_s": {
+            "anyOf": [
+              {
+                "maximum": 7776000,
+                "minimum": 900,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every S"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "info",
+                  "warning",
+                  "critical"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "required": [],
+        "title": "MonitorPatch",
+        "type": "object"
+      },
+      "MonitorsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MonitorOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MonitorsOut",
         "type": "object"
       },
       "MultiPolygon": {
@@ -9362,6 +10052,161 @@
         "summary": "Get Ai Usage",
         "tags": [
           "ai"
+        ]
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "description": "The alerts, newest first (CORE-009).",
+        "operationId": "list_alerts",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          },
+          {
+            "description": "Only this monitor's.",
+            "in": "query",
+            "name": "monitor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Monitor Id"
+            }
+          },
+          {
+            "description": "Only those seen, or only those not seen.",
+            "in": "query",
+            "name": "seen",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seen"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Alerts",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/api/alerts/seen": {
+      "post": {
+        "description": "Marks alerts as seen. Ids that don't exist, or were seen before, change nothing.",
+        "operationId": "mark_alerts_seen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertsSeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsSeenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Alerts Seen",
+        "tags": [
+          "alerts"
         ]
       }
     },
@@ -13602,6 +14447,219 @@
         "summary": "Undo Merge",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/monitor-kinds": {
+      "get": {
+        "description": "Which tools can be watched, and what a monitor on each reports.",
+        "operationId": "list_monitor_kinds",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorKindsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Monitor Kinds",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors": {
+      "get": {
+        "description": "The monitors of every case, or of one (CORE-008), by name.",
+        "operationId": "list_monitors",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Monitors",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "post": {
+        "description": "Watches something: a tool with one input, run again every `every_s` seconds. Its first check starts at once and records what is there now. Refuses what a job would refuse, and a tool that `GET /monitor-kinds` doesn't list.",
+        "operationId": "create_monitor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Monitor",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors/{monitor_id}": {
+      "delete": {
+        "description": "Deletes a monitor. Its alerts and the jobs of its checks stay in the case.",
+        "operationId": "delete_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Monitor",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "patch": {
+        "description": "Renames, reschedules, pauses (`active: false`) or resumes a monitor. A resumed one forgets its failures and is due at once. The tool and its input can't change.",
+        "operationId": "update_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Monitor",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors/{monitor_id}/check": {
+      "post": {
+        "description": "Makes a monitor due now; the worker starts the check within a minute. 409 when it is paused, a check is running or the case is archived.",
+        "operationId": "check_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Check Monitor",
+        "tags": [
+          "monitors"
         ]
       }
     },

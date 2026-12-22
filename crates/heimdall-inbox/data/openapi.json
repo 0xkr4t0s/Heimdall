@@ -96,6 +96,105 @@
         "title": "InboxAbout",
         "type": "object"
       },
+      "InboxAlerts": {
+        "description": "The unseen alerts of one monitor, or about one lasting condition (CORE-009).",
+        "properties": {
+          "kind": {
+            "const": "alerts",
+            "enum": [
+              "alerts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxCase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they are about no single case."
+          },
+          "since": {
+            "format": "date-time",
+            "type": "string",
+            "title": "Since",
+            "description": "When the newest came."
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "alert_kind": {
+            "enum": [
+              "changes",
+              "monitor",
+              "integrity",
+              "audit"
+            ],
+            "type": "string",
+            "title": "Alert Kind",
+            "description": "The newest alert's."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The newest alert's."
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "type": "string",
+            "title": "Severity",
+            "description": "The worst of them."
+          },
+          "alert_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alert Ids",
+            "description": "The newest 200."
+          },
+          "alerts": {
+            "type": "integer",
+            "title": "Alerts",
+            "description": "How many there are."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "monitor_id",
+          "alert_kind",
+          "title",
+          "severity",
+          "alert_ids",
+          "alerts"
+        ],
+        "title": "InboxAlerts",
+        "type": "object"
+      },
       "InboxCase": {
         "properties": {
           "id": {
@@ -488,6 +587,7 @@
               "discriminator": {
                 "mapping": {
                   "run": "#/components/schemas/InboxRun",
+                  "alerts": "#/components/schemas/InboxAlerts",
                   "investigation": "#/components/schemas/InboxInvestigation",
                   "proposals": "#/components/schemas/InboxProposals",
                   "merge": "#/components/schemas/InboxMerge"
@@ -497,6 +597,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxAlerts"
                 },
                 {
                   "$ref": "#/components/schemas/InboxInvestigation"

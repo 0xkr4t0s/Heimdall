@@ -40,6 +40,7 @@ heimdall-jobs = { path = "crates/heimdall-jobs" }
 heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-inbox = { path = "crates/heimdall-inbox" }
 heimdall-agent = { path = "crates/heimdall-agent" }
+heimdall-monitors = { path = "crates/heimdall-monitors" }
 heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }
 heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }

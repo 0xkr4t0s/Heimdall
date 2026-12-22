@@ -28,12 +28,15 @@ use heimdall_adapter_sdk::registry::Registry;
 use heimdall_core::Settings;
 use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
+use heimdall_jobs::models::now;
 use heimdall_jobs::queue::{CHANNEL, claim_next};
 use heimdall_jobs::runner::ORPHAN_GRACE_S;
 use heimdall_jobs::skills::SkillLoader;
 use heimdall_jobs::tile_queue::{self, TileAnswer, TileRequest};
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
+use heimdall_monitors::Engine;
+use heimdall_monitors::push::push_alerts;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use sqlx::postgres::PgListener;
@@ -516,6 +519,18 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
         }
         CronTask::StampEvidence => {
             timestamp::sweep(&deps.db, &deps.store, &deps.settings).await?;
+        }
+        CronTask::RunMonitors => {
+            let engine = Engine {
+                db: &deps.db,
+                redis: &deps.redis,
+                registry: &deps.registry,
+                enqueuer: deps.enqueuer.as_ref(),
+            };
+            engine.tick(now()).await?;
+        }
+        CronTask::PushAlerts => {
+            push_alerts(&deps.db, &deps.settings, now()).await?;
         }
         CronTask::AdvanceInvestigations => {
             if let Some(sweep) = sweep {

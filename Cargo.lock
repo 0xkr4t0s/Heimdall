@@ -2179,6 +2179,7 @@ dependencies = [
  "heimdall-inbox",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
  "heimdall-store",
  "heimdall-timeline",
  "hex",
@@ -2296,6 +2297,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
  "heimdall-store",
  "heimdall-worker",
  "pretty_assertions",
@@ -2646,6 +2648,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-monitors"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-adapters",
+ "heimdall-core",
+ "heimdall-egress",
+ "heimdall-evidence",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-jobs",
+ "heimdall-store",
+ "pretty_assertions",
+ "redis",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tempfile",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "wiremock",
+]
+
+[[package]]
 name = "heimdall-solver"
 version = "0.1.0"
 dependencies = [
@@ -2720,6 +2751,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-monitors",
  "heimdall-store",
  "image",
  "pretty_assertions",
