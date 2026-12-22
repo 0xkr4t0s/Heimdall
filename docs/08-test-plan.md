@@ -766,6 +766,16 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - CORE-012: the adapter is off without its key; `heimdall-adapters` leaves `WITHOUT_REFERENCE` out of what it compares with Python. GRAPH-007: `Text` is offered for text evidence only (`heimdall-jobs/tests/pivots.rs`).
 - The canary is `#[ignore = "live: …"]` and needs the key.
 
+### Critical test cases, `heimdall-adapter-ti-ip-enrich` (card W2.14)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`; it answers by DNS question and for ipapi.is. ipapi.is's answer without a key is recorded, the one with a key and the DNS answers are written by hand (`tests/fixtures/README.md`).
+
+- TI-002 (`tests/adapter.rs`): an address gets its names, network, hosting provider and location, each statement citing the answer it is from; a name that doesn't lead back to the address, or couldn't be checked, stays out of the graph; of several prefixes the most specific names the networks; IPv6 is asked by nibbles and checked by AAAA; a hosting provider is claimed only when the source says so.
+- One part that fails doesn't cost the others and is named in the message; all three failing is an error, a retryable one first. An unreadable answer is kept as evidence.
+- NFR-005: after a 429 ipapi.is isn't asked again until the time it gave, in later runs of the worker too; a 429 of the resolver ends the run's DNS questions. NFR-008: the key is in one header and in no URL, capture, result, log line or message.
+- Private, shared, documentation and multicast addresses are refused as input, so the pivot isn't offered for them.
+- The canary is `#[ignore = "live: …"]`, needs no key and passed on 2026-12-22.
+
 ### Critical test cases, `heimdall-adapter-geo-embed` (card W1.11)
 
 There is no Python adapter to match. `tests/common` writes a small bucket (GeoTIFFs over two UTM zones and a Parquet index) and serves it with range requests; the header of a real file, the footer of the real index and 60 positions converted by PROJ are fixtures, recorded 2026-12-22.

@@ -91,6 +91,7 @@ catalogue! {
     revimg_yandex => heimdall_adapter_revimg_yandex,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
+    ti_ip_enrich => heimdall_adapter_ti_ip_enrich,
     ti_rdap => heimdall_adapter_ti_rdap,
     web_search => heimdall_adapter_web_search,
 }
@@ -115,6 +116,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_ip_enrich",          // W2.14
 ];
 
 /// An adapter as the registry, API and runner hold it.
