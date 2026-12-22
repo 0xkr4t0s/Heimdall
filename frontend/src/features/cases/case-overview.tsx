@@ -13,7 +13,7 @@ import {
   listProposalsOptions,
   updateCaseMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import { StatusBadge, type Status } from "@/components/status-badge"
+import { StatusBadge } from "@/components/status-badge"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -23,6 +23,7 @@ import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
 import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
+import { shownStatus } from "@/features/recipes/model"
 import { jobTitle } from "@/features/jobs/jobs-page"
 
 import { LlmPolicyField } from "./llm-policy"
@@ -89,7 +90,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
                   key={job.id}
                   className="flex flex-wrap items-center gap-3 border-t py-2.5 first:border-t-0"
                 >
-                  <StatusBadge status={job.status as Status} />
+                  <StatusBadge status={shownStatus(job)} />
                   <span className="flex-1 font-medium">
                     {jobTitle(job, sourceTitle)}
                   </span>

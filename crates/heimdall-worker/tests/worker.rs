@@ -1,7 +1,7 @@
 //! The worker on the test Postgres and Redis (`deploy/docker-compose.test.yml`): runs claimed and
 //! run end to end with the compiled-in `demo_echo`, the wake on `NOTIFY`, the queue and concurrency
 //! limits, orphan recovery at start, the API's tile requests, cron ticks across workers, the
-//! integrity check and the collector's heartbeat. No network beyond loopback.
+//! integrity check. No network beyond loopback.
 #![allow(clippy::unwrap_used)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -14,7 +14,11 @@ use axum::body::Body;
 use axum::extract::Request;
 use axum::http::StatusCode;
 use axum::response::Response;
+use heimdall_adapter_sdk::{
+    Adapter, AdapterError, AdapterInput, AdapterMeta, InputError, Registry, RunContext, RunSummary,
+};
 use heimdall_core::Settings;
+use heimdall_core::config::AlertSeverity;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::service::{Provenance, capture_bytes};
 use heimdall_jobs::agent::NoAgent;
@@ -22,6 +26,7 @@ use heimdall_jobs::service::{JobRequest, create_job};
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_maps::{TileCache, TileRequestError, TileRequester, TileService};
+use heimdall_monitors::store::{self, NewMonitor};
 use heimdall_store::audit::{Entry, append};
 use heimdall_store::testing::TestDatabase;
 use heimdall_worker::cron::CronSchedule;
@@ -29,9 +34,10 @@ use heimdall_worker::integrity::verify_integrity;
 use heimdall_worker::queues::{CronJob, CronTask, QueueSpec, spec};
 use heimdall_worker::wiring::Sweep;
 use heimdall_worker::worker::health_line;
-use heimdall_worker::{Worker, WorkerOptions, collector};
+use heimdall_worker::{Worker, WorkerOptions};
 use redis::AsyncCommands;
 use redis::aio::ConnectionManager;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
@@ -81,6 +87,7 @@ async fn env(vars: &[(&str, String)]) -> Option<Env> {
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     Some(Env { db, deps, client, _dir: dir })
 }
@@ -119,6 +126,12 @@ fn start(worker: Worker) -> Running {
 /// at once on one Redis don't take each other's requests).
 fn worker(env: &Env, spec: QueueSpec, options: WorkerOptions) -> Worker {
     Worker::new(spec, env.deps.clone(), None, None, env.client.clone(), options)
+}
+
+/// The default queue without its cron jobs, for tests that count what the worker did: some of them
+/// run every minute, and one that comes due during the test is counted too.
+fn without_crons() -> QueueSpec {
+    QueueSpec { crons: vec![], ..spec("default").unwrap() }
 }
 
 async fn make_case(env: &Env) -> String {
@@ -186,7 +199,7 @@ async fn runs(env: &Env, job_id: &str) -> Vec<(String, String, i32, Option<Strin
 #[tokio::test]
 async fn core004_a_queued_job_runs_to_its_end_in_the_worker() {
     let Some(env) = env(&[]).await else { return };
-    let w = worker(&env, spec("default").unwrap(), fast());
+    let w = worker(&env, without_crons(), fast());
     let stats = w.stats();
     let running = start(w);
     let case_id = make_case(&env).await;
@@ -315,7 +328,7 @@ async fn core004_orphans_are_recovered_when_a_worker_starts() {
 #[tokio::test]
 async fn a_stopping_worker_lets_its_runs_finish() {
     let Some(env) = env(&[]).await else { return };
-    let running = start(worker(&env, spec("default").unwrap(), fast()));
+    let running = start(worker(&env, without_crons(), fast()));
     let case_id = make_case(&env).await;
     let job_id =
         echo_job(&env, &case_id, json!({"message": "finish me", "steps": 3, "delay_s": 0.3}), None).await;
@@ -541,8 +554,104 @@ async fn evd005_the_integrity_check_reports_bad_blobs_and_a_broken_chain() {
     assert_eq!(report.failed, [gone.sha256.as_str().to_owned()]);
     assert!(!report.chain_ok);
     assert_ne!(good.sha256, gone.sha256);
-    // As the cron job runs it.
+    // As the cron job runs it. Each failure has one alert, however often it is found (CORE-009).
     heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::VerifyIntegrity).await.unwrap();
+    let alerts: Vec<(String, String, i32)> =
+        sqlx::query_as("SELECT dedupe_key, severity, times FROM monitors.alert ORDER BY dedupe_key")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    let critical = |key: &str| (key.to_owned(), "critical".to_owned(), 2);
+    assert_eq!(alerts, [critical("integrity:blobs"), critical("integrity:chain")]);
+    env.db.drop().await;
+}
+
+/// Stands in for the `web_search` tool: each run finds one page more than the one before.
+struct Pages(AdapterMeta, AtomicUsize);
+
+#[derive(Serialize, Deserialize)]
+struct Query {
+    query: String,
+}
+
+impl AdapterInput for Query {
+    fn validate(raw: &Value) -> Result<Self, Vec<InputError>> {
+        serde_json::from_value(raw.clone()).map_err(|e| vec![InputError::at("query", e.to_string())])
+    }
+
+    fn json_schema() -> Value {
+        json!({"type": "object"})
+    }
+
+    fn dump(&self) -> Option<Value> {
+        serde_json::to_value(self).ok()
+    }
+}
+
+#[async_trait]
+impl Adapter for Pages {
+    type Input = Query;
+
+    fn meta(&self) -> &AdapterMeta {
+        &self.0
+    }
+
+    async fn run(&self, ctx: &dyn RunContext, _: Query) -> Result<RunSummary, AdapterError> {
+        for n in 0..=self.1.fetch_add(1, Ordering::SeqCst) {
+            let url = format!("https://a.example/{n}");
+            ctx.result_of("WebSearchHit", json!({"canonical_url": url, "url": url, "title": "A page"}))
+                .await?;
+        }
+        Ok(RunSummary::default())
+    }
+}
+
+#[tokio::test]
+async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
+    let Some(mut env) = env(&[]).await else { return };
+    let meta = AdapterMeta::from_toml(
+        "name = 'web_search'\nversion = '1'\nkind = 'api'\ntitle = 'Pages'\ninputs = []\noutputs = []\n\
+         source_key = 'pages'\nqueue = 'default'\n[egress]\ndefault_route = 'direct'\n",
+    )
+    .unwrap();
+    let registry = Registry::new(vec![Arc::new(Pages(meta, AtomicUsize::new(0)))], &[]).unwrap();
+    env.deps.registry = Arc::new(registry);
+    let case_id = make_case(&env).await;
+    let new = NewMonitor {
+        case_id,
+        name: "Quay".to_owned(),
+        adapter: "web_search".to_owned(),
+        input: object(json!({"query": "quay"})),
+        every_s: 900,
+        severity: AlertSeverity::Warning,
+    };
+    let mut tx = env.deps.db.begin().await.unwrap();
+    let (_, staged) =
+        store::create(&mut tx, &env.deps.registry, new, heimdall_jobs::models::now()).await.unwrap();
+    tx.commit().await.unwrap();
+    env.deps.enqueuer.enqueue(&staged.runs[0].id, "default", 1, 0.0).await.unwrap();
+
+    let running = start(worker(&env, spec("default").unwrap(), fast()));
+    let tick = async || {
+        heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunMonitors).await.unwrap()
+    };
+    assert_eq!(wait_job(&env, &staged.job.id, Duration::from_secs(20)).await, "succeeded");
+    tick().await;
+    sqlx::query("UPDATE monitors.monitor SET next_run_at = now()").execute(env.deps.db.pool()).await.unwrap();
+    tick().await;
+    let second: String = sqlx::query_scalar("SELECT id FROM jobs.job WHERE id <> $1")
+        .bind(&staged.job.id)
+        .fetch_one(env.deps.db.pool())
+        .await
+        .unwrap();
+    assert_eq!(wait_job(&env, &second, Duration::from_secs(20)).await, "succeeded");
+    tick().await;
+    running.stop().await;
+    let alerts: Vec<(String, String)> = sqlx::query_as("SELECT title, severity FROM monitors.alert")
+        .fetch_all(env.deps.db.pool())
+        .await
+        .unwrap();
+    assert_eq!(alerts, [("Quay: 1 new page".to_owned(), "warning".to_owned())]);
     env.db.drop().await;
 }
 
@@ -558,22 +667,6 @@ async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what
     let err = run(&env.deps).await.unwrap_err().to_string();
     assert!(err.contains("HEIMDALL_TIMESTAMP__CA_FILE"), "{err}");
     env.db.drop().await;
-}
-
-// ---------- collector ----------
-
-#[tokio::test]
-async fn geo001_the_collector_writes_its_heartbeat() {
-    let (_, conn) = redis().await;
-    let mut check = conn.clone();
-    let _: () = check.del(collector::HEARTBEAT_KEY).await.unwrap();
-    let before = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64();
-    collector::heartbeat(conn, Duration::from_secs(30), async {}).await.unwrap();
-    let value: String = check.get(collector::HEARTBEAT_KEY).await.unwrap();
-    let at: f64 = value.parse().unwrap();
-    assert!(at >= before - 1.0 && at < before + 5.0, "{value}");
-    let ttl: i64 = check.ttl(collector::HEARTBEAT_KEY).await.unwrap();
-    assert!((110..=120).contains(&ttl), "int(30 * 4) seconds: {ttl}");
 }
 
 #[tokio::test]

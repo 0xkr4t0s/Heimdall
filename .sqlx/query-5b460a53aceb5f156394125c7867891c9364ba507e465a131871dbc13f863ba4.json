@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.payload, r.run_id, a.adapter, a.job_id FROM jobs.run_result r JOIN jobs.adapter_run a ON a.id = r.run_id JOIN jobs.job j ON j.id = a.job_id WHERE j.case_id = $1 AND r.kind = $2 AND ($3 OR r.payload ->> 'match_type' = 'exact') ORDER BY r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5b460a53aceb5f156394125c7867891c9364ba507e465a131871dbc13f863ba4"
+}

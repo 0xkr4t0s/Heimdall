@@ -3,8 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router"
 import {
   ActivityIcon,
+  BellIcon,
   CommandIcon,
   FolderIcon,
+  InboxIcon,
   LogOutIcon,
   MapIcon,
   SearchIcon,
@@ -26,12 +28,17 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { CommandPaletteProvider } from "@/features/command-palette/command-palette"
+import { useWaitingNotifications } from "@/features/inbox/notifications"
+import { useInbox } from "@/features/inbox/use-inbox"
+import { useActivity } from "@/features/inbox/visit"
+import { PageTitle } from "./page-title"
 
-// The rail from docs/12-ui-design.md §2. Monitors join it when they are built.
+// The rail from docs/12-ui-design.md §2.
 const NAV = [
   { to: "/cases", label: "Cases", icon: FolderIcon },
   { to: "/search", label: "Search", icon: SearchIcon },
   { to: "/map", label: "Map", icon: MapIcon },
+  { to: "/monitors", label: "Monitors", icon: BellIcon },
   { to: "/adapters", label: "Adapter health", icon: ActivityIcon },
 ] as const
 
@@ -64,20 +71,45 @@ function Shell({
   children: React.ReactNode
 }) {
   const matchRoute = useMatchRoute()
+  const { inbox } = useInbox()
+  const waiting = inbox?.total ?? 0
+  useActivity()
+  useWaitingNotifications(inbox?.waiting, waiting)
 
   return (
     <SidebarProvider
       defaultOpen={false}
       style={{ "--sidebar-width-icon": "4rem" } as React.CSSProperties}
     >
+      <PageTitle waiting={waiting} />
       <Sidebar collapsible="icon">
         <SidebarHeader className="items-center py-5">
-          <Link to="/cases" aria-label="Heimdall home" className="rounded-lg">
+          <Link to="/" aria-label="Heimdall home" className="rounded-lg">
             <Logo />
           </Link>
         </SidebarHeader>
-        <SidebarContent className="px-2">
+        <SidebarContent className="px-2 pt-1.5">
           <SidebarMenu className="items-center gap-1.5">
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                tooltip="Waiting for you"
+                isActive={Boolean(matchRoute({ to: "/" }))}
+                render={
+                  <Link
+                    to="/"
+                    aria-label={
+                      waiting
+                        ? `Waiting for you, ${waiting} ${waiting === 1 ? "item" : "items"}`
+                        : "Waiting for you"
+                    }
+                  />
+                }
+              >
+                <InboxIcon />
+                <span>Waiting for you</span>
+              </SidebarMenuButton>
+              {waiting ? <WaitingCount count={waiting} /> : null}
+            </SidebarMenuItem>
             {NAV.map(({ to, label, icon: Icon }) => (
               <SidebarMenuItem key={to}>
                 <SidebarMenuButton
@@ -128,6 +160,19 @@ function Shell({
         {children}
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+/** The link beside it says the number to a screen reader. */
+function WaitingCount({ count }: { count: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="waiting-count"
+      className="pointer-events-none absolute -top-1.5 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-warning px-1 text-xs font-bold text-warning-foreground tabular-nums"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
   )
 }
 

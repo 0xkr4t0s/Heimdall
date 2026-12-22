@@ -1,5 +1,6 @@
 //! The fusion routes, ported from `api/routes/fusion.py`: fused reverse-search results, "add to
-//! graph", and the thumbnail proxy (MV-004/005/009, 06 §5, 07 §2).
+//! graph", and the thumbnail proxy (MV-004/005/009, 06 §5, 07 §2); and the first-uploader finder
+//! (INV-010), which is new in Rust.
 //!
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer (the
 //! Python router's `RequireOperator`), security headers and fallbacks. Each request runs in one
@@ -24,8 +25,11 @@ use heimdall_graph::routes::output::{self, pydantic_time};
 use heimdall_http::{LocPart, PathParams, Problem, QueryParams, RawBody, StrRule, Validator};
 use heimdall_store::Database;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use sqlx::{Postgres, Transaction};
 
+use crate::accounts;
+use crate::copies::{self, CaseCopies, MediaCopy};
 use crate::error::FusionError;
 use crate::fuse::{FusedGroup, fuse};
 use crate::store::{self, AdapterKinds, TERMINAL_RUN};
@@ -46,7 +50,7 @@ pub struct FusionState {
     pub kinds: Arc<AdapterKinds>,
 }
 
-/// The three routes, with their state applied.
+/// The routes, with their state applied.
 pub fn router<S>(state: FusionState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -55,7 +59,15 @@ where
         .route("/fusion/{job_id}", get(get_fusion))
         .route("/fusion/{job_id}/graph", post(add_to_graph))
         .route("/thumbs", get(get_thumb))
+        .route("/cases/{case_id}/copies/{sha256}", get(get_copies))
+        .route("/cases/{case_id}/copies/{sha256}/account", post(add_account))
         .with_state(state)
+}
+
+/// The finder's part of the API's OpenAPI document; `heimdall-api` holds the part of the routes that
+/// came from Python.
+pub fn openapi() -> Value {
+    serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
 // --- errors ---------------------------------------------------------------------------------------
@@ -161,11 +173,23 @@ async fn get_fusion(State(state): State<FusionState>, path: PathParams) -> Answe
 
 // --- POST /fusion/{job_id}/graph ----------------------------------------------------------------
 
-/// `AddToGraphIn`.
+/// `AddToGraphIn`, for a fused group and for a copy.
 #[derive(Deserialize)]
 struct AddToGraphIn {
-    /// The fused group's `key`.
+    /// The `key` of the fused group, or of the copy.
     key: String,
+}
+
+fn key_in(body: &RawBody) -> Result<String, Problem> {
+    let mut v = Validator::new();
+    let input = v.body::<AddToGraphIn>(body);
+    if let Some(input) = &input
+        && let Err(msg) = StrRule::any().max_length(MAX_KEY).check(&input.key)
+    {
+        v.error(vec![LocPart::from("body"), LocPart::from("key")], msg);
+    }
+    v.finish()?;
+    input.map(|i| i.key).ok_or_else(|| Problem::invalid(Vec::new()))
 }
 
 #[derive(Serialize)]
@@ -185,23 +209,14 @@ struct AddToGraphOut<'a> {
 /// hit as a statement citing its run and results page. Repeating it adds nothing new.
 async fn add_to_graph(State(state): State<FusionState>, path: PathParams, body: RawBody) -> Answer {
     let job_id = path.get("job_id").unwrap_or_default().to_owned();
-    let mut v = Validator::new();
-    let input = v.body::<AddToGraphIn>(&body);
-    if let Some(input) = &input
-        && let Err(msg) = StrRule::any().max_length(MAX_KEY).check(&input.key)
-    {
-        v.error(vec![LocPart::from("body"), LocPart::from("key")], msg);
-    }
-    v.finish()?;
-    let Some(input) = input else { return Err(Problem::invalid(Vec::new()).into()) };
-
+    let key = key_in(&body)?;
     let mut tx = begin(&state.db).await?;
     let job = job_or_404(&mut tx, &job_id).await?;
     let stored = store::job_hits(&mut tx, &job_id).await?;
     let hits: Vec<_> = stored.iter().map(|h| h.hit.clone()).collect();
     let thumbs = store::thumbnails(&mut tx, &job.case_id, &hits).await?;
     let groups = fuse(&hits, &thumbs, &state.weights)?;
-    let Some(group) = groups.iter().find(|g| g.key == input.key) else {
+    let Some(group) = groups.iter().find(|g| g.key == key) else {
         return Err(Problem::new(404, "no such result group in this search").into());
     };
     let written =
@@ -250,6 +265,76 @@ async fn get_thumb(State(state): State<FusionState>, query: QueryParams, headers
         ],
     };
     Ok(response.send(&headers).await)
+}
+
+// --- the first-uploader finder --------------------------------------------------------------------
+
+#[derive(Serialize)]
+struct CopiesOut<'a> {
+    case_id: &'a str,
+    /// The original that was asked for, or that the frame or crop was taken from.
+    sha256: &'a str,
+    copies: &'a [MediaCopy],
+    /// The key of the copy with the earliest verified date.
+    first: Option<&'a str>,
+    /// The key of the copy whose account posted first.
+    first_account: Option<&'a str>,
+    computed_at: String,
+}
+
+/// The case's copies and the original that `sha256` stands for.
+async fn copies_of(
+    tx: &mut Transaction<'static, Postgres>,
+    state: &FusionState,
+    case_id: &str,
+    sha256: &str,
+) -> Result<(CaseCopies, String), Fail> {
+    let found = CaseCopies::read(tx, case_id, Some(&state.weights)).await?;
+    let original = found.original(sha256).map(str::to_owned);
+    let original = original.ok_or_else(|| Problem::new(404, "no such image or video in this case"))?;
+    Ok((found, original))
+}
+
+/// The known copies of an image or video, earliest verified date first, with the account that posted
+/// each (INV-010). Computed on each call.
+async fn get_copies(State(state): State<FusionState>, path: PathParams) -> Answer {
+    let (case_id, sha256) = (path.get("case_id").unwrap_or_default(), path.get("sha256").unwrap_or_default());
+    let mut tx = begin(&state.db).await?;
+    let (found, original) = copies_of(&mut tx, &state, case_id, sha256).await?;
+    let mut copies = found.of(&original);
+    accounts::mark_in_graph(&mut tx, case_id, &original, &mut copies).await?;
+    tx.commit().await?;
+    Ok(output::json(
+        StatusCode::OK,
+        &CopiesOut {
+            case_id,
+            sha256: &original,
+            first: copies::first(&copies).map(|c| c.key.as_str()),
+            first_account: copies::first_account(&copies).map(|c| c.key.as_str()),
+            copies: &copies,
+            computed_at: pydantic_time(utcnow()),
+        },
+    ))
+}
+
+/// Adds the account that posted a copy to the graph and links it to the media, each statement citing
+/// the run and the evidence that name it. Repeating it adds nothing new.
+async fn add_account(State(state): State<FusionState>, path: PathParams, body: RawBody) -> Answer {
+    let (case_id, sha256) = (path.get("case_id").unwrap_or_default(), path.get("sha256").unwrap_or_default());
+    let key = key_in(&body)?;
+    let mut tx = begin(&state.db).await?;
+    let (found, original) = copies_of(&mut tx, &state, case_id, sha256).await?;
+    let copies = found.of(&original);
+    let Some(copy) = copies.iter().find(|c| c.key == key) else {
+        return Err(Problem::new(404, "no such copy of this image or video").into());
+    };
+    let Some(account) = &copy.account else {
+        return Err(Problem::new(422, "nothing says who posted this copy").into());
+    };
+    let kinds = state.kinds.as_ref();
+    let linked = accounts::link(&mut tx, case_id, &found, &original, copy, account, kinds).await?;
+    tx.commit().await?;
+    Ok(output::json(StatusCode::OK, &linked))
 }
 
 fn is_file(path: &std::path::Path) -> bool {

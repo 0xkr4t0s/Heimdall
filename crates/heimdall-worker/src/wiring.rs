@@ -12,6 +12,9 @@
 //!   `NotConfigured` ("browser adapters run only in the browser worker").
 //! - **The case export and its narrative** (cards W1.1 and W1.2, `heimdall-report`): runs of the
 //!   platform that need the database, added to the compiled-in adapters here and nowhere else.
+//! - **The recipes** (card W2.4, `heimdall-recipes`,
+//!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
+//!   moves the recipe of a job along when it ends the job's last run.
 
 use std::sync::Arc;
 
@@ -24,7 +27,9 @@ use heimdall_core::Settings;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_jobs::Enqueuer;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
+use heimdall_jobs::recipe::RecipeHook;
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
+use heimdall_recipes::Recipes;
 use heimdall_report::{DraftNarrative, ExportCase};
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
@@ -95,6 +100,11 @@ pub fn agent(r: &AgentResources) -> AgentWiring {
         r.settings.clone(),
     ));
     AgentWiring { hook: runtime.clone(), sweep: Some(runtime) }
+}
+
+/// The recipes on this worker's adapters (card W2.4).
+pub fn recipes(registry: &Arc<Registry>, settings: &Settings) -> Arc<dyn RecipeHook> {
+    Arc::new(Recipes::new(registry.clone(), &settings.geoint))
 }
 
 /// The browser runtime of the browser worker (the reference: `BrowserRuntime(settings, redis) if

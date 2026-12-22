@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, DraftNarrativeData, DraftNarrativeResponses, EndSessionData, EndSessionErrors, EndSessionResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetInboxData, GetInboxErrors, GetInboxResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestNarrativeData, LatestNarrativeResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListExportsData, ListExportsResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMarksData, ListMarksErrors, ListMarksResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListStepsData, ListStepsErrors, ListStepsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SaveMarkData, SaveMarkErrors, SaveMarkResponses, SearchData, SearchErrors, SearchResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartExportData, StartExportResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UpdateSessionBudgetData, UpdateSessionBudgetErrors, UpdateSessionBudgetResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses } from './types.gen';
+import type { AcceptMergeSuggestionData, AcceptMergeSuggestionErrors, AcceptMergeSuggestionResponses, AcceptProposalData, AcceptProposalErrors, AcceptProposalResponses, AddCandidateData, AddCandidateErrors, AddCandidateResponses, AddClueData, AddClueErrors, AddClueResponses, AddCopyAccountData, AddCopyAccountErrors, AddCopyAccountResponses, AddFeedbackData, AddFeedbackErrors, AddFeedbackResponses, AddIncidentMediaData, AddIncidentMediaResponses, AddToGraphData, AddToGraphErrors, AddToGraphResponses, AgentToolsData, AgentToolsErrors, AgentToolsResponses, AllowOutsideToolsData, AllowOutsideToolsErrors, AllowOutsideToolsResponses, AnswerRecipeData, AnswerRecipeErrors, AnswerRecipeResponses, CancelAgentData, CancelAgentErrors, CancelAgentResponses, CancelJobData, CancelJobErrors, CancelJobResponses, CheckMonitorData, CheckMonitorResponses, ChronolocateInvestigationData, ChronolocateInvestigationResponses, ClearAnthropicKeyData, ClearAnthropicKeyResponses, ClearSpendLimitsData, ClearSpendLimitsResponses, ConfirmCandidateData, ConfirmCandidateErrors, ConfirmCandidateResponses, ConfirmWithBundleData, ConfirmWithBundleErrors, ConfirmWithBundleResponses, CreateAoiData, CreateAoiResponses, CreateCaptureData, CreateCaptureErrors, CreateCaptureResponses, CreateCaseData, CreateCaseErrors, CreateCaseResponses, CreateEntityData, CreateEntityErrors, CreateEntityResponses, CreateIncidentData, CreateIncidentResponses, CreateInvestigationData, CreateInvestigationErrors, CreateInvestigationResponses, CreateJobData, CreateJobErrors, CreateJobResponses, CreateMonitorData, CreateMonitorErrors, CreateMonitorResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreateWatchData, CreateWatchResponses, DecideClueData, DecideClueErrors, DecideClueResponses, DeleteAoiData, DeleteAoiResponses, DeleteCaseData, DeleteCaseErrors, DeleteCaseResponses, DeleteEvidenceData, DeleteEvidenceErrors, DeleteEvidenceResponses, DeleteMonitorData, DeleteMonitorResponses, DeleteNoteData, DeleteNoteErrors, DeleteNoteResponses, DeleteWatchData, DeleteWatchResponses, DraftNarrativeData, DraftNarrativeResponses, EndSessionData, EndSessionErrors, EndSessionResponses, EvidenceContentData, EvidenceContentErrors, EvidenceContentResponses, ExportGraphData, ExportGraphErrors, ExportGraphResponses, ExtractEntitiesData, ExtractEntitiesErrors, ExtractEntitiesResponses, GetAiStatusData, GetAiStatusResponses, GetAiUsageData, GetAiUsageResponses, GetBasemapData, GetBasemapResponses, GetCaseAiUsageData, GetCaseAiUsageErrors, GetCaseAiUsageResponses, GetCaseData, GetCaseErrors, GetCaseResponses, GetCollectorData, GetCollectorResponses, GetCopiesData, GetCopiesResponses, GetEntityData, GetEntityErrors, GetEntityResponses, GetEvidenceData, GetEvidenceErrors, GetEvidenceResponses, GetFusionData, GetFusionErrors, GetFusionResponses, GetGlyphsData, GetGlyphsErrors, GetGlyphsResponses, GetGraphData, GetGraphErrors, GetGraphFacetsData, GetGraphFacetsErrors, GetGraphFacetsResponses, GetGraphResponses, GetInboxData, GetInboxErrors, GetInboxResponses, GetIncidentData, GetIncidentResponses, GetInvestigationData, GetInvestigationErrors, GetInvestigationResponses, GetJobData, GetJobErrors, GetJobResponses, GetMapConfigData, GetMapConfigResponses, GetPositionsData, GetPositionsResponses, GetRecipeRunData, GetRecipeRunErrors, GetRecipeRunResponses, GetSessionData, GetSessionErrors, GetSessionResponses, GetSpaceData, GetSpaceErrors, GetSpaceResponses, GetSpriteData, GetSpriteErrors, GetSpriteResponses, GetThumbData, GetThumbErrors, GetThumbResponses, GetTileData, GetTileErrors, GetTileResponses, GetTimelineData, GetTimelineResponses, GetTrackData, GetTrackResponses, HealthData, HealthResponses, ImportGraphData, ImportGraphErrors, ImportGraphResponses, JobResultsData, JobResultsErrors, JobResultsResponses, LatestNarrativeData, LatestNarrativeResponses, LatestSuggestionsData, LatestSuggestionsErrors, LatestSuggestionsResponses, LatestSummaryData, LatestSummaryErrors, LatestSummaryResponses, ListAdaptersData, ListAdaptersResponses, ListAlertsData, ListAlertsErrors, ListAlertsResponses, ListAoisData, ListAoisResponses, ListCasesData, ListCasesErrors, ListCasesResponses, ListCrossCaseMatchesData, ListCrossCaseMatchesErrors, ListCrossCaseMatchesResponses, ListEntitiesData, ListEntitiesErrors, ListEntitiesResponses, ListEntityCrossCaseMatchesData, ListEntityCrossCaseMatchesErrors, ListEntityCrossCaseMatchesResponses, ListEntityRecipesData, ListEntityRecipesErrors, ListEntityRecipesResponses, ListEvidenceData, ListEvidenceErrors, ListEvidenceResponses, ListExportsData, ListExportsResponses, ListIncidentsData, ListIncidentsResponses, ListInvestigationsData, ListInvestigationsErrors, ListInvestigationsResponses, ListJobsData, ListJobsErrors, ListJobsResponses, ListMarksData, ListMarksErrors, ListMarksResponses, ListMergesData, ListMergesErrors, ListMergesResponses, ListMergeSuggestionsData, ListMergeSuggestionsErrors, ListMergeSuggestionsResponses, ListMonitorKindsData, ListMonitorKindsResponses, ListMonitorsData, ListMonitorsResponses, ListNearDuplicatesData, ListNearDuplicatesErrors, ListNearDuplicatesResponses, ListNotesData, ListNotesErrors, ListNotesResponses, ListPivotsData, ListPivotsErrors, ListPivotsResponses, ListProposalsData, ListProposalsErrors, ListProposalsResponses, ListRecipesData, ListRecipesResponses, ListStepsData, ListStepsErrors, ListStepsResponses, ListWatchesData, ListWatchesResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MarkAlertsSeenData, MarkAlertsSeenErrors, MarkAlertsSeenResponses, MeData, MeResponses, MergeEntitiesData, MergeEntitiesErrors, MergeEntitiesResponses, NextRoundData, NextRoundErrors, NextRoundResponses, PauseAgentData, PauseAgentErrors, PauseAgentResponses, RejectCandidateData, RejectCandidateErrors, RejectCandidateResponses, RejectMergeSuggestionData, RejectMergeSuggestionErrors, RejectMergeSuggestionResponses, RejectProposalData, RejectProposalErrors, RejectProposalResponses, RemoveIncidentMediaData, RemoveIncidentMediaResponses, ResumeAgentData, ResumeAgentErrors, ResumeAgentResponses, ResumeRunData, ResumeRunErrors, ResumeRunResponses, RunAgentData, RunAgentErrors, RunAgentResponses, SaveMarkData, SaveMarkErrors, SaveMarkResponses, SearchData, SearchErrors, SearchResponses, SetAnthropicKeyData, SetAnthropicKeyErrors, SetAnthropicKeyResponses, SetSpendLimitsData, SetSpendLimitsErrors, SetSpendLimitsResponses, SplitEntityData, SplitEntityErrors, SplitEntityResponses, StartExportData, StartExportResponses, StartHandoffData, StartHandoffErrors, StartHandoffResponses, StartRecipeData, StartRecipeErrors, StartRecipeResponses, SuggestNextStepsData, SuggestNextStepsErrors, SuggestNextStepsResponses, SummariseCaseData, SummariseCaseErrors, SummariseCaseResponses, UndoMergeData, UndoMergeErrors, UndoMergeResponses, UpdateAdapterData, UpdateAdapterErrors, UpdateAdapterResponses, UpdateAoiData, UpdateAoiResponses, UpdateCaseData, UpdateCaseErrors, UpdateCaseResponses, UpdateEntityData, UpdateEntityErrors, UpdateEntityResponses, UpdateInvestigationData, UpdateInvestigationErrors, UpdateInvestigationResponses, UpdateMonitorData, UpdateMonitorErrors, UpdateMonitorResponses, UpdateNoteData, UpdateNoteErrors, UpdateNoteResponses, UpdateSessionBudgetData, UpdateSessionBudgetErrors, UpdateSessionBudgetResponses, UpdateWatchData, UpdateWatchResponses, UploadEvidenceData, UploadEvidenceErrors, UploadEvidenceResponses, VerifyEvidenceData, VerifyEvidenceErrors, VerifyEvidenceResponses, WithdrawOutsideToolsData, WithdrawOutsideToolsErrors, WithdrawOutsideToolsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -120,6 +120,69 @@ export const getAiStatus = <ThrowOnError extends boolean = false>(options?: Opti
  * Today's AI use across all cases against the day caps, with the caps and the price table.
  */
 export const getAiUsage = <ThrowOnError extends boolean = false>(options?: Options<GetAiUsageData, ThrowOnError>): RequestResult<GetAiUsageResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetAiUsageResponses, unknown, ThrowOnError>({ url: '/api/ai/usage', ...options });
+
+/**
+ * List Alerts
+ *
+ * The alerts, newest first (CORE-009).
+ */
+export const listAlerts = <ThrowOnError extends boolean = false>(options?: Options<ListAlertsData, ThrowOnError>): RequestResult<ListAlertsResponses, ListAlertsErrors, ThrowOnError> => (options?.client ?? client).get<ListAlertsResponses, ListAlertsErrors, ThrowOnError>({ url: '/api/alerts', ...options });
+
+/**
+ * Mark Alerts Seen
+ *
+ * Marks alerts as seen. Ids that don't exist, or were seen before, change nothing.
+ */
+export const markAlertsSeen = <ThrowOnError extends boolean = false>(options: Options<MarkAlertsSeenData, ThrowOnError>): RequestResult<MarkAlertsSeenResponses, MarkAlertsSeenErrors, ThrowOnError> => (options.client ?? client).post<MarkAlertsSeenResponses, MarkAlertsSeenErrors, ThrowOnError>({
+    url: '/api/alerts/seen',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Aois
+ *
+ * Areas of interest, all or those of a case.
+ */
+export const listAois = <ThrowOnError extends boolean = false>(options?: Options<ListAoisData, ThrowOnError>): RequestResult<ListAoisResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListAoisResponses, unknown, ThrowOnError>({ url: '/api/aois', ...options });
+
+/**
+ * Create Aoi
+ *
+ * Draws an area. While it is active, the collector stores the aircraft in it (GEO-001).
+ */
+export const createAoi = <ThrowOnError extends boolean = false>(options: Options<CreateAoiData, ThrowOnError>): RequestResult<CreateAoiResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateAoiResponses, unknown, ThrowOnError>({
+    url: '/api/aois',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Aoi
+ *
+ * Deletes an area. The positions collected in it stay.
+ */
+export const deleteAoi = <ThrowOnError extends boolean = false>(options: Options<DeleteAoiData, ThrowOnError>): RequestResult<DeleteAoiResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteAoiResponses, unknown, ThrowOnError>({ url: '/api/aois/{aoi_id}', ...options });
+
+/**
+ * Update Aoi
+ *
+ * Renames, redraws, switches on or off an area.
+ */
+export const updateAoi = <ThrowOnError extends boolean = false>(options: Options<UpdateAoiData, ThrowOnError>): RequestResult<UpdateAoiResponses, unknown, ThrowOnError> => (options.client ?? client).patch<UpdateAoiResponses, unknown, ThrowOnError>({
+    url: '/api/aois/{aoi_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Login
@@ -270,6 +333,27 @@ export const getCaseAiUsage = <ThrowOnError extends boolean = false>(options: Op
  */
 export const createCapture = <ThrowOnError extends boolean = false>(options: Options<CreateCaptureData, ThrowOnError>): RequestResult<CreateCaptureResponses, CreateCaptureErrors, ThrowOnError> => (options.client ?? client).post<CreateCaptureResponses, CreateCaptureErrors, ThrowOnError>({
     url: '/api/cases/{case_id}/captures',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Copies
+ *
+ * The known copies of an image or video, ranked by earliest verified date, with the account that posted each (INV-010). Computed on each call.
+ */
+export const getCopies = <ThrowOnError extends boolean = false>(options: Options<GetCopiesData, ThrowOnError>): RequestResult<GetCopiesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCopiesResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/copies/{sha256}', ...options });
+
+/**
+ * Add Copy Account
+ *
+ * Adds the account that posted a copy to the graph and links it to the media (INV-010), each statement citing the run and evidence that name it. Repeating it adds nothing new.
+ */
+export const addCopyAccount = <ThrowOnError extends boolean = false>(options: Options<AddCopyAccountData, ThrowOnError>): RequestResult<AddCopyAccountResponses, AddCopyAccountErrors, ThrowOnError> => (options.client ?? client).post<AddCopyAccountResponses, AddCopyAccountErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/copies/{sha256}/account',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -541,6 +625,20 @@ export const createNote = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
+ * Start Recipe
+ *
+ * Start a recipe as one job (CORE-013). Follow it like any job; job lists carry its steps in recipe_run.
+ */
+export const startRecipe = <ThrowOnError extends boolean = false>(options: Options<StartRecipeData, ThrowOnError>): RequestResult<StartRecipeResponses, StartRecipeErrors, ThrowOnError> => (options.client ?? client).post<StartRecipeResponses, StartRecipeErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/recipes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Timeline
  *
  * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
@@ -607,6 +705,13 @@ export const listMerges = <ThrowOnError extends boolean = false>(options: Option
 export const listPivots = <ThrowOnError extends boolean = false>(options: Options<ListPivotsData, ThrowOnError>): RequestResult<ListPivotsResponses, ListPivotsErrors, ThrowOnError> => (options.client ?? client).get<ListPivotsResponses, ListPivotsErrors, ThrowOnError>({ url: '/api/entities/{entity_id}/pivots', ...options });
 
 /**
+ * List Entity Recipes
+ *
+ * Recipes that can start from this entity or one of its values, each with the input that starts it.
+ */
+export const listEntityRecipes = <ThrowOnError extends boolean = false>(options: Options<ListEntityRecipesData, ThrowOnError>): RequestResult<ListEntityRecipesResponses, ListEntityRecipesErrors, ThrowOnError> => (options.client ?? client).get<ListEntityRecipesResponses, ListEntityRecipesErrors, ThrowOnError>({ url: '/api/entities/{entity_id}/recipes', ...options });
+
+/**
  * Split Entity
  *
  * Move the chosen statements to a new entity. The originals are retracted and stay on record.
@@ -667,6 +772,27 @@ export const addToGraph = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Get Collector
+ *
+ * Whether the collector runs, which sources answer, and how much is stored.
+ */
+export const getCollector = <ThrowOnError extends boolean = false>(options?: Options<GetCollectorData, ThrowOnError>): RequestResult<GetCollectorResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCollectorResponses, unknown, ThrowOnError>({ url: '/api/geo/collector', ...options });
+
+/**
+ * Get Positions
+ *
+ * The aircraft in a box at one moment, now unless told otherwise.
+ */
+export const getPositions = <ThrowOnError extends boolean = false>(options: Options<GetPositionsData, ThrowOnError>): RequestResult<GetPositionsResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetPositionsResponses, unknown, ThrowOnError>({ url: '/api/geo/positions', ...options });
+
+/**
+ * Get Track
+ *
+ * Where an aircraft was, oldest point first. The last 24 hours unless told otherwise.
+ */
+export const getTrack = <ThrowOnError extends boolean = false>(options: Options<GetTrackData, ThrowOnError>): RequestResult<GetTrackResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetTrackResponses, unknown, ThrowOnError>({ url: '/api/geo/tracks', ...options });
 
 /**
  * Confirm Candidate
@@ -954,6 +1080,27 @@ export const getJob = <ThrowOnError extends boolean = false>(options: Options<Ge
 export const cancelJob = <ThrowOnError extends boolean = false>(options: Options<CancelJobData, ThrowOnError>): RequestResult<CancelJobResponses, CancelJobErrors, ThrowOnError> => (options.client ?? client).post<CancelJobResponses, CancelJobErrors, ThrowOnError>({ url: '/api/jobs/{job_id}/cancel', ...options });
 
 /**
+ * Get Recipe Run
+ *
+ * Where a recipe's job is: its steps, and what it asks with every option.
+ */
+export const getRecipeRun = <ThrowOnError extends boolean = false>(options: Options<GetRecipeRunData, ThrowOnError>): RequestResult<GetRecipeRunResponses, GetRecipeRunErrors, ThrowOnError> => (options.client ?? client).get<GetRecipeRunResponses, GetRecipeRunErrors, ThrowOnError>({ url: '/api/jobs/{job_id}/recipe', ...options });
+
+/**
+ * Answer Recipe
+ *
+ * Answer a recipe that waits for a choice; its next step starts at once.
+ */
+export const answerRecipe = <ThrowOnError extends boolean = false>(options: Options<AnswerRecipeData, ThrowOnError>): RequestResult<AnswerRecipeResponses, AnswerRecipeErrors, ThrowOnError> => (options.client ?? client).post<AnswerRecipeResponses, AnswerRecipeErrors, ThrowOnError>({
+    url: '/api/jobs/{job_id}/recipe/answer',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Job Results
  */
 export const jobResults = <ThrowOnError extends boolean = false>(options: Options<JobResultsData, ThrowOnError>): RequestResult<JobResultsResponses, JobResultsErrors, ThrowOnError> => (options.client ?? client).get<JobResultsResponses, JobResultsErrors, ThrowOnError>({ url: '/api/jobs/{job_id}/results', ...options });
@@ -992,6 +1139,62 @@ export const getTile = <ThrowOnError extends boolean = false>(options: Options<G
 export const undoMerge = <ThrowOnError extends boolean = false>(options: Options<UndoMergeData, ThrowOnError>): RequestResult<UndoMergeResponses, UndoMergeErrors, ThrowOnError> => (options.client ?? client).post<UndoMergeResponses, UndoMergeErrors, ThrowOnError>({ url: '/api/merges/{merge_id}/undo', ...options });
 
 /**
+ * List Monitor Kinds
+ *
+ * Which tools can be watched, and what a monitor on each reports.
+ */
+export const listMonitorKinds = <ThrowOnError extends boolean = false>(options?: Options<ListMonitorKindsData, ThrowOnError>): RequestResult<ListMonitorKindsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListMonitorKindsResponses, unknown, ThrowOnError>({ url: '/api/monitor-kinds', ...options });
+
+/**
+ * List Monitors
+ *
+ * The monitors of every case, or of one (CORE-008), by name.
+ */
+export const listMonitors = <ThrowOnError extends boolean = false>(options?: Options<ListMonitorsData, ThrowOnError>): RequestResult<ListMonitorsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListMonitorsResponses, unknown, ThrowOnError>({ url: '/api/monitors', ...options });
+
+/**
+ * Create Monitor
+ *
+ * Watches something: a tool with one input, run again every `every_s` seconds. Its first check starts at once and records what is there now. Refuses what a job would refuse, and a tool that `GET /monitor-kinds` doesn't list.
+ */
+export const createMonitor = <ThrowOnError extends boolean = false>(options: Options<CreateMonitorData, ThrowOnError>): RequestResult<CreateMonitorResponses, CreateMonitorErrors, ThrowOnError> => (options.client ?? client).post<CreateMonitorResponses, CreateMonitorErrors, ThrowOnError>({
+    url: '/api/monitors',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Monitor
+ *
+ * Deletes a monitor. Its alerts and the jobs of its checks stay in the case.
+ */
+export const deleteMonitor = <ThrowOnError extends boolean = false>(options: Options<DeleteMonitorData, ThrowOnError>): RequestResult<DeleteMonitorResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteMonitorResponses, unknown, ThrowOnError>({ url: '/api/monitors/{monitor_id}', ...options });
+
+/**
+ * Update Monitor
+ *
+ * Renames, reschedules, pauses (`active: false`) or resumes a monitor. A resumed one forgets its failures and is due at once. The tool and its input can't change.
+ */
+export const updateMonitor = <ThrowOnError extends boolean = false>(options: Options<UpdateMonitorData, ThrowOnError>): RequestResult<UpdateMonitorResponses, UpdateMonitorErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMonitorResponses, UpdateMonitorErrors, ThrowOnError>({
+    url: '/api/monitors/{monitor_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Check Monitor
+ *
+ * Makes a monitor due now; the worker starts the check within a minute. 409 when it is paused, a check is running or the case is archived.
+ */
+export const checkMonitor = <ThrowOnError extends boolean = false>(options: Options<CheckMonitorData, ThrowOnError>): RequestResult<CheckMonitorResponses, unknown, ThrowOnError> => (options.client ?? client).post<CheckMonitorResponses, unknown, ThrowOnError>({ url: '/api/monitors/{monitor_id}/check', ...options });
+
+/**
  * Delete Note
  */
 export const deleteNote = <ThrowOnError extends boolean = false>(options: Options<DeleteNoteData, ThrowOnError>): RequestResult<DeleteNoteResponses, DeleteNoteErrors, ThrowOnError> => (options.client ?? client).delete<DeleteNoteResponses, DeleteNoteErrors, ThrowOnError>({ url: '/api/notes/{note_id}', ...options });
@@ -1007,6 +1210,13 @@ export const updateNote = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * List Recipes
+ *
+ * Every server-side recipe with its steps, its input form and whether it can start now (CORE-013).
+ */
+export const listRecipes = <ThrowOnError extends boolean = false>(options?: Options<ListRecipesData, ThrowOnError>): RequestResult<ListRecipesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListRecipesResponses, unknown, ThrowOnError>({ url: '/api/recipes', ...options });
 
 /**
  * Start Handoff
@@ -1037,3 +1247,45 @@ export const search = <ThrowOnError extends boolean = false>(options: Options<Se
  * `media_thumbs` fetched it through the egress route; 404 until it has.
  */
 export const getThumb = <ThrowOnError extends boolean = false>(options: Options<GetThumbData, ThrowOnError>): RequestResult<GetThumbResponses, GetThumbErrors, ThrowOnError> => (options.client ?? client).get<GetThumbResponses, GetThumbErrors, ThrowOnError>({ url: '/api/thumbs', ...options });
+
+/**
+ * List Watches
+ *
+ * Watched aircraft, all or those of a case, each with what was last seen of it.
+ */
+export const listWatches = <ThrowOnError extends boolean = false>(options?: Options<ListWatchesData, ThrowOnError>): RequestResult<ListWatchesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListWatchesResponses, unknown, ThrowOnError>({ url: '/api/watches', ...options });
+
+/**
+ * Create Watch
+ *
+ * Watches an aircraft wherever it is (GEO-001). 409 when it is watched there already.
+ */
+export const createWatch = <ThrowOnError extends boolean = false>(options: Options<CreateWatchData, ThrowOnError>): RequestResult<CreateWatchResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateWatchResponses, unknown, ThrowOnError>({
+    url: '/api/watches',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Watch
+ *
+ * Stops watching. The positions collected stay.
+ */
+export const deleteWatch = <ThrowOnError extends boolean = false>(options: Options<DeleteWatchData, ThrowOnError>): RequestResult<DeleteWatchResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteWatchResponses, unknown, ThrowOnError>({ url: '/api/watches/{watch_id}', ...options });
+
+/**
+ * Update Watch
+ *
+ * Relabels, switches on or off a watch.
+ */
+export const updateWatch = <ThrowOnError extends boolean = false>(options: Options<UpdateWatchData, ThrowOnError>): RequestResult<UpdateWatchResponses, unknown, ThrowOnError> => (options.client ?? client).patch<UpdateWatchResponses, unknown, ThrowOnError>({
+    url: '/api/watches/{watch_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

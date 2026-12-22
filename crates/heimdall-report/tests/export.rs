@@ -91,6 +91,7 @@ async fn env(authority: Option<(&str, &Path)>) -> Option<Env> {
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     let state = ReportState { db: db.runtime(), redis, store, settings, enqueuer: Arc::new(queued.clone()) };
     let app = Router::new().nest("/api", router::<()>(state));

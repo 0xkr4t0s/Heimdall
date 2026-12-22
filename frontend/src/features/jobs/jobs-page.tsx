@@ -30,7 +30,17 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { readUntilResumed } from "@/features/inbox/resumed"
 import { isOverheadJob } from "@/features/map/overhead"
+import {
+  RECIPE_TITLE,
+  recipeRun,
+  recipeSubject,
+  shownStatus,
+  waitsForChoice,
+} from "@/features/recipes/model"
+import { RecipeSteps } from "@/features/recipes/recipe-steps"
+import { useStartRecipe } from "@/features/recipes/use-start-recipe"
 import { satelliteJob } from "@/features/satellite/model"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
@@ -80,16 +90,16 @@ export function JobsPage({ caseId }: { caseId: string }) {
   )
 }
 
-const RECIPE_TITLE: Record<string, string> = {
-  reverse_video_search: "Reverse video search",
-  reverse_image_search: "Reverse image search",
-}
-
 /** What a job is called: its recipe where that has a name, else its tools by title. */
 export function jobTitle(
   job: JobOut,
   sourceTitle: (source: string) => string
 ): string {
+  if (job.recipe && recipeRun(job)) {
+    const subject = recipeSubject(job)
+    const name = RECIPE_TITLE[job.recipe] ?? job.recipe
+    return subject ? `${name}: ${subject}` : name
+  }
   if (job.recipe && RECIPE_TITLE[job.recipe]) {
     const step = isKeyframesJob(job)
       ? ": keyframes"
@@ -98,6 +108,8 @@ export function jobTitle(
         : ""
     return `${RECIPE_TITLE[job.recipe]}${step}`
   }
+  if (job.recipe === "monitor")
+    return `Monitor check: ${job.runs.map((r) => sourceTitle(r.adapter)).join(", ")}`
   const message =
     typeof job.input.message === "string" ? `: ${job.input.message}` : ""
   const tools = [...new Set(job.runs.map((r) => sourceTitle(r.adapter)))]
@@ -130,6 +142,20 @@ export function retryBody(job: JobOut): CreateJobData["body"] {
   return { adapters, input, each: [...items.values()], recipe: job.recipe }
 }
 
+/** What a job's own page has beyond its card, in the words of the button; null for nothing. */
+function opensAs(job: JobOut): string | null {
+  if (recipeRun(job))
+    return waitsForChoice(job)
+      ? "Pick frames"
+      : isSearchJob(job)
+        ? "Open results"
+        : null
+  if (isKeyframesJob(job)) return "Pick frames"
+  return isSearchJob(job) || isOverheadJob(job) || satelliteJob(job)
+    ? "Open results"
+    : null
+}
+
 export function JobCard({
   job,
   caseId,
@@ -145,7 +171,9 @@ export function JobCard({
   const [showResults, setShowResults] = React.useState(false)
   const active = !TERMINAL_JOB.has(job.status)
   const live = useJobEvents(job.id, caseId, open || active)
-  const status = (live.status ?? job.status) as Status
+  const status = shownStatus(job, live.status ?? job.status)
+  const recipe = recipeRun(job)
+  const opens = opensAs(job)
   const cancel = useMutation({
     ...cancelJobMutation(),
     onSuccess: () =>
@@ -164,6 +192,22 @@ export function JobCard({
     },
     onError: (e) => toast.error(errorMessage(e)),
   })
+  // A recipe starts over as a whole: its later steps follow from what the first ones find.
+  const again = useStartRecipe()
+  const runAgain = () => {
+    const path = { case_id: caseId }
+    if (!recipe || !job.recipe) {
+      retry.mutate({ path, body: retryBody(job) })
+      return
+    }
+    again.mutate(
+      { path, body: { recipe: job.recipe, input: job.input } },
+      {
+        onSuccess: () => toast.success("Started the recipe again"),
+        onError: (e) => toast.error(errorMessage(e)),
+      }
+    )
+  }
   const results = useQuery({
     ...jobResultsOptions({ path: { job_id: job.id } }),
     enabled: showResults,
@@ -202,27 +246,22 @@ export function JobCard({
             <Button
               variant="outline"
               size="sm"
-              disabled={retry.isPending}
-              onClick={() =>
-                retry.mutate({
-                  path: { case_id: caseId },
-                  body: retryBody(job),
-                })
-              }
+              disabled={retry.isPending || again.isPending}
+              onClick={runAgain}
             >
               Run again
             </Button>
           ) : null}
-          {isKeyframesJob(job) ||
-          isSearchJob(job) ||
-          isOverheadJob(job) ||
-          satelliteJob(job) ? (
+          {opens ? (
             <Link
               to="/cases/$caseId/jobs/$jobId"
               params={{ caseId, jobId: job.id }}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={buttonVariants({
+                variant: waitsForChoice(job) ? "warning" : "outline",
+                size: "sm",
+              })}
             >
-              {isKeyframesJob(job) ? "Pick frames" : "Open results"}
+              {opens}
             </Link>
           ) : null}
           <Button
@@ -236,6 +275,7 @@ export function JobCard({
       </div>
       {open ? (
         <div className="flex flex-col gap-3 border-t pt-3.5">
+          {recipe ? <RecipeSteps run={recipe} caseId={caseId} /> : null}
           {job.runs.map((run) => (
             <RunRow
               key={run.id}
@@ -291,6 +331,7 @@ function RunRow({
     ...resumeRunMutation(),
     onSuccess: () => {
       toast.success("Resuming the run")
+      void readUntilResumed(queryClient, run.id)
       void queryClient.invalidateQueries({
         queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
       })

@@ -1,0 +1,528 @@
+{
+  "paths": {
+    "/api/cases/{case_id}/copies/{sha256}": {
+      "get": {
+        "description": "The known copies of an image or video, ranked by earliest verified date, with the account that posted each (INV-010). Computed on each call.",
+        "operationId": "get_copies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Copies",
+        "tags": [
+          "fusion"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/copies/{sha256}/account": {
+      "post": {
+        "description": "Adds the account that posted a copy to the graph and links it to the media (INV-010), each statement citing the run and evidence that name it. Repeating it adds nothing new.",
+        "operationId": "add_copy_account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Copy Account",
+        "tags": [
+          "fusion"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToGraphIn"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CopyDate": {
+        "title": "CopyDate",
+        "type": "object",
+        "description": "A date of a copy (03 §9).",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "post_id",
+              "crawl",
+              "page"
+            ],
+            "title": "Kind",
+            "description": "`platform`: the platform's time of the post. `post_id`: the time in the post's number. `crawl`: when a search engine found the picture there. `page`: the page's own word."
+          },
+          "verified": {
+            "type": "boolean",
+            "title": "Verified",
+            "description": "Somebody other than the poster or the page vouches for it."
+          },
+          "stated": {
+            "type": "string",
+            "title": "Stated",
+            "description": "As the source gives it."
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From",
+            "description": "The first moment it can mean; null when the copy can be older than the date."
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Until",
+            "description": "The last moment it can mean."
+          },
+          "result_id": {
+            "type": "string",
+            "title": "Result Id",
+            "description": "The run result it was read from."
+          },
+          "adapter": {
+            "type": "string",
+            "title": "Adapter"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256",
+            "description": "The live evidence item that shows it."
+          },
+          "evidence_deleted": {
+            "type": "boolean",
+            "title": "Evidence Deleted",
+            "description": "Its evidence was deleted."
+          }
+        },
+        "required": [
+          "kind",
+          "verified",
+          "stated",
+          "from",
+          "until",
+          "result_id",
+          "adapter",
+          "run_id",
+          "job_id",
+          "evidence_sha256",
+          "evidence_deleted"
+        ]
+      },
+      "CopyAccount": {
+        "title": "CopyAccount",
+        "type": "object",
+        "description": "Who posted a copy.",
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "description": "The platform."
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "The name it shows."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "description": "The platform names it as the poster; otherwise only the post's address does."
+          },
+          "result_id": {
+            "type": "string",
+            "title": "Result Id",
+            "description": "The run result it was read from."
+          },
+          "adapter": {
+            "type": "string",
+            "title": "Adapter"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256",
+            "description": "The live evidence item that shows it."
+          },
+          "evidence_deleted": {
+            "type": "boolean",
+            "title": "Evidence Deleted",
+            "description": "Its evidence was deleted."
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id",
+            "description": "Its `UserAccount` in the graph."
+          },
+          "linked": {
+            "type": "boolean",
+            "title": "Linked",
+            "description": "That entity is linked to the media."
+          }
+        },
+        "required": [
+          "service",
+          "username",
+          "name",
+          "url",
+          "confirmed",
+          "result_id",
+          "adapter",
+          "run_id",
+          "job_id",
+          "evidence_sha256",
+          "evidence_deleted",
+          "entity_id",
+          "linked"
+        ]
+      },
+      "MediaCopy": {
+        "title": "MediaCopy",
+        "type": "object",
+        "description": "One place where an image or video was posted.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Stable while the copy is known."
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url",
+            "description": "As the engine lists it; served by `GET /api/thumbs`."
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "same_file",
+              "exact",
+              "looks_same"
+            ],
+            "title": "Match",
+            "description": "`same_file`: the case's file was downloaded there. `exact`: a search engine calls it an exact match. `looks_same`: nearly the same pHash."
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Engines",
+            "description": "The search engines that found it."
+          },
+          "media_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Sha256",
+            "description": "The case's download of it."
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopyDate"
+            },
+            "title": "Dates",
+            "description": "The one it is ranked by first."
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopyAccount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "may_be_earlier": {
+            "type": "boolean",
+            "title": "May Be Earlier",
+            "description": "It ranks after the first copy, but one of its dates leaves room for it to be older."
+          }
+        },
+        "required": [
+          "key",
+          "url",
+          "title",
+          "domain",
+          "thumb_url",
+          "match",
+          "engines",
+          "media_sha256",
+          "dates",
+          "account",
+          "may_be_earlier"
+        ]
+      },
+      "CopiesOut": {
+        "title": "CopiesOut",
+        "type": "object",
+        "description": "The known copies of an image or video, earliest verified date first.",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256",
+            "description": "The original asked for, or that the frame or crop was taken from."
+          },
+          "copies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCopy"
+            },
+            "title": "Copies"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First",
+            "description": "The key of the copy with the earliest verified date."
+          },
+          "first_account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Account",
+            "description": "The key of the copy whose account posted first."
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          }
+        },
+        "required": [
+          "case_id",
+          "sha256",
+          "copies",
+          "first",
+          "first_account",
+          "computed_at"
+        ]
+      },
+      "AccountLinkOut": {
+        "title": "AccountLinkOut",
+        "type": "object",
+        "description": "The account that posted a copy, in the graph.",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "title": "Account Id"
+          },
+          "caption": {
+            "type": "string",
+            "title": "Caption"
+          },
+          "media_id": {
+            "type": "string",
+            "title": "Media Id"
+          },
+          "link_id": {
+            "type": "string",
+            "title": "Link Id"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created",
+            "description": "The link is new; otherwise statements were added or seen again."
+          }
+        },
+        "required": [
+          "account_id",
+          "caption",
+          "media_id",
+          "link_id",
+          "created"
+        ]
+      }
+    }
+  }
+}

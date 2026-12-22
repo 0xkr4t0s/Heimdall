@@ -14,6 +14,7 @@
 //!   reverse-search jobs, pivots, `ctx.read_case`, live canary results, operator overrides.
 //! - [`routes`]: `router()` with the jobs, captures, adapters, pivots and extraction routes.
 //! - [`agent`]: the hook the geolocation agent runtime (R20) plugs into.
+//! - [`recipe`]: a server-side recipe's state on its job, and the hook `heimdall-recipes` plugs into.
 //! - [`tile_queue`]: the API's imagery tile requests to the default-queue worker (13 §8), in place
 //!   of the reference's arq task `fetch_tile`.
 //!
@@ -33,6 +34,7 @@ pub mod models;
 pub mod pivots;
 pub mod pyval;
 pub mod queue;
+pub mod recipe;
 pub mod routes;
 pub mod runner;
 pub mod service;
