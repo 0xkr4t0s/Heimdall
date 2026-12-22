@@ -11,6 +11,7 @@ use heimdall_geoint_types::{
 };
 use serde_json::{Map, Value};
 
+use crate::check::Named;
 use crate::pages;
 use crate::pictures::{self, Picture};
 use crate::text::{clip, defuse, one_line};
@@ -22,15 +23,15 @@ pub struct Refs<'a> {
 }
 
 impl Refs<'_> {
-    /// The id of the listed clue `C<n>`. A clue the operator rejected supports nothing.
-    pub fn clue(&self, name: &str) -> Option<String> {
+    /// The listed clue `C<n>`. A clue the operator rejected supports nothing.
+    pub fn clue(&self, name: &str) -> Option<Named> {
         let n: usize = name.trim().trim_matches(['[', ']']).strip_prefix(['C', 'c'])?.parse().ok()?;
         let clue = self.state.clues.get(n.checked_sub(1)?)?;
-        (clue.status != "rejected").then(|| clue.id.clone())
+        (clue.status != "rejected").then(|| Named { id: clue.id.clone(), summary: clue.summary.clone() })
     }
 
     /// `text` with ids written as short names.
-    fn named(&self, text: &str) -> String {
+    pub(crate) fn named(&self, text: &str) -> String {
         let clues = self.state.clues.iter().enumerate().map(|(i, c)| (&c.id, format!("C{}", i + 1)));
         let places = self.state.candidates.iter().enumerate().map(|(i, c)| (&c.id, format!("K{}", i + 1)));
         clues.chain(places).filter(|(id, _)| !id.is_empty()).fold(text.to_owned(), |out, (id, name)| {
@@ -154,22 +155,33 @@ fn section(out: &mut String, title: &str, lines: &[String]) {
     }
 }
 
-/// The `<investigation>` block.
-pub fn investigation(refs: &Refs<'_>, toolbox: &ToolBox, subject: Option<&Picture>) -> String {
+/// The candidates and what the solver makes of them, for a session that has just changed something.
+pub fn shortlist(refs: &Refs<'_>) -> String {
+    let mut out = String::new();
+    let places = refs.state.candidates.iter().enumerate().map(|(i, c)| place_line(i + 1, c));
+    section(&mut out, "Candidate places:", &places.collect::<Vec<_>>());
+    section(&mut out, "", &solver_lines(refs.state));
+    defuse(refs.named(out.trim()).as_str())
+}
+
+/// The `<investigation>` block. `toolbox` is what a round has left; a session counts otherwise.
+pub fn investigation(refs: &Refs<'_>, toolbox: Option<&ToolBox>, subject: Option<&Picture>) -> String {
     let state = refs.state;
     let mut out = String::new();
     if !state.investigation.title.trim().is_empty() {
         let _ = writeln!(out, "Title: {}", one_line(&state.investigation.title, 300));
     }
     if let Some(p) = subject {
-        let _ = writeln!(out, "Picture \"subject\": {} x {} pixels as shown.", p.shown.0, p.shown.1);
+        let _ = writeln!(out, "Picture {:?}: {} x {} pixels as shown.", p.label, p.shown.0, p.shown.1);
     }
-    let _ = writeln!(
-        out,
-        "Left after this round: {} rounds, {} tool calls.",
-        toolbox.rounds_left.max(0),
-        toolbox.tool_calls_left.max(0)
-    );
+    if let Some(toolbox) = toolbox {
+        let _ = writeln!(
+            out,
+            "Left after this round: {} rounds, {} tool calls.",
+            toolbox.rounds_left.max(0),
+            toolbox.tool_calls_left.max(0)
+        );
+    }
     section(&mut out, "Operator notes (from the investigator):", &notes(&state.steps));
     let clues: Vec<String> = state.clues.iter().enumerate().map(|(i, c)| clue_line(i + 1, c)).collect();
     section(&mut out, "Clues:", &clues);
@@ -327,10 +339,17 @@ fn bare(schema: &Value, names: bool) -> Value {
     }
 }
 
-/// The `<tools>` block: only what the runtime offers (13 §6), and nothing when no call could run or
-/// no round is left to read a result.
-pub fn tools(toolbox: &ToolBox) -> String {
-    if toolbox.tools.is_empty() || toolbox.tool_calls_left <= 0 || toolbox.rounds_left <= 0 {
+/// How many calls a round may ask for: `max` a round, and what is left of the budget.
+fn calls_allowed(toolbox: &ToolBox, max: usize) -> usize {
+    max.min(usize::try_from(toolbox.tool_calls_left).unwrap_or(0))
+}
+
+/// The `<tools>` block: only what the runtime offers (13 §6) and how many calls the round may ask for
+/// ([`crate::check::tool_calls`] drops the rest), and nothing when no call could run or no round is left
+/// to read a result.
+pub fn tools(toolbox: &ToolBox, max: usize) -> String {
+    let allowed = calls_allowed(toolbox, max);
+    if toolbox.tools.is_empty() || allowed == 0 || toolbox.rounds_left <= 0 {
         return "(none)".to_owned();
     }
     let line = |t: &heimdall_geoint_types::ToolOffer| {
@@ -343,7 +362,11 @@ pub fn tools(toolbox: &ToolBox) -> String {
             hint(&t.tool)
         )
     };
-    defuse(&toolbox.tools.iter().map(line).collect::<Vec<_>>().join("\n"))
+    let list = toolbox.tools.iter().map(line).collect::<Vec<_>>().join("\n");
+    let calls = if allowed == 1 { "call" } else { "calls" };
+    defuse(&format!(
+        "This round may ask for at most {allowed} {calls}, the one that decides most first. More are dropped.\n{list}"
+    ))
 }
 
 /// Catalogue lines, as the registry writes them.
