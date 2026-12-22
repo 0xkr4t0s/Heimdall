@@ -1,5 +1,5 @@
 //! Layer 6 of the Heimdall backend (docs/02 §5.1, card W2.6, ADR-0040): Heimdall as an MCP server
-//! (CORE-014, docs/06 §11).
+//! (CORE-014, docs/06 §12).
 //!
 //! An AI assistant the operator already uses reads cases and starts adapter and recipe runs through
 //! `POST /api/mcp`. The server is off until the operator turns it on, takes only tokens made for it,

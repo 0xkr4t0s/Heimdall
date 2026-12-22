@@ -1,6 +1,6 @@
 # heimdall-mcp
 
-Heimdall as an MCP server (card W2.6, CORE-014): AI assistants read cases and start adapter and recipe runs through `POST /api/mcp`, with tokens of their own ([ADR-0040](../../docs/adr/0040-an-mcp-server-inside-the-api.md), [06 §11](../../docs/06-security-opsec.md#11-ai-assistants-over-mcp-core-014)). Off by default. Layer 6.
+Heimdall as an MCP server (card W2.6, CORE-014): AI assistants read cases and start adapter and recipe runs through `POST /api/mcp`, with tokens of their own ([ADR-0040](../../docs/adr/0040-an-mcp-server-inside-the-api.md), [06 §12](../../docs/06-security-opsec.md#12-ai-assistants-over-mcp-core-014)). Off by default. Layer 6.
 
 | Module | Holds |
 |--------|-------|

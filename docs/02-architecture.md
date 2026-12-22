@@ -61,6 +61,8 @@ flowchart TB
 | `tor` | SOCKS5 proxy for the Tor egress route. | 1 |
 | `ollama` | Optional local LLM and embeddings. | 0–1 |
 
+Outside compose, on the operator's computer, runs **`heimdall-helper`** (optional, `tools/helper/`, [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md)). It holds the access to Docker that no container above has, dials out to `api` and does a fixed list of actions in containers of its own, which share no network with these ([06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)).
+
 ## 4. Technology stack
 
 | Layer | Choice | ADR |
@@ -110,6 +112,7 @@ heimdall/
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
 ├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
+├── tools/helper/              # heimdall-helper, the program on the operator's computer that starts sealed containers: its own workspace and lock file (card K1)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── frontend/
 │   ├── package.json
@@ -139,6 +142,7 @@ heimdall/
 
 | Layer | Crate | Holds | Python origin |
 |-------|-------|-------|---------------|
+| 0 | `heimdall-helper-protocol` | What Heimdall and the local helper say to each other: the pairing code, the encrypted channel, the messages and the fixed list of actions (NFR-013). `tools/helper` uses it too | new in Rust (K1) |
 | 0 | `heimdall-core` | Settings from the same `HEIMDALL_` variables, typed adapter errors, ULIDs, canonical JSON, logging with secret redaction, the vault, evidence reference types | `core/` config, errors, ids, canonical, logging, vault; `evidence/types.py` |
 | 1 | `heimdall-store` | Postgres pool, migrations and their runner (`run`, `adopt`, `status`), transactions, the audit log and its hash chain, scratch databases for tests | `alembic/`, `audit/`, session setup |
 | 1 | `heimdall-egress` | The only place an HTTP client is built: routes, proxies, fail closed. The Redis token bucket | `core/egress.py`, `core/ratelimit.py` |
@@ -157,6 +161,8 @@ heimdall/
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
 | 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
+| 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); routes | new in Rust (Q2a) |
+| 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; routes and the helper's WebSocket | new in Rust (K1) |
 | 3 | `heimdall-collector` | The collector process: areas and watched aircraft, polling the ADS-B services with fallback, the position series and its retention (GEO-001, NFR-010); routes | new in Rust (W3.3) |
 | 3 | `heimdall-browser` | Leased profiles, Chromium sessions, recycling, live view relay | `browser/` |
 | 4 | `heimdall-jobs` | Job and run model, claiming runs, retries, timeouts, cancel, events, the run context implementation, post-run hooks, routes | `jobs/` except the agent |

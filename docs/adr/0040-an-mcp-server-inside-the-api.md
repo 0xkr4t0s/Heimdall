@@ -28,7 +28,7 @@ The protocol changed on 2026-07-28: each request now stands alone, with its vers
 - **A switch per case**: the AI policy already is one, and a second one could contradict it.
 
 ## Consequences
-- Text from evidence reaches an assistant that may have other tools. The server's instructions say to treat it as material, which no server can enforce. [06 §11](../06-security-opsec.md) says what is left to the operator.
+- Text from evidence reaches an assistant that may have other tools. The server's instructions say to treat it as material, which no server can enforce. [06 §12](../06-security-opsec.md) says what is left to the operator.
 - Assistants that run in a browser or on their provider's servers can't connect.
 - A new adapter or recipe is offered without a change here. A new kind of case data needs a tool.
 - Clients that only speak 2025-03-26 or older are not served as such; `initialize` offers them 2025-11-25.
