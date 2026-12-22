@@ -3,9 +3,9 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
 
-// MG.8a (UI-006, GEO-010, GEO-003 part): a geolocation investigation worked by hand. Open it from
-// Evidence, mark a clue on the picture, put a candidate on the map, confirm it, and find the
-// location on the case Map tab and in the graph. Then the same tools by keyboard, in the dark theme.
+// MG.8a, MG.8b (UI-006, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
+// Open it from Evidence, mark a clue on the picture, put a candidate on the map, confirm it against
+// a second picture, and find the location on the case Map tab and in the graph. Then the same tools by keyboard, in the dark theme.
 // 1280 px wide throughout: the three panes have to fit beside the sidebar.
 test.skip(!seeded, "run through scripts/e2e-smoke.sh, which seeds the operator")
 test.use({ viewport: { width: 1280, height: 800 } })
@@ -78,6 +78,12 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
     mimeType: "image/png",
     buffer: png(320, 240),
   })
+  await page.getByLabel("Upload files").setInputFiles({
+    name: "reference.png",
+    mimeType: "image/png",
+    buffer: png(400, 300),
+  })
+  await page.getByText("street.png").first().click()
   const detail = page.getByRole("complementary", { name: "Selected evidence" })
   await detail.getByRole("button", { name: "Geolocate" }).click()
   await expect(page).toHaveURL(/\/geolocate\/[0-9A-Z]{26}$/)
@@ -86,10 +92,20 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   const mapPane = page.getByRole("region", { name: "Map", exact: true }).first()
   const trail = page.getByRole("region", { name: "Trail" })
   await expect(trail.getByText("Opened the investigation")).toBeVisible()
-  // Mode and budget are shown, not editable here.
+  // The agent's controls: the mode switches, and the budget is raised in its dialog.
   const settings = page.getByLabel("Investigation settings")
-  await expect(settings.getByText("Autopilot")).toBeVisible()
+  const agent = page.getByRole("group", { name: "Agent" })
+  await expect(agent.getByRole("button", { name: "Run" })).toBeVisible()
+  await agent.getByRole("button", { name: "Step" }).click()
+  await expect(trail.getByText("Switched to step mode")).toBeVisible()
   await expect(settings.getByText("0 of 8")).toBeVisible()
+  await page.getByRole("button", { name: "Edit budget" }).click()
+  await page
+    .getByRole("dialog")
+    .getByLabel(/^Rounds/)
+    .fill("12")
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click()
+  await expect(settings.getByText("0 of 12")).toBeVisible()
   await noSidewaysScroll(page)
 
   // A clue box, drawn on the picture.
@@ -142,7 +158,18 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await candidates.getByRole("button", { name: "Confirm location" }).click()
   const confirm = page.getByRole("dialog")
   await expect(confirm.getByLabel(/Accuracy in metres/)).toHaveValue("250")
+  await confirm.getByRole("button", { name: "reference.png" }).click()
+  await confirm.getByLabel(/What matches/).fill("Same gate")
   await confirm.getByRole("button", { name: "Confirm location" }).click()
+  // The Python API has no bundle route; the dialog then offers to confirm without one.
+  const plain = confirm.getByRole("button", {
+    name: "Confirm without a bundle",
+  })
+  const saved = trail.getByText("Verification bundle saved")
+  await expect(plain.or(saved).first()).toBeVisible()
+  if (await plain.isVisible()) await plain.click()
+  else
+    await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
   await expect(candidates.getByText("Confirmed", { exact: true })).toBeVisible()
   await expect(trail.getByText("Confirmed the location")).toBeVisible()
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -222,7 +249,12 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
     .getByRole("button", { name: "Reject candidate" })
     .focus()
   await page.keyboard.press("Enter")
-  await expect(candidates.getByText("Rejected")).toBeVisible()
+  await mapPane.getByRole("button", { name: /^Ruled out/ }).click()
+  await expect(
+    mapPane
+      .getByRole("list", { name: "Ruled out candidates" })
+      .getByText("Rejected")
+  ).toBeVisible()
 
   // The pane dividers move with the arrow keys.
   const divider = page.getByRole("separator", { name: "Resize the media pane" })

@@ -35,6 +35,27 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
    - Note: archive submissions tell those services, and anyone watching them, that the page is of interest. They're **off by default** and get a per-case toggle, `core.case.noisy_actions` ([06-security-opsec.md](06-security-opsec.md) §4).
 7. **Tool metadata is not an original.** A downloader's metadata JSON (e.g. yt-dlp's info JSON) is the tool's own output, so it's stored after removing session material (`cookies`), never with it. The media bytes it describes are stored untouched.
 8. **Large files never pass through memory.** Adapters write big downloads into `ctx.scratch_dir` (on the evidence filesystem) and capture the `Path`; the store hard-links it into place and hashes it in chunks.
+9. **Geolocation verification bundle (GEO-012).** Confirming a location ([13 §7.1](13-geolocation.md#71-the-verification-bundle)) captures, each as its own item:
+
+   | Role | Item | Left out when |
+   |------|------|---------------|
+   | `subject_crop` | The marked region of the subject, a PNG with its pixels unchanged (`op: "crop"`) | No region was marked, or the subject is a video or can't be decoded |
+   | `reference` | What the operator compared it with: evidence the case already has, not a copy | None was picked |
+   | `side_by_side` | Both regions next to each other in one PNG, each scaled to fit 1600×1200, at most four times enlarged (`op: "side_by_side"`) | There is no reference, or one of the two isn't a picture |
+   | `trail` | `trail.json`: the investigation with its clues, candidates and every step up to the confirmation (`op: "geolocation_trail"`) | Never |
+
+   The manifest `verification.json` names them, is itself an evidence item, and its hash identifies the bundle:
+
+   ```
+   {type: "geolocation_verification", version: 1, created_at, case_id, investigation_id, candidate_id,
+    location: {latitude, longitude, accuracy_m, label}, note,
+    challenge: the newest challenge of this candidate that got an answer (13 §4), or null,
+    subject: {sha256, name, mime, size, origin, source_url, captured_at, adapter, adapter_version, derived_from, transform},
+    parts: [{role, sha256, mime, size, …}],     # crop: box in pixels; reference: as subject; side_by_side: left, right
+    left_out: [{role, why}]}
+   ```
+
+   The new items have `origin = "derived"`, `derived_from` the subject and `transform.tool = "heimdall-geoint"`. They are captured in the transaction that confirms the candidate, so a confirmed location never cites half a bundle. The sweep of §6 stamps page captures only; `timestamp::stamp_item` can stamp a manifest.
 
 ## 3. Audit log (CORE-006)
 

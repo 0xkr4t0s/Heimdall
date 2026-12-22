@@ -10,7 +10,7 @@
 //! `main` serves yet ([`NOT_MOUNTED`]) are left out; the test `tests/openapi.rs` holds the merged
 //! document to the frozen one minus those.
 //!
-//! Routes the Python API never had come from [`added`]: crates that add a feature after the port. They
+//! Routes the Python API never had come from [`added`]: features added after the port. They
 //! are not in the frozen document, and the frontend's client is generated from both.
 
 use std::sync::LazyLock;
@@ -50,11 +50,12 @@ pub fn parts() -> Vec<(&'static str, Value)> {
     ]
 }
 
-/// The parts of the crates whose routes are new in Rust. `heimdall-graph`'s is its entity streams
-/// (GRAPH-008); the rest of its routes are the frozen document's. The file of each part
-/// added here is listed in `frontend/openapi-ts.config.ts` too.
+/// The parts whose routes are new in Rust. `heimdall-geoint`'s is confirming with a verification
+/// bundle (GEO-012) and `heimdall-graph`'s its entity streams (GRAPH-008); the rest of their routes
+/// are the frozen document's. A document added here is listed in `frontend/openapi-ts.config.ts` too.
 pub fn added() -> Vec<(&'static str, Value)> {
     vec![
+        ("heimdall-geoint", heimdall_geoint::routes::openapi_added()),
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),

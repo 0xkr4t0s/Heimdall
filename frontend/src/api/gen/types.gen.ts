@@ -3961,6 +3961,118 @@ export type Within = {
 };
 
 /**
+ * BundleConfirm
+ */
+export type BundleConfirm = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m?: number | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Subject Box
+     *
+     * The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture
+     */
+    subject_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Reference Sha256
+     *
+     * What it was compared with: live evidence of the case other than the subject
+     */
+    reference_sha256?: string | null;
+    /**
+     * Reference Box
+     *
+     * The region of the reference that shows the place
+     */
+    reference_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Note
+     */
+    note?: string;
+};
+
+/**
+ * BundleConfirmed
+ */
+export type BundleConfirmed = {
+    candidate: CandidateView;
+    bundle: BundleView;
+};
+
+/**
+ * BundleView
+ */
+export type BundleView = {
+    /**
+     * Sha256
+     *
+     * The manifest's hash, which identifies the bundle
+     */
+    sha256: string;
+    /**
+     * Parts
+     */
+    parts: Array<BundlePart>;
+    /**
+     * Left Out
+     */
+    left_out: Array<BundleLeftOut>;
+};
+
+/**
+ * BundlePart
+ */
+export type BundlePart = {
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side' | 'trail';
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * BundleLeftOut
+ *
+ * A part the bundle could have had, and why it has none.
+ */
+export type BundleLeftOut = {
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side';
+    /**
+     * Why
+     */
+    why: string;
+};
+
+/**
  * ImportIn
  */
 export type ImportIn = {
@@ -7026,6 +7138,36 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
+
+export type ConfirmWithBundleData = {
+    body: BundleConfirm;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle';
+};
+
+export type ConfirmWithBundleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmWithBundleError = ConfirmWithBundleErrors[keyof ConfirmWithBundleErrors];
+
+export type ConfirmWithBundleResponses = {
+    /**
+     * Successful Response
+     */
+    200: BundleConfirmed;
+};
+
+export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
 
 export type ExportGraphData = {
     body?: never;

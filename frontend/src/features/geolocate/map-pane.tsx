@@ -6,7 +6,6 @@ import type * as maplibregl from "maplibre-gl"
 import {
   addCandidateMutation,
   addClueMutation,
-  confirmCandidateMutation,
   getMapConfigOptions,
   rejectCandidateMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -14,24 +13,28 @@ import type {
   CandidateView,
   ClueView,
   InvestigationView,
+  SolverSummary,
+  StepView,
 } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Segmented } from "@/components/segmented"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { MapView, type MapClick } from "@/features/map/map-view"
 import { readPreference, writePreference } from "@/lib/preferences"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
+import { toolName } from "./agent"
 import { ChronolocateButton } from "./chronolocate-button"
+import { ConfirmLocationDialog } from "./confirm-location"
+import {
+  LAYER_NAME,
+  LAYERS,
+  layerFeatures,
+  pickedFrom,
+  type LayerId,
+  type Picked,
+} from "./layers"
 import {
   boundsOf,
   buildOverlay,
@@ -40,11 +43,17 @@ import {
   centreOf,
   circlePolygon,
   clueName,
+  constraintName,
+  eliminatedBy,
+  evidenceUrl,
   formatDistance,
   formatLatLon,
   formatPoints,
   parseArea,
+  isOut,
+  leadOf,
   parsePoint,
+  scoreParts,
   sortCandidates,
   type Draft,
   type LngLat,
@@ -57,9 +66,11 @@ import {
   Pill,
   useGeointMutation,
 } from "./parts"
+import { useLayerSwitches, useMapLayers } from "./use-map-layers"
 
-// The map pane (13 §11): candidates coloured by status, the areas clues rule in or out, and the
-// tools to add a candidate or an area by hand. A click on the map only fills the tool's form, so
+// The map pane (13 §8, §11): candidates coloured by status, the areas clues rule in or out, what
+// the tools found as layers that switch on and off, the ranked shortlist, and the tools to add a
+// candidate or an area by hand. A click on the map only fills the tool's form, so
 // everything can also be typed; the list under the map names every candidate and its status.
 
 type Tool = "select" | "candidate" | "area"
@@ -78,6 +89,11 @@ function readColors(): OverlayColors {
     notWithin: token("--destructive", "#a8321f"),
     draft: token("--foreground", "#1f2933"),
     ring: token("--canvas", "#fcfcfc"),
+    // Not violet (AI only) nor the accent (the operator's own candidates).
+    space: token("--chart-5", "#56616d"),
+    hits: token("--chart-3", "#2b8a7e"),
+    sun: token("--chart-2", "#b9772a"),
+    street: token("--foreground", "#1f2933"),
   }
 }
 
@@ -95,6 +111,9 @@ export function MapPane({
   onSelectCandidate,
   onSelectClue,
   readOnly,
+  steps,
+  solver,
+  toolTitles,
 }: {
   investigation: InvestigationView
   candidates: CandidateView[]
@@ -103,10 +122,21 @@ export function MapPane({
   onSelectCandidate: (id: string | null) => void
   onSelectClue: (id: string | null) => void
   readOnly: boolean
+  steps: StepView[]
+  solver: SolverSummary | null | undefined
+  toolTitles: Record<string, string>
 }) {
   const config = useQuery(getMapConfigOptions())
   const colors = useOverlayColors()
   const map = React.useRef<maplibregl.Map | null>(null)
+  // The agent's first candidates bring the map to them; after that it stays where it is put.
+  const fitted = React.useRef(false)
+  React.useEffect(() => {
+    if (!map.current || fitted.current) return
+    if (!candidates.some((c) => c.origin === "ai")) return
+    fitted.current = true
+    fitAll(map.current, candidates)
+  }, [candidates])
   const [tool, setTool] = React.useState<Tool>("select")
   const [layer, setLayer] = React.useState(
     () => readPreference(LAYER_PREF) ?? "basemap"
@@ -137,9 +167,39 @@ export function MapPane({
     return null
     // eslint-disable-next-line react-hooks/exhaustive-deps -- parsedPoint is derived from `point`
   }, [tool, point, radiusM, cornerPoints])
+  const [layersOn, toggleLayer] = useLayerSwitches()
+  const constrained = solver?.space.constrained ?? false
+  const { sources, space } = useMapLayers(
+    investigation.id,
+    steps,
+    solver?.digest,
+    constrained,
+    layersOn
+  )
+  const [picked, setPicked] = React.useState<Picked | null>(null)
   const overlay = React.useMemo(
-    () => buildOverlay(candidates, clues, selectedCandidateId, colors, draft),
-    [candidates, clues, selectedCandidateId, colors, draft]
+    () =>
+      buildOverlay(
+        candidates,
+        clues,
+        selectedCandidateId,
+        colors,
+        draft,
+        layerFeatures(sources, space, layersOn, colors)
+      ),
+    [
+      candidates,
+      clues,
+      selectedCandidateId,
+      colors,
+      draft,
+      sources,
+      space,
+      layersOn,
+    ]
+  )
+  const layersWithData = LAYERS.filter((l) =>
+    l === "space" ? constrained : sources.some((s) => s.layer === l)
   )
 
   const closeTool = () => {
@@ -184,6 +244,7 @@ export function MapPane({
     else {
       const hit = click.features.find((f) => f.kind === "candidate")
       onSelectCandidate(hit ? String(hit.candidateId) : null)
+      setPicked(hit ? null : pickedFrom(click.features))
     }
   }
 
@@ -270,6 +331,7 @@ export function MapPane({
             onMapClick={onMapClick}
             onReady={(m) => {
               map.current = m
+              fitted.current = candidates.length > 0
               fitAll(m, candidates)
             }}
           />
@@ -280,8 +342,23 @@ export function MapPane({
         ) : (
           <Skeleton className="size-full" />
         )}
+        {layersWithData.length ? (
+          <LayerSwitches
+            layers={layersWithData}
+            on={layersOn}
+            colors={colors}
+            onToggle={toggleLayer}
+          />
+        ) : null}
+        {picked ? (
+          <PickedCard
+            picked={picked}
+            caseId={investigation.case_id}
+            onClose={() => setPicked(null)}
+          />
+        ) : null}
         {cfg && !cfg.basemap && cfg.imagery.length === 0 ? (
-          <p className="pointer-events-none absolute top-3 right-14 left-3 rounded-md border bg-card/95 px-3 py-2 text-xs text-muted-foreground">
+          <p className="pointer-events-none absolute right-14 bottom-10 left-3 rounded-md border bg-card/95 px-3 py-2 text-xs text-muted-foreground">
             No basemap yet, so the map is blank. Fetch it once on the server
             with{" "}
             <code className="font-mono text-foreground">
@@ -299,8 +376,119 @@ export function MapPane({
         onSelect={select}
         onSelectClue={onSelectClue}
         readOnly={readOnly}
+        steps={steps}
+        spaceLine={spaceLine(solver)}
+        toolTitles={toolTitles}
       />
     </section>
+  )
+}
+
+/** The space in a sentence: how much of the world the clues leave. */
+function spaceLine(solver: SolverSummary | null | undefined): string | null {
+  const space = solver?.space
+  if (!space?.constrained) return null
+  if (space.empty) return "The clues contradict each other: nowhere is left."
+  const area =
+    space.area_km2 != null
+      ? `${Math.round(space.area_km2).toLocaleString("en")} km²`
+      : "Part of the world"
+  const n = space.country_count
+  return `${area} left${n ? ` in ${n} ${n === 1 ? "country" : "countries"}` : ""}`
+}
+
+/** The layers that have something to show: the legend and the switches in one. */
+function LayerSwitches({
+  layers,
+  on,
+  colors,
+  onToggle,
+}: {
+  layers: LayerId[]
+  on: ReadonlySet<LayerId>
+  colors: OverlayColors
+  onToggle: (layer: LayerId) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Tool layers"
+      className="absolute top-2.5 left-2.5 flex max-w-[calc(100%-4rem)] flex-wrap gap-1.5"
+    >
+      {layers.map((layer) => (
+        <button
+          key={layer}
+          type="button"
+          aria-pressed={on.has(layer)}
+          onClick={() => onToggle(layer)}
+          className={cn(
+            "flex h-7 items-center gap-1.5 rounded-md border bg-card/95 px-2 text-xs font-medium",
+            !on.has(layer) && "text-muted-foreground line-through"
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="size-2.5 rounded-full"
+            style={{
+              background: on.has(layer) ? colors[layer] : "transparent",
+              boxShadow: `inset 0 0 0 1.5px ${colors[layer]}`,
+            }}
+          />
+          {LAYER_NAME[layer]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function PickedCard({
+  picked,
+  caseId,
+  onClose,
+}: {
+  picked: Picked
+  caseId: string
+  onClose: () => void
+}) {
+  return (
+    <aside
+      aria-label="On the map"
+      className="absolute right-2.5 bottom-9 flex max-w-72 flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-[13px] shadow-sm"
+    >
+      {picked.sha256 ? (
+        <Link
+          to="/cases/$caseId/evidence"
+          params={{ caseId }}
+          search={{ sha: picked.sha256 }}
+        >
+          <img
+            src={evidenceUrl(picked.sha256, caseId)}
+            alt={`${picked.title}, open in Evidence`}
+            className="max-h-40 w-full rounded-md bg-media object-contain"
+          />
+        </Link>
+      ) : null}
+      <span className="font-medium break-words">{picked.title}</span>
+      {picked.detail ? (
+        <span className="text-xs text-muted-foreground">{picked.detail}</span>
+      ) : null}
+      <div className="flex items-center gap-2">
+        {picked.url ? (
+          <a
+            href={picked.url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-accent-foreground hover:underline"
+          >
+            Open the source
+          </a>
+        ) : null}
+        <span className="flex-1" />
+        <Button size="xs" variant="ghost" onClick={onClose}>
+          Close
+        </Button>
+      </div>
+    </aside>
   )
 }
 
@@ -575,6 +763,9 @@ function AreaForm({
   )
 }
 
+type ListView = "shortlist" | "out"
+
+/** The shortlist, best first, and apart from it what was ruled out or rejected. */
 function CandidateList({
   investigation,
   candidates,
@@ -583,6 +774,9 @@ function CandidateList({
   onSelect,
   onSelectClue,
   readOnly,
+  steps,
+  spaceLine: space,
+  toolTitles,
 }: {
   investigation: InvestigationView
   candidates: CandidateView[]
@@ -591,18 +785,58 @@ function CandidateList({
   onSelect: (id: string | null) => void
   onSelectClue: (id: string | null) => void
   readOnly: boolean
+  steps: StepView[]
+  spaceLine: string | null
+  toolTitles: Record<string, string>
 }) {
+  const [chosen, setChosen] = React.useState<ListView>("shortlist")
   const sorted = sortCandidates(candidates)
+  const out = sorted.filter(isOut)
+  const short = sorted.filter((c) => !isOut(c))
+  // One picked on the map shows in the list it belongs to.
+  const [followed, setFollowed] = React.useState<string | null>(null)
+  if (selected && selected.id !== followed) {
+    setFollowed(selected.id)
+    setChosen(isOut(selected) ? "out" : "shortlist")
+  } else if (!selected && followed) setFollowed(null)
+  const view = out.length === 0 ? "shortlist" : chosen
+  const shown = view === "out" ? out : short
+  const best = Math.max(0, ...short.map((c) => c.score ?? 0))
+
   return (
     <div className="flex max-h-[42%] min-h-24 shrink-0 flex-col overflow-y-auto border-t bg-card">
-      {sorted.length === 0 ? (
+      {out.length || space ? (
+        <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
+          {out.length ? (
+            <Segmented
+              label="Which candidates"
+              value={view}
+              options={[
+                { value: "shortlist", label: "Shortlist", count: short.length },
+                { value: "out", label: "Ruled out", count: out.length },
+              ]}
+              onChange={setChosen}
+            />
+          ) : null}
+          {space ? (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {space}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {shown.length === 0 ? (
         <p className="p-3 text-[13px] text-muted-foreground">
-          No candidates yet. Use Add candidate to put your first guess on the
-          map.
+          {out.length
+            ? "Nothing is left on the shortlist. Look at what was ruled out, or give the agent a note and another round."
+            : "No candidates yet. Run the agent, or use Add candidate to put your first guess on the map."}
         </p>
       ) : (
-        <ul aria-label="Candidates" className="flex flex-col">
-          {sorted.map((c) => {
+        <ul
+          aria-label={view === "out" ? "Ruled out candidates" : "Candidates"}
+          className="flex flex-col"
+        >
+          {shown.map((c) => {
             const on = c.id === selected?.id
             return (
               <li
@@ -626,6 +860,24 @@ function CandidateList({
                   <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
                     {candidateName(c)}
                   </span>
+                  {c.score != null && best > 0 && !isOut(c) ? (
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-14 overflow-hidden rounded-full bg-secondary"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-muted-foreground"
+                          style={{
+                            width: `${Math.max(0, Math.min(1, c.score / best)) * 100}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="sr-only">score </span>
+                      {c.score.toFixed(2)}
+                    </span>
+                  ) : null}
+                  {leadOf(c) ? <Pill tone="neutral">Web lead</Pill> : null}
                   {c.origin === "ai" ? <Pill tone="ai">AI draft</Pill> : null}
                   <Pill tone={CANDIDATE_TONE[c.status] ?? "neutral"}>
                     {CANDIDATE_STATUS[c.status] ?? c.status}
@@ -637,7 +889,10 @@ function CandidateList({
                     candidate={c}
                     clues={clues}
                     onSelectClue={onSelectClue}
+                    onRejected={() => onSelect(null)}
                     readOnly={readOnly}
+                    steps={steps}
+                    toolTitles={toolTitles}
                   />
                 ) : null}
               </li>
@@ -690,24 +945,41 @@ function CandidateDetail({
   candidate: c,
   clues,
   onSelectClue,
+  onRejected,
   readOnly,
+  steps,
+  toolTitles,
 }: {
   investigation: InvestigationView
   candidate: CandidateView
   clues: ClueView[]
   onSelectClue: (id: string | null) => void
+  onRejected: () => void
   readOnly: boolean
+  steps: StepView[]
+  toolTitles: Record<string, string>
 }) {
   const [confirming, setConfirming] = React.useState(false)
   const [rejecting, setRejecting] = React.useState(false)
   const reject = useGeointMutation(
     investigation.id,
     rejectCandidateMutation(),
-    () => setRejecting(false)
+    () => {
+      setRejecting(false)
+      onRejected()
+    }
   )
   const centre = centreOf(c.geom)
   const isArea = (c.geom as { type?: string }).type !== "Point"
   const caseId = investigation.case_id
+  const lead = leadOf(c)
+  const parts = scoreParts(c)
+  const by = c.eliminated_by ? eliminatedBy(c.eliminated_by) : null
+  const byClue = by ? clues.find((x) => x.id === by.clueId) : undefined
+  const nameTool = React.useCallback(
+    (id: string) => toolName(id, toolTitles),
+    [toolTitles]
+  )
   const canConfirm =
     !readOnly &&
     c.status !== "confirmed" &&
@@ -731,16 +1003,61 @@ function CandidateDetail({
         {c.score != null ? (
           <>
             <dt className="text-muted-foreground">Score</dt>
-            <dd className="tabular-nums">{c.score.toFixed(2)}</dd>
+            <dd className="tabular-nums">
+              {c.score.toFixed(2)}
+              {parts.length ? (
+                <span className="text-muted-foreground">
+                  {" "}
+                  (
+                  {parts
+                    .map(
+                      (p) =>
+                        `${p.name} ${p.value > 0 ? "+" : "−"}${Math.abs(p.value).toFixed(2)}`
+                    )
+                    .join(", ")}
+                  )
+                </span>
+              ) : null}
+            </dd>
           </>
         ) : null}
-        {c.eliminated_by ? (
+        {by ? (
           <>
             <dt className="text-muted-foreground">Ruled out by</dt>
             <dd>
-              {clues.find((x) => x.id === c.eliminated_by)
-                ? clueName(clues.find((x) => x.id === c.eliminated_by)!)
-                : c.eliminated_by}
+              {byClue ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectClue(byClue.id)}
+                  className="rounded-sm text-left underline-offset-4 hover:underline"
+                >
+                  {clueName(byClue)}
+                </button>
+              ) : (
+                "A clue that is no longer here"
+              )}
+              {by.kind ? ` (${constraintName(by.kind)})` : null}
+            </dd>
+          </>
+        ) : null}
+        {lead ? (
+          <>
+            <dt className="text-muted-foreground">Found on</dt>
+            <dd className="min-w-0 break-words">
+              {lead.title}
+              {lead.sha256 ? (
+                <>
+                  {" "}
+                  <Link
+                    to="/cases/$caseId/evidence"
+                    params={{ caseId }}
+                    search={{ sha: lead.sha256 }}
+                    className="text-accent-foreground hover:underline"
+                  >
+                    Saved page
+                  </Link>
+                </>
+              ) : null}
             </dd>
           </>
         ) : null}
@@ -803,12 +1120,15 @@ function CandidateDetail({
           </>
         ) : null}
       </div>
-      <ConfirmLocationDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        investigation={investigation}
-        candidate={c}
-      />
+      {confirming ? (
+        <ConfirmLocationDialog
+          onClose={() => setConfirming(false)}
+          investigation={investigation}
+          candidate={c}
+          steps={steps}
+          toolName={nameTool}
+        />
+      ) : null}
       <ConfirmDialog
         open={rejecting}
         onOpenChange={setRejecting}
@@ -821,80 +1141,5 @@ function CandidateDetail({
         }
       />
     </div>
-  )
-}
-
-/** GEO-012 by hand: the confirmed place enters the graph as an `HdGeolocation` citing the subject. */
-function ConfirmLocationDialog({
-  open,
-  onOpenChange,
-  investigation,
-  candidate,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  investigation: InvestigationView
-  candidate: CandidateView
-}) {
-  const [accuracy, setAccuracy] = React.useState(
-    candidate.radius_m ? String(candidate.radius_m) : ""
-  )
-  const confirm = useGeointMutation(
-    investigation.id,
-    confirmCandidateMutation(),
-    () => onOpenChange(false)
-  )
-  const value = accuracy.trim() === "" ? null : Number(accuracy)
-  const bad =
-    value !== null && (!Number.isFinite(value) || value <= 0 || value > 5e6)
-  const centre = centreOf(candidate.geom)
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Confirm this location?</DialogTitle>
-          <DialogDescription>
-            {candidateName(candidate)}
-            {centre && candidate.label ? ` (${formatLatLon(centre)})` : ""} is
-            saved to the case graph as the location of this{" "}
-            {investigation.subject_kind === "video" ? "video" : "picture"}, with
-            you as the source, and shows on the case Map tab. An investigation
-            holds one confirmed location.
-          </DialogDescription>
-        </DialogHeader>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Accuracy in metres (optional)
-          <input
-            inputMode="decimal"
-            value={accuracy}
-            onChange={(e) => setAccuracy(e.target.value)}
-            placeholder="How far off the point could be"
-            className={cn(inputClass, "font-mono tabular-nums")}
-          />
-        </label>
-        {bad ? (
-          <p role="alert" className="text-sm text-destructive">
-            The accuracy is a number of metres above zero.
-          </p>
-        ) : null}
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button
-            disabled={bad || confirm.isPending}
-            onClick={() =>
-              confirm.mutate({
-                path: { candidate_id: candidate.id },
-                body: { accuracy_m: value },
-              })
-            }
-          >
-            Confirm location
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   )
 }

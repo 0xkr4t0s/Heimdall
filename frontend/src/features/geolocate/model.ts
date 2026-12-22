@@ -263,6 +263,10 @@ export type OverlayColors = {
   notWithin: string
   draft: string
   ring: string
+  space: string
+  hits: string
+  sun: string
+  street: string
 }
 
 export type CandidateStatus =
@@ -319,17 +323,19 @@ export type Draft =
   | null
 
 /**
- * Everything the workspace puts on the map: constraint areas, candidates coloured by status (a
- * point with its uncertainty circle, or an area), the selected one ringed, and what is being drawn.
+ * Everything the workspace puts on the map: the tool layers, constraint areas, candidates coloured
+ * by status (a point with its uncertainty circle, or an area), the selected one ringed, and what is
+ * being drawn.
  */
 export function buildOverlay(
   candidates: CandidateView[],
   clues: ClueView[],
   selectedId: string | null,
   colors: OverlayColors,
-  draft: Draft = null
+  draft: Draft = null,
+  under: Feature[] = []
 ): FeatureCollection {
-  const features: Feature[] = []
+  const features: Feature[] = [...under]
   for (const a of areaConstraints(clues)) {
     features.push({
       type: "Feature",
@@ -447,6 +453,71 @@ export function sortCandidates(candidates: CandidateView[]): CandidateView[] {
   )
 }
 
+/** Ruled out or rejected: kept for the record, out of the shortlist. */
+export function isOut(c: CandidateView): boolean {
+  return c.status === "eliminated" || c.status === "rejected"
+}
+
+/** The clue and the kind of constraint in "<clue id>#<position>:<kind>" (13 §4.1). */
+export function eliminatedBy(ref: string): { clueId: string; kind: string } {
+  const [clueId, rest = ""] = ref.split("#", 2)
+  return { clueId, kind: rest.split(":", 2)[1] ?? "" }
+}
+
+/** Why a constraint of this kind rules a place out, in words. */
+const CONSTRAINT_NAME: Record<string, string> = {
+  country_in: "not in the countries it allows",
+  country_not_in: "in a country it excludes",
+  within: "outside its area",
+  not_within: "inside the area it excludes",
+  lat_band: "outside its latitudes",
+  biome: "wrong kind of landscape",
+  near_feature: "too far from the feature it names",
+  sun: "the sun doesn't fit",
+  driving_side: "wrong side of the road",
+  time_range: "the time doesn't fit",
+  viewpoint: "not visible from there",
+}
+
+export function constraintName(kind: string): string {
+  return CONSTRAINT_NAME[kind] ?? (kind ? label(kind).toLowerCase() : "")
+}
+
+const SCORE_PART: Record<string, string> = {
+  support: "Clues for it",
+  contradict: "Clues against it",
+  soft_constraints: "Softer hints it breaks",
+  confidence: "Proposer's confidence",
+  challenge: "Challenge pass",
+  prior: "Learned prior",
+}
+
+/** What the score is made of, without the parts that add nothing. */
+export function scoreParts(
+  c: CandidateView
+): { name: string; value: number }[] {
+  return Object.entries(c.score_parts).flatMap(([key, value]) =>
+    typeof value === "number" && value !== 0
+      ? [{ name: SCORE_PART[key] ?? label(key), value }]
+      : []
+  )
+}
+
+export type Lead = { url: string; title: string; sha256: string | null }
+
+/** The web page a lead candidate came from (GEO-023), when it is one. */
+export function leadOf(c: CandidateView): Lead | null {
+  const url = c.ai_meta?.lead
+  if (typeof url !== "string" || !url) return null
+  const title = c.ai_meta?.lead_title
+  const sha = c.ai_meta?.lead_evidence
+  return {
+    url,
+    title: typeof title === "string" && title ? title : url,
+    sha256: typeof sha === "string" && sha ? sha : null,
+  }
+}
+
 export function candidateName(c: CandidateView): string {
   if (c.label) return c.label
   const centre = centreOf(c.geom)
@@ -466,42 +537,273 @@ export type TrailEntry = {
   actor: string
   title: string
   detail?: string
+  /** Shorter facts under the detail, one line each. */
+  notes?: string[]
+  /** Something went wrong, or was refused. */
+  failed?: boolean
+}
+
+export type TrailNames = {
+  clue: (id: string) => string
+  candidate: (id: string) => string
+  tool: (id: string) => string
 }
 
 const STEP_ACTOR: Record<string, string> = {
   operator: "You",
   triage: "Agent",
   round: "Agent",
+  runtime: "Agent",
   tool_call: "Tool",
   tool_result: "Tool",
   solver: "Solver",
 }
 
+const AI_STEPS = new Set(["triage", "round"])
+
 const str = (v: unknown): string | undefined =>
   typeof v === "string" && v ? v : undefined
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+const records = (v: unknown): Record<string, unknown>[] =>
+  list(v).filter(
+    (x): x is Record<string, unknown> => typeof x === "object" && x !== null
+  )
+const count = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString("en")} ${n === 1 ? one : many}`
+
+/** The round a step belongs to, when it says so (the scripted demo agent calls it `n`). */
+export function stepRound(step: StepView): number | null {
+  const p = step.payload
+  const n = p.round ?? (AI_STEPS.has(step.kind) ? p.n : undefined)
+  return typeof n === "number" ? n : null
+}
+
+function describeRound(step: StepView): TrailEntry {
+  const p = step.payload
+  const added = [
+    [list(p.clue_ids).length, "clue"],
+    [list(p.candidate_ids).length, "candidate"],
+    [list(p.tool_calls).length, "tool call"],
+  ] as const
+  const said = added.flatMap(([n, one]) => (n ? [count(n, one)] : []))
+  const skills = list(p.skills_loaded).map(String)
+  const dropped = records(p.dropped)
+  return {
+    actor: "Agent",
+    title:
+      step.kind === "triage"
+        ? "First look"
+        : `Round ${stepRound(step) ?? ""}`.trim(),
+    detail: str(p.reasoning) ?? str(p.note),
+    notes: [
+      ...(said.length ? [`Added ${said.join(", ")}`] : []),
+      ...(skills.length
+        ? [`Skills used: ${skills.map((s) => label(s)).join(", ")}`]
+        : []),
+      ...(str(p.done) ? [`Finished: ${str(p.done)}`] : []),
+      ...(dropped.length
+        ? [
+            `Left out ${count(dropped.length, "item")}: ${dropped
+              .slice(0, 3)
+              .map((d) => str(d.why) ?? str(d.what) ?? "no reason given")
+              .join("; ")}${dropped.length > 3 ? "…" : ""}`,
+          ]
+        : []),
+    ],
+  }
+}
+
+const RESULT_TITLE: Record<string, (tool: string) => string> = {
+  succeeded: (tool) => `Result from ${tool}`,
+  failed: (tool) => `${tool} failed`,
+  cancelled: (tool) => `${tool} was cancelled`,
+  refused: (tool) => `${tool} wasn't run`,
+}
+
+function describeResult(step: StepView, names: TrailNames): TrailEntry {
+  const p = step.payload
+  const tool = names.tool(str(p.tool) ?? str(p.adapter) ?? "a tool")
+  if ("solver" in p)
+    return {
+      actor: "Agent",
+      title: `Used what ${tool} found`,
+      detail: str(p.summary),
+    }
+  const status = str(p.status) ?? "succeeded"
+  const total = typeof p.results_total === "number" ? p.results_total : 0
+  const summary = str(p.summary)
+  return {
+    actor: "Tool",
+    title: (RESULT_TITLE[status] ?? RESULT_TITLE.succeeded)(tool),
+    detail: status === "succeeded" ? summary : (str(p.detail) ?? summary),
+    notes:
+      status === "succeeded" && !summary ? [count(total, "result")] : undefined,
+    failed: status === "failed",
+  }
+}
+
+function describeSolver(step: StepView, names: TrailNames): TrailEntry {
+  const p = step.payload
+  const out = new Set(list(p.newly_eliminated).map(String))
+  const eliminated = records(p.eliminated).filter((e) => out.has(String(e.id)))
+  const restored = list(p.restored).map(String)
+  const conflicts = records(p.conflicts)
+  return {
+    actor: "Solver",
+    title: "Candidates re-ranked",
+    detail: str(p.text),
+    notes: [
+      ...eliminated
+        .slice(0, 5)
+        .map(
+          (e) =>
+            `Ruled out ${names.candidate(String(e.id))}: ${constraintName(String(e.kind))} (${names.clue(String(e.clue_id))})`
+        ),
+      ...(eliminated.length > 5
+        ? [`…and ${eliminated.length - 5} more ruled out`]
+        : []),
+      ...(restored.length
+        ? [`Back in play: ${restored.map(names.candidate).join("; ")}`]
+        : []),
+      ...conflicts.map((c) => {
+        const clue = (ref: unknown) =>
+          names.clue(eliminatedBy(String(ref)).clueId)
+        return `These can't both hold: ${clue(c.a)}; ${clue(c.b)}`
+      }),
+    ],
+  }
+}
+
+const WAITING: Record<string, string> = {
+  step: "Waits for you after the round",
+  done: "Finished: the shortlist is yours to check",
+  paused: "Paused",
+  outside_tools: "Asks to use outside tools",
+  "budget.rounds": "Stopped: no rounds left",
+  "budget.tool_calls": "Stopped: no tool calls left",
+  "budget.input_tokens": "Stopped: no input tokens left",
+  round_failed: "Stopped after a failed round",
+}
+
+function describeRuntime(step: StepView, names: TrailNames): TrailEntry {
+  const p = step.payload
+  const actor = "Agent"
+  switch (p.event) {
+    case "waiting":
+      return {
+        actor,
+        title: WAITING[String(p.reason)] ?? "Waits for you",
+        detail: str(p.detail),
+        notes: records(p.calls).map((c) =>
+          [names.tool(String(c.tool)), str(c.reason)].filter(Boolean).join(": ")
+        ),
+      }
+    case "round_failed":
+      return {
+        actor,
+        title: `Round ${stepRound(step) ?? ""} failed`.replace("  ", " "),
+        detail: str(p.error),
+        failed: true,
+      }
+    case "stopped":
+      return { actor, title: "Stopped", detail: str(p.reason) }
+    case "leads":
+      return {
+        actor,
+        title: "Followed leads from web pages",
+        notes: records(p.leads).map((l) =>
+          [str(l.place), str(l.outcome), str(l.title) ?? str(l.page)]
+            .filter(Boolean)
+            .join(": ")
+        ),
+      }
+    case "challenge": {
+      const about = names.candidate(String(p.candidate_id))
+      if (str(p.error))
+        return {
+          actor,
+          title: `Couldn't challenge ${about}`,
+          detail: str(p.error),
+          failed: true,
+        }
+      const against = records(p.contradictions)
+      return {
+        actor,
+        title: `Challenged ${about}`,
+        detail: str(p.assessment),
+        notes: against.length
+          ? against.map((c) =>
+              [label(str(c.severity) ?? "weak"), str(c.text)]
+                .filter(Boolean)
+                .join(": ")
+            )
+          : ["Found nothing that speaks against it"],
+      }
+    }
+    default:
+      return {
+        actor,
+        title: label(str(p.event) ?? "runtime"),
+        detail: str(p.detail) ?? str(p.message),
+      }
+  }
+}
 
 /** One trail step as a line a person reads (13 §11). Unknown shapes fall back to the step kind. */
-export function describeStep(
-  step: StepView,
-  names: { clue: (id: string) => string; candidate: (id: string) => string }
-): TrailEntry {
+export function describeStep(step: StepView, names: TrailNames): TrailEntry {
   const p = step.payload
   const actor = STEP_ACTOR[step.kind] ?? label(step.kind)
-  if (step.kind !== "operator") {
-    const detail =
-      str(p.reasoning) ?? str(p.summary) ?? str(p.message) ?? str(p.text)
-    const tool = str(p.tool) ?? str(p.adapter)
-    const titles: Record<string, string> = {
-      triage: "First look",
-      round: typeof p.round === "number" ? `Round ${p.round}` : "Round",
-      tool_call: tool ? `Asked for ${tool}` : "Asked for a tool",
-      tool_result: tool ? `Result from ${tool}` : "Tool result",
-      solver: "Candidates re-ranked",
+  switch (step.kind) {
+    case "operator":
+      return describeOperator(step, names)
+    case "triage":
+    case "round":
+      return describeRound(step)
+    case "tool_call": {
+      const tool = str(p.tool) ?? str(p.adapter)
+      return {
+        actor,
+        title: tool ? `Started ${names.tool(tool)}` : "Started a tool",
+        detail: str(p.reason),
+      }
     }
-    return { actor, title: titles[step.kind] ?? label(step.kind), detail }
+    case "tool_result":
+      return describeResult(step, names)
+    case "solver":
+      return describeSolver(step, names)
+    case "runtime":
+      return describeRuntime(step, names)
+    default:
+      return {
+        actor,
+        title: label(step.kind),
+        detail: str(p.summary) ?? str(p.message) ?? str(p.text),
+      }
   }
-  const ids = (key: string) =>
-    Array.isArray(p[key]) ? (p[key] as unknown[]).map(String) : []
+}
+
+const AGENT_ACTION: Record<string, string> = {
+  "agent.start": "Started the agent",
+  "agent.next": "Asked for one more round",
+  "agent.pause": "Paused the agent",
+  "agent.resume": "Let the agent go on",
+  "agent.cancel": "Stopped the agent",
+  "outside_tools.allow": "Allowed outside tools",
+  "outside_tools.withdraw": "Withdrew outside tools",
+}
+
+function describeOperator(step: StepView, names: TrailNames): TrailEntry {
+  const p = step.payload
+  const actor = "You"
+  const ids = (key: string) => list(p[key]).map(String)
+  const known = AGENT_ACTION[String(p.action)]
+  if (known)
+    return {
+      actor,
+      title: known,
+      detail:
+        p.outside_tools === "declined" ? "Without outside tools" : undefined,
+    }
   switch (p.action) {
     case "open":
       return { actor, title: "Opened the investigation" }
@@ -511,6 +813,11 @@ export function describeStep(
         return { actor, title: "Closed the investigation" }
       if (p.status === "open")
         return { actor, title: "Reopened the investigation" }
+      if (str(p.mode))
+        return {
+          actor,
+          title: `Switched to ${p.mode === "step" ? "step mode" : "autopilot"}`,
+        }
       return {
         actor,
         title: `Changed ${changed.map((k) => k.replaceAll("_", " ")).join(", ") || "settings"}`,
@@ -551,6 +858,10 @@ export function describeStep(
           typeof p.latitude === "number" && typeof p.longitude === "number"
             ? formatLatLon([p.longitude, p.latitude])
             : names.candidate(String(p.candidate_id)),
+        notes: [
+          ...(str(p.note) ? [`Note: ${str(p.note)}`] : []),
+          ...(list(p.bundle).length ? ["Verification bundle saved"] : []),
+        ],
       }
     case "candidate.reject":
       return {
@@ -563,6 +874,63 @@ export function describeStep(
     default:
       return { actor, title: label(String(p.action ?? "Step")) }
   }
+}
+
+export type StepEvidence = {
+  sha256: string
+  mime: string
+  /** What it is, where the step says so. */
+  name?: string
+}
+
+/** The evidence a step saved: a tool's captures, or the bundle of a confirmed location. */
+export function stepEvidence(step: StepView): StepEvidence[] {
+  const p = step.payload
+  const bundle = records(p.bundle)
+  const items = bundle.length
+    ? [
+        {
+          sha256: p.evidence_sha256,
+          mime: "application/json",
+          role: "manifest",
+        },
+        ...bundle,
+      ]
+    : records(p.evidence)
+  return items.flatMap((e) =>
+    str(e.sha256)
+      ? [
+          {
+            sha256: str(e.sha256)!,
+            mime: str(e.mime) ?? "",
+            ...(str(e.role) ? { name: label(str(e.role)!) } : {}),
+          },
+        ]
+      : []
+  )
+}
+
+export type ReferencePicture = StepEvidence & { from: string }
+
+/** Pictures the tools brought in, newest first: what a confirmed place is usually compared with. */
+export function toolPictures(
+  steps: StepView[],
+  subject: string,
+  tool: (id: string) => string
+): ReferencePicture[] {
+  const out = new Map<string, ReferencePicture>()
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const step = steps[i]
+    if (step.kind !== "tool_result") continue
+    for (const e of stepEvidence(step))
+      if (
+        e.mime.startsWith("image/") &&
+        e.sha256 !== subject &&
+        !out.has(e.sha256)
+      )
+        out.set(e.sha256, { ...e, from: tool(String(step.payload.tool)) })
+  }
+  return [...out.values()]
 }
 
 /** Jobs the trail refers to, newest first: their event streams carry the `geoint` events (07 §4). */
