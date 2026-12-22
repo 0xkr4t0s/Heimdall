@@ -250,7 +250,7 @@ impl Recipes {
         let case = open_case(&mut tx, &job.case_id).await?;
 
         let chosen = crate::recipe::unique(answer.chosen.iter().cloned());
-        let at = |field: &str| vec![LocPart::from("body"), LocPart::from(field)];
+        let at = |field: &str| vec![LocPart::from(field)];
         if chosen.len() < question.min || chosen.len() > question.max {
             let msg = format!("choose between {} and {}, not {}", question.min, question.max, chosen.len());
             return Err(JobError::with_errors(
@@ -279,7 +279,7 @@ impl Recipes {
         }
         if let Some(field) = answer.input.keys().find(|k| !recipe.adjustable().contains(&k.as_str())) {
             let msg = "this can't be changed once the recipe has started".to_owned();
-            let loc = vec![LocPart::from("body"), LocPart::from("input"), LocPart::from(field.as_str())];
+            let loc = vec![LocPart::from("input"), LocPart::from(field.as_str())];
             return Err(JobError::with_errors(422, "the answer doesn't fit", vec![FieldError { loc, msg }]));
         }
         let mut input = state.input.clone();

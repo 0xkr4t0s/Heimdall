@@ -5,12 +5,16 @@ import { SearchIcon } from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
 import {
+  answerRecipeMutation,
   createJobMutation,
+  getJobQueryKey,
   listAdaptersOptions,
   listJobsQueryKey,
 } from "@/api/gen/@tanstack/react-query.gen"
 import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
+import { Switch } from "@/components/ui/switch"
 import { EngineToggles } from "./engine-toggles"
 import {
   MAX_RESULTS,
@@ -28,11 +32,14 @@ export function SearchSetup({
   caseId,
   frames,
   recipe,
+  answers,
 }: {
   caseId: string
   /** The chosen query images, in order. */
   frames: string[]
   recipe: "reverse_video_search" | "reverse_image_search"
+  /** The waiting recipe this search is the answer to; it then goes on in that job. */
+  answers?: { jobId: string; max: number }
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -40,7 +47,8 @@ export function SearchSetup({
   const engines = enginesOf(adapters.data ?? [])
   const [off, setOff] = React.useState(() => new Set(readEnginesOff()))
   const chosen = engines.filter((e) => e.enabled && !off.has(e.name))
-  const limit = maxFrames(chosen.length)
+  const limit = Math.min(maxFrames(chosen.length), answers?.max ?? Infinity)
+  const [geolocate, setGeolocate] = React.useState(false)
 
   const search = useMutation({
     ...createJobMutation(),
@@ -54,6 +62,37 @@ export function SearchSetup({
       })
     },
   })
+
+  const answer = useMutation({
+    ...answerRecipeMutation(),
+    onSuccess: (_, { path }) => {
+      void queryClient.invalidateQueries({ queryKey: getJobQueryKey({ path }) })
+      void queryClient.invalidateQueries({
+        queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
+      })
+    },
+  })
+  const pending = search.isPending || answer.isPending
+  const error = search.error ?? answer.error
+
+  const submit = () => {
+    const engineNames = chosen.map((e) => e.name)
+    if (answers)
+      answer.mutate({
+        path: { job_id: answers.jobId },
+        body: { chosen: frames, input: { engines: engineNames, geolocate } },
+      })
+    else
+      search.mutate({
+        path: { case_id: caseId },
+        body: {
+          adapters: engineNames,
+          input: { max_results: MAX_RESULTS },
+          each: frames.map((sha256) => ({ image_sha256: sha256 })),
+          recipe,
+        },
+      })
+  }
 
   const toggle = (name: string, on: boolean) => {
     const next = new Set(off)
@@ -69,7 +108,7 @@ export function SearchSetup({
       : chosen.length === 0
         ? "Turn on at least one engine."
         : frames.length > limit
-          ? `One search takes at most ${limit} frames with ${chosen.length} engines.`
+          ? `One search takes at most ${count(limit, "frame")} with ${count(chosen.length, "engine")}.`
           : null
 
   return (
@@ -82,34 +121,33 @@ export function SearchSetup({
       ) : (
         <EngineToggles engines={engines} off={off} onChange={toggle} />
       )}
+      {answers ? (
+        <Field orientation="horizontal" className="border-t pt-4">
+          <Switch
+            id="recipe-geolocate"
+            checked={geolocate}
+            onCheckedChange={setGeolocate}
+          />
+          <FieldLabel htmlFor="recipe-geolocate">
+            Also open a geolocation on the first frame
+          </FieldLabel>
+        </Field>
+      ) : null}
       <div className="flex flex-col gap-2 border-t pt-4">
-        <Button
-          disabled={problem !== null || search.isPending}
-          onClick={() =>
-            search.mutate({
-              path: { case_id: caseId },
-              body: {
-                adapters: chosen.map((e) => e.name),
-                input: { max_results: MAX_RESULTS },
-                each: frames.map((sha256) => ({ image_sha256: sha256 })),
-                recipe,
-              },
-            })
-          }
-        >
-          {search.isPending ? <Spinner /> : <SearchIcon />}
+        <Button disabled={problem !== null || pending} onClick={submit}>
+          {pending ? <Spinner /> : <SearchIcon />}
           {searchLabel(frames.length, chosen.length)}
         </Button>
         <p
           className={
-            search.error
+            error
               ? "text-base text-destructive"
               : "text-base text-muted-foreground"
           }
-          role={search.error ? "alert" : undefined}
+          role={error ? "alert" : undefined}
         >
-          {search.error
-            ? errorMessage(search.error)
+          {error
+            ? errorMessage(error)
             : (problem ?? "Results stream in per engine as each one finishes.")}
         </p>
       </div>
@@ -117,9 +155,11 @@ export function SearchSetup({
   )
 }
 
+function count(n: number, what: string): string {
+  return n === 1 ? `1 ${what}` : `${n} ${what}s`
+}
+
 function searchLabel(frames: number, engines: number): string {
   if (frames === 0) return "Search"
-  const f = frames === 1 ? "1 frame" : `${frames} frames`
-  const e = engines === 1 ? "1 engine" : `${engines} engines`
-  return `Search ${f} on ${e}`
+  return `Search ${count(frames, "frame")} on ${count(engines, "engine")}`
 }

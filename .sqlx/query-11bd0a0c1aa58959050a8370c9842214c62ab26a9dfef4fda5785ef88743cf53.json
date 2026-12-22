@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at, finished_at FROM jobs.job WHERE id = $1 FOR NO KEY UPDATE",
+  "query": "SELECT id, case_id, investigation_id, recipe, input, status, cancel_requested, created_at, started_at,\n                  finished_at, recipe_state AS \"recipe_state: Json<RecipeState>\" FROM jobs.job WHERE id = $1 FOR NO KEY UPDATE",
   "describe": {
     "columns": [
       {
@@ -112,6 +112,17 @@
             "name": "finished_at"
           }
         }
+      },
+      {
+        "ordinal": 10,
+        "name": "recipe_state: Json<RecipeState>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "recipe_state"
+          }
+        }
       }
     ],
     "parameters": {
@@ -129,8 +140,9 @@
       false,
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "33af73f351237706ed059b5d2aae8dd0f01141e63c277d6ff73b43963fb6b1e4"
+  "hash": "11bd0a0c1aa58959050a8370c9842214c62ab26a9dfef4fda5785ef88743cf53"
 }

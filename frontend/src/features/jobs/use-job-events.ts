@@ -13,6 +13,9 @@ import {
   type RunEvent,
 } from "./job-events"
 
+/** Events after which the API's own view of the job has changed. */
+const REFRESH = new Set(["job_status", "run_status", "waiting_for_input"])
+
 /** Streams a job's events (CORE-003, UI-002). Replays history first, so it works for finished jobs too. */
 export function useJobEvents(
   jobId: string,
@@ -47,7 +50,7 @@ export function useJobEvents(
         jobId,
         live: applyEvent(s.jobId === jobId ? s.live : emptyLiveJob, event),
       }))
-      if (event.type === "job_status" || event.type === "run_status") refresh()
+      if (REFRESH.has(event.type)) refresh()
       // The server ends the stream when the job finishes; closing here stops EventSource reconnecting.
       if (
         event.type === "job_status" &&

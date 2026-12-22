@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs.job SET status = $2, cancel_requested = $3, started_at = $4, finished_at = $5, recipe_state = $6 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e8e90cc37c0e2eb408f8ebb743748e9477a841345afc532caf9524262e197ff1"
+}

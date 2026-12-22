@@ -344,7 +344,7 @@ describe("command palette (UI-004)", () => {
     expect(within(tools).getAllByRole("option")).toHaveLength(1)
     await user.keyboard("{Enter}")
     const form = await screen.findByRole("dialog", { name: "New job" })
-    expect(await within(form).findByLabelText("Tool")).toHaveValue("ti_dns")
+    expect(await within(form).findByLabelText("Tool or recipe")).toHaveValue("ti_dns")
     // The shortcut leaves an open form alone.
     await user.keyboard("{Control>}k{/Control}")
     expect(screen.queryByRole("dialog", { name: "Command palette" })).toBeNull()

@@ -4648,6 +4648,7 @@
                   "investigation": "#/components/schemas/InboxInvestigation",
                   "merge": "#/components/schemas/InboxMerge",
                   "proposals": "#/components/schemas/InboxProposals",
+                  "recipe": "#/components/schemas/InboxRecipe",
                   "run": "#/components/schemas/InboxRun"
                 },
                 "propertyName": "kind"
@@ -4655,6 +4656,9 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxRecipe"
                 },
                 {
                   "$ref": "#/components/schemas/InboxInvestigation"
@@ -4762,6 +4766,67 @@
           "statements"
         ],
         "title": "InboxProposals",
+        "type": "object"
+      },
+      "InboxRecipe": {
+        "description": "A recipe that asks you to choose images (docs/07 \u00a73), answered at `/jobs/{job_id}/recipe/answer`.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "recipe",
+            "enum": [
+              "recipe"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "options": {
+            "description": "How many images there are to choose from.",
+            "title": "Options",
+            "type": "integer"
+          },
+          "prompt": {
+            "description": "What it asks, in its own words.",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "recipe": {
+            "description": "The recipe's name (`new_video`).",
+            "title": "Recipe",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "job_id",
+          "recipe",
+          "prompt",
+          "options",
+          "about"
+        ],
+        "title": "InboxRecipe",
         "type": "object"
       },
       "InboxRun": {
@@ -5632,6 +5697,17 @@
               }
             ],
             "title": "Recipe"
+          },
+          "recipe_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only on the job of a server-side recipe: its steps, and what it waits for"
           },
           "runs": {
             "items": {
@@ -6838,6 +6914,469 @@
           "ai_meta"
         ],
         "title": "ProposedStatement",
+        "type": "object"
+      },
+      "RecipeAnswerIn": {
+        "properties": {
+          "chosen": {
+            "description": "SHA-256 of the images: options of the question, or other images of the case (a crop of one)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "Changes to the recipe's input; new_video takes engines and geolocate here",
+            "title": "Input",
+            "type": "object"
+          }
+        },
+        "required": [
+          "chosen"
+        ],
+        "title": "RecipeAnswerIn",
+        "type": "object"
+      },
+      "RecipeAsk": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "prompt",
+          "min",
+          "max"
+        ],
+        "title": "RecipeAsk",
+        "type": "object"
+      },
+      "RecipeBrief": {
+        "description": "A recipe's job as job lists carry it: without the question's options.",
+        "properties": {
+          "phase": {
+            "description": "waiting: the recipe needs your choice, and no run is in flight",
+            "enum": [
+              "running",
+              "waiting",
+              "done",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeAsk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "phase",
+          "steps",
+          "question"
+        ],
+        "title": "RecipeBrief",
+        "type": "object"
+      },
+      "RecipeChoice": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "description": "SHA-256 of an image of the case",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "RecipeChoice",
+        "type": "object"
+      },
+      "RecipeIn": {
+        "properties": {
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "recipe": {
+            "description": "A name from GET /api/recipes",
+            "title": "Recipe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe",
+          "input"
+        ],
+        "title": "RecipeIn",
+        "type": "object"
+      },
+      "RecipeOut": {
+        "properties": {
+          "enabled": {
+            "description": "Its first step has a tool that is on",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "description": "JSON schema of the input",
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "off_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Reason"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStepName"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tools": {
+            "description": "The installed tools it can use",
+            "items": {
+              "$ref": "#/components/schemas/RecipeTool"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "summary",
+          "steps",
+          "tools",
+          "input_schema",
+          "enabled",
+          "off_reason"
+        ],
+        "title": "RecipeOut",
+        "type": "object"
+      },
+      "RecipePivotOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The input that starts it (POST /api/cases/{case_id}/recipes)",
+            "title": "Input",
+            "type": "object"
+          },
+          "kind": {
+            "description": "Url, Video or a schema name",
+            "title": "Kind",
+            "type": "string"
+          },
+          "off_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Reason"
+          },
+          "recipe": {
+            "title": "Recipe",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe",
+          "title",
+          "summary",
+          "kind",
+          "value",
+          "input",
+          "enabled",
+          "off_reason"
+        ],
+        "title": "RecipePivotOut",
+        "type": "object"
+      },
+      "RecipeQuestion": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeChoice"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "prompt",
+          "min",
+          "max",
+          "options"
+        ],
+        "title": "RecipeQuestion",
+        "type": "object"
+      },
+      "RecipeRunOut": {
+        "properties": {
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_status": {
+            "title": "Job Status",
+            "type": "string"
+          },
+          "phase": {
+            "description": "waiting: the recipe needs your choice, and no run is in flight",
+            "enum": [
+              "running",
+              "waiting",
+              "done",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipe": {
+            "title": "Recipe",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job_id",
+          "recipe",
+          "job_status",
+          "phase",
+          "input",
+          "steps",
+          "question"
+        ],
+        "title": "RecipeRunOut",
+        "type": "object"
+      },
+      "RecipeStep": {
+        "properties": {
+          "chosen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The geolocation it opened",
+            "title": "Investigation Id"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "runs": {
+            "description": "IDs of the runs it started",
+            "items": {
+              "type": "string"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "status": {
+            "description": "failed: none of its runs succeeded; skipped: it had nothing to do, its notes say why",
+            "enum": [
+              "pending",
+              "running",
+              "waiting",
+              "done",
+              "failed",
+              "skipped",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "runs",
+          "notes",
+          "chosen",
+          "investigation_id"
+        ],
+        "title": "RecipeStep",
+        "type": "object"
+      },
+      "RecipeStepName": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "RecipeStepName",
+        "type": "object"
+      },
+      "RecipeTool": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adapter",
+          "title",
+          "enabled"
+        ],
+        "title": "RecipeTool",
         "type": "object"
       },
       "RejectOut": {
@@ -11448,6 +11987,59 @@
         ]
       }
     },
+    "/api/cases/{case_id}/recipes": {
+      "post": {
+        "description": "Start a recipe as one job (CORE-013). Follow it like any job; job lists carry its steps in recipe_run.",
+        "operationId": "start_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/cases/{case_id}/timeline": {
       "get": {
         "description": "Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.",
@@ -11746,6 +12338,53 @@
         "summary": "List Pivots",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/recipes": {
+      "get": {
+        "description": "Recipes that can start from this entity or one of its values, each with the input that starts it.",
+        "operationId": "list_entity_recipes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecipePivotOut"
+                  },
+                  "title": "Response List Entity Recipes Api Entities  Entity Id  Recipes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Entity Recipes",
+        "tags": [
+          "recipes"
         ]
       }
     },
@@ -13307,6 +13946,102 @@
         ]
       }
     },
+    "/api/jobs/{job_id}/recipe": {
+      "get": {
+        "description": "Where a recipe's job is: its steps, and what it asks with every option.",
+        "operationId": "get_recipe_run",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recipe Run",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}/recipe/answer": {
+      "post": {
+        "description": "Answer a recipe that waits for a choice; its next step starts at once.",
+        "operationId": "answer_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/jobs/{job_id}/results": {
       "get": {
         "operationId": "job_results",
@@ -13687,6 +14422,32 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/recipes": {
+      "get": {
+        "description": "Every server-side recipe with its steps, its input form and whether it can start now (CORE-013).",
+        "operationId": "list_recipes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeOut"
+                  },
+                  "title": "Response List Recipes Api Recipes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Recipes",
+        "tags": [
+          "recipes"
         ]
       }
     },

@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { useJobEvents } from "@/features/jobs/use-job-events"
+import { recipeRun, waitsForChoice } from "@/features/recipes/model"
 import { CropDialog } from "./crop-dialog"
 import { FrameStrip } from "./frame-strip"
 import { KEYFRAMES, evidenceUrl, keyframesOf, type Frame } from "./model"
@@ -39,6 +40,8 @@ export function VideoWorkspace({
   const frames = [...keyframes, ...crops]
   const [selected, setSelected] = React.useState<string[]>([])
   const [cropping, setCropping] = React.useState<Frame | null>(null)
+  // A server-side recipe that waits: the search goes on in its job (CORE-013).
+  const asks = waitsForChoice(job) ? recipeRun(job)?.question : null
   const video = React.useRef<HTMLVideoElement>(null)
   const videoSha =
     typeof run?.input.video_sha256 === "string" ? run.input.video_sha256 : null
@@ -151,6 +154,7 @@ export function VideoWorkspace({
             caseId={caseId}
             frames={chosen}
             recipe="reverse_video_search"
+            answers={asks ? { jobId: job.id, max: asks.max } : undefined}
           />
         </div>
       </div>

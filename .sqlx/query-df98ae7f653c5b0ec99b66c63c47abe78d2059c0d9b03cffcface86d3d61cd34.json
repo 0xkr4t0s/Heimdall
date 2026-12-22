@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO jobs.job (id, case_id, recipe, input, status, cancel_requested, created_at, investigation_id) VALUES ($1, $2, $3, $4, $5, false, now(), $6) RETURNING created_at",
+  "query": "INSERT INTO jobs.job (id, case_id, recipe, input, status, cancel_requested, created_at, investigation_id, recipe_state) VALUES ($1, $2, $3, $4, $5, false, now(), $6, $7) RETURNING created_at",
   "describe": {
     "columns": [
       {
@@ -22,12 +22,13 @@
         "Varchar",
         "Jsonb",
         "Varchar",
-        "Varchar"
+        "Varchar",
+        "Jsonb"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "956ce451c3c4d259e5a827a4dc3df0049df44aaa05709f892ab935a0ef759076"
+  "hash": "df98ae7f653c5b0ec99b66c63c47abe78d2059c0d9b03cffcface86d3d61cd34"
 }
