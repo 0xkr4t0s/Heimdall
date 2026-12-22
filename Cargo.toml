@@ -17,6 +17,7 @@ publish = false
 [workspace.dependencies]
 # Heimdall crates
 heimdall-core = { path = "crates/heimdall-core" }
+heimdall-helper-protocol = { path = "crates/heimdall-helper-protocol" }
 heimdall-store = { path = "crates/heimdall-store" }
 heimdall-egress = { path = "crates/heimdall-egress" }
 heimdall-ftm = { path = "crates/heimdall-ftm" }
@@ -40,6 +41,7 @@ heimdall-jobs = { path = "crates/heimdall-jobs" }
 heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-collector = { path = "crates/heimdall-collector" }
 heimdall-inbox = { path = "crates/heimdall-inbox" }
+heimdall-helper-link = { path = "crates/heimdall-helper-link" }
 heimdall-recipes = { path = "crates/heimdall-recipes" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-monitors = { path = "crates/heimdall-monitors" }
@@ -243,6 +245,9 @@ rand = "0.10.5"
 base64 = "0.23.1"
 hex = "0.4.3"
 zeroize = "1.9"
+# The Noise protocol: the handshake and encryption between the API and the local helper
+# (heimdall-helper-protocol, ADR-0062).
+snow = "0.10.3"
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env"] }
@@ -296,6 +301,13 @@ opt-level = 3
 
 # The forensic checks go over every pixel many times (15 to 45 qualities, 32 distances).
 [profile.dev.package.heimdall-adapter-media-forensics]
+opt-level = 3
+
+# The channel to the local helper carries messages of up to 32 MiB.
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
 opt-level = 3
 
 [profile.dev.package.png]
