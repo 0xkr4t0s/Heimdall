@@ -11,7 +11,8 @@ The entity graph in Rust (card R9, ADR-0043): statements with provenance, the on
 | `crosscase` | Entities matching an entity of another case | `graph/crosscase.py` |
 | `queries` | Entity lists, an entity's statements, value pivots, neighbourhoods, the whole-case view, facets | `graph/queries.py` |
 | `models` | The rows of `graph.*` | `graph/models.py` |
-| `routes` | `router()`, the 18 routes; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
+| `stream` | Entity streams in and out (GRAPH-008): `export`, `read`, `import` | none (card X.2) |
+| `routes` | `router()`, the 18 routes; `stream_router()`, the 2 of entity streams; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
 
 Every database function takes the caller's `&mut PgConnection`; functions that change the graph audit, so they must run in a transaction. `routes::router::<S>()` needs only `Database: FromRef<S>`. `heimdall-api` (R21) mounts it under `/api` behind the operator sign-in, security headers and fallbacks; each request is one transaction, committed on success and rolled back on any error, as `api/deps.py` does.
 
@@ -39,6 +40,23 @@ GRAPH_PARITY_DIR=/tmp/graph cargo test -p heimdall-graph --test parity
 ```
 
 The card ran 200 random scenarios on seed 2 and 20,000 random bodies on seed 7 with no difference. `GRAPH_PARITY_ONLY=<name>` runs one scenario.
+
+## Entity streams (card X.2, GRAPH-008)
+
+`stream::export` writes a case as FollowTheMoney JSON lines and `stream::import` states such a file in a case; what they do is in docs/03 §5.1, the routes in docs/07. There is no Python version.
+
+- `routes::stream_router::<S>()` is separate from `router()` because it also needs `EvidenceFiles: FromRef<S>`, which opens a stored evidence file by its hash: the blob store is `heimdall-evidence`'s, a crate of the same layer. `routes::openapi()` is the two routes' part of the API document (`data/openapi.json`); the frozen document doesn't have them.
+- `stream::export` takes a connection, a case and a `Vocabulary`, so the case export ZIP (docs/05 §7) can call it.
+- An import audits at its end, because every audit row takes the one lock on the hash chain and other work would wait for it.
+- An import tells Postgres to plan each query for the data it has now: tables that grow a thousandfold inside one transaction have no fresh statistics, and the cached plans scan them.
+- `resolution::suggest` looks up only name, phone and email across the case and compares the other properties of a rule among the entities those find. The answers are the same as before (the parity scenarios and 200 random ones on seed 41), and a new entity no longer costs a scan for every address and country it shares.
+- Known limits: many entities with one phone number, email or name and country still make a suggestion for every pair, as the rules say. An import can't be undone in one step. A nested entity as a value (`{"id": …}`) is read as a reference to its id only.
+
+The fixture comes from the library itself:
+
+```sh
+PYTHONPATH=backend backend/.venv/bin/python scripts/rust_parity/ftm_stream_fixtures.py
+```
 
 ## Differences from the Python reference
 
