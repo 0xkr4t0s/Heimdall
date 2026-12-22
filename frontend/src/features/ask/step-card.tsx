@@ -25,6 +25,7 @@ import {
   graphOf,
   inputOf,
   namedIn,
+  nearbySearch,
   stepParam,
   stepText,
   textOf,
@@ -289,6 +290,21 @@ function OpenIn({
           Open in Search
         </Link>
       )
+    }
+    case "nearby": {
+      // Its page belongs to a case, for the jobs that ask the outside sources.
+      const search = nearbySearch(step)
+      return caseId && search ? (
+        <Link
+          to="/cases/$caseId/map/nearby"
+          params={{ caseId }}
+          search={search}
+          className={button}
+        >
+          <MapIcon />
+          Open on the map
+        </Link>
+      ) : null
     }
     case "timeline":
       return textOf(input.case_id) ? (
