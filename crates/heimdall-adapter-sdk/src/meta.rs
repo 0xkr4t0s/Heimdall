@@ -136,6 +136,10 @@ pub struct AdapterMeta {
     pub source_key: String,
     pub enabled_by_default: bool,
     pub requires: Vec<String>,
+    /// Another adapter whose `HEIMDALL_ADAPTER__<NAME>__<KEY>` variables this one reads too, under its
+    /// own: for two adapters on one account, so that a key is set once.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub config_from: Option<String>,
     /// Overrides the kind's queue, e.g. `media` for heavy tool adapters.
     pub queue: Option<String>,
     pub rate_limit: RateLimitMeta,
@@ -177,6 +181,7 @@ impl AdapterMeta {
         let source_key = v.required(table, "source_key", string);
         let enabled_by_default = v.optional(table, "enabled_by_default", boolean).unwrap_or(true);
         let requires = v.optional(table, "requires", strings).unwrap_or_default();
+        let config_from = v.optional(table, "config_from", string);
         let queue = v.optional(table, "queue", string);
         let rate_limit = v.section(table, "rate_limit", |v, t| {
             let d = RateLimitMeta::default();
@@ -216,6 +221,7 @@ impl AdapterMeta {
                     source_key,
                     enabled_by_default,
                     requires,
+                    config_from,
                     queue,
                     rate_limit: rate_limit.unwrap_or_default(),
                     timeouts: timeouts.unwrap_or_default(),

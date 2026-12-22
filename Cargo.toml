@@ -56,6 +56,7 @@ heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" }
 heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
+heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }

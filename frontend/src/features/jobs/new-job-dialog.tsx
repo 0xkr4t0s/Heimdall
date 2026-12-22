@@ -107,6 +107,7 @@ export function NewJobDialog({
               </Field>
               {selected ? (
                 <SchemaForm
+                  key={selected.name}
                   schema={selected.input_schema}
                   values={values}
                   errors={fieldErrors}
