@@ -80,7 +80,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | MV-016 | S | M1 | OCR: the system shall extract text from keyframes and images (Tesseract or similar; multilingual including Cyrillic and Arabic) and make it searchable. | done (extraction in M1.3; searchable since M2.9) |
 | MV-017 | S | W1 | **Content Credentials.** For images and video, the system shall read C2PA Content Credentials (manifest, signer, claimed actions, validation status), save them as derived evidence and show them beside the metadata. A missing manifest is shown as proving nothing. | planned |
 | MV-018 | S | W1 | **Verified-time timeline.** For each media item in a case, the system shall gather every time claim (EXIF times, platform upload date, first seen from fusion, capture time, sun window, imagery dates), each with its evidence and a trust level, and show them on one timeline sorted by best estimate. | done (W1.4, 2026-12-22: `heimdall-timeline`, rules in 03 §7, and the Timeline tab; the tab shows data once the Rust API serves the deployment) |
-| MV-019 | C | W1 | **Incident view.** Several images and videos of one event may be grouped (an FtM `Event`) and shown with each confirmed geolocation and verified time on one map and one timeline. Video time alignment is out of scope. | planned |
+| MV-019 | C | W1 | **Incident view.** Several images and videos of one event may be grouped (an FtM `Event`) and shown with each confirmed geolocation and verified time on one map and one timeline. Video time alignment is out of scope. | done (W1.12, 2026-12-22: `heimdall_timeline::incident`, rules in 03 §8, and the Incidents tab; like the timeline it shows data once the Rust API serves the deployment) |
 
 ## TI — Threat intel / cyber
 

@@ -4172,6 +4172,293 @@ export type TimelineOut = {
     computed_at: string;
 };
 
+/**
+ * IncidentSummary
+ *
+ * One event of the case.
+ */
+export type IncidentSummary = {
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Schema
+     *
+     * `Event`, or a schema that extends it.
+     */
+    schema: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Media
+     *
+     * Its images and videos.
+     */
+    media: number;
+    /**
+     * Located
+     *
+     * How many of them have a confirmed location.
+     */
+    located: number;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * IncidentsOut
+ *
+ * The incidents of a case, those with media first, then by their newest change.
+ */
+export type IncidentsOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Items
+     *
+     * At most 500.
+     */
+    items: Array<IncidentSummary>;
+    /**
+     * Total
+     *
+     * How many incidents the case has.
+     */
+    total: number;
+};
+
+/**
+ * ConfirmedLocation
+ *
+ * A location the operator confirmed for a media item, one of its frames or a crop of it.
+ */
+export type ConfirmedLocation = {
+    /**
+     * Entity Id
+     *
+     * The `HdGeolocation`.
+     */
+    entity_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Method
+     */
+    method: string | null;
+    /**
+     * Confirmed At
+     *
+     * As the graph states it; may be only a date.
+     */
+    confirmed_at: string | null;
+    /**
+     * Investigation Id
+     *
+     * `null` when the case has no such investigation.
+     */
+    investigation_id: string | null;
+    /**
+     * Evidence Sha256
+     *
+     * What the location cites, while the case has it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Subject Sha256
+     *
+     * The picture that was located: the media item, or a frame or crop of it.
+     */
+    subject_sha256: string;
+};
+
+/**
+ * IncidentMedia
+ *
+ * An image or video of an incident.
+ */
+export type IncidentMedia = {
+    media: MediaTimeline;
+    /**
+     * Locations
+     *
+     * Newest first.
+     */
+    locations: Array<ConfirmedLocation>;
+    /**
+     * Apart From
+     *
+     * The other media items (SHA-256) that can't be from the same moment, by the best estimates.
+     */
+    apart_from: Array<string>;
+};
+
+/**
+ * OtherDocument
+ *
+ * A document an event cites that is no image or video of the case.
+ */
+export type OtherDocument = {
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Caption
+     */
+    caption: string;
+};
+
+/**
+ * IncidentTogether
+ *
+ * When all media items of an incident can be from the same moment. Empty: never.
+ */
+export type IncidentTogether = {
+    /**
+     * Best
+     *
+     * From each item's best estimate.
+     */
+    best: Array<TimeSpan>;
+    /**
+     * Firm
+     *
+     * From the estimates without low-trust claims.
+     */
+    firm: Array<TimeSpan>;
+};
+
+/**
+ * IncidentOut
+ *
+ * One event with its images and videos.
+ */
+export type IncidentOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Summary
+     */
+    summary: Array<string>;
+    /**
+     * Start Date
+     *
+     * The event's own dates and places, as the graph states them.
+     */
+    start_date: Array<string>;
+    /**
+     * End Date
+     */
+    end_date: Array<string>;
+    /**
+     * Date
+     */
+    date: Array<string>;
+    /**
+     * Location
+     */
+    location: Array<string>;
+    /**
+     * Media
+     *
+     * Sorted as the case's timeline is.
+     */
+    media: Array<IncidentMedia>;
+    /**
+     * Other Documents
+     */
+    other_documents: Array<OtherDocument>;
+    /**
+     * `null` with fewer than two media items.
+     */
+    together: IncidentTogether | null;
+    /**
+     * Spread M
+     *
+     * Metres between the two confirmed locations that are farthest apart; `null` with fewer than two.
+     */
+    spread_m: number | null;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+};
+
+/**
+ * IncidentIn
+ *
+ * A new incident.
+ */
+export type IncidentIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+    /**
+     * Media
+     *
+     * Images and videos of the case, by SHA-256.
+     */
+    media?: Array<string>;
+};
+
+/**
+ * IncidentMediaIn
+ *
+ * Images and videos to add to an incident.
+ */
+export type IncidentMediaIn = {
+    /**
+     * Media
+     *
+     * By SHA-256; a frame or crop stands for its original.
+     */
+    media: Array<string>;
+};
+
 export type ListAdaptersData = {
     body?: never;
     path?: never;
@@ -6918,3 +7205,124 @@ export type GetTimelineResponses = {
 };
 
 export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
+
+export type ListIncidentsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type ListIncidentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentsOut;
+};
+
+export type ListIncidentsResponse = ListIncidentsResponses[keyof ListIncidentsResponses];
+
+export type CreateIncidentData = {
+    body: IncidentIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type CreateIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    201: IncidentOut;
+};
+
+export type CreateIncidentResponse = CreateIncidentResponses[keyof CreateIncidentResponses];
+
+export type GetIncidentData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}';
+};
+
+export type GetIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type GetIncidentResponse = GetIncidentResponses[keyof GetIncidentResponses];
+
+export type AddIncidentMediaData = {
+    body: IncidentMediaIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media';
+};
+
+export type AddIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type AddIncidentMediaResponse = AddIncidentMediaResponses[keyof AddIncidentMediaResponses];
+
+export type RemoveIncidentMediaData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}';
+};
+
+export type RemoveIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];

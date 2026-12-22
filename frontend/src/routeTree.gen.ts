@@ -21,6 +21,7 @@ import { Route as AppCasesCaseIdRouteImport } from './routes/_app/cases/$caseId'
 import { Route as AppCasesCaseIdIndexRouteImport } from './routes/_app/cases/$caseId/index'
 import { Route as AppCasesCaseIdEvidenceRouteImport } from './routes/_app/cases/$caseId/evidence'
 import { Route as AppCasesCaseIdGraphRouteImport } from './routes/_app/cases/$caseId/graph'
+import { Route as AppCasesCaseIdIncidentsRouteImport } from './routes/_app/cases/$caseId/incidents'
 import { Route as AppCasesCaseIdJobsRouteImport } from './routes/_app/cases/$caseId/jobs'
 import { Route as AppCasesCaseIdMapRouteImport } from './routes/_app/cases/$caseId/map'
 import { Route as AppCasesCaseIdNotesRouteImport } from './routes/_app/cases/$caseId/notes'
@@ -90,6 +91,11 @@ const AppCasesCaseIdGraphRoute = AppCasesCaseIdGraphRouteImport.update({
   path: '/graph',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
+const AppCasesCaseIdIncidentsRoute = AppCasesCaseIdIncidentsRouteImport.update({
+  id: '/incidents',
+  path: '/incidents',
+  getParentRoute: () => AppCasesCaseIdRoute,
+} as any)
 const AppCasesCaseIdJobsRoute = AppCasesCaseIdJobsRouteImport.update({
   id: '/jobs',
   path: '/jobs',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/cases/': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
+  '/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/cases': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
+  '/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/_app/cases/': typeof AppCasesIndexRoute
   '/_app/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
   '/_app/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
+  '/_app/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/_app/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
   '/_app/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/_app/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/cases/'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/graph'
+    | '/cases/$caseId/incidents'
     | '/cases/$caseId/jobs'
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/cases'
     | '/cases/$caseId/evidence'
     | '/cases/$caseId/graph'
+    | '/cases/$caseId/incidents'
     | '/cases/$caseId/jobs'
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/_app/cases/'
     | '/_app/cases/$caseId/evidence'
     | '/_app/cases/$caseId/graph'
+    | '/_app/cases/$caseId/incidents'
     | '/_app/cases/$caseId/jobs'
     | '/_app/cases/$caseId/map'
     | '/_app/cases/$caseId/notes'
@@ -366,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdGraphRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
+    '/_app/cases/$caseId/incidents': {
+      id: '/_app/cases/$caseId/incidents'
+      path: '/incidents'
+      fullPath: '/cases/$caseId/incidents'
+      preLoaderRoute: typeof AppCasesCaseIdIncidentsRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
     '/_app/cases/$caseId/jobs': {
       id: '/_app/cases/$caseId/jobs'
       path: '/jobs'
@@ -435,6 +454,7 @@ declare module '@tanstack/react-router' {
 interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdEvidenceRoute: typeof AppCasesCaseIdEvidenceRoute
   AppCasesCaseIdGraphRoute: typeof AppCasesCaseIdGraphRoute
+  AppCasesCaseIdIncidentsRoute: typeof AppCasesCaseIdIncidentsRoute
   AppCasesCaseIdJobsRoute: typeof AppCasesCaseIdJobsRoute
   AppCasesCaseIdMapRoute: typeof AppCasesCaseIdMapRoute
   AppCasesCaseIdNotesRoute: typeof AppCasesCaseIdNotesRoute
@@ -449,6 +469,7 @@ interface AppCasesCaseIdRouteChildren {
 const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdEvidenceRoute: AppCasesCaseIdEvidenceRoute,
   AppCasesCaseIdGraphRoute: AppCasesCaseIdGraphRoute,
+  AppCasesCaseIdIncidentsRoute: AppCasesCaseIdIncidentsRoute,
   AppCasesCaseIdJobsRoute: AppCasesCaseIdJobsRoute,
   AppCasesCaseIdMapRoute: AppCasesCaseIdMapRoute,
   AppCasesCaseIdNotesRoute: AppCasesCaseIdNotesRoute,

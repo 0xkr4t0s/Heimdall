@@ -353,7 +353,7 @@ Turn a confirmed location into something a reader can check.
 | W1.9 | Before and after compare (swipe view, saved as evidence) and `geo_satellite_history` as an agent tool | GEO-005 | W1.8 | W1-B | Fable 5.2 medium | — |
 | W1.10 | Event mode: an investigation whose subject is text; triage extracts place and time hints, searches with `web_search`, geocodes, and uses the same solver, trail and shortlist; every candidate cites its pages | GEO-026 | MG.7c | W1-A | Fable 5.2 medium | migration 0013 (if needed) |
 | W1.11 | Overhead similarity `geo_embed`: windows of the public AlphaEarth satellite embedding files read by range request through `ctx.http`, a capped per-area cache, similarity to a picked patch and year-to-year change as a heat layer with top matches; no account, no training | GEO-027 | — | W1-A | Fable 5.2 medium | ADR-0037 |
-| W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
+| W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment. **Done** (2026-12-22): `/api/cases/{case_id}/incidents` in `heimdall-timeline` and an Incidents tab; media are linked with the event's `proof` property, so no migration and no new schema; the rules are in 03 §8 | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
 
 ### W2 — Who is behind it
 
