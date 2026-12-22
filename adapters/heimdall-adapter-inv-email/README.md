@@ -10,7 +10,7 @@ new in Rust; the Python reference has no such adapter.
 
 A run asks Gravatar for the public profile through `ctx.http`, by hash, and then starts
 `heimdall-holehe` ([tools/py](../../tools/py/README.md#the-holehe-cli)) with the route's proxy. Each
-account is an `AccountHit` and a `UserAccount`, citing Gravatar's answer or holehe's output, both kept
+account is an `EmailAccount` and a `UserAccount`, citing Gravatar's answer or holehe's output, both kept
 as evidence. When one of the two sources fails, the other's accounts are kept and the run's message
 names the failure; when both fail, or no service answers, the run fails.
 

@@ -5,7 +5,7 @@
 //! egress route. holehe's checks are old and some say yes to anything, so each hit is tested with a
 //! control address nobody has; a service that knows that one too is not a hit.
 //!
-//! Every account becomes an [`AccountHit`] and a `UserAccount`, citing Gravatar's answer or holehe's
+//! Every account becomes an [`EmailAccount`] and a `UserAccount`, citing Gravatar's answer or holehe's
 //! output, both kept as evidence.
 
 pub mod input;
@@ -64,7 +64,7 @@ pub enum Source {
 
 /// One account of the address, a run result.
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct AccountHit {
+pub struct EmailAccount {
     /// The service: its domain, or "Gravatar".
     pub platform: String,
     pub found_by: Source,
@@ -92,7 +92,7 @@ pub struct AccountHit {
     pub evidence_sha256: String,
 }
 
-impl AccountHit {
+impl EmailAccount {
     fn of_profile(email: &str, profile: Profile, evidence: &EvidenceRef) -> Self {
         Self {
             platform: GRAVATAR.to_owned(),
@@ -302,7 +302,7 @@ async fn holehe(ctx: &dyn RunContext, input: &EmailInput) -> Result<Checked, Ada
 /// be the same account in the next run (03 §3).
 async fn emit(
     ctx: &dyn RunContext,
-    hit: &AccountHit,
+    hit: &EmailAccount,
     evidence: &EvidenceRef,
 ) -> Result<String, AdapterError> {
     let options = || EmitOptions {
@@ -383,11 +383,11 @@ impl Adapter for InvEmail {
             notes.push(format!("{source} failed: {}", e.message));
         }
 
-        let mut hits: Vec<(AccountHit, EvidenceRef)> = Vec::new();
+        let mut hits: Vec<(EmailAccount, EvidenceRef)> = Vec::new();
         let mut evidence = 0;
         if let Ok(Some((profile, answer))) = profile {
             evidence += 1;
-            hits.push((AccountHit::of_profile(email, profile, &answer), answer));
+            hits.push((EmailAccount::of_profile(email, profile, &answer), answer));
         }
         if let Ok(checked) = checked {
             evidence += 1;
@@ -400,7 +400,7 @@ impl Adapter for InvEmail {
                 }
             }
             for site in checked.sites.into_iter().filter(|s| s.status == Status::Registered) {
-                hits.push((AccountHit::of_site(email, site, &checked.evidence), checked.evidence.clone()));
+                hits.push((EmailAccount::of_site(email, site, &checked.evidence), checked.evidence.clone()));
             }
         }
         for (hit, source) in &mut hits {
