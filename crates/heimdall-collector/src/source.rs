@@ -11,7 +11,7 @@ use heimdall_core::config::{CollectorSettings, FlightSource};
 use heimdall_core::{AdapterError, Secret};
 use heimdall_egress::{DEFAULT_USER_AGENT, RateLimit};
 use reqwest::Client;
-use reqwest::header::{ACCEPT, HeaderValue, RETRY_AFTER, USER_AGENT};
+use reqwest::header::{ACCEPT, HeaderMap, HeaderValue, RETRY_AFTER, USER_AGENT};
 use time::OffsetDateTime;
 
 use crate::adsb::{Sighting, parse};
@@ -49,18 +49,48 @@ pub fn home_page(source: FlightSource) -> &'static str {
     }
 }
 
+/// The key a source is sent, when the operator has set one.
+pub fn api_key(source: FlightSource, settings: &CollectorSettings) -> Option<&Secret> {
+    match source {
+        FlightSource::AdsbLol => settings.adsblol_api_key.as_ref(),
+        FlightSource::AirplanesLive => settings.airplaneslive_api_key.as_ref(),
+        FlightSource::AdsbFi => None,
+    }
+    .filter(|key| !key.is_empty())
+}
+
+/// Why a source can't be asked at all with these settings, if so.
+pub fn not_usable(source: FlightSource, settings: &CollectorSettings) -> Option<AdapterError> {
+    let missing = source == FlightSource::AirplanesLive && api_key(source, settings).is_none();
+    missing.then(|| {
+        AdapterError::not_configured(format!(
+            "{}: needs an API key (HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY)",
+            source.as_str()
+        ))
+    })
+}
+
 /// A source's rate limit, shared by whatever asks it (NFR-005).
 pub fn rate_limit(source: FlightSource, settings: &CollectorSettings) -> RateLimit {
     match source {
-        // A quota for a day. The burst comes out of it, so no 24 hours hold more than the quota.
-        FlightSource::AdsbLol => {
-            let quota = settings.adsblol_requests_per_day;
-            let burst = (quota / 25).max(1);
-            RateLimit { rate: f64::from(quota - burst), per_seconds: 86_400.0, burst }
-        }
+        FlightSource::AdsbLol => daily(settings.adsblol_requests_per_day),
+        FlightSource::AirplanesLive => daily(settings.airplaneslive_requests_per_day),
         // One a second. A little less, because two requests can arrive closer together than they left.
-        FlightSource::AirplanesLive | FlightSource::AdsbFi => RateLimit::new(1.0, 1.1),
+        FlightSource::AdsbFi => RateLimit::new(1.0, 1.1),
     }
+}
+
+/// A quota for a day. The burst comes out of it, so no 24 hours hold more than the quota.
+fn daily(quota: u32) -> RateLimit {
+    let burst = (quota / 25).max(1);
+    RateLimit { rate: f64::from(quota - burst), per_seconds: 86_400.0, burst }
+}
+
+/// How long a 429 asks us to wait. adsb.lol says it in `Retry-After` or, when the day's quota is
+/// spent, only as the seconds until the quota starts again.
+fn wait_asked(headers: &HeaderMap) -> Option<Duration> {
+    let seconds = |name| headers.get(name)?.to_str().ok()?.trim().parse().ok();
+    seconds(RETRY_AFTER.as_str()).or_else(|| seconds("x-ratelimit-reset")).map(Duration::from_secs)
 }
 
 impl Endpoint {
@@ -94,7 +124,7 @@ impl Endpoint {
         format!("{}/{path}", self.base_url)
     }
 
-    /// Asks the service. The caller has taken a token of [`rate_limit`].
+    /// Asks the service. The caller has taken a token of [`rate_limit`] and found the [`api_key`].
     pub async fn ask(
         &self,
         client: &Client,
@@ -107,7 +137,7 @@ impl Endpoint {
             .timeout(TIMEOUT)
             .header(USER_AGENT, DEFAULT_USER_AGENT)
             .header(ACCEPT, "application/json");
-        if let (FlightSource::AdsbLol, Some(key)) = (self.source, api_key.filter(|k| !k.is_empty())) {
+        if let Some(key) = api_key {
             let mut key = HeaderValue::from_str(key.expose())
                 .map_err(|_| AdapterError::not_configured(format!("{name}: the API key is not usable")))?;
             key.set_sensitive(true);
@@ -126,11 +156,7 @@ impl Endpoint {
         let message = format!("{name}: HTTP {status}");
         match status {
             200 => {}
-            429 => {
-                let wait =
-                    response.headers().get(RETRY_AFTER).and_then(|v| v.to_str().ok()?.trim().parse().ok());
-                return Err(AdapterError::rate_limited(message, wait.map(Duration::from_secs)));
-            }
+            429 => return Err(AdapterError::rate_limited(message, wait_asked(response.headers()))),
             401 | 403 => return Err(AdapterError::blocked(message)),
             _ => return Err(AdapterError::source_unavailable(message)),
         }
@@ -182,12 +208,29 @@ mod tests {
     #[test]
     fn nfr005_no_day_holds_more_requests_than_the_quota() {
         for quota in [2, 500, 1000, 360_000] {
-            let settings =
-                CollectorSettings { adsblol_requests_per_day: quota, ..CollectorSettings::default() };
-            let limit = rate_limit(FlightSource::AdsbLol, &settings);
-            let in_a_day = f64::from(limit.burst) + limit.tokens_per_second() * 86_400.0;
-            assert!((in_a_day - f64::from(quota)).abs() < 1e-6, "{quota}: {in_a_day}");
+            let settings = CollectorSettings {
+                adsblol_requests_per_day: quota,
+                airplaneslive_requests_per_day: quota,
+                ..CollectorSettings::default()
+            };
+            for source in [FlightSource::AdsbLol, FlightSource::AirplanesLive] {
+                let limit = rate_limit(source, &settings);
+                let in_a_day = f64::from(limit.burst) + limit.tokens_per_second() * 86_400.0;
+                assert!((in_a_day - f64::from(quota)).abs() < 1e-6, "{source:?} {quota}: {in_a_day}");
+            }
         }
         assert!(rate_limit(FlightSource::AdsbFi, &CollectorSettings::default()).tokens_per_second() < 1.0);
+    }
+
+    #[test]
+    fn nfr005_a_spent_quota_says_when_it_starts_again() {
+        let headers = |pairs: &[(&'static str, &'static str)]| {
+            pairs.iter().map(|(k, v)| ((*k).parse().unwrap(), HeaderValue::from_static(v))).collect()
+        };
+        let seconds = |pairs| wait_asked(&headers(pairs)).map(|wait| wait.as_secs());
+        assert_eq!(seconds(&[("x-ratelimit-remaining", "0"), ("x-ratelimit-reset", "61438")]), Some(61_438));
+        assert_eq!(seconds(&[("x-ratelimit-reset", "61438"), ("retry-after", "30")]), Some(30));
+        assert_eq!(seconds(&[("retry-after", "Wed, 23 Dec 2026 00:00:00 GMT")]), None);
+        assert_eq!(seconds(&[]), None);
     }
 }

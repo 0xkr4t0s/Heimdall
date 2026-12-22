@@ -20,7 +20,7 @@ use tokio::time::Instant;
 
 use crate::adsb::Sighting;
 use crate::process::CollectorError;
-use crate::source::{Endpoint, MAX_IDENTIFIERS, Query, home_page, rate_limit};
+use crate::source::{Endpoint, MAX_IDENTIFIERS, Query, api_key, home_page, not_usable, rate_limit};
 use crate::store::{self, IdType, Targets};
 use crate::thin::Known;
 
@@ -35,7 +35,7 @@ const REST: Duration = Duration::from_secs(30);
 const MAX_REST: Duration = Duration::from_secs(300);
 /// One that turned us away (HTTP 401 or 403) is asked again after this long.
 const BLOCKED_REST: Duration = Duration::from_secs(3600);
-/// The longest a source's own `Retry-After` is followed.
+/// The longest wait a source asks for that is followed.
 const MAX_RETRY_AFTER: Duration = Duration::from_secs(86_400);
 /// The proxy and the client are set up for this long at most, so a stuck connection can't last.
 const CLIENT_LIFE: Duration = Duration::from_secs(600);
@@ -59,6 +59,8 @@ pub struct SourceStatus {
 struct Source {
     endpoint: Endpoint,
     status: SourceStatus,
+    /// Without what it needs from the settings it is never asked, and its status says so.
+    usable: bool,
     failures: u32,
     rest_until: Option<Instant>,
 }
@@ -102,20 +104,25 @@ impl<C: ConnectionLike + Clone + Send + Sync> Flights<C> {
 
     /// The same with the sources somewhere else (tests).
     pub fn with_endpoints(db: Database, redis: C, settings: Arc<Settings>, endpoints: Vec<Endpoint>) -> Self {
-        let sources = endpoints.into_iter().map(|endpoint| Source {
-            status: SourceStatus {
-                name: endpoint.source.as_str(),
-                url: home_page(endpoint.source),
-                last_ok: None,
-                error_class: None,
-                error: None,
-                resting_until: None,
-            },
-            endpoint,
-            failures: 0,
-            rest_until: None,
+        let sources = endpoints.into_iter().map(|endpoint| {
+            let fault = not_usable(endpoint.source, &settings.collector);
+            Source {
+                usable: fault.is_none(),
+                status: SourceStatus {
+                    name: endpoint.source.as_str(),
+                    url: home_page(endpoint.source),
+                    last_ok: None,
+                    error_class: fault.as_ref().map(AdapterError::error_class),
+                    error: fault.map(|fault| fault.message),
+                    resting_until: None,
+                },
+                endpoint,
+                failures: 0,
+                rest_until: None,
+            }
         });
-        Self { db, redis, settings, sources: sources.collect(), client: None, known: None }
+        let sources = sources.collect();
+        Self { db, redis, settings, sources, client: None, known: None }
     }
 
     fn config(&self) -> &CollectorSettings {
@@ -200,7 +207,7 @@ impl<C: ConnectionLike + Clone + Send + Sync> Flights<C> {
         loop {
             let mut wait: Option<Duration> = None;
             for source in &mut self.sources {
-                if source.rest_until.is_some_and(|until| Instant::now() < until) {
+                if !source.usable || source.rest_until.is_some_and(|until| Instant::now() < until) {
                     continue;
                 }
                 let name = source.endpoint.source;
@@ -210,7 +217,7 @@ impl<C: ConnectionLike + Clone + Send + Sync> Flights<C> {
                     wait = Some(wait.map_or(next, |w| w.min(next)));
                     continue;
                 }
-                match source.endpoint.ask(client, collector.adsblol_api_key.as_ref(), query).await {
+                match source.endpoint.ask(client, api_key(name, collector), query).await {
                     Ok(seen) => {
                         source.succeeded();
                         return Ok(Some((name, seen)));

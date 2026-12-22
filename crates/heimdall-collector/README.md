@@ -24,6 +24,7 @@ Layer 3 of the Rust backend (card W3.3, [ADR-0053](../../docs/adr/0053-flight-so
 
 - A position's time is the answer's clock minus its age, so two services give one position slightly different times. Less than a second apart counts as the same.
 - adsb.lol's bucket refills at the daily quota less the burst: a full bucket and a day's refill together stay within the quota.
+- airplanes.live needs the key of a paid plan. Without it the source stays on the list, isn't asked, and `/geo/collector` says why.
 - A question that no source answers is dropped, not queued. The next round asks again.
 - The rate limits live in Redis under the services' names, so tests use a Redis database each.
 

@@ -7,13 +7,13 @@
 ## Context
 The collector asks for aircraft positions around the clock, not as part of a job. The adapter contract (04) is built around a job's run: an input, evidence, results, retries by the queue. Its §7 sketched collector adapters with a `stream()` method, in Python, before there was one.
 
-The three ADS-B services (adsb.lol, airplanes.live, adsb.fi) run the same software and answer in the same format. They differ in their address, a few paths and their limits.
+The three ADS-B services (adsb.lol, airplanes.live, adsb.fi) run the same software and answer in the same format. They differ in their address, a few paths, their limits and whether they want a key: airplanes.live answers nobody without the key of a paid plan.
 
 Positions pile up: one aircraft seen every 30 seconds is 2,880 rows a day. NFR-010 asks for raw positions for a while and thinner ones for good.
 
 ## Decision
 - **The ADS-B services are a table inside `heimdall-collector`** (`source.rs`): a name, a base URL, how it spells each question, its rate limit. They are not adapter crates, as the imagery sources in `heimdall-maps` aren't (ADR-0030). The hard rules for outside sources hold: requests leave through `heimdall-egress` on the collector's route and fail closed when it is down, every request takes a token from the source's bucket in Redis first, and errors have the adapters' types. The API never asks a service itself; it reads what the collector stored.
-- **Sources are tried in order for each question.** One that fails rests, longer each time; one out of tokens is passed over. So adsb.lol's daily quota is spread over the day and the others fill in.
+- **Sources are tried in order for each question.** One that fails rests, longer each time; one out of tokens is passed over. So adsb.lol's daily quota is spread over the day and the others fill in. adsb.fi comes second because it is free; airplanes.live is last and passed over until its key is set.
 - **OpenSky history is an adapter**, `geo_opensky`: it is asked once, for a job, and its answer is evidence. Its waypoints don't go into the collector's series, which holds only positions as received.
 - **Two tables.** Every position that says something new goes into `geo.aircraft_position`. The first of each aircraft in each interval (`sample_s`, 300) goes into `geo.aircraft_sample` too, in the same transaction. The first table is dropped by age (`retention_days`, 90), the second is kept.
 - **They are TimescaleDB hypertables where the extension is there**, with chunks of a day and of 30 days, compressed two days after they end. On a plain Postgres they are ordinary tables and the same functions delete rows. The collector runs as the runtime role, so migration 0018 gives it functions that drop, compress and measure, and nothing more.

@@ -18,6 +18,9 @@ use redis::AsyncCommands;
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 
+/// Without one airplanes.live isn't asked.
+const LIVE_KEY: (&str, &str) = ("HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY", "k-live");
+
 fn names(round: &Round) -> (usize, usize, usize) {
     (round.questions, round.answered, round.stored)
 }
@@ -78,7 +81,7 @@ async fn geo001_areas_and_watched_aircraft_become_a_time_series() {
 
 #[tokio::test]
 async fn geo001_the_next_source_answers_when_one_fails() {
-    let Some(env) = Env::new(4, &[]).await else { return };
+    let Some(env) = Env::new(4, &[LIVE_KEY]).await else { return };
     let status = Arc::new(AtomicU16::new(503));
     let first = status.clone();
     let lol = ScriptedServer::start(move |_| Reply::status(first.load(Ordering::Relaxed))).await.unwrap();
@@ -90,7 +93,9 @@ async fn geo001_the_next_source_answers_when_one_fails() {
     // They rest now, so the next round goes to the third at once.
     assert_eq!(flights.round().await.unwrap().answered, 1);
     assert_eq!((lol.requests().len(), live.requests().len(), fi.requests().len()), (1, 1, 2));
-    assert_eq!(lol.requests()[0].header("x-api-key"), None, "no key is set");
+    // Each key goes to its own service.
+    let key = |server: &ScriptedServer| server.requests()[0].header("x-api-key").map(str::to_owned);
+    assert_eq!([key(&lol), key(&live), key(&fi)], [None, Some("k-live".to_owned()), None]);
     assert_eq!(fi.targets()[0], "/v2/icao/4ca87c");
 
     let state = flights.status();
@@ -136,8 +141,27 @@ async fn nfr005_a_source_without_tokens_is_passed_over() {
 }
 
 #[tokio::test]
+async fn geo001_a_source_that_needs_a_key_is_not_asked_without_one() {
+    // An empty variable, as `.env.example` has it, is no key.
+    let vars = [("HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY", "")];
+    let Some(env) = Env::new(10, &vars).await else { return };
+    let live = ScriptedServer::start(|_| answer(&[])).await.unwrap();
+    let fi = ScriptedServer::start(|_| answer(&[])).await.unwrap();
+    env.watch("icao24", "4ca87c").await;
+    let mut flights = env.flights(&[(AirplanesLive, &live), (AdsbFi, &fi)]);
+    assert_eq!(names(&flights.round().await.unwrap()), (1, 1, 0));
+    assert_eq!((live.requests().len(), fi.requests().len()), (0, 1));
+    let seen = env.get("/api/geo/collector").await;
+    common::conforms("CollectorOut", &seen);
+    assert_eq!(seen["sources"][0]["error_class"], "NotConfigured");
+    let error = seen["sources"][0]["error"].as_str().unwrap();
+    assert!(error.contains("HEIMDALL_COLLECTOR__AIRPLANESLIVE_API_KEY"), "{error}");
+    env.test_db.drop().await;
+}
+
+#[tokio::test]
 async fn geo001_a_source_that_says_wait_is_left_alone_that_long() {
-    let Some(env) = Env::new(6, &[]).await else { return };
+    let Some(env) = Env::new(6, &[LIVE_KEY]).await else { return };
     let lol = ScriptedServer::start(|_| Reply::status(429).header("Retry-After", "7200")).await.unwrap();
     let live = ScriptedServer::start(|_| Reply::ok("<html>down for maintenance</html>")).await.unwrap();
     let fi = ScriptedServer::start(|_| Reply::drop_connection()).await.unwrap();

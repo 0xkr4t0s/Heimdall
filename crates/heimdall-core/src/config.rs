@@ -518,6 +518,10 @@ pub struct CollectorSettings {
     pub adsblol_api_key: Option<Secret>,
     /// What adsb.lol allows in a day: 500 without a key, 1,000 with a free one, more for feeders.
     pub adsblol_requests_per_day: u32,
+    /// airplanes.live answers nobody without one. While it is unset the source is passed over.
+    pub airplaneslive_api_key: Option<Secret>,
+    /// What the airplanes.live plan allows, by the day. The smallest has 250,000 requests a month.
+    pub airplaneslive_requests_per_day: u32,
     /// Every position is kept this long.
     pub retention_days: u32,
     /// One position per aircraft in each interval of this many seconds is kept for good.
@@ -538,9 +542,11 @@ impl Default for CollectorSettings {
         Self {
             route: "direct".to_owned(),
             poll_s: 30,
-            flight_sources: vec![FlightSource::AdsbLol, FlightSource::AirplanesLive, FlightSource::AdsbFi],
+            flight_sources: vec![FlightSource::AdsbLol, FlightSource::AdsbFi, FlightSource::AirplanesLive],
             adsblol_api_key: None,
             adsblol_requests_per_day: 500,
+            airplaneslive_api_key: None,
+            airplaneslive_requests_per_day: 8000,
             retention_days: 90,
             sample_s: 300,
         }
@@ -661,9 +667,14 @@ impl Settings {
             let message = format!("expected {} seconds or more", CollectorSettings::MIN_POLL_S);
             return Err(ConfigError::at(&["collector", "poll_s"], message));
         }
-        if collector.adsblol_requests_per_day < CollectorSettings::MIN_REQUESTS_PER_DAY {
-            let message = format!("expected {} or more", CollectorSettings::MIN_REQUESTS_PER_DAY);
-            return Err(ConfigError::at(&["collector", "adsblol_requests_per_day"], message));
+        for (name, quota) in [
+            ("adsblol_requests_per_day", collector.adsblol_requests_per_day),
+            ("airplaneslive_requests_per_day", collector.airplaneslive_requests_per_day),
+        ] {
+            if quota < CollectorSettings::MIN_REQUESTS_PER_DAY {
+                let message = format!("expected {} or more", CollectorSettings::MIN_REQUESTS_PER_DAY);
+                return Err(ConfigError::at(&["collector", name], message));
+            }
         }
         if !(1..=CollectorSettings::MAX_RETENTION_DAYS).contains(&collector.retention_days) {
             let message = format!("expected 1 to {} days", CollectorSettings::MAX_RETENTION_DAYS);
@@ -810,6 +821,7 @@ mod tests {
         for (name, value) in [
             ("HEIMDALL_COLLECTOR__POLL_S", "1"),
             ("HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY", "0"),
+            ("HEIMDALL_COLLECTOR__AIRPLANESLIVE_REQUESTS_PER_DAY", "0"),
             ("HEIMDALL_COLLECTOR__RETENTION_DAYS", "0"),
             ("HEIMDALL_COLLECTOR__SAMPLE_S", "0"),
         ] {
