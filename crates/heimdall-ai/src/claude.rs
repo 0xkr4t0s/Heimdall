@@ -19,14 +19,18 @@ use heimdall_core::errors::ErrorClass;
 use heimdall_core::secret::Secret;
 use heimdall_egress::{ROUTE_CHECK_TIMEOUT, ResolvedRoute, build_sdk_http_client, ensure_route_up};
 use heimdall_imaging::{ImageLimits, assert_metadata_free};
+use reqwest::Response;
 use reqwest::header::HeaderMap;
 use serde_json::{Map, Value, json};
 
-use crate::claude_models::{cache_read_per_mille, image_limits};
-use crate::guard::{Secrets, check_prompt};
+use crate::claude_models::{cache_read_per_mille, image_limits, strict_tools};
+use crate::conversation::Conversation;
+use crate::guard::{Secrets, check_conversation, check_prompt};
+use crate::ledger::CHARS_PER_TOKEN;
 use crate::prompts::RenderedPrompt;
 use crate::provider::{LlmProvider, OutputSchema, read_output};
 use crate::pystr::py_float_parse;
+use crate::reply::{Events, Finished, Reply, StreamFault, Streamed, Turn, TurnEvent, TurnOptions, finish};
 use crate::schema::transform_schema;
 use crate::types::{AiError, Completion, Provenance, ProviderName, Structured, Usage};
 
@@ -42,6 +46,9 @@ pub const CACHE_TTL: &str = "1h";
 /// The stop reason of Claude 5.6 and later when the output never came to match the schema it was
 /// given: a billed 200 whose content is to be thrown away.
 pub const SCHEMA_ENFORCEMENT_FAILED: &str = "schema_enforcement_failed";
+/// The least room a turn of a conversation gets when the caller names none: reasoning counts towards
+/// `max_tokens`, and a turn that is cut off is thrown away.
+pub const TURN_MAX_TOKENS: u32 = 64_000;
 /// The SDK's defaults: two retries, backoff from half a second up to eight.
 pub const MAX_RETRIES: u32 = 2;
 const INITIAL_RETRY_DELAY: f64 = 0.5;
@@ -148,12 +155,11 @@ impl ClaudeProvider {
         Ok(Value::Object(body))
     }
 
-    /// POST the body to the beta Messages endpoint, with the SDK's retries; the reply's JSON.
-    async fn send(&self, body: &Value) -> Result<Value, AiError> {
+    /// POST the body to the beta Messages endpoint, with the SDK's retries, until it is answered with a
+    /// success. `retries` counts the retries of the whole call.
+    async fn post(&self, body: &str, fallback_beta: bool, retries: &mut u32) -> Result<Response, AiError> {
         let url = format!("{}/v1/messages?beta=true", self.base_url);
-        let mut retries_taken = 0;
         loop {
-            let remaining = MAX_RETRIES - retries_taken;
             let mut request = self
                 .client
                 .post(&url)
@@ -162,65 +168,132 @@ impl ClaudeProvider {
                 .header("user-agent", "heimdall")
                 .header("x-api-key", self.config.api_key.expose())
                 .header("anthropic-version", API_VERSION)
-                .body(body.to_string());
-            if self.config.refusal_fallback {
+                .body(body.to_owned());
+            if fallback_beta {
                 request = request.header("anthropic-beta", FALLBACK_BETA);
             }
             let response = match request.send().await {
-                Ok(r) => r,
-                Err(e) => {
-                    if remaining > 0 {
-                        self.sleep_for_retry(retries_taken, None).await;
-                        retries_taken += 1;
-                        continue;
-                    }
-                    return Err(if e.is_timeout() {
-                        AiError::timeout("Claude API timed out")
-                    } else {
-                        AiError::source_unavailable("Claude API unreachable")
-                    });
+                Ok(response) => response,
+                Err(_) if *retries < MAX_RETRIES => {
+                    self.sleep_for_retry(retries, None).await;
+                    continue;
                 }
+                Err(e) => return Err(transport_error(&e)),
             };
             let status = response.status().as_u16();
-            let headers = response.headers().clone();
             if (200..300).contains(&status) {
-                let bytes = match response.bytes().await {
-                    Ok(b) => b,
-                    Err(e) if remaining > 0 => {
-                        let _ = e;
-                        self.sleep_for_retry(retries_taken, None).await;
-                        retries_taken += 1;
-                        continue;
-                    }
-                    Err(e) => {
-                        return Err(if e.is_timeout() {
-                            AiError::timeout("Claude API timed out")
-                        } else {
-                            AiError::source_unavailable("Claude API unreachable")
-                        });
-                    }
-                };
-                return serde_json::from_slice::<Value>(&bytes)
-                    .ok()
-                    .filter(Value::is_object)
-                    .ok_or_else(unexpected_body);
+                return Ok(response);
             }
+            let headers = response.headers().clone();
             // Read the error body to the end, as the SDK does, before deciding.
             let _ = response.bytes().await;
-            if remaining > 0 && should_retry(status, &headers) {
-                self.sleep_for_retry(retries_taken, Some(&headers)).await;
-                retries_taken += 1;
+            if *retries < MAX_RETRIES && should_retry(status, &headers) {
+                self.sleep_for_retry(retries, Some(&headers)).await;
                 continue;
             }
             return Err(status_error(status, &headers));
         }
     }
 
-    async fn sleep_for_retry(&self, retries_taken: u32, headers: Option<&HeaderMap>) {
+    /// Send the body; the reply's JSON.
+    async fn send(&self, body: &Value) -> Result<Value, AiError> {
+        let body = body.to_string();
+        let mut retries = 0;
+        loop {
+            match self.post(&body, self.config.refusal_fallback, &mut retries).await?.bytes().await {
+                Ok(bytes) => {
+                    return serde_json::from_slice::<Value>(&bytes)
+                        .ok()
+                        .filter(Value::is_object)
+                        .ok_or_else(unexpected_body);
+                }
+                Err(_) if retries < MAX_RETRIES => self.sleep_for_retry(&mut retries, None).await,
+                Err(e) => return Err(transport_error(&e)),
+            }
+        }
+    }
+
+    /// One turn's request. The history goes in as the text it is kept as; the rest is outside what the
+    /// model's reasoning is tied to.
+    fn turn_body(&self, conversation: &Conversation, max_tokens: Option<u32>) -> String {
+        let room = max_tokens.filter(|m| *m != 0).unwrap_or(self.config.max_tokens.max(TURN_MAX_TOKENS));
+        let mut body = json!({
+            "max_tokens": room,
+            "model": self.config.model,
+            "output_config": {"effort": effort_name(self.config.effort)},
+            "stream": true,
+            // Summaries are for the trail. Reasoning runs and is billed alike without them.
+            "thinking": {"type": "adaptive", "display": "summarized"},
+        });
+        if self.config.refusal_fallback {
+            body["fallbacks"] = json!("default");
+        }
+        if !conversation.system().is_empty() {
+            body["system"] = system_blocks(conversation.system());
+        }
+        let mut body = body.to_string();
+        body.pop();
+        if !conversation.tools().is_empty() {
+            body.push_str(&format!(",\"tools\":{}", conversation.tools_json()));
+        }
+        body.push_str(&format!(",\"messages\":{}}}", conversation.messages_json()));
+        body
+    }
+
+    /// Send a turn and read its stream to the end; what it cost, with the answers that broke off.
+    ///
+    /// A broken stream can't be picked up again, but the history hasn't changed, so the turn is asked for
+    /// afresh within the call's retries. What had been written by then was billed and is counted.
+    async fn stream(
+        &self,
+        body: &str,
+        fallback_beta: bool,
+        options: &TurnOptions<'_>,
+    ) -> Result<(Reply, Usage, Option<i64>), AiError> {
+        let mut retries = 0;
+        let mut spent: Option<Usage> = None;
+        let paid = |e: AiError, spent: Option<Usage>| match spent {
+            Some(usage) => e.with_usage(usage),
+            None => e,
+        };
+        loop {
+            let response = self.post(body, fallback_beta, &mut retries).await.map_err(|e| paid(e, spent))?;
+            let mut streamed = Streamed::default();
+            let broken = match read_stream(response, &mut streamed, options).await {
+                Ok(()) => {
+                    let reply = streamed.into_reply().ok_or_else(|| paid(unexpected_body(), spent))?;
+                    let answered_by = self.answered_by(&reply.message);
+                    let used = turn_usage(&reply.message, answered_by).map_err(|e| paid(e, spent))?;
+                    let total = spent.map_or(used, |s| both(s, used));
+                    let prompt_tokens = prompt_tokens(&reply.message);
+                    return Ok((reply, total, prompt_tokens));
+                }
+                Err(broken) => broken,
+            };
+            if let Some(message) = streamed.message()
+                && let Ok(mut used) = usage(&message, self.answered_by(&message))
+            {
+                let written = (streamed.chars + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN;
+                used.output_tokens = used.output_tokens.map(|n| n.max(written));
+                spent = Some(spent.map_or(used, |s| both(s, used)));
+            }
+            if !broken.again || retries >= MAX_RETRIES {
+                return Err(paid(broken.error, spent));
+            }
+            tracing::warn!(error = %broken.error, "a streamed turn broke off; asking for it again");
+            options.tell(TurnEvent::Restarted);
+            self.sleep_for_retry(&mut retries, None).await;
+        }
+    }
+
+    /// Take one of the call's retries and wait before it.
+    async fn sleep_for_retry(&self, retries: &mut u32, headers: Option<&HeaderMap>) {
+        let taken = *retries;
+        *retries += 1;
         if !self.sleep_between_retries {
             return;
         }
-        let seconds = retry_timeout(retries_taken, headers, rand::random::<f64>());
+        let seconds = retry_timeout(taken, headers, rand::random::<f64>());
         tokio::time::sleep(Duration::from_secs_f64(seconds)).await;
     }
 
@@ -229,9 +302,9 @@ impl ClaudeProvider {
         msg.get("model").and_then(Value::as_str).filter(|m| !m.is_empty()).unwrap_or(&self.config.model)
     }
 
-    fn provenance(&self, msg: &Value, prompt: &RenderedPrompt) -> Provenance {
+    fn provenance(&self, msg: &Value, prompt_id: &str) -> Provenance {
         let model = self.answered_by(msg).to_owned();
-        Provenance { provider: ProviderName::Anthropic, model, prompt: prompt.id.clone() }
+        Provenance { provider: ProviderName::Anthropic, model, prompt: prompt_id.to_owned() }
     }
 
     /// Send the body and count what the answer cost.
@@ -239,6 +312,64 @@ impl ClaudeProvider {
         let msg = self.send(body).await?;
         let usage = usage(&msg, self.answered_by(&msg))?;
         Ok((msg, usage))
+    }
+}
+
+/// A stream that ended before its message did.
+struct Broken {
+    error: AiError,
+    /// Whether asking again can help.
+    again: bool,
+}
+
+async fn read_stream(
+    mut response: Response,
+    streamed: &mut Streamed,
+    options: &TurnOptions<'_>,
+) -> Result<(), Broken> {
+    let mut events = Events::default();
+    loop {
+        let chunk = match response.chunk().await {
+            Ok(Some(chunk)) => chunk,
+            Ok(None) => {
+                let error = AiError::source_unavailable("Claude API ended its answer part way");
+                return Err(Broken { error, again: true });
+            }
+            Err(e) => return Err(Broken { error: transport_error(&e), again: true }),
+        };
+        for data in events.push(&chunk) {
+            streamed.event(&data, options).map_err(stream_error)?;
+            if streamed.complete {
+                return Ok(());
+            }
+        }
+    }
+}
+
+/// An `error` event stands for the status the API would have answered with before the stream began.
+fn stream_error(fault: StreamFault) -> Broken {
+    let status = match &fault {
+        StreamFault::Unreadable => return Broken { error: unexpected_body(), again: false },
+        StreamFault::Api(kind) => match kind.as_str() {
+            "invalid_request_error" => 400,
+            "authentication_error" => 401,
+            "permission_error" => 403,
+            "not_found_error" => 404,
+            "request_too_large" => 413,
+            "rate_limit_error" => 429,
+            "timeout_error" => 504,
+            "overloaded_error" => 529,
+            _ => 500,
+        },
+    };
+    Broken { error: status_error(status, &HeaderMap::new()), again: status == 429 || status >= 500 }
+}
+
+fn transport_error(e: &reqwest::Error) -> AiError {
+    if e.is_timeout() {
+        AiError::timeout("Claude API timed out")
+    } else {
+        AiError::source_unavailable("Claude API unreachable")
     }
 }
 
@@ -347,13 +478,37 @@ fn status_error(status: u16, headers: &HeaderMap) -> AiError {
 /// token once.
 fn usage(msg: &Value, model: &str) -> Result<Usage, AiError> {
     let u = msg.get("usage").filter(|u| u.is_object()).ok_or_else(unexpected_body)?;
+    counts(u, model).ok_or_else(unexpected_body)
+}
+
+fn counts(u: &Value, model: &str) -> Option<Usage> {
     let count = |name: &str| u.get(name).and_then(Value::as_i64);
-    let input = count("input_tokens").ok_or_else(unexpected_body)?;
-    let output = count("output_tokens").ok_or_else(unexpected_body)?;
+    let input = count("input_tokens")?;
+    let output = count("output_tokens")?;
     let written = count("cache_creation_input_tokens").unwrap_or(0);
     let read = count("cache_read_input_tokens").unwrap_or(0);
     let read = (read * cache_read_per_mille(model) + 999) / 1000;
-    Ok(Usage { input_tokens: Some(input + 2 * written + read), output_tokens: Some(output) })
+    Some(Usage { input_tokens: Some(input + 2 * written + read), output_tokens: Some(output) })
+}
+
+/// [`usage`] of a turn, with the models that wrote part of it and then declined: a message's own counts
+/// are only those of the model that finished it. One that declined before writing anything isn't counted.
+fn turn_usage(msg: &Value, model: &str) -> Result<Usage, AiError> {
+    let total = usage(msg, model)?;
+    let attempts = msg["usage"]["iterations"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let Some((_, declined)) = attempts.split_last().filter(|(last, _)| last["type"] == "fallback_message")
+    else {
+        return Ok(total);
+    };
+    let declined = declined.iter().filter_map(|a| counts(a, a["model"].as_str().unwrap_or("")));
+    Ok(declined.filter(|u| u.output_tokens > Some(0)).fold(total, both))
+}
+
+/// Everything the model read for a message, cached or not.
+fn prompt_tokens(msg: &Value) -> Option<i64> {
+    let count = |name: &str| msg["usage"][name].as_i64();
+    let cached = ["cache_creation_input_tokens", "cache_read_input_tokens"];
+    Some(count("input_tokens")? + cached.iter().filter_map(|name| count(name)).sum::<i64>())
 }
 
 /// Two answers to one call, both billed.
@@ -375,11 +530,11 @@ fn text_blocks(msg: &Value) -> Result<Vec<&str>, AiError> {
         .collect())
 }
 
-fn stop_reason(msg: &Value) -> Option<&str> {
+pub(crate) fn stop_reason(msg: &Value) -> Option<&str> {
     msg.get("stop_reason").and_then(Value::as_str)
 }
 
-fn check_stop(msg: &Value, usage: Usage) -> Result<(), AiError> {
+pub(crate) fn check_stop(msg: &Value, usage: Usage) -> Result<(), AiError> {
     match stop_reason(msg) {
         Some("refusal") => {
             let category = msg
@@ -447,7 +602,7 @@ impl LlmProvider for ClaudeProvider {
         let (msg, usage) = self.ask(&self.body(prompt, max_tokens, None)?).await?;
         let texts = text_blocks(&msg)?;
         check_stop(&msg, usage)?;
-        Ok(Completion { text: texts.concat(), provenance: self.provenance(&msg, prompt), usage })
+        Ok(Completion { text: texts.concat(), provenance: self.provenance(&msg, &prompt.id), usage })
     }
 
     async fn structured(
@@ -480,7 +635,49 @@ impl LlmProvider for ClaudeProvider {
             return Err(AiError::parse_error(format!("{}: no structured output in the response", prompt.id))
                 .with_usage(usage));
         };
-        Ok(Structured { data, provenance: self.provenance(&msg, prompt), usage })
+        Ok(Structured { data, provenance: self.provenance(&msg, &prompt.id), usage })
+    }
+
+    fn converses(&self) -> bool {
+        true
+    }
+
+    async fn converse(
+        &self,
+        conversation: &mut Conversation,
+        options: TurnOptions<'_>,
+    ) -> Result<Turn, AiError> {
+        let id = conversation.prompt_id();
+        if !conversation.awaits_model() {
+            return Err(AiError::invalid_input(format!("{id}: there is nothing for the model to answer")));
+        }
+        let (tools, most) = (conversation.tools().len(), strict_tools(&self.config.model));
+        if tools > most {
+            return Err(AiError::invalid_input(format!(
+                "{id}: {} takes {most} tools with strict schemas, not {tools}",
+                self.config.model
+            )));
+        }
+        check_conversation(conversation, &self.config.secrets)?;
+        ensure_route_up(&self.config.route, ROUTE_CHECK_TIMEOUT).await?;
+        let body = self.turn_body(conversation, options.max_tokens);
+        // A `fallback` block in the history is only taken with the beta, whatever the setting says now.
+        let fallback_beta = self.config.refusal_fallback || conversation.fell_back();
+        let at = time::OffsetDateTime::now_utc().unix_timestamp();
+        let (mut reply, mut usage, mut prompt_tokens) = self.stream(&body, fallback_beta, &options).await?;
+        if stop_reason(&reply.message) == Some(SCHEMA_ENFORCEMENT_FAILED) {
+            // As in `structured`: the same request can succeed, and both answers are paid for.
+            options.tell(TurnEvent::Restarted);
+            let again = self.stream(&body, fallback_beta, &options).await;
+            let more;
+            (reply, more, prompt_tokens) = again.map_err(|e| {
+                let usage = e.usage.map_or(usage, |more| both(usage, more));
+                e.with_usage(usage)
+            })?;
+            usage = both(usage, more);
+        }
+        let provenance = self.provenance(&reply.message, conversation.prompt_id());
+        finish(conversation, reply, Finished { provenance, usage, prompt_tokens, at })
     }
 
     async fn embed(&self, _texts: &[String]) -> Result<Vec<Vec<f64>>, AiError> {

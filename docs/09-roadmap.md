@@ -328,6 +328,8 @@ Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigat
 | U1d | Case investigations on the session: a goal or a post as the subject, a plan approved once, findings as graph proposals citing evidence, place questions through the geolocation tools | AI-009, GEO-026 | `heimdall-agent` | U1c | Opus 5.6 high | migration 0024 (if needed) |
 | U3 ∥ | `geo_overture`: features of one kind near others over a whole country or a large box ("rail bridges over 100 m that cross a river"), read by range request from the public Overture GeoParquet files through `ctx.http`, with a cap on bytes; hits with the data release as evidence and handed to the solver like `geo_overpass` hits; the source verified in 11 | GEO-029 | a new adapter crate | — | Opus 5.6 medium | ADR-0051 |
 
+**Status (2026-12-22), U1a:** done (AI-012, provider part). `Conversation` and `take_turn` in `heimdall-ai`; how to use them, and what is left to the caller, is in the crate's README. Checked against a stand-in API on loopback: Claude itself hasn't answered a conversation yet, which the first live session of U1b or U1c covers.
+
 **Status (2026-12-22), U0:** done (AI-006, AI-008, AI-011). Cache reads count at the answering model's rate (`heimdall-ai`, `claude_models`), so no price table change and no migration; pictures are fitted to `LlmProvider::image_limits`; `schema_enforcement_failed` is asked for once more, then fails as a `ParseError` that names it. The Claude API hasn't answered this build yet: the live run below covers it.
 
 **Live run, no pull request:** before U1c, the round agent and `heimdall ai-eval --update-baseline` run once on the owner's machine, where the Claude API accepts the key.
