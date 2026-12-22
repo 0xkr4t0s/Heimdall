@@ -164,7 +164,8 @@ impl Worker {
     }
 
     /// The worker the reference's `startup` built: the runtime database, Redis, the blob store,
-    /// every compiled-in adapter, the Postgres enqueuer, the tile service, the operator's skill
+    /// every compiled-in adapter and the case export, the Postgres enqueuer, the tile service, the
+    /// operator's skill
     /// pack and what [`wiring`] plugs in.
     pub async fn from_settings(queue: &str, settings: Settings) -> Result<Self> {
         let spec = spec(queue)?;
@@ -174,8 +175,7 @@ impl Worker {
         let redis = ConnectionManager::new(redis_client.clone()).await?;
         let store = FilesystemBlobStore::new(&settings.evidence_dir)?;
         let environ: Vec<(String, String)> = std::env::vars().collect();
-        let registry: Arc<Registry> =
-            Arc::new(heimdall_adapters::registry(&environ).map_err(|e| WorkerError::Setup(e.to_string()))?);
+        let registry: Arc<Registry> = Arc::new(wiring::registry(&environ, &db, &store, &settings)?);
         let enqueuer: Arc<dyn Enqueuer> = Arc::new(PgEnqueuer::new(db.clone()));
         let agent = wiring::agent(&AgentResources {
             db: db.clone(),

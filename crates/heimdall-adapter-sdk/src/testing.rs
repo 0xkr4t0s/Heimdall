@@ -1012,6 +1012,22 @@ pub fn sniff(raw: &[u8]) -> String {
     mime.to_owned()
 }
 
+/// Puts a program at `path` that runs the shell `script`, in place of a real tool.
+///
+/// `path` is a link to a committed file, which reads the script from `<path>.conf`. An executable
+/// written here and started at once can fail with "executable file busy" (ETXTBSY): a test running
+/// beside this one forks while the file is still open for writing, and its child keeps it open.
+pub fn fake_tool(path: &Path, script: &str) -> std::io::Result<()> {
+    let mut conf = path.as_os_str().to_owned();
+    conf.push(".conf");
+    std::fs::write(PathBuf::from(conf), script)?;
+    if path.is_symlink() {
+        return Ok(());
+    }
+    let runner = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-tool.sh");
+    std::os::unix::fs::symlink(runner, path)
+}
+
 /// A static file server on 127.0.0.1 for fixture pages (allowed by the offline guard). Dropping it
 /// stops it.
 pub struct FixtureServer {

@@ -3,7 +3,6 @@
 //! a generated set (`--fuzz N --out DIR`).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -12,7 +11,7 @@ use heimdall_adapter_media_metadata::{
     MetadataInput, adapter, clean_exiftool, clean_ffprobe, dimensions, highlights, parse_datetime,
     parse_iso6709, pyops,
 };
-use heimdall_adapter_sdk::testing::FakeContext;
+use heimdall_adapter_sdk::testing::{FakeContext, fake_tool};
 use heimdall_adapter_sdk::{Adapter, AdapterInput};
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -174,8 +173,7 @@ fn write_tool(base: &Path, name: &str, spec: &Value) -> String {
         .replace("{dir}", &dir.display().to_string())
         .replace("{version_code}", &spec["version_code"].to_string())
         .replace("{code}", &spec["code"].to_string());
-    std::fs::write(&script, text).unwrap();
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    fake_tool(&script, &text).unwrap();
     script.display().to_string()
 }
 

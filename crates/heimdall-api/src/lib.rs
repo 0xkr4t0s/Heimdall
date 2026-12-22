@@ -9,9 +9,9 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline`, `heimdall-inbox` and the browser hand-off of `heimdall-browser` are nested
-//!   under `/api` inside this crate's, beside its own case summary and suggestion routes
-//!   ([`case_ai`]). The live
+//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report` and the browser hand-off of
+//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
+//!   suggestion routes ([`case_ai`]). The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -104,6 +104,13 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
+        .merge(heimdall_report::router::<AppState>(heimdall_report::ReportState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            store: state.store.clone(),
+            settings: state.settings.clone(),
+            enqueuer: state.enqueuer.clone(),
+        }))
         .merge(heimdall_inbox::router::<AppState>())
         .merge(case_ai::router())
         .route_layer(guard)

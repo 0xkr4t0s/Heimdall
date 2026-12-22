@@ -84,3 +84,11 @@ These actions are visible to third parties and are **off by default**. They're s
 - Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's pinned exactly in `tools/py/yt-dlp/requirements.in` (with its deno and curl_cffi extras) and locked in `requirements.txt` beside it; `scripts/update_tools.sh` bumps both, and it's verified by running the canaries.
 - `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
+
+## 10. Coding agent and local helper (planned: AI-016, NFR-013)
+
+Not built yet; cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall), decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The rules they keep:
+
+- No Heimdall container gets Docker's socket. A helper on the operator's computer holds that access, dials out to the API and does only actions from a fixed list.
+- The coding container has no evidence, database, keys, host files or GitHub credentials, and no path to Heimdall's network. No captured page enters it on its own.
+- A sign-in belongs to the program it was made for. Heimdall and the helper never read it, and a container that builds code never shares it with one that sees case text.
