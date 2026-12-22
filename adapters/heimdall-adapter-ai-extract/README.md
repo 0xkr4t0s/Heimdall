@@ -27,8 +27,7 @@ copy; that is a change to two other crates and is left to its own card.
 
 ## Parity
 
-`scripts/rust_parity/ai_extract_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`: the three JSON schemas; pydantic's verdict on 23 raw inputs and
+`scripts/rust_parity/ai_extract_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: the three JSON schemas; pydantic's verdict on 23 raw inputs and
 23 model replies; 70 chunkings, 286 located quotes, 267 `supports` verdicts, 216 source
 descriptions and 120 plans; `searchable_text` on 66 items; and 181 runs of the Python adapter on its
 test kit (model calls, progress, logs, emits with citations, result, summary, error or the uncaught

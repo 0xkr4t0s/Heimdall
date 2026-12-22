@@ -1,6 +1,6 @@
 # heimdall-cli
 
-Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/heimdall/cli.py` (Typer 0.27, Click 8.5). The commands keep the Python names, options and output, so `deploy/docker-compose.yml`, the backend image's `CMD` and the runbook (docs/10 §10) work unchanged at the switch (card R26).
+Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/heimdall/cli.py` (Typer 0.27, Click 8.5). The commands keep the Python names, options and output, so `deploy/docker-compose.yml` and the runbook (docs/10 §10) kept working at the switch (card R26).
 
 | Command | Does | Built on |
 |---------|------|----------|
@@ -30,16 +30,15 @@ Every command writes through a `Console` (stdout, stderr, stdin, whether stdin i
 
 ## Checking it against Python
 
-`scripts/rust_parity/cli_fixtures.py` (from `backend/`: `uv run python ../scripts/rust_parity/cli_fixtures.py`; `--check` in `backend.yml`; needs the test Postgres) runs the Typer app through its test runner over 44 invocations on one scratch database built by Alembic, in order: usage errors, `map info` over six map directories, the skill commands over a pack with and without errors (and the lock it writes), `ai-check` with the database down and up, `migrate`, `create-operator` and `reset-totp` (refusals included), `verify` over intact, changed, missing and deleted evidence and a tampered audit chain, `search reindex` twice and three `canaries record` runs. The fixture carries the files and SQL each needs. It also records `heimdall adapters` for every Python adapter and the summary line of `map fetch-basemap` for four manifests.
+`scripts/rust_parity/cli_fixtures.py` (from `backend/`: `uv run python ../scripts/rust_parity/cli_fixtures.py`; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md); needs the test Postgres) runs the Typer app through its test runner over 44 invocations on one scratch database built by Alembic, in order: usage errors, `map info` over six map directories, the skill commands over a pack with and without errors (and the lock it writes), `ai-check` with the database down and up, `migrate`, `create-operator` and `reset-totp` (refusals included), `verify` over intact, changed, missing and deleted evidence and a tampered audit chain, `search reindex` twice and three `canaries record` runs. The fixture carries the files and SQL each needs. It also records `heimdall adapters` for every Python adapter and the summary line of `map fetch-basemap` for four manifests.
 
 - `tests/parity.rs` runs the same invocations in the same order on a migrated scratch database: stdout byte for byte (the TOTP secret masked), the exit code, and the error line on stderr; the written `skills.lock.json` equals Python's. The summary lines match.
-- `tests/commands.rs`: `openapi` prints the API's merged document, and the printer writes the frozen `frontend/src/api/openapi.json` back byte for byte (it is `heimdall openapi`'s output); each listed adapter's line is one Python printed; `db migrate`, `status` and `adopt` on a new database; the username prompt and an input that ends at a prompt; every `heimdall` command line in `deploy/docker-compose.yml` parses; the binary's usage errors exit 2; and `heimdall api` started as a process answers `/api/health`.
+- `tests/commands.rs`: `openapi` prints the committed `frontend/src/api/openapi.json` byte for byte; each listed adapter's line is one Python printed; `db migrate`, `status` and `adopt` on a new database; the username prompt and an input that ends at a prompt; every `heimdall` command line in `deploy/docker-compose.yml` parses; the binary's usage errors exit 2; and `heimdall api` started as a process answers `/api/health`.
 
 ## Ported as Python does it, although it looks wrong
 
 - `verify --all` writes `(1 rows)`, and `create-operator` asks for the password twice before it finds out that an operator exists or that the password is too short.
 - `verify --sha256 X --all` checks the one blob and the chain, not every blob.
-- `canaries record` takes only adapters this binary has compiled in, so until the adapter cards land a canary of `ti_dns` is refused as unknown.
 
 ## Differences from Python
 
@@ -49,7 +48,5 @@ Every command writes through a `Console` (stdout, stderr, stdin, whether stdin i
 - **`map info`** lists imagery sources in name order, because `heimdall-core` keeps them in a sorted map; Python kept the order they were configured in.
 - **`selectors-lock`** finds the adapter at `adapters/heimdall-adapter-<name with - for _>` (`--adapters-dir` to change the root), where Python looked in `heimdall/adapters/<name>`.
 - **`api --reload`** is accepted and does nothing (uvicorn's reloader has no counterpart); it says so on stderr.
-- **`openapi`** prints the document the Rust API serves, which until gate G3 lacks the routes no crate on `main` serves yet (`heimdall-api`'s `NOT_MOUNTED`); then it equals the frozen file.
-- **`adapters`** lists the compiled-in catalogue, a subset of Python's until the adapter cards land; each line it prints is the line Python printed for that adapter.
 - **Passwords** come from the terminal without echo (`rpassword`); when stdin isn't a terminal, the prompt goes to stderr and a line of stdin is read, as `getpass`'s fallback did (without its warning).
 - The client address behind a reverse proxy is still the socket's peer, as uvicorn ran with `proxy_headers=False`; trusting a forwarded address is an open owner question.

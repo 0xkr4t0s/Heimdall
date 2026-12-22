@@ -1,9 +1,0 @@
-id 0
-opcode QUERY
-rcode NXDOMAIN
-flags QR RD RA
-;QUESTION
-nothing-here.example. IN A
-;ANSWER
-;AUTHORITY
-example. 900 IN SOA a.root-servers.net. nstld.verisign-grs.com. 2026101200 1800 900 604800 86400

@@ -8,6 +8,7 @@ Layer 6 (card R21, docs/02 §5.1): the axum application. Ports `create_app`, `Ap
 | `state` | `AppState::connect(settings, environ)` / `AppState::new(..)` | `api/state.py`, the lifespan |
 | `health` | `GET /api/health` | `api/routes/health.py` |
 | `paths` | the canonical path, the catch-all, HEAD, wrong methods, Starlette's slash redirect | uvicorn's `unquote`, Starlette's router |
+| `case_ai` | the case summary and next-step suggestion routes (AI-003, AI-004), which need both jobs and the adapters' result types (docs/02 §5.1 rule 3) | `api/routes/ai.py`'s summary and suggestion part |
 | `spa` | `Spa::mount`, `last_resort` | `_mount_spa` |
 | `mimetypes` | `guess_type` over Python 3.12's built-in tables (`data/mimetypes.json`) | `mimetypes` |
 | `openapi` | the merged document, `/api/openapi.json`, `/api/docs`, `/docs/oauth2-redirect` | FastAPI's own routes |
@@ -30,19 +31,18 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 ## Checking it against Python
 
-`scripts/rust_parity/api_fixtures.py` (run from the repository root with the backend's environment; `--check` in `backend.yml`; no service needed) writes:
+`scripts/rust_parity/api_fixtures.py` (run from the repository root with the backend's environment; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md); no service needed) writes:
 
 - `tests/fixtures/routing.json`: 1,895 requests without a session to the real Python application, every mounted route with each method and with odd spellings of its path (empty, `%2F`, `..`, `.`, escaped letters, bad UTF-8, `%00`, doubled and trailing slashes), the catch-all, FastAPI's own pages and paths outside `/api`. The requests are handed to the ASGI app as uvicorn hands them over (httpx's test transport normalises dot segments). `tests/routing.rs`: every answer matches (status, headers, body).
 - `tests/fixtures/spa.json`: 70 requests to the SPA mount over a made-up build (files with fixed modification times, links in and out of it): client routes, traversal, absolute paths, type guessing, ranges and other methods. `tests/spa.rs` lays out the same build and matches every answer, `etag` and `last-modified` included.
 - `tests/fixtures/mimetypes.json`: `guess_type` on 64 names. `data/mimetypes.json`: the built-in tables (the run resets `mimetypes.knownfiles`, since the backend image has no `/etc/mime.types`).
-- `data/openapi.json`: the frozen document's part for the health route and for the crates that export no OpenAPI part of their own yet (`heimdall-graph`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`); `data/not_mounted.json`: the frozen paths no crate on `main` serves yet, with the card that brings each; `data/swagger_ui.html` and `swagger_oauth2_redirect.html`: FastAPI's pages.
+- `data/openapi.json`: the document's part for the health route, the summary and suggestion routes and the crates that export no OpenAPI part of their own (`heimdall-graph`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`); `data/chronolocation.json`: the part of the `chronolocation` route; `data/swagger_ui.html` and `swagger_oauth2_redirect.html`: FastAPI's pages.
 
-`tests/openapi.rs` holds the merged document to the frozen `frontend/src/api/openapi.json` without the not-yet-mounted paths (and the schemas only they use), checks that the routes new in Rust (`openapi::added`, so far `heimdall-timeline`, the entity streams of `heimdall-graph` and, in `heimdall-geoint`, confirming with a verification bundle, and this crate's `chronolocation`) touch no frozen path or schema, and checks that every listed operation but sign-in and health needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
+`tests/openapi.rs` holds the merged document to the committed `frontend/src/api/openapi.json` (a new route goes into its crate's part, then `npm run gen:api` in `frontend/`), and checks that every listed operation but sign-in and health needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
 
-`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. 333 of the 348 exchanges are answered as recorded. The other 15 are listed in `STILL_TO_COME` with the card each waits for, and the test fails when one of them starts to pass:
+`tests/contract.rs` replays the whole API recording of `heimdall-contract` over TCP against `app()` served by `serve()`, on a migrated scratch database and Redis database 15, with a worker loop that claims runs from Postgres and runs them with `heimdall-jobs`' runner. All 348 exchanges are answered as recorded, which is gate G3's condition.
 
-- R21 again after A20 and A21: the AI summary and suggestion routes read those adapters' results.
-- The adapter list after runs still differs; the adapter list, image pivots, extraction (A19, `ai_extract`) and the capture input check (A23, `capture_page`) are answered since every adapter card is in the catalogue.
+`tests/case_ai.rs` holds the Python tests of the summary and suggestion routes.
 
 ## Ported as Python does it, although it looks wrong
 
@@ -54,5 +54,5 @@ axum routes on the raw path and lets a parameter be empty; uvicorn decodes the p
 
 - **Tile misses.** The Python API handed a missed imagery tile to the default worker as an arq job and waited `map.tile_wait_s`; the API makes no outbound request (docs/07, ADR-0030). arq isn't ported (ADR-0044): the API asks through Redis with `heimdall_jobs::tile_queue::RedisTileRequester`, which keeps arq's job id per tile, its wait and its kept answer, and the R19 worker answers. (`heimdall-maps`' README suggested handing the API a `TileService`, which would make the API fetch tiles itself; that contradicts ADR-0030, so it isn't done here.)
 - **Health checks time out.** asyncpg and redis-py fail at once on a refused connection; sqlx's pool and redis-rs's connection manager retry for 30 s and more. Each check therefore counts as down after 3 s (`health::CHECK_TIMEOUT`), and both run at once.
-- The OpenAPI document is written with its keys sorted, not in FastAPI's order; its content is the frozen document's.
+- The OpenAPI document is served with its keys sorted, not in FastAPI's order; its content is the committed document's.
 - A panic in a handler is the plain 500 (`CatchPanicLayer`), as an unhandled exception was in Python.

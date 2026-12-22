@@ -15,8 +15,7 @@ the subdomains they name, and the newest certificates downloaded and fingerprint
 
 ## Parity
 
-`scripts/rust_parity/ti_crtsh_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/parity/`: pydantic's verdict on 261 raw inputs and the JSON schema;
+`scripts/rust_parity/ti_crtsh_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity/`: pydantic's verdict on 261 raw inputs and the JSON schema;
 222 crt.sh answers through `parse_entries`, 78 identities through `host_name`, 82 downloads through
 `der_of` and 40 entry lists through `subdomains`/`newest`; and 127 runs of the Python adapter behind
 an `httpx.MockTransport` playing crt.sh (requests, captures, results, emits, stored entities,

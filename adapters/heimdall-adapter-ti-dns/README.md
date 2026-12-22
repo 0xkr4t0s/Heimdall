@@ -19,8 +19,7 @@ for A/AAAA records `HdIpAddress` and `HdResolvesTo`.
 
 ## Parity
 
-`scripts/rust_parity/ti_dns_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`:
+`scripts/rust_parity/ti_dns_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`:
 
 - `inputs.json`: pydantic's verdict on 138 raw inputs and the JSON schema.
 - `queries.json`: dnspython's question bytes for 7 domains and the 8 types.

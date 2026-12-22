@@ -37,7 +37,7 @@ dump="$stage/stage/db/heimdall.dump"
 [[ -s "$dump" ]] || { echo "snapshot has no database dump" >&2; exit 1; }
 
 "${compose[@]}" up -d --wait postgres redis
-"${compose[@]}" stop api worker browser-worker collector
+"${compose[@]}" stop api worker media-worker ai-worker browser-worker collector
 
 # Database: recreate it as the init script does (deploy/postgres/init), restore into it.
 psql() { "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -q -U postgres "$@"; }

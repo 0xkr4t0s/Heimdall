@@ -356,9 +356,81 @@ export const createInvestigation = <ThrowOnError extends boolean = false>(option
 export const getGraph = <ThrowOnError extends boolean = false>(options: Options<GetGraphData, ThrowOnError>): RequestResult<GetGraphResponses, GetGraphErrors, ThrowOnError> => (options.client ?? client).get<GetGraphResponses, GetGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph', ...options });
 
 /**
+ * Export Graph
+ *
+ * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
+ * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
+ */
+export const exportGraph = <ThrowOnError extends boolean = false>(options: Options<ExportGraphData, ThrowOnError>): RequestResult<ExportGraphResponses, ExportGraphErrors, ThrowOnError> => (options.client ?? client).get<ExportGraphResponses, ExportGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/export', ...options });
+
+/**
  * Get Graph Facets
  */
 export const getGraphFacets = <ThrowOnError extends boolean = false>(options: Options<GetGraphFacetsData, ThrowOnError>): RequestResult<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError> => (options.client ?? client).get<GetGraphFacetsResponses, GetGraphFacetsErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/facets', ...options });
+
+/**
+ * Import Graph
+ *
+ * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
+ * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
+ */
+export const importGraph = <ThrowOnError extends boolean = false>(options: Options<ImportGraphData, ThrowOnError>): RequestResult<ImportGraphResponses, ImportGraphErrors, ThrowOnError> => (options.client ?? client).post<ImportGraphResponses, ImportGraphErrors, ThrowOnError>({
+    url: '/api/cases/{case_id}/graph/import',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Incidents
+ *
+ * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
+ */
+export const listIncidents = <ThrowOnError extends boolean = false>(options: Options<ListIncidentsData, ThrowOnError>): RequestResult<ListIncidentsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListIncidentsResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents', ...options });
+
+/**
+ * Create Incident
+ *
+ * A new incident: an `Event` entity the operator states, with its first images and videos.
+ */
+export const createIncident = <ThrowOnError extends boolean = false>(options: Options<CreateIncidentData, ThrowOnError>): RequestResult<CreateIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateIncidentResponses, unknown, ThrowOnError>({
+    url: '/api/cases/{case_id}/incidents',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Incident
+ *
+ * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
+ */
+export const getIncident = <ThrowOnError extends boolean = false>(options: Options<GetIncidentData, ThrowOnError>): RequestResult<GetIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetIncidentResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}', ...options });
+
+/**
+ * Add Incident Media
+ *
+ * Adds images and videos of the case to the incident. One that is already there stays as it is.
+ */
+export const addIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<AddIncidentMediaData, ThrowOnError>): RequestResult<AddIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddIncidentMediaResponses, unknown, ThrowOnError>({
+    url: '/api/cases/{case_id}/incidents/{event_id}/media',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove Incident Media
+ *
+ * Takes an image or video off the incident. The item itself stays in the case.
+ */
+export const removeIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<RemoveIncidentMediaData, ThrowOnError>): RequestResult<RemoveIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveIncidentMediaResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}', ...options });
 
 /**
  * List Jobs
@@ -425,6 +497,13 @@ export const createNote = <ThrowOnError extends boolean = false>(options: Option
         ...options.headers
     }
 });
+
+/**
+ * Get Timeline
+ *
+ * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
+ */
+export const getTimeline = <ThrowOnError extends boolean = false>(options: Options<GetTimelineData, ThrowOnError>): RequestResult<GetTimelineResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetTimelineResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/timeline', ...options });
 
 /**
  * Merge Entities
@@ -564,6 +643,20 @@ export const confirmCandidate = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Confirm With Bundle
+ *
+ * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
+ */
+export const confirmWithBundle = <ThrowOnError extends boolean = false>(options: Options<ConfirmWithBundleData, ThrowOnError>): RequestResult<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError> => (options.client ?? client).post<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError>({
+    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Reject Candidate
  */
 export const rejectCandidate = <ThrowOnError extends boolean = false>(options: Options<RejectCandidateData, ThrowOnError>): RequestResult<RejectCandidateResponses, RejectCandidateErrors, ThrowOnError> => (options.client ?? client).post<RejectCandidateResponses, RejectCandidateErrors, ThrowOnError>({
@@ -624,6 +717,20 @@ export const cancelAgent = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const addCandidate = <ThrowOnError extends boolean = false>(options: Options<AddCandidateData, ThrowOnError>): RequestResult<AddCandidateResponses, AddCandidateErrors, ThrowOnError> => (options.client ?? client).post<AddCandidateResponses, AddCandidateErrors, ThrowOnError>({
     url: '/api/geoint/investigations/{investigation_id}/candidates',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Chronolocate Investigation
+ *
+ * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
+ */
+export const chronolocateInvestigation = <ThrowOnError extends boolean = false>(options: Options<ChronolocateInvestigationData, ThrowOnError>): RequestResult<ChronolocateInvestigationResponses, unknown, ThrowOnError> => (options.client ?? client).post<ChronolocateInvestigationResponses, unknown, ThrowOnError>({
+    url: '/api/geoint/investigations/{investigation_id}/chronolocate',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -832,110 +939,3 @@ export const search = <ThrowOnError extends boolean = false>(options: Options<Se
  * `media_thumbs` fetched it through the egress route; 404 until it has.
  */
 export const getThumb = <ThrowOnError extends boolean = false>(options: Options<GetThumbData, ThrowOnError>): RequestResult<GetThumbResponses, GetThumbErrors, ThrowOnError> => (options.client ?? client).get<GetThumbResponses, GetThumbErrors, ThrowOnError>({ url: '/api/thumbs', ...options });
-
-/**
- * Confirm With Bundle
- *
- * Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.
- */
-export const confirmWithBundle = <ThrowOnError extends boolean = false>(options: Options<ConfirmWithBundleData, ThrowOnError>): RequestResult<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError> => (options.client ?? client).post<ConfirmWithBundleResponses, ConfirmWithBundleErrors, ThrowOnError>({
-    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Export Graph
- *
- * The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a
- * line, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.
- */
-export const exportGraph = <ThrowOnError extends boolean = false>(options: Options<ExportGraphData, ThrowOnError>): RequestResult<ExportGraphResponses, ExportGraphErrors, ThrowOnError> => (options.client ?? client).get<ExportGraphResponses, ExportGraphErrors, ThrowOnError>({ url: '/api/cases/{case_id}/graph/export', ...options });
-
-/**
- * Import Graph
- *
- * State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the
- * operator's, citing the file (GRAPH-008). What can't be stated is left out and reported.
- */
-export const importGraph = <ThrowOnError extends boolean = false>(options: Options<ImportGraphData, ThrowOnError>): RequestResult<ImportGraphResponses, ImportGraphErrors, ThrowOnError> => (options.client ?? client).post<ImportGraphResponses, ImportGraphErrors, ThrowOnError>({
-    url: '/api/cases/{case_id}/graph/import',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get Timeline
- *
- * Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.
- */
-export const getTimeline = <ThrowOnError extends boolean = false>(options: Options<GetTimelineData, ThrowOnError>): RequestResult<GetTimelineResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetTimelineResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/timeline', ...options });
-
-/**
- * List Incidents
- *
- * The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).
- */
-export const listIncidents = <ThrowOnError extends boolean = false>(options: Options<ListIncidentsData, ThrowOnError>): RequestResult<ListIncidentsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListIncidentsResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents', ...options });
-
-/**
- * Create Incident
- *
- * A new incident: an `Event` entity the operator states, with its first images and videos.
- */
-export const createIncident = <ThrowOnError extends boolean = false>(options: Options<CreateIncidentData, ThrowOnError>): RequestResult<CreateIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateIncidentResponses, unknown, ThrowOnError>({
-    url: '/api/cases/{case_id}/incidents',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get Incident
- *
- * One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.
- */
-export const getIncident = <ThrowOnError extends boolean = false>(options: Options<GetIncidentData, ThrowOnError>): RequestResult<GetIncidentResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetIncidentResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}', ...options });
-
-/**
- * Add Incident Media
- *
- * Adds images and videos of the case to the incident. One that is already there stays as it is.
- */
-export const addIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<AddIncidentMediaData, ThrowOnError>): RequestResult<AddIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddIncidentMediaResponses, unknown, ThrowOnError>({
-    url: '/api/cases/{case_id}/incidents/{event_id}/media',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Remove Incident Media
- *
- * Takes an image or video off the incident. The item itself stays in the case.
- */
-export const removeIncidentMedia = <ThrowOnError extends boolean = false>(options: Options<RemoveIncidentMediaData, ThrowOnError>): RequestResult<RemoveIncidentMediaResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveIncidentMediaResponses, unknown, ThrowOnError>({ url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}', ...options });
-
-/**
- * Chronolocate Investigation
- *
- * Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.
- */
-export const chronolocateInvestigation = <ThrowOnError extends boolean = false>(options: Options<ChronolocateInvestigationData, ThrowOnError>): RequestResult<ChronolocateInvestigationResponses, unknown, ThrowOnError> => (options.client ?? client).post<ChronolocateInvestigationResponses, unknown, ThrowOnError>({
-    url: '/api/geoint/investigations/{investigation_id}/chronolocate',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});

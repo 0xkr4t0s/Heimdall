@@ -25,8 +25,7 @@ verdict on a few hundred inputs.
 
 ## Parity
 
-`scripts/rust_parity/demo_echo_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`: pydantic's verdict on 525 raw inputs and the JSON schema, 155
+`scripts/rust_parity/demo_echo_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: pydantic's verdict on 525 raw inputs and the JSON schema, 155
 runs of the Python adapter on its test kit (results, progress, captures, rate tokens, hand-offs,
 summary or error) and `echo_lines` cases. `--fuzz N --seed S --out DIR` writes a bigger set;
 `DEMO_ECHO_PARITY_DIR=DIR cargo test -p heimdall-adapter-demo-echo --test parity` runs on it

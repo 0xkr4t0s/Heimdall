@@ -19,8 +19,7 @@ Overpass API instance. Hits are run results only; nothing goes to the graph. Por
 
 ## Parity
 
-`scripts/rust_parity/geo_overpass_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/parity/`: pydantic's verdict on 409 raw inputs and the JSON
+`scripts/rust_parity/geo_overpass_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/parity/`: pydantic's verdict on 409 raw inputs and the JSON
 schema; 161 answers through `json.loads` and `parse_answer`, 150 features and areas through
 `build_query` and 211 rings through `ring_area_km2` (compared bit for bit: `math.radians` is
 `x * (pi / 180)` and both sides take `sin` and `pow` from glibc); and 162 runs of the Python adapter

@@ -38,8 +38,7 @@ pub fn router() -> Router<AppState> {
     Router::new().route("/geoint/investigations/{investigation_id}/chronolocate", post(chronolocate))
 }
 
-/// This route's part of the API's OpenAPI document; `frontend/openapi-ts.config.ts` reads the same
-/// file.
+/// This route's part of the API's OpenAPI document.
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/chronolocation.json")).unwrap_or(Value::Null)
 }

@@ -39,8 +39,7 @@ the file's bytes, and the SHA-256 of the evidence, are not.
 
 ## Parity
 
-`scripts/rust_parity/media_crop_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/`: pydantic's verdict on 282 raw inputs and the JSON schema;
+`scripts/rust_parity/media_crop_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: pydantic's verdict on 282 raw inputs and the JSON schema;
 119 images made with Pillow or by hand (PNG in every colour type and depth with and without tRNS,
 ICC and EXIF; JPEG in L, RGB and CMYK with every orientation, ICC and XMP; WebP, GIF, BMP, TIFF,
 PPM, PGM, ICO, QOI; animated frames; random sizes; broken, truncated and oversized files) with
