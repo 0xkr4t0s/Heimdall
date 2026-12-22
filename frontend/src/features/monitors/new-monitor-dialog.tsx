@@ -74,9 +74,7 @@ export function NewMonitorDialog({
     ...createMonitorMutation(),
     onSuccess: (m) => {
       invalidateMonitors(queryClient)
-      toast.success(
-        `Watching ${m.name}. Its first check starts within a minute.`
-      )
+      toast.success(`Watching ${m.name}. The first check has started.`)
       onOpenChange(false)
       setName("")
       setEdited({})

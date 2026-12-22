@@ -1,5 +1,5 @@
-//! The alerts of an integrity check (EVD-005, CORE-006): the weekly one in the default worker and
-//! `heimdall verify`. Both raise them in the transaction that records the check.
+//! The alerts of an integrity check (EVD-005, CORE-006): the weekly one in the default worker,
+//! `heimdall verify` and the Verify button. All raise them in the transaction that records the check.
 //!
 //! They are never cleared by a later check that passes: a file that was wrong once is worth a look
 //! whatever it says now.

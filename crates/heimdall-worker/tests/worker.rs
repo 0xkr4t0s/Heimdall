@@ -604,7 +604,7 @@ async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
     let Some(mut env) = env(&[]).await else { return };
     let meta = AdapterMeta::from_toml(
         "name = 'web_search'\nversion = '1'\nkind = 'api'\ntitle = 'Pages'\ninputs = []\noutputs = []\n\
-         source_key = 'pages'\nqueue = 'default'\n",
+         source_key = 'pages'\nqueue = 'default'\n[egress]\ndefault_route = 'direct'\n",
     )
     .unwrap();
     let registry = Registry::new(vec![Arc::new(Pages(meta, AtomicUsize::new(0)))], &[]).unwrap();

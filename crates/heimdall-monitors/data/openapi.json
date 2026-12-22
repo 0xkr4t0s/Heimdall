@@ -822,7 +822,7 @@
             "type": "object",
             "additionalProperties": true,
             "title": "Payload",
-            "description": "By `kind`: docs/03 \u00a74.6."
+            "description": "By `kind`: docs/03 \u00a74, monitors."
           },
           "times": {
             "type": "integer",

@@ -8,14 +8,14 @@ Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backe
 - `Worker::from_settings(queue, settings)` builds what the reference's `startup` built: the runtime database, Redis, the blob store, every adapter of `heimdall_adapters::registry`, `PgEnqueuer`, the `TileService` (passed as `Deps::tiles` for `ctx.map_tile` in every queue), the operator's skill pack (`HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, loaded once per process) and what `wiring` plugs in. `Worker::new(spec, deps, sweep, tiles, redis_client, options)` takes resources the caller built (the tests). `Worker::run(shutdown)` returns the counts once stopped.
 - `queues::spec(queue)`: `worker_settings(queue)` as data (`max_jobs` 1 for `browser` else 10, the 4 h job timeout, tile requests on `default`, the cron jobs). An unknown queue is refused with the reference's message.
 - `cron::next_cron`: arq's schedule, ported line by line.
-- `integrity::verify_integrity`: the weekly check (EVD-005, CORE-006) in one transaction.
+- `integrity::verify_integrity`: the weekly check (EVD-005, CORE-006) in one transaction, with the critical alerts it raises (`heimdall_monitors::integrity`).
 - `wiring`: the worker's wiring list (docs/02 §5.1 rule 4). `agent()` returns the agent runtime (`heimdall-agent`) as the hook and the sweep; `browsers()` returns the browser runtime (`heimdall-browser`, card R25) for the browser queue and none elsewhere; `wiring::Runtime` adapts it to the runner's `Browsers` and `BrowserLease` traits.
 
 ## What a running worker does
 
 - At start: `recover_orphans` for its queue; the ai worker runs the agent sweep (a failure stops it starting, as in the reference); logs `worker.started` with the adapter count.
 - Claims runs of its queue with `claim_next` whenever a slot is free and runs each with `execute_run` under the job timeout. It wakes on `NOTIFY heimdall_runs, '<queue>'` (`PgListener`, reconnected when dropped) and polls every 0.5 s, arq's `poll_delay`. At most `max_jobs` runs, tile requests and cron jobs run at once, as arq counted them.
-- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456. Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
+- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456; every minute it starts the monitors' checks that are due and settles the ones that ended (at :10, CORE-008) and pushes new alerts to the webhook when one is set (at :25, CORE-009). Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
 - Writes arq's health line (`Dec-18 22:47:52 j_complete=… j_failed=… j_retried=… j_ongoing=… queued=…`) to `heimdall:health-check:<queue>` at start and hourly.
 - On a signal: stops taking work, waits up to 8 s for what is running, closes the tile service.
 

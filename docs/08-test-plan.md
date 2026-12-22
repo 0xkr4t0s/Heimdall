@@ -38,7 +38,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - EVD-001: capturing the same bytes twice → one blob, two references if in two cases.
 - Hash checked before rename: corrupting a temp file mid-write → capture fails, no row is written.
 - Audit chain: tampering with one `audit_log` row (as superuser, in the test) → verification reports the exact break.
-- EVD-005: deleting a blob file on disk → the integrity job raises a critical alert.
+- EVD-005: deleting a blob file on disk → the integrity job raises a critical alert, which can be read at `/api/alerts`.
 - NFR-007: `scripts/backup-restore-smoke.sh` backs up a throwaway stack, deletes a blob, restores, and requires `heimdall verify --all` to pass with the blob back (monthly, and whenever the backup scripts change).
 - Export: `verify_export.py` passes on a fresh export and fails after any byte change.
 - EVD-003: a page capture of a synthetic site (served through `page.route`) stores the five bundle files; every hash in `capture.json` matches the stored bytes; the WARC parses (`warcio`) with the page, its stylesheet, images and the lazy image, and no request record carries a cookie; a real 301 from a local server shows in `headers.json` and the WARC; a failing WARC write falls back to MHTML; a challenge page is handed to the operator before the capture. (`capture_page/test_adapter.py`)
@@ -794,3 +794,17 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
+
+### Critical test cases, `heimdall-monitors` (card W3.1)
+
+New in Rust, so there are no Python fixtures. The engine's tests run the real tick on the test Postgres and Redis with results written as an adapter writes them; no adapter is called. `tests/watch.rs` holds the fields of every watched adapter to its real result type.
+
+- CORE-008, comparing: the first check records and raises nothing; later ones report only what is new, or a watched field with both values; a new rank, time or evidence hash is no news, nor is another order of a list.
+- CORE-008, holding back: one check in flight per source, two per queue and one on the browser queue, longest due first; two workers start a check once; checks missed while the worker was off are made up by one.
+- CORE-008, failing: a refusal, a CAPTCHA or a missing setting pauses the monitor with one alert; other failures double the wait up to a day and raise one alert at the third; a check that can't start leaves no job; a cancelled check is no failure; an archived case rests.
+- CORE-009: alerts are paged, filtered and marked as seen; a lasting condition is one alert until it is seen; the inbox groups them by monitor and leaves the checks out of its lists (`heimdall-inbox/tests/inbox.rs`).
+- CORE-009, pushing (a loopback server behind the route's proxy): each form's body; no case detail unless asked for; what is seen, old or below the lowest severity stays; a failure is kept without the address and tried again later.
+- NFR-009: a route that is down sends nothing. NFR-008: the address is in no error and no log.
+- EVD-005, CORE-006: the weekly check and `heimdall verify` raise the critical alerts (`heimdall-worker/tests/worker.rs`, `heimdall-cli`), and so does the Verify button (`heimdall-api/tests/integrity.rs`).
+- Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on.
+- Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).

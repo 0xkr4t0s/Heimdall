@@ -129,6 +129,9 @@ pub fn routes(state: AppState) -> Router {
             store: state.store.clone(),
             limits: UploadLimits::from_settings(&state.settings),
             sessions: state.sessions.clone(),
+            on_damage: |conn, outcome| {
+                Box::pin(heimdall_monitors::integrity::raise_for_blobs(conn, std::slice::from_ref(outcome)))
+            },
         }))
         .merge(heimdall_ai::routes::router(heimdall_ai::routes::AiState {
             db: state.db.clone(),

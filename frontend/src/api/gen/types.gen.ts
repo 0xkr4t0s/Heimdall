@@ -304,7 +304,7 @@ export type AlertOut = {
     /**
      * Payload
      *
-     * By `kind`: docs/03 §4.6.
+     * By `kind`: docs/03 §4, monitors.
      */
     payload: {
         [key: string]: unknown;
