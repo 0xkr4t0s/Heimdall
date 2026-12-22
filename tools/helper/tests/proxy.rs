@@ -40,7 +40,7 @@ fn ask(proxy: SocketAddr, request: &str) -> String {
     stream.write_all(request.as_bytes()).unwrap();
     stream.shutdown(std::net::Shutdown::Write).unwrap();
     let mut answer = String::new();
-    let _ = stream.read_to_string(&mut answer);
+    stream.read_to_string(&mut answer).unwrap();
     answer
 }
 

@@ -19,6 +19,7 @@ const PORT: u16 = 8080;
 const CONNECTIONS: usize = 200;
 const HEAD: usize = 8 * 1024;
 const HEAD_TIME: Duration = Duration::from_secs(10);
+const LAST_BYTES_TIME: Duration = Duration::from_secs(1);
 const CONNECT_TIME: Duration = Duration::from_secs(10);
 /// A connection on which nothing moves for this long is closed.
 const IDLE: Duration = Duration::from_secs(15 * 60);
@@ -56,21 +57,37 @@ pub fn serve(listener: TcpListener, hosts: Vec<String>, reachable: fn(IpAddr) ->
 }
 
 fn answer(client: &mut TcpStream, status: &str) -> io::Result<()> {
-    write!(client, "HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+    let answer = format!("HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+    client.write_all(answer.as_bytes())
+}
+
+/// Answers and lets the client finish. Closing a connection on which bytes still wait resets it, and
+/// the client may then never see the answer.
+fn refuse(mut client: TcpStream, status: &str) -> io::Result<()> {
+    answer(&mut client, status)?;
+    client.shutdown(Shutdown::Write)?;
+    client.set_read_timeout(Some(LAST_BYTES_TIME))?;
+    let mut rest = [0; HEAD];
+    for _ in 0..8 {
+        if client.read(&mut rest)? == 0 {
+            break;
+        }
+    }
+    Ok(())
 }
 
 fn handle(mut client: TcpStream, hosts: &[String], reachable: fn(IpAddr) -> bool) -> io::Result<()> {
     client.set_read_timeout(Some(HEAD_TIME))?;
     client.set_write_timeout(Some(HEAD_TIME))?;
-    let Some(head) = head(&mut client)? else { return answer(&mut client, "400 Bad Request") };
-    let Some(target) = target(&head) else { return answer(&mut client, "403 Forbidden") };
+    let Some(head) = head(&mut client)? else { return refuse(client, "400 Bad Request") };
+    let Some(target) = target(&head) else { return refuse(client, "403 Forbidden") };
     if !hosts.contains(&target) {
-        return answer(&mut client, "403 Forbidden");
+        return refuse(client, "403 Forbidden");
     }
     let addresses = target.to_socket_addrs().map(|found| found.filter(|a| reachable(a.ip())).collect());
     let addresses: Vec<SocketAddr> = addresses.unwrap_or_default();
     let server = addresses.iter().find_map(|a| TcpStream::connect_timeout(a, CONNECT_TIME).ok());
-    let Some(server) = server else { return answer(&mut client, "502 Bad Gateway") };
+    let Some(server) = server else { return refuse(client, "502 Bad Gateway") };
     client.write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n")?;
     for side in [&client, &server] {
         side.set_read_timeout(Some(IDLE))?;
