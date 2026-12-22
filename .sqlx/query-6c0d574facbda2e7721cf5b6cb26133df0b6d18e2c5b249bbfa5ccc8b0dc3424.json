@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.question (id, root_id, text, everywhere) VALUES ($1, $1, $2, $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6c0d574facbda2e7721cf5b6cb26133df0b6d18e2c5b249bbfa5ccc8b0dc3424"
+}

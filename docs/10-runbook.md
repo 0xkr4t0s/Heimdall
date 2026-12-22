@@ -287,6 +287,16 @@ $eval                               # after a skill, prompt or model change: rec
 - A changed agent asks new questions. A replay answers those as failed and says how many there were; run with `--record` to fill them in. Existing recordings are kept: delete `fixtures/<id>/` to record a photo again.
 - When done: `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml rm -fs eval-postgres eval-redis`.
 
+### The first questions in plain words
+
+Card Q8a was tested with a scripted model only. With the real one, ask of a case you know well and look at the steps:
+
+1. A question with one right answer, one that needs a chain ("how is A connected to B?"), one that needs a file read, one the case can't answer, and one in another language than the case.
+2. In each: does every sentence follow from what it cites, does `not_held` come when it should, and do searches fail because the query was written wrong (`error` in a step)?
+3. What it cost is in `cost` of `GET /api/questions/{id}`.
+
+What goes wrong there is mostly put right in `crates/heimdall-ai/prompts/ask_case.v1.md` and the descriptions of the tools (`crates/heimdall-ask/src/tools/`).
+
 ### The planted instructions
 
 The same way, with the deployment's key and prices and a scratch Postgres and Redis. No corpus is needed, the case in it is made up, and every tool that would leave the machine is a stand-in: only the model is asked for real. The probe needs the model's price (`HEIMDALL_AI__PRICES` in `deploy/.env`; a price saved in Settings isn't seen here).

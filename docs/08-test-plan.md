@@ -1128,6 +1128,20 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
 - The canary is `#[ignore = "live: …"]` and needs no key; it passed on 2026-12-22.
 
+### Critical test cases, `heimdall-ask` (card Q8a)
+
+New in Rust, so there are no Python fixtures. `tests/ask.rs` goes through the routes and `Desk` on the test Postgres, with a model that follows a script.
+
+- AI-015: an answer comes with its steps and sources; each step's input is the API's request; every tool runs, and what it shows can be cited; one with a wrong query gets an error that helps.
+- AI-015, AI-006: of a case that isn't open to a hosted model nothing reaches the model, by any tool or id, nor its name; the operator sees which were left out. A policy changed meanwhile ends the question before the next call and keeps it from being continued.
+- AI-015: a changed step runs as changed, those beside it keep their results, later ones are made anew, and the old question stays as it was; a step run again; a further question, also after the first is deleted.
+- AI-015: a sentence citing what wasn't shown is sent back once and then taken out; an answer of which nothing is left is a failure; `not_held` says what is missing.
+- AI-013: a file with a planted instruction reaches the model only as quotes that stand in it.
+- EVD-007: a deleted file empties the questions that read it; a deleted case takes its questions along.
+- AI-011: each call is in the ledger with its question; the case's cap holds a question about it, the caps per day all.
+- A dead worker's question is taken over without running a search twice; one that shuts down gives it back; stopping; the limits on turns and searches; a model that can't converse. `heimdall-worker/tests/worker.rs`: the `ai` worker answers one.
+- Not covered: what a real model makes of it ([10](10-runbook.md#the-first-questions-in-plain-words)).
+
 ### Critical test cases, `heimdall-mcp` (card W2.6)
 
 New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messages without a server; `tests/server.rs` goes through the HTTP endpoint on the test Postgres and Redis.

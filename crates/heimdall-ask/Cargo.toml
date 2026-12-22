@@ -1,0 +1,38 @@
+[package]
+name = "heimdall-ask"
+description = "Layer 6: asking in plain words (AI-015): a conversation of the model with tools that only read, each call a stored step the operator can change and run again, and an answer whose sources are checked."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-ai.workspace = true
+heimdall-cases.workspace = true
+heimdall-core.workspace = true
+heimdall-explore.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-store.workspace = true
+heimdall-timeline.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-ftm.workspace = true
+pretty_assertions.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

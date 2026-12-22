@@ -719,9 +719,10 @@ async fn ai011_a_plan_counts_against_the_token_caps_and_costs_nothing() {
     ai.cap_day_usd = Some(0.01);
     ai.cap_day_tokens = Some(1000);
     let call = |provider: &str| Call {
-        case_id: "c1".to_owned(),
+        case_id: Some("c1".to_owned()),
         job_id: None,
         run_id: None,
+        question_id: None,
         adapter: "ai_extract".to_owned(),
         provider: provider.to_owned(),
         model: "gpt-6.2-sol".to_owned(),

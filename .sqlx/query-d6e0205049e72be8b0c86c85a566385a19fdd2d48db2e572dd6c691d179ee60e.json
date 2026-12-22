@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT message FROM core.question_message WHERE question_id = $1 ORDER BY seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "message",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.question_message",
+            "name": "message"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d6e0205049e72be8b0c86c85a566385a19fdd2d48db2e572dd6c691d179ee60e"
+}

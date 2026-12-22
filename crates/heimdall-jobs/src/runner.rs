@@ -94,7 +94,8 @@ pub struct Deps {
 }
 
 impl Deps {
-    fn providers(&self) -> ProvidersFn {
+    /// How this process gets its models.
+    pub fn providers(&self) -> ProvidersFn {
         if let Some(p) = &self.providers {
             return p.clone();
         }

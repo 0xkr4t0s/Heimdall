@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.title, q.asked, q.left_out FROM core.question_case q\n           JOIN core.\"case\" c ON c.id = q.case_id WHERE q.question_id = $1 ORDER BY c.title, c.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "asked",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.question_case",
+            "name": "asked"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "left_out",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question_case",
+            "name": "left_out"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "2444e2cf18510801ea9f8f755d8f377bad7f7f13ffca9616c5f3ee310cf9b05a"
+}

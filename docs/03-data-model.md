@@ -90,9 +90,17 @@ setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabl
                                                --        in Settings, AES-GCM under HEIMDALL_SECRETS_KEY (ADR-0028)
                                                --      ai.spend → {case_tokens, day_tokens, case_usd, day_usd, prices}:
                                                --        the AI spend caps and price table saved in Settings (AI-011)
-ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, adapter, provider, model, prompt,
+ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, question_id fk null, adapter, provider, model, prompt,
          hosted bool, images, image_tokens, input_tokens, output_tokens, cost_micros null, pending bool)
                                                -- the AI spend ledger (AI-011): one row per ctx.llm call
+question(id ulid pk, root_id, parent_id fk null, changed_step null, text, everywhere bool, status, error_class null,
+         error null, model null, opening jsonb null, answer jsonb null, copied, stop_asked, claimed_by null,
+         seen_at null, attempts, created_at, started_at null, ended_at null)                -- Q8a
+question_case(question_id fk, case_id fk, asked bool, shown bool, left_out null)             -- Q8a
+question_step(question_id fk, seq, message, call_id, tool, input jsonb, by ['model'|'operator'],
+              result jsonb null, error null, ran_at null)                                    -- Q8a
+question_message(question_id fk, seq, message jsonb)                                         -- Q8a, never updated
+question_evidence(question_id fk, case_id, sha256)                                           -- Q8a
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
 helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_at, last_connected_at null)
@@ -106,6 +114,7 @@ helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_
 A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
 
 - **Dossiers** (CORE-017, migration `0034`, [ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answers.md)). `block` is a block as `heimdall-report` writes it: what it shows (an entity, a set, a file), never what that was. `placed` holds the facts it showed at `placed_at`, to tell what changed since; nothing else reads it. `revision` goes up with each save, and a save names the one it was made from. A case's dossiers go with it.
+- **Questions** (AI-015, migration `0033`, [ADR-0059](adr/0059-a-question-is-a-line-of-stored-searches.md)). A question that ended never changes: a changed step or a further question makes a new one with a copy of the conversation before it. `question_case` says which cases it was `asked` of, of which something was `shown` to the model, and which policy kept one out (`left_out`). `question_step.input` is a request of the API. A tombstone delete of a file empties the questions that read it (`question_evidence`), and deleting a case deletes those that were shown something of it. `ai_usage.question_id` ties the cost to the question; `case_id` is empty for a question across cases.
 
 ### `jobs`
 ```
