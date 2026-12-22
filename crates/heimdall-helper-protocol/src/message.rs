@@ -89,6 +89,10 @@ pub enum FailureCode {
     DockerUnavailable,
     /// An image couldn't be built, or a container couldn't be started or ended with an error.
     ContainerFailed,
+    /// The provider's program has no sign-in, or it has expired.
+    NotSignedIn,
+    /// The operator's subscription is used up for now.
+    PlanLimit,
     /// Anything else, and any code this side doesn't know.
     #[serde(other)]
     Internal,
@@ -109,6 +113,8 @@ impl FailureCode {
             Self::TimedOut => "timed_out",
             Self::DockerUnavailable => "docker_unavailable",
             Self::ContainerFailed => "container_failed",
+            Self::NotSignedIn => "not_signed_in",
+            Self::PlanLimit => "plan_limit",
             Self::Internal => "internal",
         }
     }
@@ -137,7 +143,7 @@ mod tests {
     #[test]
     fn a_failure_code_of_a_newer_helper_is_internal() {
         let failure: Failure =
-            serde_json::from_value(json!({"code": "plan_limit", "message": "used up"})).unwrap();
+            serde_json::from_value(json!({"code": "out_of_paper", "message": "used up"})).unwrap();
         assert_eq!(failure, Failure::new(FailureCode::Internal, "used up"));
     }
 
@@ -156,6 +162,8 @@ mod tests {
             TimedOut,
             DockerUnavailable,
             ContainerFailed,
+            NotSignedIn,
+            PlanLimit,
             Internal,
         ] {
             assert_eq!(serde_json::to_value(code).unwrap(), json!(code.as_str()));

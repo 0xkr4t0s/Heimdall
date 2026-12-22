@@ -17,13 +17,13 @@ use heimdall_core::secret::Secret;
 use heimdall_core::vault::ANTHROPIC_API_KEY;
 use heimdall_egress::route_for;
 use heimdall_store::Database;
-use heimdall_store::sqlx;
+use heimdall_store::sqlx::{self, PgConnection};
 
 use crate::claude::{ClaudeConfig, ClaudeProvider};
-use crate::guard::secret_values;
+use crate::guard::{Secrets, secret_values};
 use crate::keys::{self, KeyError};
 use crate::ollama::{OllamaConfig, OllamaProvider};
-use crate::plans::{self, Choice, PlanAuth, PlanConfig, PlanId, PlanProvider};
+use crate::plans::{self, Choice, HelperAccess, HelperProvider, PlanAuth, PlanConfig, PlanId, PlanProvider};
 use crate::provider::LlmProvider;
 use crate::types::AiError;
 
@@ -185,11 +185,13 @@ pub enum LoadError {
 /// decrypted leaves the hosted provider out (fail closed) rather than quietly using another key.
 ///
 /// A subscription chosen in Settings takes the Claude API's place. When it can't be used, there is no
-/// hosted provider: a case's material goes to the company the operator picked, or nowhere.
+/// hosted provider: a case's material goes to the company the operator picked, or nowhere. `helper` is
+/// how one that runs on the operator's computer is asked.
 pub async fn load_providers<K: AsRef<str>, V: AsRef<str>>(
     db: &Database,
     settings: &Settings,
     environ: impl IntoIterator<Item = (K, V)>,
+    helper: &HelperAccess,
 ) -> Result<Providers, LoadError> {
     let environ: Vec<(String, String)> =
         environ.into_iter().map(|(k, v)| (k.as_ref().to_owned(), v.as_ref().to_owned())).collect();
@@ -210,11 +212,11 @@ pub async fn load_providers<K: AsRef<str>, V: AsRef<str>>(
     providers.hosted_key_source = None;
     providers.hosted_problem = None;
     let chosen = match choice {
-        Ok(choice) => plan_provider(db, settings, environ.iter().map(pair), &choice).await,
+        Ok(choice) => chosen_provider(db, settings, environ.iter().map(pair), &choice, helper).await,
         Err(e) => Err(AiError::not_configured(e.to_string())),
     };
     match chosen {
-        Ok(provider) => providers.hosted = Some(Arc::new(provider)),
+        Ok(provider) => providers.hosted = Some(provider),
         Err(e) => providers.hosted_problem = Some(e.message),
     }
     Ok(providers)
@@ -224,7 +226,46 @@ fn pair((k, v): &(String, String)) -> (&str, &str) {
     (k, v)
 }
 
-/// The provider for a subscription. `NotConfigured` when its key or sign-in is missing or can't be read.
+async fn chosen_provider<K: AsRef<str>, V: AsRef<str>>(
+    db: &Database,
+    settings: &Settings,
+    environ: impl IntoIterator<Item = (K, V)>,
+    choice: &Choice,
+    helper: &HelperAccess,
+) -> Result<Arc<dyn LlmProvider>, AiError> {
+    let plan = choice.plan.plan();
+    let Some(provider) = HelperProvider::new(plan, helper.clone()) else {
+        return Ok(Arc::new(plan_provider(db, settings, environ, choice).await?));
+    };
+    let mut conn = db.acquire().await.map_err(plan_unreadable)?;
+    if !plans::helper::signed_in(&mut conn, plan.id).await.map_err(plan_unreadable)? {
+        return Err(AiError::not_configured(format!("{} isn't signed in; sign in in Settings", plan.name)));
+    }
+    let secrets = plan_secrets(&mut conn, settings, environ).await?;
+    Ok(Arc::new(provider.asking(&choice.model, choice.vision, settings.ai.effort).guarding(secrets)))
+}
+
+fn plan_unreadable(e: sqlx::Error) -> AiError {
+    tracing::error!(module = "ai", error = %e, "ai.plan_failed");
+    AiError::source_unavailable("the subscription's settings can't be read from the database")
+}
+
+/// Everything no prompt to a plan may contain.
+async fn plan_secrets<K: AsRef<str>, V: AsRef<str>>(
+    conn: &mut PgConnection,
+    settings: &Settings,
+    environ: impl IntoIterator<Item = (K, V)>,
+) -> Result<Secrets, AiError> {
+    let master = settings.secrets_key.as_ref();
+    let mut secrets = secret_values(settings, environ).map_err(|e| AiError::not_configured(e.to_string()))?;
+    secrets.extend(plans::stored_secrets(conn, master).await.map_err(plan_unreadable)?);
+    if let Ok(Some(key)) = keys::get(conn, master, ANTHROPIC_API_KEY).await {
+        secrets.insert(key.expose().to_owned());
+    }
+    Ok(secrets)
+}
+
+/// The provider for a subscription with an API. `NotConfigured` when its key or sign-in is missing or can't be read.
 pub async fn plan_provider<K: AsRef<str>, V: AsRef<str>>(
     db: &Database,
     settings: &Settings,
@@ -233,16 +274,8 @@ pub async fn plan_provider<K: AsRef<str>, V: AsRef<str>>(
 ) -> Result<PlanProvider, AiError> {
     let master = settings.secrets_key.as_ref();
     let plan = choice.plan.plan();
-    let database = |e: sqlx::Error| {
-        tracing::error!(module = "ai", error = %e, "ai.plan_failed");
-        AiError::source_unavailable("the subscription's settings can't be read from the database")
-    };
-    let mut conn = db.acquire().await.map_err(database)?;
-    let mut secrets = secret_values(settings, environ).map_err(|e| AiError::not_configured(e.to_string()))?;
-    secrets.extend(plans::stored_secrets(&mut conn, master).await.map_err(database)?);
-    if let Ok(Some(key)) = keys::get(&mut conn, master, ANTHROPIC_API_KEY).await {
-        secrets.insert(key.expose().to_owned());
-    }
+    let mut conn = db.acquire().await.map_err(plan_unreadable)?;
+    let secrets = plan_secrets(&mut conn, settings, environ).await?;
     let auth = if choice.plan == PlanId::ChatGpt {
         PlanAuth::ChatGpt { db: db.clone(), master: master.cloned() }
     } else {
@@ -255,7 +288,7 @@ pub async fn plan_provider<K: AsRef<str>, V: AsRef<str>>(
                 )));
             }
             Err(KeyError::Vault(e)) => return Err(AiError::not_configured(e.to_string())),
-            Err(KeyError::Database(e)) => return Err(database(e)),
+            Err(KeyError::Database(e)) => return Err(plan_unreadable(e)),
         }
     };
     PlanProvider::new(PlanConfig {

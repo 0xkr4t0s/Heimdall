@@ -13,6 +13,7 @@ import type {
   InboxOut,
   JobOut,
   NoteOut,
+  PlanSignInOut,
 } from "@/api/gen/types.gen"
 
 export const ORIGIN = "http://localhost:3000"
@@ -189,6 +190,15 @@ export const aiPlans: AiPlans = {
       standing: "ruled_out",
       says: "Z.ai says the plan may only be used within its supported tools.",
     },
+    {
+      ...aiPlan,
+      id: "claudecode",
+      name: "Claude Code",
+      company: "Anthropic",
+      connects_with: "helper",
+      standing: "unclear",
+      says: "Anthropic says the sign-in is for ordinary use of its own apps.",
+    },
   ],
   sign_in_waiting: false,
   key_storage_ready: true,
@@ -229,6 +239,12 @@ export const noHelper: HelperOut = {
   actions: [],
   pairing_expires_at: null,
   problem: null,
+}
+
+export const noPlanSignIn: PlanSignInOut = {
+  helper: "not_paired",
+  running: null,
+  last_end: null,
 }
 
 export const noCode: CodeOut = {
@@ -318,6 +334,7 @@ export const handlers = [
     HttpResponse.json({ enabled: false, tokens: [] })
   ),
   http.get(api("/helper"), () => HttpResponse.json(noHelper)),
+  http.get(api("/helper/sign-in"), () => HttpResponse.json(noPlanSignIn)),
   http.get(api("/code"), () => HttpResponse.json(noCode)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
   http.get(api("/cases/:id/ai/usage"), () =>

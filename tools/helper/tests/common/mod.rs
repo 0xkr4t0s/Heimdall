@@ -50,6 +50,12 @@ impl FakeDocker {
         text.lines().map(str::to_owned).collect()
     }
 
+    /// The lines a subscription's container was handed.
+    pub fn asked_of_it(&self) -> Vec<serde_json::Value> {
+        let text = fs::read_to_string(self.folder.path().join("asked")).unwrap_or_default();
+        text.lines().map(|line| serde_json::from_str(line).unwrap()).collect()
+    }
+
     /// Waits until `docker` was asked for something that starts with `start`.
     pub async fn asked(&self, start: &str) {
         let asked = async {

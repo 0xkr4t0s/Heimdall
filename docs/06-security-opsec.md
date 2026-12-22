@@ -122,7 +122,7 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, and delete its sessions and sign-in. That reaches the operator's Claude account, and neither the computer nor a file on it.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, and delete its sessions and sign-in, and put questions to the subscriptions the operator signed in to. That reaches the operator's accounts there, and neither the computer nor a file on it.
 
 **Its containers**
 
@@ -142,6 +142,14 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The helpe
 - **A drafted prompt** ("Fix this tool") holds the tool's name, version and error. The operator reads and can change it, the secret guard (§7) refuses it when one of Heimdall's secrets is in it, and it is put in the terminal without being sent. What the operator types or pastes there themselves isn't checked, and the panel says that it leaves the computer.
 - The audit log says when a session started and ended, when a terminal was opened, and that a prompt was put in and how long it was. It never holds what was typed or shown.
 - A session is stopped when it passes its limit on disk or time. Its volume stays until the operator deletes it.
+
+**The subscription containers (AI-014)**
+
+- Claude Code, GitHub Copilot and Grok, unmodified and at pinned versions, answer single questions for AI runs ([ADR-0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)). They see case text, so they never share a container, an image or a sign-in with the coding container.
+- Each question gets a new container. The question goes in on stdin and is never in a command, a log or the audit log. The container reaches only the hosts of its provider (`tools/helper/src/ask.rs`), and the program's own tools, web access and memory are off, so text on a captured page can't make it do anything but answer.
+- The operator signs in through the provider's own flow. Settings shows the address to open, only when it is `https`, and passes on the code the page gives. Neither is logged or written down. The sign-in stays in a volume that only this provider's containers get. *Sign out* deletes it; without a running helper Heimdall only forgets it, and says so.
+- The question of an AI run crosses Redis from the worker to the API sealed under `HEIMDALL_SECRETS_KEY`, with a time limit. The API passes on `ask` and nothing else, so a worker can't start a coding session or sign anything out.
+- The secret guard, the case's AI policy and the token caps are checked before a question leaves the worker, as for every provider (§7).
 
 ## 12. AI assistants over MCP (CORE-014)
 

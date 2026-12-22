@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use heimdall_helper_protocol::action::{ALL, Check, Progress, StatusReport, TestReport};
+use heimdall_helper_protocol::ask::{Ask, AskModels, AskSignIn, AskSignOut};
 use heimdall_helper_protocol::coding::{CodeCleanUp, CodeSession, CodeStorage};
 use heimdall_helper_protocol::{Action, Failure, FailureCode, HelperInfo, Status, TestContainer};
 use serde::Serialize;
@@ -11,6 +12,7 @@ use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
+use crate::ask::Plans;
 use crate::coding::Coding;
 use crate::docker::Docker;
 use crate::images::TEST;
@@ -24,6 +26,7 @@ pub struct Actions {
     allowed: Vec<&'static str>,
     sandbox: Sandbox,
     coding: Coding,
+    plans: Plans,
 }
 
 /// Where an action's parts go while it runs.
@@ -46,7 +49,12 @@ impl Actions {
     pub fn new(settings: &Settings, folder: &Path, purpose: &str) -> Self {
         let docker = Docker::find(settings.docker.as_deref());
         let sandbox = Sandbox::new(docker, (&settings.limits).into(), folder, purpose);
-        Self { allowed: settings.allowed(), coding: Coding::new(&settings.code, &sandbox), sandbox }
+        Self {
+            allowed: settings.allowed(),
+            coding: Coding::new(&settings.code, &sandbox),
+            plans: Plans::new(&sandbox),
+            sandbox,
+        }
     }
 
     /// Removes what a helper that was killed left behind. Without Docker there is nothing to do yet.
@@ -97,6 +105,22 @@ impl Actions {
             CodeCleanUp::NAME => {
                 let what: CodeCleanUp = input(given)?;
                 value(self.coding.clean_up(&self.sandbox, what, cancel).await?)
+            }
+            Ask::NAME => {
+                let ask: Ask = input(given)?;
+                value(self.plans.ask(&self.sandbox, ask, cancel, events).await?)
+            }
+            AskModels::NAME => {
+                let AskModels { provider } = input(given)?;
+                value(self.plans.models(&self.sandbox, provider, cancel, events).await?)
+            }
+            AskSignIn::NAME => {
+                let AskSignIn { provider } = input(given)?;
+                value(self.plans.sign_in(&self.sandbox, provider, messages, cancel, events).await?)
+            }
+            AskSignOut::NAME => {
+                let AskSignOut { provider } = input(given)?;
+                value(self.plans.sign_out(provider).await?)
             }
             _ => Err(Failure::new(
                 FailureCode::UnknownAction,
@@ -206,6 +230,10 @@ mod tests {
             ("code_session", json!({"session": null, "size": {"cols": 80, "rows": 24}, "repository": "x"})),
             ("code_storage", json!({"path": "/"})),
             ("code_clean_up", json!({"what": "volume", "name": "x"})),
+            ("ask_models", json!({"provider": "x"})),
+            ("ask_models", json!({"provider": "grok", "hosts": []})),
+            ("ask_sign_in", json!({"provider": "claude", "volume": "x"})),
+            ("ask_sign_out", json!({})),
         ] {
             let failure = run(&without_docker(), name, given).await.unwrap_err();
             assert_eq!(failure.code, FailureCode::BadInput, "{name}");

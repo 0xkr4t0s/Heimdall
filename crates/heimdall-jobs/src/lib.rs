@@ -31,6 +31,7 @@ pub mod error;
 pub mod events;
 pub mod findings;
 pub mod geoint;
+pub mod helper_queue;
 pub mod llm;
 pub mod models;
 pub mod pivots;

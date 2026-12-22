@@ -6,6 +6,7 @@
 //! - [`socket`]: the WebSocket the helper opens, from the handshake to the end.
 //! - [`routes`]: the routes of the "Local helper" section in Settings.
 //! - [`desk`]: [`CodeDesk`], the coding session under way and its terminal (AI-016, card K2).
+//! - [`plans`]: signing in to the subscriptions the helper runs (AI-014, card S2).
 //! - [`code`]: the routes of the Code panel and the WebSocket of its terminal.
 //!
 //! The messages, the encryption and the list of actions are `heimdall-helper-protocol`, which the
@@ -15,6 +16,7 @@
 pub mod code;
 pub mod desk;
 pub mod hub;
+pub mod plans;
 pub mod routes;
 pub mod socket;
 pub mod store;
@@ -22,5 +24,6 @@ pub mod store;
 pub use code::{CodeState, code_router, terminal_router};
 pub use desk::CodeDesk;
 pub use hub::{Call, Caller, Hub, RawCall, Step};
+pub use plans::{SignInDesk, plans_router};
 pub use routes::{HelperState, openapi, router};
 pub use socket::link_router;

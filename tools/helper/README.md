@@ -93,6 +93,7 @@ The folder also holds the pairing and, on Linux or with `HEIMDALL_HELPER_DIR`, t
 | `src/sandbox.rs` | How every container is started and removed |
 | `src/docker.rs` | The one place that starts a process: `docker` |
 | `src/coding.rs` | The coding container (card K2): copying the source, Claude Code's run, what sessions keep on disk |
+| `src/ask.rs`, `images/ask/` | The subscriptions (card S2): one question to Claude Code, Copilot or Grok, its models, signing in and out |
 | `src/volumes.rs` | The only things a container leaves behind: volumes the helper names itself |
 | `src/images.rs`, `images/` | The images, built from files inside the program. `images/proxy.rs` is the only way out of a container |
 | `src/settings.rs`, `src/state.rs` | `config.toml`; the pairing and the key |
@@ -104,6 +105,14 @@ It is a workspace of its own with its own `Cargo.lock` and `deny.toml`, because 
 `images/code/` is its image: Claude Code as published, at the version in `package-lock.json`, with the toolchains Heimdall's tests need. `clone.sh` copies the source, `session.sh` starts Postgres and Redis and then Claude Code on the terminal that `terminal.py` makes, and `CLAUDE.md` tells it where it is. `managed-settings.json` turns off what would go round the proxy or change the program.
 
 To update Claude Code, change its version in `package.json`, run `npm install --package-lock-only` there, and run the test with real Docker (below). The image's tag follows from its files, so the next session builds the new one. **Delete old images** in the Code panel removes earlier ones; what Docker keeps from building them goes with `docker builder prune`.
+
+## The subscription containers
+
+`images/ask/` makes three images from one `Dockerfile`, each with one provider's program as published, at the version in its `<provider>.package.json`. `ask.mjs` reads one request from stdin and writes events as lines of JSON, `lib.mjs` holds what the three share, and `<provider>.mjs` drives the program: Claude Code by its print mode, Copilot by GitHub's SDK for it, Grok over the Agent Client Protocol. Each turns off the program's own tools. Which hosts a provider's container reaches is in `src/ask.rs`, as exact names: when a provider moves, its container is refused by the proxy until the list is changed.
+
+A provider's sign-in is a volume of its own that only its containers get, never the coding container. Questions to one provider run side by side, up to `at_once`; signing in or out waits for none and is refused while one runs.
+
+To update a program, change its version, run `npm install --package-lock-only` on the pair of files, and run the test with real Docker. Then ask it something with a picture and a real sign-in: what these programs print can change between versions.
 
 **To add an action:**
 
@@ -119,6 +128,6 @@ What else a container can have, when an action needs it:
 
 ## Tests
 
-`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs` and `tests/coding.rs` use a stand-in for `docker`. `tests/terminal.rs` needs Python 3.
+`cargo test` needs neither Docker nor Heimdall: `tests/link.rs` plays Heimdall, or a program that poses as it, and `tests/containers.rs`, `tests/coding.rs` and `tests/ask.rs` use a stand-in for `docker`. `tests/terminal.rs` needs Python 3.
 
-With real Docker, `heimdall-helper test` checks the seal and `cargo test --test docker -- --ignored` runs a coding session as far as it goes without a sign-in. CI does both on Linux (`.github/workflows/helper.yml`).
+With real Docker, `heimdall-helper test` checks the seal and `cargo test --test docker -- --ignored` runs a coding session and the three subscription programs as far as they go without a sign-in. CI does both on Linux (`.github/workflows/helper.yml`).

@@ -10,6 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
+use async_trait::async_trait;
+use heimdall_ai::plans::{HelperCaller, HelperDesk};
 use heimdall_core::new_id;
 use heimdall_core::secret::Secret;
 use heimdall_core::vault::{Vault, VaultError};
@@ -295,6 +297,16 @@ impl Hub {
         Ok(RawCall { id, parts: received, overrun, cancel: Some(cancel) })
     }
 
+    /// [`Hub::call_raw`] to its end.
+    async fn output_of(&self, caller: Caller, action: &str, input: Value) -> Result<Value, Failure> {
+        let mut call = self.call_raw(caller, action, input).await?;
+        loop {
+            if let Step::Done(output) = call.next().await? {
+                return Ok(output);
+            }
+        }
+    }
+
     async fn why_not_connected(&self) -> Failure {
         let paired = async { store::current(&mut *self.0.db.acquire().await?).await };
         match paired.await {
@@ -358,6 +370,15 @@ impl Hub {
                 tracing::error!(module = "helper", error = %e, "helper.audit_failed");
             }
         });
+    }
+}
+
+/// How the subscriptions that run on the operator's computer are asked (AI-014).
+#[async_trait]
+impl HelperDesk for Hub {
+    async fn call(&self, caller: &HelperCaller, action: &str, input: Value) -> Result<Value, Failure> {
+        let HelperCaller { actor, case_id } = caller.clone();
+        self.output_of(Caller { actor, case_id }, action, input).await
     }
 }
 

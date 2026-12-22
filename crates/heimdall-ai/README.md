@@ -33,6 +33,8 @@ Not here: extraction, summaries and suggestions start and read jobs (R18); the p
 
 ChatGPT's refresh token changes with every use, so `chatgpt::fresh_token` renews under an advisory lock: two workers never spend the same one. `tests/plans.rs` runs all of it against a stand-in on loopback. No real provider has been called from the tests or the cloud.
 
+Claude Code, Copilot and Grok (`Reach::Helper`) go through `plans::helper`: `HelperProvider` asks a `HelperDesk`, which is the helper's connection in the API and a Redis relay in the worker. They work like the Chat Completions plans, with the schema in the system text. Heimdall holds no credential for them, only the row `ai.plan_signed_in.<id>`; effort goes to Claude Code alone.
+
 To add a plan with a key: an entry in `PLANS`, a `PlanId`, and what is special about its requests in `plans/provider.rs`.
 
 ## A conversation with tools

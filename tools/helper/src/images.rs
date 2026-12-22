@@ -48,8 +48,45 @@ pub static CODE: Image = Image {
     ],
 };
 
+/// The programs of the subscriptions (AI-014), each in a container of its own.
+pub static ASK_CLAUDE: Image = Image {
+    name: "ask-claude",
+    files: &[
+        (DOCKERFILE, include_str!("../images/ask/Dockerfile")),
+        ("package.json", include_str!("../images/ask/claude.package.json")),
+        ("package-lock.json", include_str!("../images/ask/claude.package-lock.json")),
+        ("lib.mjs", include_str!("../images/ask/lib.mjs")),
+        ("ask.mjs", include_str!("../images/ask/ask.mjs")),
+        ("provider.mjs", include_str!("../images/ask/claude.mjs")),
+    ],
+};
+
+pub static ASK_COPILOT: Image = Image {
+    name: "ask-copilot",
+    files: &[
+        (DOCKERFILE, include_str!("../images/ask/Dockerfile")),
+        ("package.json", include_str!("../images/ask/copilot.package.json")),
+        ("package-lock.json", include_str!("../images/ask/copilot.package-lock.json")),
+        ("lib.mjs", include_str!("../images/ask/lib.mjs")),
+        ("ask.mjs", include_str!("../images/ask/ask.mjs")),
+        ("provider.mjs", include_str!("../images/ask/copilot.mjs")),
+    ],
+};
+
+pub static ASK_GROK: Image = Image {
+    name: "ask-grok",
+    files: &[
+        (DOCKERFILE, include_str!("../images/ask/Dockerfile")),
+        ("package.json", include_str!("../images/ask/grok.package.json")),
+        ("package-lock.json", include_str!("../images/ask/grok.package-lock.json")),
+        ("lib.mjs", include_str!("../images/ask/lib.mjs")),
+        ("ask.mjs", include_str!("../images/ask/ask.mjs")),
+        ("provider.mjs", include_str!("../images/ask/grok.mjs")),
+    ],
+};
+
 /// Every image of this version.
-pub static ALL: [&Image; 3] = [&PROXY, &TEST, &CODE];
+pub static ALL: [&Image; 6] = [&PROXY, &TEST, &CODE, &ASK_CLAUDE, &ASK_COPILOT, &ASK_GROK];
 
 /// What the names of the helper's images start with.
 pub const PREFIX: &str = "heimdall-helper/";
@@ -103,6 +140,23 @@ mod tests {
         for (name, package) in lock["packages"].as_object().unwrap().iter().filter(|(n, _)| !n.is_empty()) {
             assert_eq!(package["version"], version, "{name}");
             assert!(package["integrity"].as_str().unwrap().starts_with("sha512-"), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_programs_of_the_subscriptions_are_pinned_by_checksum() {
+        for image in [&ASK_CLAUDE, &ASK_COPILOT, &ASK_GROK] {
+            let file = |name| image.files.iter().find(|(n, _)| *n == name).unwrap().1;
+            let wanted: serde_json::Value = serde_json::from_str(file("package.json")).unwrap();
+            let lock: serde_json::Value = serde_json::from_str(file("package-lock.json")).unwrap();
+            for (name, version) in wanted["dependencies"].as_object().unwrap() {
+                assert!(version.as_str().unwrap().chars().all(|c| c.is_ascii_digit() || c == '.'), "{name}");
+                assert_eq!(&lock["packages"][format!("node_modules/{name}")]["version"], version);
+            }
+            for (name, package) in lock["packages"].as_object().unwrap().iter().filter(|(n, _)| !n.is_empty())
+            {
+                assert!(package["integrity"].as_str().unwrap().starts_with("sha512-"), "{name}");
+            }
         }
     }
 

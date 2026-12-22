@@ -144,6 +144,7 @@ pub fn routes(state: AppState) -> Router {
             settings: state.settings.auth.clone(),
         }))
         .merge(heimdall_helper_link::code_router::<AppState>(code.clone()))
+        .merge(heimdall_helper_link::plans_router::<AppState>(state.sign_in.clone()))
         .merge(heimdall_monitors::router::<AppState>(MonitorsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -179,6 +180,7 @@ pub fn routes(state: AppState) -> Router {
             settings: state.settings.clone(),
             sessions: state.sessions.clone(),
             desk: Arc::new(RedisPlanDesk::new(state.redis.clone())),
+            helper: Arc::new(state.helper.clone()),
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
         .merge(heimdall_helper_link::link_router(state.helper.clone()))
@@ -281,7 +283,14 @@ where
     let environ: Vec<(String, String)> = std::env::vars().collect();
     let state = AppState::connect(settings, &environ)?;
     let db = state.db.clone();
+    // What the workers ask of the local helper, whose connection ends here.
+    let relay = tokio::spawn(heimdall_jobs::helper_queue::serve(
+        state.pubsub.clone(),
+        state.settings.secrets_key.clone(),
+        Arc::new(state.helper.clone()),
+    ));
     let served = serve(listener, app(state), shutdown).await;
+    relay.abort();
     db.close().await;
     Ok(served?)
 }

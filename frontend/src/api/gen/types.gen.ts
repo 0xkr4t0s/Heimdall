@@ -273,7 +273,7 @@ export type AiPlan = {
     /**
      * Connects With
      */
-    connects_with: 'sign_in' | 'key';
+    connects_with: 'sign_in' | 'key' | 'helper';
     /**
      * Id
      */
@@ -352,6 +352,12 @@ export type AiPlanModel = {
      * Name
      */
     name: string;
+    /**
+     * Vision
+     *
+     * It takes pictures. Null when the provider's list doesn't say.
+     */
+    vision: boolean | null;
 };
 
 /**
@@ -6882,6 +6888,116 @@ export type PivotOut = {
 };
 
 /**
+ * PlanSignInCodeIn
+ */
+export type PlanSignInCodeIn = {
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * PlanSignInEnd
+ */
+export type PlanSignInEnd = {
+    /**
+     * Message
+     */
+    message: string | null;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Signed In
+     */
+    signed_in: boolean;
+};
+
+/**
+ * PlanSignInIn
+ */
+export type PlanSignInIn = {
+    /**
+     * Accept Risk
+     */
+    accept_risk?: boolean;
+};
+
+/**
+ * PlanSignInOpen
+ */
+export type PlanSignInOpen = {
+    /**
+     * Code
+     *
+     * What the operator types in there.
+     */
+    code: string | null;
+    /**
+     * Url
+     *
+     * To open in the operator's own browser.
+     */
+    url: string;
+    /**
+     * Wants Code
+     *
+     * The page gives the operator a code to bring back.
+     */
+    wants_code: boolean;
+};
+
+/**
+ * PlanSignInOut
+ */
+export type PlanSignInOut = {
+    /**
+     * Helper
+     *
+     * Whether a session can be started; outdated: the helper is from before the coding container.
+     */
+    helper: 'not_paired' | 'not_connected' | 'outdated' | 'ready';
+    /**
+     * Last End
+     */
+    last_end: PlanSignInEnd | null;
+    /**
+     * Running
+     */
+    running: PlanSignInRunning | null;
+};
+
+/**
+ * PlanSignInRunning
+ */
+export type PlanSignInRunning = {
+    /**
+     * Open
+     */
+    open: PlanSignInOpen | null;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Progress
+     */
+    progress: string | null;
+};
+
+/**
+ * PlanSignOutOut
+ */
+export type PlanSignOutOut = {
+    /**
+     * Deleted
+     */
+    deleted: boolean;
+};
+
+/**
  * Point
  */
 export type Point = {
@@ -13330,6 +13446,123 @@ export type StartHelperPairingResponses = {
 };
 
 export type StartHelperPairingResponse = StartHelperPairingResponses[keyof StartHelperPairingResponses];
+
+export type StartPlanSignInData = {
+    body: PlanSignInIn;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/helper/plans/{plan}/sign-in';
+};
+
+export type StartPlanSignInErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartPlanSignInError = StartPlanSignInErrors[keyof StartPlanSignInErrors];
+
+export type StartPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignInOut;
+};
+
+export type StartPlanSignInResponse = StartPlanSignInResponses[keyof StartPlanSignInResponses];
+
+export type SignOutOfPlanData = {
+    body?: never;
+    path: {
+        /**
+         * Plan
+         */
+        plan: string;
+    };
+    query?: never;
+    url: '/api/helper/plans/{plan}/sign-out';
+};
+
+export type SignOutOfPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SignOutOfPlanError = SignOutOfPlanErrors[keyof SignOutOfPlanErrors];
+
+export type SignOutOfPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignOutOut;
+};
+
+export type SignOutOfPlanResponse = SignOutOfPlanResponses[keyof SignOutOfPlanResponses];
+
+export type StopPlanSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in';
+};
+
+export type StopPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopPlanSignInResponse = StopPlanSignInResponses[keyof StopPlanSignInResponses];
+
+export type GetPlanSignInData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in';
+};
+
+export type GetPlanSignInResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanSignInOut;
+};
+
+export type GetPlanSignInResponse = GetPlanSignInResponses[keyof GetPlanSignInResponses];
+
+export type SendPlanSignInCodeData = {
+    body: PlanSignInCodeIn;
+    path?: never;
+    query?: never;
+    url: '/api/helper/sign-in/code';
+};
+
+export type SendPlanSignInCodeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendPlanSignInCodeError = SendPlanSignInCodeErrors[keyof SendPlanSignInCodeErrors];
+
+export type SendPlanSignInCodeResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type SendPlanSignInCodeResponse = SendPlanSignInCodeResponses[keyof SendPlanSignInCodeResponses];
 
 export type CheckHelperData = {
     body?: never;

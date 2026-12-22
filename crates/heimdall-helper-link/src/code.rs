@@ -34,8 +34,7 @@ use tokio::time::timeout;
 
 use crate::desk::{CodeDesk, End, TOKEN_LIFETIME, Under, View};
 use crate::hub::Caller;
-use crate::routes::{internal, problem};
-use crate::store;
+use crate::routes::{HelperReady, internal, problem, ready_for};
 
 /// The terminal's WebSocket. It isn't in the OpenAPI document, so the API lists it separately.
 pub const TERMINAL_PATH: &str = "/api/code/terminal";
@@ -84,17 +83,6 @@ where
     Router::new().route(TERMINAL_PATH, get(terminal)).with_state(state)
 }
 
-/// Whether a session can be started.
-#[derive(Serialize)]
-#[serde(rename_all = "snake_case")]
-enum HelperReady {
-    NotPaired,
-    NotConnected,
-    /// The connected helper is from before the coding container.
-    Outdated,
-    Ready,
-}
-
 #[derive(Serialize)]
 struct CodeOut {
     helper: HelperReady,
@@ -125,17 +113,7 @@ struct PromptIn {
 }
 
 async fn state_of(state: &CodeState) -> Result<CodeOut, Problem> {
-    let helper = match state.desk.hub().connected() {
-        Some(info) if info.actions.iter().any(|a| a == CodeSession::NAME) => HelperReady::Ready,
-        Some(_) => HelperReady::Outdated,
-        None => {
-            let paired = async { store::current(&mut *state.db.acquire().await?).await };
-            match paired.await.map_err(|e| internal(&e))? {
-                Some(_) => HelperReady::NotConnected,
-                None => HelperReady::NotPaired,
-            }
-        }
-    };
+    let helper = ready_for(state.desk.hub(), CodeSession::NAME).await?;
     let (session, last_end) = state.desk.now();
     Ok(CodeOut { helper, session, last_end })
 }
