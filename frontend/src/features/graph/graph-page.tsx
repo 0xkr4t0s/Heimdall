@@ -14,8 +14,10 @@ import {
   getGraphFacetsOptions,
   getGraphOptions,
   getJobOptions,
+  listProposalsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { GetGraphData } from "@/api/gen/types.gen"
+import { StateMark } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -45,6 +47,7 @@ import {
   schemaToken,
   SINCE_PRESETS,
   sinceFor,
+  uncheckedValues,
   type SincePreset,
 } from "./model"
 
@@ -102,6 +105,14 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
   const view = React.useMemo(
     () => mergeGraphs([base.data, ...expansions]),
     [base.data, expansions]
+  )
+
+  const proposals = useQuery(
+    listProposalsOptions({ path: { case_id: caseId } })
+  )
+  const unchecked = React.useMemo(
+    () => uncheckedValues(proposals.data?.items, view.nodes),
+    [proposals.data, view.nodes]
   )
 
   const changeFilters = (next: Filters) => {
@@ -217,12 +228,12 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
         ) : null}
       </div>
       {base.data?.truncated ? (
-        <p className="text-sm text-warning">
+        <p className="text-base text-text-secondary">
           Showing the first {LIMIT} entities. Filter or open one entity&apos;s
           network to see the rest.
         </p>
       ) : view.truncated ? (
-        <p className="text-sm text-warning">
+        <p className="text-base text-text-secondary">
           Some expanded neighbourhoods were cut at {LIMIT} entities.
         </p>
       ) : null}
@@ -232,6 +243,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
       <div className="flex flex-wrap items-start gap-4">
         <EntityList
           nodes={view.nodes}
+          unchecked={unchecked}
           loading={base.isPending}
           selected={selected}
           onSelect={setSelected}
@@ -247,6 +259,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
             <CytoscapeView
               nodes={view.nodes}
               edges={view.edges}
+              unchecked={unchecked}
               selected={selected}
               onSelect={setSelected}
               onExpand={expand}
@@ -332,11 +345,13 @@ function FilterMenu({
 // The same entities as the canvas, as buttons: keyboard and screen-reader access to the graph.
 function EntityList({
   nodes,
+  unchecked,
   loading,
   selected,
   onSelect,
 }: {
   nodes: { id: string; caption: string; schema: string; depth: number }[]
+  unchecked: ReadonlyMap<string, number>
   loading: boolean
   selected: string | null
   onSelect: (id: string) => void
@@ -351,7 +366,7 @@ function EntityList({
       aria-label="Entities in view"
       className="flex max-h-[clamp(420px,70vh,800px)] min-w-0 flex-[1_1_220px] flex-col overflow-y-auto rounded-xl border bg-card"
     >
-      <p className="border-b px-4 py-2.5 text-[13px] text-muted-foreground">
+      <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">
         {nodes.length} {nodes.length === 1 ? "entity" : "entities"}
       </p>
       {loading ? (
@@ -365,7 +380,7 @@ function EntityList({
                 aria-pressed={n.id === selected}
                 onClick={() => onSelect(n.id)}
                 className={cn(
-                  "flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm hover:bg-muted",
+                  "flex w-full items-center gap-2.5 px-4 py-2 text-left text-base hover:bg-muted",
                   n.id === selected &&
                     "bg-selection shadow-[inset_3px_0_0_var(--primary)]"
                 )}
@@ -375,10 +390,18 @@ function EntityList({
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ background: `var(${schemaToken(n.schema)})` }}
                 />
-                <span className="min-w-0 flex-1 truncate">
-                  {n.caption || schemaLabel(n.schema)}
+                <span className="flex min-w-0 flex-1 flex-col items-start">
+                  <span className="max-w-full truncate">
+                    {n.caption || schemaLabel(n.schema)}
+                  </span>
+                  {unchecked.has(n.id) ? (
+                    <StateMark
+                      state="not_checked"
+                      label={`${unchecked.get(n.id)} not checked`}
+                    />
+                  ) : null}
                 </span>
-                <span className="shrink-0 text-[12px] text-muted-foreground">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {schemaLabel(n.schema)}
                 </span>
               </button>

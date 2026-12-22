@@ -12,6 +12,7 @@ import {
   rejectProposalMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { ProposalOut, ProposedStatement } from "@/api/gen/types.gen"
+import { AiMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import {
@@ -23,29 +24,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { shortHash } from "@/lib/format"
-
-/** AI-002: the "AI draft" mark, violet, with the model and prompt version next to it. */
-export function AiDraftBadge({
-  model,
-  prompt,
-}: {
-  model?: string | null
-  prompt?: string | null
-}) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-[13px]">
-      <span className="rounded-md bg-ai-muted px-1.5 py-0.5 font-medium text-ai">
-        AI draft
-      </span>
-      {model ? (
-        <span className="font-mono text-[12px] text-muted-foreground">
-          {model}
-          {prompt ? ` · ${prompt}` : ""}
-        </span>
-      ) : null}
-    </span>
-  )
-}
 
 type Citation = { quote?: string; start?: number; end?: number }
 
@@ -153,19 +131,19 @@ function ProposalCard({
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-xl border bg-card p-5"
+      className="flex flex-col gap-4 rounded-xl border border-dashed border-ai/60 bg-card p-5"
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id={headingId} className="text-base font-semibold">
+          <h2 id={headingId} className="text-lg font-semibold">
             {proposal.caption}{" "}
             <span className="font-normal text-muted-foreground">
               {proposal.entity_schema}
             </span>
           </h2>
-          <AiDraftBadge model={proposal.model} prompt={proposal.prompt} />
+          <AiMark model={proposal.model} prompt={proposal.prompt} />
         </div>
-        <div className="flex flex-col items-end gap-1 text-[13px] text-muted-foreground">
+        <div className="flex flex-col items-end gap-1 text-sm text-muted-foreground">
           <Time value={proposal.created_at} />
           {proposal.entity_live ? (
             <span>Adds to an entity already in the graph</span>
@@ -175,7 +153,7 @@ function ProposalCard({
               to="/cases/$caseId/evidence"
               params={{ caseId }}
               search={{ sha: evidence }}
-              className="font-mono text-[12px] hover:text-foreground hover:underline"
+              className="font-mono text-xs hover:text-foreground hover:underline"
             >
               from {shortHash(evidence)}
             </Link>
@@ -232,7 +210,7 @@ function ProposalCard({
         >
           Reject
         </Button>
-        <span className="text-[12.5px] text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           {blankEdit ? "An edited value can't be empty. " : null}
           Unticked lines are rejected. An edited value is saved as yours, citing
           the same evidence.
@@ -289,7 +267,7 @@ function StatementRow({
           </span>
         )}
         {cite.quote ? (
-          <blockquote className="border-l-2 border-ai/40 pl-2.5 text-[13px] text-muted-foreground">
+          <blockquote className="border-l-2 border-ai/40 pl-2.5 text-sm text-muted-foreground">
             “{cite.quote}”
           </blockquote>
         ) : null}

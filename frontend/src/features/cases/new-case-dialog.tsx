@@ -97,7 +97,7 @@ export function NewCaseDialog({
             </Field>
           </FieldGroup>
           {create.isError && !Object.keys(fieldErrors).length ? (
-            <p className="text-sm text-destructive">
+            <p className="text-base text-destructive">
               {errorMessage(create.error)}
             </p>
           ) : null}

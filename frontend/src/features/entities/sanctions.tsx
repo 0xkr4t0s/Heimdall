@@ -57,7 +57,7 @@ export function CaseSanctions({ caseId }: { caseId: string }) {
         {data.screened < data.total ? (
           <p>
             Only the {data.screened} people and organisations changed last were
-            checked, of {data.total}.
+            screened, of {data.total}.
           </p>
         ) : null}
       </AlertDescription>
@@ -81,7 +81,7 @@ export function EntitySanctions({ entityId }: { entityId: string }) {
         </p>
       ) : data.datasets.length === 0 ? (
         <p className="text-[13px] text-muted-foreground">
-          Not checked: no list is loaded. Load them with{" "}
+          Not screened: no list is loaded. Load them with{" "}
           <code className="font-mono text-[12px]">
             heimdall datasets refresh opensanctions
           </code>

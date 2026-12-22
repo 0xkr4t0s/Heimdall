@@ -2386,6 +2386,503 @@ export type ImportProblem = {
 };
 
 /**
+ * InboxAbout
+ *
+ * What a job or run works on, from its input.
+ */
+export type InboxAbout = {
+    /**
+     * Evidence
+     *
+     * The first evidence item the input names.
+     */
+    evidence: InboxEvidence | null;
+    /**
+     * Evidence Total
+     *
+     * How many different evidence items the input names.
+     */
+    evidence_total: number;
+    /**
+     * Text
+     *
+     * The query, username, domain or address it looks up.
+     */
+    text: string | null;
+};
+
+/**
+ * InboxCase
+ */
+export type InboxCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxEntity
+ */
+export type InboxEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * InboxEvidence
+ *
+ * An evidence item, with its original name when it has one.
+ */
+export type InboxEvidence = {
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * InboxFailure
+ *
+ * A run that failed, and why.
+ */
+export type InboxFailure = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Error Message
+     *
+     * At most 500 characters.
+     */
+    error_message: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+};
+
+/**
+ * InboxFinishedJob
+ *
+ * A job that ended.
+ */
+export type InboxFinishedJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Failures
+     */
+    failures: Array<InboxFailure>;
+    /**
+     * Finished At
+     */
+    finished_at: string;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Results
+     */
+    results: number;
+    /**
+     * Status
+     */
+    status: 'succeeded' | 'partial' | 'failed' | 'cancelled';
+};
+
+/**
+ * InboxInvestigation
+ *
+ * An investigation whose agent waits (docs/13 §4.2).
+ */
+export type InboxInvestigation = {
+    case: InboxCase;
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Held Calls
+     */
+    held_calls: number;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Leading
+     */
+    leading: InboxLeading | null;
+    /**
+     * Open Candidates
+     *
+     * Candidates neither confirmed, rejected nor ruled out.
+     */
+    open_candidates: number;
+    /**
+     * Reason
+     *
+     * Null only when the stored state can't be read.
+     */
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed' | null;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tools
+     *
+     * `outside_tools`: the tools the held calls would run.
+     */
+    tools: Array<string>;
+};
+
+/**
+ * InboxLeading
+ *
+ * The best place still open.
+ */
+export type InboxLeading = {
+    /**
+     * Candidate Id
+     */
+    candidate_id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Score
+     */
+    score: number | null;
+};
+
+/**
+ * InboxMerge
+ *
+ * An open merge suggestion (GRAPH-003).
+ */
+export type InboxMerge = {
+    a: InboxEntity;
+    b: InboxEntity;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'merge';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Suggestion Id
+     */
+    suggestion_id: string;
+};
+
+/**
+ * InboxOut
+ */
+export type InboxOut = {
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Finished
+     */
+    finished: Array<InboxFinishedJob>;
+    /**
+     * Finished Total
+     */
+    finished_total: number;
+    /**
+     * Running
+     */
+    running: Array<InboxRunningInvestigation | InboxRunningJob>;
+    /**
+     * Running Total
+     */
+    running_total: number;
+    /**
+     * Since
+     *
+     * From when `finished` lists jobs.
+     */
+    since: string;
+    /**
+     * Waiting
+     */
+    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
+    /**
+     * Waiting Total
+     *
+     * All that waits; a list holds at most 200 items of a kind.
+     */
+    waiting_total: number;
+};
+
+/**
+ * InboxProposals
+ *
+ * The open AI proposals of one run (AI-002).
+ */
+export type InboxProposals = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'proposals';
+    /**
+     * Proposal Ids
+     */
+    proposal_ids: Array<string>;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Schemas
+     *
+     * How many of the proposed entities have each schema.
+     */
+    schemas: {
+        [key: string]: number;
+    };
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Statements
+     */
+    statements: number;
+};
+
+/**
+ * InboxRun
+ *
+ * A run stopped at something only a person can pass (UI-003).
+ */
+export type InboxRun = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Expires At
+     *
+     * When the run gives up.
+     */
+    expires_at: string | null;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     *
+     * Set when the geolocation agent started the job.
+     */
+    investigation_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'run';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * InboxRunningInvestigation
+ *
+ * An investigation whose agent is working; its rounds and tool calls are not listed as jobs.
+ */
+export type InboxRunningInvestigation = {
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Phase
+     */
+    phase: 'idle' | 'round' | 'tools';
+    /**
+     * Round
+     */
+    round: number;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxRunningJob
+ *
+ * A job that is queued or running.
+ */
+export type InboxRunningJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'job';
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Runs Ended
+     */
+    runs_ended: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running';
+};
+
+/**
  * IncidentIn
  *
  * A new incident.
@@ -7582,6 +8079,38 @@ export type HealthResponses = {
 };
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type GetInboxData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Since
+         *
+         * List the jobs that ended after this time; the last 24 hours when left out.
+         */
+        since?: string | null;
+    };
+    url: '/api/inbox';
+};
+
+export type GetInboxErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetInboxError = GetInboxErrors[keyof GetInboxErrors];
+
+export type GetInboxResponses = {
+    /**
+     * Successful Response
+     */
+    200: InboxOut;
+};
+
+export type GetInboxResponse = GetInboxResponses[keyof GetInboxResponses];
 
 export type GetJobData = {
     body?: never;

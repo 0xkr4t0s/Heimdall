@@ -11,6 +11,7 @@ import {
   listInvestigationsOptions,
   listJobsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
+import { MarkShape } from "@/components/state-mark"
 import {
   Empty,
   EmptyDescription,
@@ -18,7 +19,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { statusText } from "@/features/geolocate/model"
+import { InvestigationMark } from "@/features/geolocate/parts"
 import { shortHash } from "@/lib/format"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
@@ -168,14 +169,14 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
             }}
           />
         ) : config.isError ? (
-          <p className="p-4 text-sm text-destructive">
+          <p className="p-4 text-base text-destructive">
             Couldn't load the map settings.
           </p>
         ) : (
           <Skeleton className="size-full" />
         )}
         {cfg && !hasMap ? (
-          <p className="pointer-events-none absolute top-3 right-14 left-3 rounded-md border bg-card/95 px-3 py-2 text-[13px] text-muted-foreground">
+          <p className="pointer-events-none absolute top-3 right-14 left-3 rounded-md border bg-card/95 px-3 py-2 text-sm text-muted-foreground">
             No basemap yet, so the points sit on a blank map. Fetch it once on
             the server with{" "}
             <code className="font-mono text-foreground">
@@ -197,13 +198,13 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
             id="map-confirmed"
             className="flex items-center gap-2 font-semibold"
           >
-            <Swatch className="bg-success" />
+            <MarkShape state="checked" />
             Confirmed locations
           </h2>
           {loading ? (
             <Skeleton className="h-10 w-full" />
           ) : locations.length === 0 ? (
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               None yet. Confirm a candidate in a geolocation investigation.
             </p>
           ) : (
@@ -232,7 +233,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                           : ""}
                       </span>
                     </button>
-                    <span className="flex flex-wrap gap-x-3 text-[13px]">
+                    <span className="flex flex-wrap gap-x-3 text-sm">
                       {l.investigationId ? (
                         <Link
                           to="/cases/$caseId/geolocate/$investigationId"
@@ -270,14 +271,14 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
             <Swatch className="bg-primary" />
             GPS in file metadata
           </h2>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             What the files say about themselves. Metadata can be wrong or
             edited; it is not a confirmed location.
           </p>
           {loading ? (
             <Skeleton className="h-10 w-full" />
           ) : gps.length === 0 ? (
-            <p className="text-[13.5px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               No file checked for metadata so far has a GPS position.
             </p>
           ) : (
@@ -309,7 +310,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                       to="/cases/$caseId/evidence"
                       params={{ caseId }}
                       search={{ sha: g.sha256 }}
-                      className="w-fit text-[13px] text-accent-foreground hover:underline"
+                      className="w-fit text-sm text-accent-foreground hover:underline"
                     >
                       Evidence
                     </Link>
@@ -338,9 +339,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                     {inv.title ||
                       `Investigation on ${shortHash(inv.subject_sha256)}`}
                   </Link>
-                  <span className="text-[13px] text-muted-foreground">
-                    {statusText(inv)}
-                  </span>
+                  <InvestigationMark investigation={inv} />
                 </li>
               ))}
             </ul>

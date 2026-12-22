@@ -51,10 +51,10 @@ export function OutsideTools({
         aria-label="Allow outside tools"
         className="flex max-h-[55%] shrink-0 flex-col gap-2.5 overflow-y-auto border-b border-warning-border bg-warning-muted p-3"
       >
-        <h3 className="text-sm font-semibold">
+        <h3 className="text-base font-semibold">
           Allow outside tools for this investigation?
         </h3>
-        <p className="text-[13px] text-text-secondary">
+        <p className="text-sm text-text-secondary">
           The agent wants to run{" "}
           {held.length === 1 ? "a tool that sends" : "tools that send"} this to
           services on the internet:
@@ -73,7 +73,7 @@ export function OutsideTools({
                   className="size-14 shrink-0 rounded-md bg-media object-contain"
                 />
               ))}
-              <div className="flex min-w-0 flex-col gap-0.5 text-[13px]">
+              <div className="flex min-w-0 flex-col gap-0.5 text-sm">
                 <span className="font-medium">
                   {toolName(call.tool, toolTitles)}
                 </span>
@@ -85,7 +85,7 @@ export function OutsideTools({
             </li>
           ))}
         </ul>
-        <p className="text-[13px] text-text-secondary">
+        <p className="text-sm text-text-secondary">
           Allowing holds for the rest of this investigation, without asking
           again{outside.length ? ", for these tools: " : "."}
           {outside.length ? `${outside.map((o) => o.title).join(", ")}. ` : " "}

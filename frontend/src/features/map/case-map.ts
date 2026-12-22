@@ -105,26 +105,33 @@ export function caseOverlay(
     key: string,
     lon: number,
     lat: number,
-    color: string,
-    radius: number
+    look: Record<string, unknown>
   ): Feature => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [lon, lat] },
     properties: {
       key,
-      color,
-      radius: key === selected ? radius + 2 : radius,
-      ...(key === selected ? { strokeColor: colors.ring, strokeWidth: 3 } : {}),
+      ...look,
     },
   })
   return {
     type: "FeatureCollection",
     features: [
       ...gps.map((g) =>
-        point(gpsKey(g), g.longitude, g.latitude, colors.gps, 5)
+        point(gpsKey(g), g.longitude, g.latitude, {
+          color: colors.gps,
+          radius: gpsKey(g) === selected ? 7 : 5,
+          ...(gpsKey(g) === selected
+            ? { strokeColor: colors.ring, strokeWidth: 3 }
+            : {}),
+        })
       ),
       ...locations.map((l) =>
-        point(locationKey(l), l.longitude, l.latitude, colors.confirmed, 7)
+        point(locationKey(l), l.longitude, l.latitude, {
+          color: colors.confirmed,
+          mark: "checked",
+          selected: locationKey(l) === selected,
+        })
       ),
     ],
   }

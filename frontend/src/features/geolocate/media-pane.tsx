@@ -6,6 +6,7 @@ import {
   decideClueMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { ClueView, InvestigationView } from "@/api/gen/types.gen"
+import { StateMark } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
@@ -15,17 +16,11 @@ import {
   clueName,
   evidenceUrl,
   label,
+  markOf,
   SUBJECT_KIND,
   type ClueType,
 } from "./model"
-import {
-  CLUE_STATUS,
-  CLUE_TONE,
-  inputClass,
-  PaneHeader,
-  Pill,
-  useGeointMutation,
-} from "./parts"
+import { FromAgent, inputClass, PaneHeader, useGeointMutation } from "./parts"
 import { NO_BOX, Picture, readRegion, RegionFields } from "./picture"
 
 // The media pane (13 §11): the subject with its clue boxes, and the clues as a list. Drag over the
@@ -233,7 +228,7 @@ function ClueList({
   const decide = useGeointMutation(investigationId, decideClueMutation())
   if (clues.length === 0)
     return (
-      <p className="rounded-lg border border-dashed p-3 text-[13px] text-muted-foreground">
+      <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
         No clues yet. Mark what tells you where this is: a sign, a road marking,
         a skyline.
       </p>
@@ -242,6 +237,7 @@ function ClueList({
     <ul aria-label="Clues" className="flex flex-col gap-1.5">
       {clues.map((clue) => {
         const on = clue.id === selectedClueId
+        const mark = markOf(clue.status)
         const set = (status: "accepted" | "rejected") =>
           decide.mutate({ path: { clue_id: clue.id }, body: { status } })
         return (
@@ -249,6 +245,7 @@ function ClueList({
             key={clue.id}
             className={cn(
               "flex flex-col gap-1.5 rounded-lg border bg-card p-2.5",
+              mark === "not_checked" && "border-dashed border-ai/60",
               on && "border-primary bg-selection"
             )}
           >
@@ -262,16 +259,13 @@ function ClueList({
                 <span className="text-xs text-muted-foreground">
                   {label(clue.type)}
                 </span>
-                <Pill tone={CLUE_TONE[clue.status] ?? "neutral"}>
-                  {CLUE_STATUS[clue.status] ?? clue.status}
-                </Pill>
-                {clue.origin === "ai" ? <Pill tone="ai">AI draft</Pill> : null}
+                <StateMark state={mark} />
+                <FromAgent origin={clue.origin} />
               </span>
               <span
                 className={cn(
-                  "text-[13.5px] break-words",
-                  clue.status === "rejected" &&
-                    "text-muted-foreground line-through"
+                  "text-sm break-words",
+                  mark === "ruled_out" && "text-muted-foreground line-through"
                 )}
               >
                 {clueName(clue)}

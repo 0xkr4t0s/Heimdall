@@ -9,6 +9,7 @@ import { Protocol } from "pmtiles"
 import type { MapConfig } from "@/api/gen/types.gen"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
+import { drawImage, IMAGE_SCALE } from "./marks"
 import {
   buildStyle,
   initialView,
@@ -146,6 +147,11 @@ export function MapView({
     )
     instance.once("style.load", applyOverlay)
     instance.once("load", () => latest.current.onReady?.(instance))
+    // The state marks are drawn when a feature first asks for one; a restyle asks again.
+    instance.setMissingStyleImageResolver((id) => {
+      const image = instance.hasImage(id) ? null : drawImage(id)
+      if (image) instance.addImage(id, image, { pixelRatio: IMAGE_SCALE })
+    })
     instance.on("click", (e) => {
       const handler = latest.current.onMapClick
       if (!handler) return

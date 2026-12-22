@@ -23,9 +23,9 @@ import { agentBusy, liveJobIds } from "./agent"
 import { AgentBar } from "./agent-bar"
 import { MapPane } from "./map-pane"
 import { MediaPane } from "./media-pane"
-import { statusText, SUBJECT_KIND, trailJobIds } from "./model"
+import { SUBJECT_KIND, trailJobIds } from "./model"
 import { PaneLayout } from "./pane-layout"
-import { Pill, useGeointMutation, type Tone } from "./parts"
+import { InvestigationMark, useGeointMutation } from "./parts"
 import { TrailPane } from "./trail-pane"
 import { useGeointEvents } from "./use-geoint-events"
 
@@ -37,14 +37,6 @@ const MAX_STEPS = 500
 /** How often to look while the agent works. The runtime moves on after a job's stream has ended, so
  * the events alone would miss the step from one round to the next. */
 const BUSY_REFRESH_MS = 3_000
-
-const STATUS_TONE: Record<string, Tone> = {
-  open: "accent",
-  running: "ai",
-  waiting: "accent",
-  confirmed: "success",
-  closed: "neutral",
-}
 
 export function GeolocatePage({
   caseId,
@@ -227,11 +219,9 @@ function Header({
             Evidence
           </Link>
         </nav>
-        <h1 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+        <h1 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
           <span className="truncate">{title}</span>
-          <Pill tone={STATUS_TONE[investigation.status] ?? "neutral"}>
-            {statusText(investigation)}
-          </Pill>
+          <InvestigationMark investigation={investigation} />
         </h1>
       </div>
       <div className="flex-1" />

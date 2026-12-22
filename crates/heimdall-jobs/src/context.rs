@@ -555,6 +555,7 @@ impl RunContext for WorkerRunContext {
             origin: item.origin,
             source_url: item.source_url,
             original_name: item.original_name,
+            transform: item.transform.and_then(|t| t.as_object().cloned()),
         }))
     }
 

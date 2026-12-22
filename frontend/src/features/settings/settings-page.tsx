@@ -107,7 +107,7 @@ export function SettingsPage() {
           aria-labelledby="appearance"
           className="flex flex-col gap-6 rounded-xl border bg-card p-6"
         >
-          <h2 id="appearance" className="text-[17px] font-semibold">
+          <h2 id="appearance" className="text-lg font-semibold">
             Appearance
           </h2>
           <ChoiceGroup<Theme>
@@ -176,7 +176,7 @@ function AiSection() {
       aria-labelledby="ai"
       className="mt-6 flex flex-col gap-4 rounded-xl border bg-card p-6"
     >
-      <h2 id="ai" className="text-[17px] font-semibold">
+      <h2 id="ai" className="text-lg font-semibold">
         AI
       </h2>
       <p className="text-muted-foreground">

@@ -120,9 +120,9 @@ describe("sanctions and PEP screening of an entity (INV-006)", () => {
     )
   })
 
-  it("doesn't pass for a check when no list is loaded", async () => {
+  it("says so when no list is loaded", async () => {
     const section = await show({ datasets: [] })
-    expect(section).toHaveTextContent("Not checked: no list is loaded.")
+    expect(section).toHaveTextContent("Not screened: no list is loaded.")
     expect(section).toHaveTextContent("heimdall datasets refresh opensanctions")
     expect(section).not.toHaveTextContent("No match")
   })
@@ -159,7 +159,7 @@ describe("sanctions and PEP screening of a case (INV-006)", () => {
       "I. Petrovski: Ivan Petrovsky, sanctioned, score 0.87 and 2 more"
     )
     expect(notice).toHaveTextContent(
-      "Only the 300 people and organisations changed last were checked, of 420."
+      "Only the 300 people and organisations changed last were screened, of 420."
     )
   })
 
