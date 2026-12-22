@@ -736,7 +736,11 @@ impl AboutIds {
         }
         let id = row.subject_id.as_deref().unwrap_or_default();
         match row.subject_type.as_deref() {
-            Some("entity") => self.entities.contains(id),
+            // An entity's row can name a second one (`entity.keep_apart`).
+            Some("entity") => {
+                let other = row.details.get("other_id").and_then(Value::as_str);
+                self.entities.contains(id) && other.is_none_or(|id| self.entities.contains(id))
+            }
             Some("evidence") => self.evidence.contains(id),
             Some("note") => self.notes.contains(id),
             // Creating the case, not its later edits, whose details can hold the private brief.

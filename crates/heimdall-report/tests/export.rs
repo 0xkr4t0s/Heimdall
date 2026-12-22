@@ -26,6 +26,7 @@ use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::runner::execute_run;
 use heimdall_jobs::{Deps, RecordingEnqueuer};
 use heimdall_report::{ExportCase, ReportState, openapi, router};
+use heimdall_store::audit::{self, Entry};
 use heimdall_store::testing::TestDatabase;
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -304,6 +305,12 @@ async fn world(env: &Env) -> World {
         write_entity(&mut tx, &env.case_id, "Person", &props, &ai, options(&ada)).await.unwrap();
     }
     tombstone_delete(&mut tx, &env.deps.store, &deleted, &env.case_id, "not needed").await.unwrap();
+    // An audit row about one entity that names another, as keeping two apart writes it.
+    let apart = Entry::new("operator", "entity.keep_apart")
+        .case(&env.case_id)
+        .subject("entity", &ada)
+        .detail("other_id", secret.as_str());
+    audit::append(&mut tx, apart).await.unwrap();
     tx.commit().await.unwrap();
 
     let location = env.locate(&photo, &reference, "Same <i>railing</i> and kiosk").await;
