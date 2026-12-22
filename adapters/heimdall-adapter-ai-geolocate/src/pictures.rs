@@ -118,7 +118,7 @@ fn cut_of(sha256: &str, subject: &str, results: &[ToolResult]) -> Option<Cut> {
     })
 }
 
-async fn load(
+pub(crate) async fn load(
     ctx: &dyn RunContext,
     sha256: &str,
     subject: &str,

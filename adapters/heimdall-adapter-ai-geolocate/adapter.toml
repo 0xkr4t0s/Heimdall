@@ -1,11 +1,11 @@
-# MG.7b, MG.7c (GEO-011, GEO-013, GEO-014, GEO-023, GEO-024; 13 §4): one round of the geolocation agent. The agent runtime
+# MG.7b, MG.7c, U1c (GEO-011, GEO-013, GEO-014, GEO-023, GEO-024, AI-012; 13 §4): one round of the geolocation agent. The agent runtime
 # starts it with {investigation_id, round} (HEIMDALL_GEOINT__AGENT_ADAPTER, default ai_geolocate).
 name = "ai_geolocate"
-version = "1.1.0"
+version = "1.2.0"
 kind = "ai"
 title = "Geolocation agent (AI)"
 inputs = []
-outputs = ["GeolocateRound"]
+outputs = ["GeolocateRound", "GeolocateSession"]
 source_key = "llm"
 enabled_by_default = true
 requires = []
@@ -19,7 +19,7 @@ concurrency = 2
 
 [timeouts]
 # At most two model calls (the round's and the challenge), each up to the provider's own timeout
-# (HEIMDALL_AI__TIMEOUT_S, 300 s).
+# (HEIMDALL_AI__TIMEOUT_S, 300 s). A session takes no further turn with less than 300 s left; the next run does.
 run_s = 900
 
 [egress]
@@ -32,6 +32,7 @@ max_attempts = 2
 on = ["RateLimited", "SourceUnavailable", "Timeout"]
 
 [config]
+shape = "rounds"           # AI-012: "session" runs new investigations as one conversation; local models keep rounds
 leads = true               # GEO-023: search the web and follow the places its pages name; off: not offered
 challenge = true           # GEO-024: ask what speaks against the best candidate before the shortlist
 max_images = 6             # pictures per round: the subject and the newest pictures the tools returned
@@ -48,4 +49,5 @@ max_pages = 40             # web pages listed per round
 page_chars = 6000          # of the text of a page that web_search opened
 triage_version = 0         # 0: the latest geolocate_triage.vN.md
 round_version = 0          # 0: the latest geolocate_round.vN.md
+session_version = 0        # 0: the latest geolocate_session.vN.md
 challenge_version = 0      # 0: the latest geolocate_challenge.vN.md
