@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_id AS \"id!\" FROM (\n                 SELECT st.entity_id FROM graph.statement st\n                 WHERE st.prop_type = 'entity' AND st.value = ANY($1::text[]) AND st.case_id = ANY($3::varchar[])\n                   AND st.retracted_at IS NULL\n                   AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $2)\n                 UNION\n                 SELECT st.entity_id FROM graph.statement st\n                 WHERE st.prop_type = 'entity' AND st.value = ANY($1::text[]) AND st.case_id = ANY($3::varchar[])\n                   AND st.retracted_at IS NOT NULL\n                   AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $2)) h\n               ORDER BY entity_id LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Timestamptz",
+        "VarcharArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "241118fece67169b6176a7c917ea8c45663a4db5badac09123efa624d902d903"
+}

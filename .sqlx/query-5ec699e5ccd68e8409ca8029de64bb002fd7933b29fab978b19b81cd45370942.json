@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.entity_a, s.entity_b, a.case_id AS case_a, b.case_id AS case_b FROM graph.same_as s JOIN graph.entity a ON a.id = s.entity_a JOIN graph.entity b ON b.id = s.entity_b WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_a",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "entity_a"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_b",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.same_as",
+            "name": "entity_b"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_a",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "case_b",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "case_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5ec699e5ccd68e8409ca8029de64bb002fd7933b29fab978b19b81cd45370942"
+}

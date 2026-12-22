@@ -2,6 +2,8 @@
 
 One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets. The Explorer screen over it is `frontend/src/features/explore/` (card Q2b).
 
+On top of it, one thing across cases (card Q4a, GRAPH-013): what is the same as an entity in other cases, every value with who says it, and all of that as it was on a past date. The page for it is card Q4b.
+
 | Module | Holds |
 |--------|-------|
 | `query` | The query as data: `Set` (which entities), `Test`, `View` (columns and order), `Count` |
@@ -9,10 +11,12 @@ One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011,
 | `sql` | A checked set as SQL. The only place that builds a statement at run time |
 | `run` | `Asked`, `page`, `counts`, `members`, and `begin`, the read-only snapshot they run in |
 | `sets` | Saved sets: as a query, or as a fixed list (`graph.entity_set`, migration 0028) |
+| `same` | Which entities are one thing across cases (`links`), and the operator's word on it (`state`, `withdraw`; `graph.same_as`, migration 0029) |
+| `across` | One thing across cases, now or on a past date, and what changed since |
 | `vocabulary` | The types and properties a query can name |
 | `routes` | `router()`, mounted by `heimdall-api`; `openapi()`, its part of the document (`data/openapi.json`) |
 
-The crate only reads the graph. What it writes are its own saved sets.
+The crate only reads the graph. What it writes are its own saved sets and the operator's word on what is the same.
 
 ## The query
 
@@ -65,12 +69,27 @@ Every bucket of a count carries the `test` that keeps exactly the entities it co
 
 **A new kind of test** is a variant of `query::Test`, its check in `check`, its `SELECT` of ids in `sql::ids`, its schema in `data/openapi.json`, and a case in the second implementation of `tests/random.rs`. Old queries and saved sets stay as they are.
 
+## One thing across cases
+
+`across(conn, entity_id, scope, at)` answers `GET /api/entities/{id}/across`. The rules are in docs/03 §10.1. For a caller:
+
+- `entities` are the clusters that are one thing, each a root with its case; `links` say why. Everything else on the page names one of them by `entity_id`.
+- A property with `disagree` can have only one true value (`across::SINGLE`) and has several that can't all be right. `1980` and `1980-05-02` agree.
+- To ask more about the thing, give the ids of `entities` to a query as `{"ids": […]}`. There is no test for "is the same as" or for a past date: a search is about the graph as it is.
+- `scope` is a wall here too: an entity, a name or a word of the operator's from outside it doesn't show. A question to a hosted model passes the cases that aren't `local_only`.
+
+`same::links(conn, ids, scope, at)` gives the matches of up to about 50,000 entities at once, one step far, for whoever follows links from case to case. It is linear in what it finds.
+
+A new rule for what is the same goes into `same::step` and into `heimdall_graph::crosscase`; the random test compares the two.
+
 ## Limits
 
 100 tests in a query with those of its saved sets, 12 levels, 1,000 values in a test, 10,000 entities named one by one or in a fixed list, 30 columns, 3 sort keys, 10 counts at once, 500 rows or 200 buckets an answer. A statement stops after 20 seconds with a 503.
 
 On 140,000 entities with 1.26 million statements (Postgres 16, 4 cores, debug build): a page of a narrowed search 0.1 to 0.9 s, of all 87,400 entities of a case 0.5 s, of every case 1 s, two links deep over every case 1 s; four counts at once 0.2 to 4 s.
 
+A page across cases holds 100 entities, 20,000 statements, 200 values a property, 50 statements a value, and 500 links, notes and changes of each kind; `truncated` says when there was more. On 159,000 entities with 1.3 million statements in three cases (release build): a person in three cases 0.13 s, on a past date with the changes since 0.25 s; one with 7,500 names and 9,000 links 0.3 to 0.7 s; the matches of 47,000 entities at once 4.3 s.
+
 ## Tests
 
-`tests/explore.rs` has a test for each rule, through the routes; every request taken and every answer is held to `data/openapi.json`. `tests/random.rs` asks 300 random searches of a random graph and compares each, its counts and its pages with a second implementation that goes through the tables entity by entity; `HEIMDALL_EXPLORE_SEED` picks another graph. Both need the test Postgres (docs/08 §8).
+`tests/explore.rs` has a test for each rule, through the routes; every request taken and every answer is held to `data/openapi.json`. `tests/random.rs` asks 300 random searches of a random graph and compares each, its counts and its pages with a second implementation that goes through the tables entity by entity; `HEIMDALL_EXPLORE_SEED` picks another graph. `tests/across.rs` does the same for one thing across cases, and holds the past to the present: it looks at entities at many moments of a random history of writes, retractions, merges, splits and decisions, and asks for those moments again at the end; the same variable picks another history. All need the test Postgres (docs/08 §8).

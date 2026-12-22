@@ -928,6 +928,13 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - The screen (card Q2b, `frontend/src/features/explore/`, `features/graph/graph.test.tsx`), GRAPH-011: an address keeps what it understands and drops the rest; a click on a count or a value sends its test and Back undoes it; every search and count of a case tab is limited to the case; a relationship is named by its ends; links are followed from the rows chosen; what is saved is what is shown; the graph draws the chosen entities only and says how many are missing; the map says how many have no coordinates; an error says what is wrong with the search.
 - GRAPH-007, a tool on a set (same place): at most 50 runs a job and one case a job, a value two entities share runs once, what is left out is named with the reason, nothing starts before the number is shown, and after a failure only the rest starts; more than 1,000 entities are refused.
 
+Card Q4a (`tests/across.rs`; the rules are in 03 §10.1):
+
+- GRAPH-013: every value has its cases, sources and evidence, and values that can't all be right are marked, a rough date beside an exact one not; matches are followed from case to case, and one that can't be the entity asked for stays out.
+- The operator's word: it adds a match and takes one away, in the page and in the cross-case matches alike; the last word on two clusters counts; it is taken back; two of one case, schemata that don't fit and unaccepted proposals are refused; each case's log has a row, which doesn't name the other's entity; nothing is merged.
+- A scope hides the entities of other cases, their names and what was said about them.
+- A past date: `graph013_a_past_date_shows_what_was_shown_then` writes a random history (statements, proposals decided, retractions, merges, undone merges, splits, words) and looks at entities as it goes; asked for those moments at the end, each page is as it was, and its changes lead from then to now. While it goes, what is one thing is compared with the cross-case matches of `heimdall-graph`. `HEIMDALL_EXPLORE_SEED` picks another history.
+
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
 New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).

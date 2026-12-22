@@ -66,6 +66,732 @@
         "title": "AccountLinkOut",
         "type": "object"
       },
+      "Across": {
+        "description": "One thing in every case that knows it (GRAPH-013).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The moment it is shown as of; null for now",
+            "title": "At"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossChanges"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the date shown until now; null without one",
+            "title": "Changes"
+          },
+          "entities": {
+            "description": "It and what it is the same as in other cases, by when they became known",
+            "items": {
+              "$ref": "#/components/schemas/AcrossPart"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity asked for, or what it was merged into",
+            "title": "Entity"
+          },
+          "known": {
+            "description": "Whether anything was said about the entity by then. If not, the lists are empty",
+            "title": "Known",
+            "type": "boolean"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossProperty"
+            },
+            "title": "Properties",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "There is more than is listed",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "words": {
+            "description": "The last one first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossWord"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "known",
+          "entity",
+          "entities",
+          "links",
+          "words",
+          "properties",
+          "linked",
+          "notes",
+          "changes",
+          "truncated"
+        ],
+        "title": "Across",
+        "type": "object"
+      },
+      "AcrossCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AcrossCase",
+        "type": "object"
+      },
+      "AcrossChange": {
+        "description": "A value with statements that came or went since.",
+        "properties": {
+          "came": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Came",
+            "type": "array"
+          },
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "is": {
+            "description": "Someone says it now",
+            "title": "Is",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "property": {
+            "title": "Property",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "was": {
+            "description": "Someone said it on the date shown",
+            "title": "Was",
+            "type": "boolean"
+          },
+          "went": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Went",
+            "type": "array"
+          }
+        },
+        "required": [
+          "property",
+          "label",
+          "value",
+          "cut",
+          "entity",
+          "was",
+          "is",
+          "came",
+          "went"
+        ],
+        "title": "AcrossChange",
+        "type": "object"
+      },
+      "AcrossChanges": {
+        "description": "What is different now from the date shown. What came and went in between isn't in it.",
+        "properties": {
+          "joined": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Joined",
+            "type": "array"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Left",
+            "type": "array"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Written or edited since, as they are now",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "unlinked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Unlinked",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossChange"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "joined",
+          "left",
+          "values",
+          "linked",
+          "unlinked",
+          "notes"
+        ],
+        "title": "AcrossChanges",
+        "type": "object"
+      },
+      "AcrossEdge": {
+        "description": "A line of the graph with this thing at one end.",
+        "properties": {
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prop"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship it stands for; null when `prop` of `source` names `target`",
+            "title": "Relation"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "schema",
+          "prop",
+          "directed",
+          "sources",
+          "evidence"
+        ],
+        "title": "AcrossEdge",
+        "type": "object"
+      },
+      "AcrossEntity": {
+        "description": "An entity as it was called on the date shown.",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption"
+        ],
+        "title": "AcrossEntity",
+        "type": "object"
+      },
+      "AcrossLink": {
+        "description": "Why two of the entities are one thing.",
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "why": {
+            "description": "The operator said so, they have the same strong identifier, or (people and organisations) the same email",
+            "enum": [
+              "stated",
+              "identifier",
+              "email"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "why"
+        ],
+        "title": "AcrossLink",
+        "type": "object"
+      },
+      "AcrossMoved": {
+        "description": "An entity that became part of the thing or left it, and the one that shows it.",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity"
+        ],
+        "title": "AcrossMoved",
+        "type": "object"
+      },
+      "AcrossNote": {
+        "properties": {
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_since": {
+            "description": "It was edited after the date shown, and this is its text now",
+            "title": "Edited Since",
+            "type": "boolean"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "body_md",
+          "created_at",
+          "updated_at",
+          "edited_since"
+        ],
+        "title": "AcrossNote",
+        "type": "object"
+      },
+      "AcrossPart": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "known_since": {
+            "description": "When the first value of it that is shown came into the graph",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "merged": {
+            "description": "What was merged into it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Merged",
+            "type": "array"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption",
+          "merged",
+          "known_since"
+        ],
+        "title": "AcrossPart",
+        "type": "object"
+      },
+      "AcrossProperty": {
+        "properties": {
+          "disagree": {
+            "description": "The property has one true value, and those said can't all be right",
+            "title": "Disagree",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "total": {
+            "description": "How many different values it has",
+            "title": "Total",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "values": {
+            "description": "The first 200 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "type",
+          "disagree",
+          "total",
+          "values"
+        ],
+        "title": "AcrossProperty",
+        "type": "object"
+      },
+      "AcrossStatement": {
+        "description": "Who says a value, and where.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "entity_id": {
+            "description": "The one of `entities` that shows it",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "known_since": {
+            "description": "When it was first said, or when a model's word was accepted",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last said; null when that was after the date shown",
+            "title": "Last Seen"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "retracted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was taken back, if that was after the date shown",
+            "title": "Retracted At"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "The tool, or `operator`",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "source",
+          "origin",
+          "run_id",
+          "evidence_sha256",
+          "confidence",
+          "known_since",
+          "last_seen",
+          "retracted_at"
+        ],
+        "title": "AcrossStatement",
+        "type": "object"
+      },
+      "AcrossValue": {
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it names, when it is another entity",
+            "title": "Entity"
+          },
+          "said": {
+            "description": "The first 50 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Said",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many statements say it",
+            "title": "Total",
+            "type": "integer"
+          },
+          "value": {
+            "description": "The value as first said, up to 1,000 characters",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "cut",
+          "entity",
+          "total",
+          "said"
+        ],
+        "title": "AcrossValue",
+        "type": "object"
+      },
+      "AcrossWord": {
+        "description": "What the operator said about two entities.",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "b": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "contradicted": {
+            "description": "The two were said not to be the same, and both are part of this thing by way of others",
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "description": "For DELETE /api/same-as/{word_id}",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at",
+          "contradicted"
+        ],
+        "title": "AcrossWord",
+        "type": "object"
+      },
       "AdapterMetrics": {
         "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
         "properties": {
@@ -433,229 +1159,6 @@
         "title": "AgentState",
         "type": "object"
       },
-      "AiPlan": {
-        "properties": {
-          "account": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Account"
-          },
-          "company": {
-            "title": "Company",
-            "type": "string"
-          },
-          "connected": {
-            "title": "Connected",
-            "type": "boolean"
-          },
-          "connects_with": {
-            "enum": [
-              "sign_in",
-              "key"
-            ],
-            "title": "Connects With",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "key_hint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Key Hint"
-          },
-          "manage_url": {
-            "title": "Manage Url",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "problem": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Problem"
-          },
-          "says": {
-            "title": "Says",
-            "type": "string"
-          },
-          "says_url": {
-            "title": "Says Url",
-            "type": "string"
-          },
-          "standing": {
-            "enum": [
-              "allowed",
-              "unclear",
-              "ruled_out"
-            ],
-            "title": "Standing",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "company",
-          "connects_with",
-          "standing",
-          "says",
-          "says_url",
-          "manage_url",
-          "connected",
-          "account",
-          "key_hint",
-          "problem"
-        ],
-        "title": "AiPlan",
-        "type": "object"
-      },
-      "AiPlanChoice": {
-        "properties": {
-          "model": {
-            "title": "Model",
-            "type": "string"
-          },
-          "plan": {
-            "title": "Plan",
-            "type": "string"
-          },
-          "vision": {
-            "default": false,
-            "title": "Vision",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "plan",
-          "model"
-        ],
-        "title": "AiPlanChoice",
-        "type": "object"
-      },
-      "AiPlanKeyIn": {
-        "properties": {
-          "accept_risk": {
-            "default": false,
-            "title": "Accept Risk",
-            "type": "boolean"
-          },
-          "api_key": {
-            "title": "Api Key",
-            "type": "string"
-          }
-        },
-        "required": [
-          "api_key"
-        ],
-        "title": "AiPlanKeyIn",
-        "type": "object"
-      },
-      "AiPlanModel": {
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "AiPlanModel",
-        "type": "object"
-      },
-      "AiPlanModels": {
-        "properties": {
-          "models": {
-            "items": {
-              "$ref": "#/components/schemas/AiPlanModel"
-            },
-            "title": "Models",
-            "type": "array"
-          }
-        },
-        "required": [
-          "models"
-        ],
-        "title": "AiPlanModels",
-        "type": "object"
-      },
-      "AiPlans": {
-        "properties": {
-          "choice": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AiPlanChoice"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Choice"
-          },
-          "choice_problem": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Choice Problem"
-          },
-          "key_storage_ready": {
-            "title": "Key Storage Ready",
-            "type": "boolean"
-          },
-          "plans": {
-            "items": {
-              "$ref": "#/components/schemas/AiPlan"
-            },
-            "title": "Plans",
-            "type": "array"
-          },
-          "sign_in_waiting": {
-            "title": "Sign In Waiting",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "choice",
-          "choice_problem",
-          "plans",
-          "sign_in_waiting",
-          "key_storage_ready"
-        ],
-        "title": "AiPlans",
-        "type": "object"
-      },
       "AiStatus": {
         "properties": {
           "default_policy": {
@@ -994,8 +1497,7 @@
               "changes",
               "monitor",
               "integrity",
-              "audit",
-              "rule"
+              "audit"
             ],
             "title": "Kind",
             "type": "string"
@@ -1041,18 +1543,6 @@
             ],
             "description": "When the webhook took it.",
             "title": "Pushed At"
-          },
-          "rule_start_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The start of a rule whose work raised it; such an alert starts nothing.",
-            "title": "Rule Start Id"
           },
           "seen_at": {
             "anyOf": [
@@ -1103,8 +1593,7 @@
           "ts",
           "seen_at",
           "pushed_at",
-          "push_error",
-          "rule_start_id"
+          "push_error"
         ],
         "title": "AlertOut",
         "type": "object"
@@ -2540,109 +3029,6 @@
           }
         },
         "title": "CasePatch",
-        "type": "object"
-      },
-      "CaseSanctionsOut": {
-        "description": "The people and organisations of a case that may be on a loaded list.",
-        "properties": {
-          "case_id": {
-            "title": "Case Id",
-            "type": "string"
-          },
-          "datasets": {
-            "items": {
-              "$ref": "#/components/schemas/SanctionsDataset"
-            },
-            "title": "Datasets",
-            "type": "array"
-          },
-          "items": {
-            "description": "The best match first.",
-            "items": {
-              "$ref": "#/components/schemas/ScreenedEntity"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "screened": {
-            "description": "People and organisations looked at, the last changed first, at most 300.",
-            "title": "Screened",
-            "type": "integer"
-          },
-          "total": {
-            "description": "People and organisations in the case.",
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "case_id",
-          "datasets",
-          "items",
-          "screened",
-          "total"
-        ],
-        "title": "CaseSanctionsOut",
-        "type": "object"
-      },
-      "ChatGptFinishIn": {
-        "properties": {
-          "address": {
-            "title": "Address",
-            "type": "string"
-          }
-        },
-        "required": [
-          "address"
-        ],
-        "title": "ChatGptFinishIn",
-        "type": "object"
-      },
-      "ChatGptSignIn": {
-        "properties": {
-          "returns_here": {
-            "title": "Returns Here",
-            "type": "boolean"
-          },
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url",
-          "returns_here"
-        ],
-        "title": "ChatGptSignIn",
-        "type": "object"
-      },
-      "ChatGptSignOutIn": {
-        "properties": {
-          "forget": {
-            "default": false,
-            "title": "Forget",
-            "type": "boolean"
-          }
-        },
-        "required": [],
-        "title": "ChatGptSignOutIn",
-        "type": "object"
-      },
-      "ChatGptSignedOut": {
-        "properties": {
-          "confirmed": {
-            "title": "Confirmed",
-            "type": "boolean"
-          },
-          "plans": {
-            "$ref": "#/components/schemas/AiPlans"
-          }
-        },
-        "required": [
-          "confirmed",
-          "plans"
-        ],
-        "title": "ChatGptSignedOut",
         "type": "object"
       },
       "CheckMarkIn": {
@@ -4255,56 +4641,6 @@
           "caption"
         ],
         "title": "EntityRef",
-        "type": "object"
-      },
-      "EntitySanctionsOut": {
-        "description": "One person or organisation against the loaded collections.",
-        "properties": {
-          "cut_short": {
-            "description": "More listed names were similar than are compared.",
-            "title": "Cut Short",
-            "type": "boolean"
-          },
-          "datasets": {
-            "items": {
-              "$ref": "#/components/schemas/SanctionsDataset"
-            },
-            "title": "Datasets",
-            "type": "array"
-          },
-          "entity_id": {
-            "description": "The entity screened: the one it was merged into, if it was.",
-            "title": "Entity Id",
-            "type": "string"
-          },
-          "matches": {
-            "description": "Best first, at most 25.",
-            "items": {
-              "$ref": "#/components/schemas/SanctionsMatch"
-            },
-            "title": "Matches",
-            "type": "array"
-          },
-          "screened": {
-            "description": "False for something that is neither a person nor an organisation.",
-            "title": "Screened",
-            "type": "boolean"
-          },
-          "total": {
-            "description": "All that reach the score.",
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "entity_id",
-          "screened",
-          "datasets",
-          "matches",
-          "total",
-          "cut_short"
-        ],
-        "title": "EntitySanctionsOut",
         "type": "object"
       },
       "EntitySetIn": {
@@ -7565,75 +7901,23 @@
         "title": "ImportIn",
         "type": "object"
       },
-      "ImportList": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ImportOut"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "ImportList",
-        "type": "object"
-      },
       "ImportOut": {
         "properties": {
-          "case_id": {
-            "title": "Case Id",
-            "type": "string"
-          },
           "created": {
-            "description": "Entities the case shows since this import",
+            "description": "Entities new to the case",
             "title": "Created",
             "type": "integer"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
           },
           "evidence_sha256": {
             "title": "Evidence Sha256",
             "type": "string"
           },
-          "file_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The name the file was uploaded under",
-            "title": "File Name"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "description": "What was read: ftm for an entity stream",
-            "title": "Kind",
-            "type": "string"
-          },
           "lines": {
-            "description": "Lines or rows of the file that hold something",
             "title": "Lines",
             "type": "integer"
           },
-          "merged": {
-            "description": "Entities merged because of what the import stated",
-            "title": "Merged",
-            "type": "integer"
-          },
           "problems": {
-            "description": "What was left out and why, at most the first 200; not in the list of imports",
+            "description": "What was left out and why, at most the first 200",
             "items": {
               "$ref": "#/components/schemas/ImportProblem"
             },
@@ -7649,85 +7933,29 @@
             "title": "Skipped",
             "type": "integer"
           },
-          "source": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source"
-          },
           "statements": {
-            "description": "Values added",
             "title": "Statements",
             "type": "integer"
           },
-          "suggested": {
-            "description": "Pairs suggested as one thing",
-            "title": "Suggested",
-            "type": "integer"
-          },
-          "suggestions_left_out": {
-            "description": "Such pairs beyond the 2,000 an import suggests",
-            "title": "Suggestions Left Out",
-            "type": "integer"
-          },
           "unchanged": {
-            "description": "Entities the case already showed with everything the file says",
             "title": "Unchanged",
             "type": "integer"
           },
-          "undone": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UndoOut"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What undoing it did"
-          },
-          "undone_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Undone At"
-          },
           "updated": {
-            "description": "Entities the case already showed that got statements",
+            "description": "Entities the case already had that got statements",
             "title": "Updated",
             "type": "integer"
           }
         },
         "required": [
-          "id",
-          "case_id",
-          "kind",
           "evidence_sha256",
-          "file_name",
-          "source",
-          "created_at",
-          "undone_at",
-          "undone",
           "lines",
           "created",
           "updated",
           "unchanged",
           "skipped",
           "statements",
-          "merged",
-          "suggested",
-          "suggestions_left_out",
+          "problems",
           "problems_total"
         ],
         "title": "ImportOut",
@@ -7753,11 +7981,6 @@
           },
           "message": {
             "title": "Message",
-            "type": "string"
-          },
-          "sheet": {
-            "description": "The sheet, for a file that has sheets",
-            "title": "Sheet",
             "type": "string"
           }
         },
@@ -7827,8 +8050,7 @@
               "changes",
               "monitor",
               "integrity",
-              "audit",
-              "rule"
+              "audit"
             ],
             "title": "Alert Kind",
             "type": "string"
@@ -11843,683 +12065,6 @@
         "title": "ResultOut",
         "type": "object"
       },
-      "RuleIn": {
-        "properties": {
-          "action": {
-            "enum": [
-              "recipe",
-              "agent"
-            ],
-            "title": "Action",
-            "type": "string"
-          },
-          "alert_kind": {
-            "default": "changes",
-            "description": "One of `GET /rule-kinds`.",
-            "title": "Alert Kind",
-            "type": "string"
-          },
-          "case_id": {
-            "title": "Case Id",
-            "type": "string"
-          },
-          "changes": {
-            "default": [
-              "new"
-            ],
-            "description": "What it looks at in an alert.",
-            "items": {
-              "enum": [
-                "new",
-                "changed",
-                "gone"
-              ],
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Changes",
-            "type": "array"
-          },
-          "day_starts": {
-            "description": "Starts a day (UTC).",
-            "maximum": 100,
-            "minimum": 1,
-            "title": "Day Starts",
-            "type": "integer"
-          },
-          "day_usd": {
-            "description": "The most its starts of a day (UTC) may spend together; at least `run_usd`.",
-            "maximum": 10000,
-            "minimum": 0,
-            "title": "Day Usd",
-            "type": "number"
-          },
-          "input": {
-            "additionalProperties": true,
-            "description": "The recipe's fields that are always the same.",
-            "title": "Input",
-            "type": "object"
-          },
-          "monitor_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only this monitor's alerts; null: every monitor of the case. The rule is deleted with it.",
-            "title": "Monitor Id"
-          },
-          "name": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "recipe": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The recipe to start; left out for the agent.",
-            "title": "Recipe"
-          },
-          "run_usd": {
-            "description": "The most one start may spend on hosted AI.",
-            "maximum": 1000,
-            "minimum": 0,
-            "title": "Run Usd",
-            "type": "number"
-          },
-          "take": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.",
-            "title": "Take",
-            "type": "object"
-          }
-        },
-        "required": [
-          "case_id",
-          "name",
-          "action",
-          "run_usd",
-          "day_starts",
-          "day_usd"
-        ],
-        "title": "RuleIn",
-        "type": "object"
-      },
-      "RuleKindsOut": {
-        "properties": {
-          "alert_kinds": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Alert Kinds",
-            "type": "array"
-          },
-          "max_day_starts": {
-            "title": "Max Day Starts",
-            "type": "integer"
-          },
-          "max_day_usd": {
-            "title": "Max Day Usd",
-            "type": "number"
-          },
-          "max_run_usd": {
-            "title": "Max Run Usd",
-            "type": "number"
-          },
-          "sources": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Sources",
-            "type": "array"
-          },
-          "values": {
-            "items": {
-              "$ref": "#/components/schemas/RuleValues"
-            },
-            "title": "Values",
-            "type": "array"
-          }
-        },
-        "required": [
-          "alert_kinds",
-          "sources",
-          "values",
-          "max_run_usd",
-          "max_day_starts",
-          "max_day_usd"
-        ],
-        "title": "RuleKindsOut",
-        "type": "object"
-      },
-      "RuleOut": {
-        "properties": {
-          "action": {
-            "enum": [
-              "recipe",
-              "agent"
-            ],
-            "title": "Action",
-            "type": "string"
-          },
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "active_since": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When it was last turned on.",
-            "title": "Active Since"
-          },
-          "alert_kind": {
-            "title": "Alert Kind",
-            "type": "string"
-          },
-          "case_id": {
-            "title": "Case Id",
-            "type": "string"
-          },
-          "case_title": {
-            "title": "Case Title",
-            "type": "string"
-          },
-          "changes": {
-            "items": {
-              "enum": [
-                "new",
-                "changed",
-                "gone"
-              ],
-              "type": "string"
-            },
-            "title": "Changes",
-            "type": "array"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "day_starts": {
-            "title": "Day Starts",
-            "type": "integer"
-          },
-          "day_usd": {
-            "title": "Day Usd",
-            "type": "number"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "input": {
-            "additionalProperties": true,
-            "description": "Fixed fields.",
-            "title": "Input",
-            "type": "object"
-          },
-          "last_started_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Started At"
-          },
-          "monitor_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Monitor Id"
-          },
-          "monitor_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Monitor Name"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "recipe": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recipe"
-          },
-          "run_usd": {
-            "title": "Run Usd",
-            "type": "number"
-          },
-          "take": {
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.",
-            "title": "Take",
-            "type": "object"
-          },
-          "today_starts": {
-            "description": "Starts since midnight UTC.",
-            "title": "Today Starts",
-            "type": "integer"
-          },
-          "today_usd": {
-            "description": "What today's starts have spent, or may still spend while they are at work.",
-            "title": "Today Usd",
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "case_id",
-          "case_title",
-          "name",
-          "active",
-          "active_since",
-          "alert_kind",
-          "monitor_id",
-          "monitor_name",
-          "changes",
-          "action",
-          "recipe",
-          "input",
-          "take",
-          "run_usd",
-          "day_starts",
-          "day_usd",
-          "today_starts",
-          "today_usd",
-          "last_started_at",
-          "created_at"
-        ],
-        "title": "RuleOut",
-        "type": "object"
-      },
-      "RulePatch": {
-        "properties": {
-          "active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Turning it on makes it listen from now on.",
-            "title": "Active"
-          },
-          "changes": {
-            "anyOf": [
-              {
-                "items": {
-                  "enum": [
-                    "new",
-                    "changed",
-                    "gone"
-                  ],
-                  "type": "string"
-                },
-                "minItems": 1,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Changes"
-          },
-          "day_starts": {
-            "anyOf": [
-              {
-                "maximum": 100,
-                "minimum": 1,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Day Starts"
-          },
-          "day_usd": {
-            "anyOf": [
-              {
-                "maximum": 10000,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Day Usd"
-          },
-          "input": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Input"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "run_usd": {
-            "anyOf": [
-              {
-                "maximum": 1000,
-                "minimum": 0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Run Usd"
-          },
-          "take": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Take"
-          }
-        },
-        "title": "RulePatch",
-        "type": "object"
-      },
-      "RuleStartOut": {
-        "properties": {
-          "alert_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Alert Id"
-          },
-          "alert_title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Alert Title"
-          },
-          "case_id": {
-            "title": "Case Id",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "input": {
-            "additionalProperties": true,
-            "description": "What it was, or would have been, started with.",
-            "title": "Input",
-            "type": "object"
-          },
-          "investigation_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Investigation Id"
-          },
-          "investigation_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Investigation Status"
-          },
-          "job_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The recipe's job, or the agent's first round.",
-            "title": "Job Id"
-          },
-          "job_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Job Status"
-          },
-          "left_out": {
-            "description": "Further changes of the alert that the rule looks at: it starts once per alert.",
-            "title": "Left Out",
-            "type": "integer"
-          },
-          "max_usd": {
-            "title": "Max Usd",
-            "type": "number"
-          },
-          "outcome": {
-            "description": "`skipped`: the alert had nothing for the rule; `limit`: over a daily limit; `failed`: refused.",
-            "enum": [
-              "started",
-              "skipped",
-              "limit",
-              "failed"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "rule_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Null once the rule is deleted.",
-            "title": "Rule Id"
-          },
-          "rule_name": {
-            "title": "Rule Name",
-            "type": "string"
-          },
-          "spent_usd": {
-            "title": "Spent Usd",
-            "type": "number"
-          },
-          "ts": {
-            "format": "date-time",
-            "title": "Ts",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "rule_id",
-          "rule_name",
-          "case_id",
-          "alert_id",
-          "alert_title",
-          "outcome",
-          "reason",
-          "input",
-          "left_out",
-          "job_id",
-          "job_status",
-          "investigation_id",
-          "investigation_status",
-          "max_usd",
-          "spent_usd",
-          "ts"
-        ],
-        "title": "RuleStartOut",
-        "type": "object"
-      },
-      "RuleStartsOut": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/RuleStartOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "RuleStartsOut",
-        "type": "object"
-      },
-      "RuleValues": {
-        "properties": {
-          "adapter": {
-            "title": "Adapter",
-            "type": "string"
-          },
-          "fields": {
-            "description": "What `values.<field>` can name.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Fields",
-            "type": "array"
-          }
-        },
-        "required": [
-          "adapter",
-          "fields"
-        ],
-        "title": "RuleValues",
-        "type": "object"
-      },
-      "RulesOut": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/RuleOut"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "RulesOut",
-        "type": "object"
-      },
       "RunOut": {
         "properties": {
           "adapter": {
@@ -12638,351 +12183,73 @@
         "title": "RunOut",
         "type": "object"
       },
-      "SanctionsAdjustment": {
-        "description": "Something beside the name that moved the score.",
+      "SameAsIn": {
         "properties": {
-          "agrees": {
-            "title": "Agrees",
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "description": "True: they are the same thing. False: they aren't, whatever the rules of matching say",
+            "title": "Same",
             "type": "boolean"
-          },
-          "aspect": {
-            "enum": [
-              "birth_date",
-              "country",
-              "gender",
-              "number",
-              "lei"
-            ],
-            "title": "Aspect",
-            "type": "string"
-          },
-          "points": {
-            "title": "Points",
-            "type": "number"
           }
         },
         "required": [
-          "aspect",
-          "agrees",
-          "points"
+          "a",
+          "b",
+          "same"
         ],
-        "title": "SanctionsAdjustment",
+        "title": "SameAsIn",
         "type": "object"
       },
-      "SanctionsDataset": {
-        "description": "An OpenSanctions collection as it is loaded.",
+      "SameAsOut": {
         "properties": {
-          "checked_at": {
-            "description": "When OpenSanctions was last asked for a newer version.",
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "decided_at": {
             "format": "date-time",
-            "title": "Checked At",
-            "type": "string"
-          },
-          "entities": {
-            "title": "Entities",
-            "type": "integer"
-          },
-          "last_error": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the last refresh failed; the older data stays in use.",
-            "title": "Last Error"
-          },
-          "loaded_at": {
-            "format": "date-time",
-            "title": "Loaded At",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "title",
-          "version",
-          "entities",
-          "loaded_at",
-          "checked_at",
-          "last_error"
-        ],
-        "title": "SanctionsDataset",
-        "type": "object"
-      },
-      "SanctionsListing": {
-        "description": "One designation of a listed entity.",
-        "properties": {
-          "authority": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Authority"
-          },
-          "end_date": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End Date"
-          },
-          "program": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Program"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "source_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Source Url"
-          },
-          "start_date": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start Date"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Status"
-          }
-        },
-        "required": [
-          "authority",
-          "program",
-          "reason",
-          "status",
-          "start_date",
-          "end_date",
-          "source_url"
-        ],
-        "title": "SanctionsListing",
-        "type": "object"
-      },
-      "SanctionsMatch": {
-        "description": "A listed person or organisation that may be the one in the case.",
-        "properties": {
-          "adjustments": {
-            "items": {
-              "$ref": "#/components/schemas/SanctionsAdjustment"
-            },
-            "title": "Adjustments",
-            "type": "array"
-          },
-          "birth_dates": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Birth Dates",
-            "type": "array"
-          },
-          "caption": {
-            "title": "Caption",
-            "type": "string"
-          },
-          "countries": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Countries",
-            "type": "array"
-          },
-          "datasets": {
-            "description": "The loaded collections it is in.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Datasets",
-            "type": "array"
-          },
-          "id": {
-            "description": "OpenSanctions' id.",
-            "title": "Id",
-            "type": "string"
-          },
-          "identifiers": {
-            "description": "Identifiers both have.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Identifiers",
-            "type": "array"
-          },
-          "listings": {
-            "items": {
-              "$ref": "#/components/schemas/SanctionsListing"
-            },
-            "title": "Listings",
-            "type": "array"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SanctionsNameFit"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "positions": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Positions",
-            "type": "array"
-          },
-          "schema": {
-            "title": "Schema",
-            "type": "string"
-          },
-          "score": {
-            "description": "0 to 1.",
-            "title": "Score",
-            "type": "number"
-          },
-          "sources": {
-            "description": "The source lists behind them.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Sources",
-            "type": "array"
-          },
-          "topics": {
-            "description": "Why it is listed: FollowTheMoney risk topics such as `sanction` and `role.pep`.",
-            "items": {
-              "type": "string"
-            },
-            "title": "Topics",
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "schema",
-          "caption",
-          "score",
-          "name",
-          "identifiers",
-          "adjustments",
-          "topics",
-          "countries",
-          "birth_dates",
-          "positions",
-          "datasets",
-          "sources",
-          "listings"
-        ],
-        "title": "SanctionsMatch",
-        "type": "object"
-      },
-      "SanctionsNameFit": {
-        "description": "The two names that fit best.",
-        "properties": {
-          "listed": {
-            "title": "Listed",
-            "type": "string"
-          },
-          "name": {
-            "description": "The name in the case.",
-            "title": "Name",
-            "type": "string"
-          },
-          "score": {
-            "title": "Score",
-            "type": "number"
-          }
-        },
-        "required": [
-          "name",
-          "listed",
-          "score"
-        ],
-        "title": "SanctionsNameFit",
-        "type": "object"
-      },
-      "SanctionsSubject": {
-        "description": "A person or organisation of the case.",
-        "properties": {
-          "caption": {
-            "title": "Caption",
+            "title": "Decided At",
             "type": "string"
           },
           "id": {
             "title": "Id",
             "type": "string"
           },
-          "schema": {
-            "title": "Schema",
+          "note": {
+            "title": "Note",
             "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
-          "schema",
-          "caption"
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at"
         ],
-        "title": "SanctionsSubject",
+        "title": "SameAsOut",
         "type": "object"
       },
       "ScoreBreakdown": {
@@ -13026,40 +12293,6 @@
           "total"
         ],
         "title": "ScoreBreakdown",
-        "type": "object"
-      },
-      "ScreenedEntity": {
-        "description": "An entity of the case with matches.",
-        "properties": {
-          "cut_short": {
-            "description": "More listed names were similar than are compared.",
-            "title": "Cut Short",
-            "type": "boolean"
-          },
-          "entity": {
-            "$ref": "#/components/schemas/SanctionsSubject"
-          },
-          "matches": {
-            "description": "Best first, at most 3.",
-            "items": {
-              "$ref": "#/components/schemas/SanctionsMatch"
-            },
-            "title": "Matches",
-            "type": "array"
-          },
-          "total": {
-            "description": "All that reach the score.",
-            "title": "Total",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "entity",
-          "matches",
-          "total",
-          "cut_short"
-        ],
-        "title": "ScreenedEntity",
         "type": "object"
       },
       "SearchHit": {
@@ -13911,37 +13144,6 @@
         "title": "SplitIn",
         "type": "object"
       },
-      "StatementImport": {
-        "properties": {
-          "import_id": {
-            "title": "Import Id",
-            "type": "string"
-          },
-          "line": {
-            "description": "The line of a text file or the row of a sheet, counted from 1",
-            "title": "Line",
-            "type": "integer"
-          },
-          "sheet": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sheet"
-          }
-        },
-        "required": [
-          "import_id",
-          "sheet",
-          "line"
-        ],
-        "title": "StatementImport",
-        "type": "object"
-      },
       "StatementOut": {
         "properties": {
           "adapter": {
@@ -14008,14 +13210,6 @@
           "id": {
             "title": "Id",
             "type": "integer"
-          },
-          "imports": {
-            "description": "The imports that state it, and where in their file; left out when none does",
-            "items": {
-              "$ref": "#/components/schemas/StatementImport"
-            },
-            "title": "Imports",
-            "type": "array"
           },
           "last_seen": {
             "format": "date-time",
@@ -15107,38 +14301,6 @@
         "title": "TrackPoint",
         "type": "object"
       },
-      "UndoOut": {
-        "properties": {
-          "kept": {
-            "description": "Values of the file that stay, because another import or the operator states them too",
-            "title": "Kept",
-            "type": "integer"
-          },
-          "removed": {
-            "description": "Entities nothing is stated about any more",
-            "title": "Removed",
-            "type": "integer"
-          },
-          "retracted": {
-            "description": "Values taken back",
-            "title": "Retracted",
-            "type": "integer"
-          },
-          "unmerged": {
-            "description": "Merges taken back",
-            "title": "Unmerged",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "retracted",
-          "kept",
-          "removed",
-          "unmerged"
-        ],
-        "title": "UndoOut",
-        "type": "object"
-      },
       "UsageTotals": {
         "properties": {
           "calls": {
@@ -15763,354 +14925,6 @@
           }
         },
         "summary": "Set Anthropic Key",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plan-choice": {
-      "delete": {
-        "description": "Back to the Claude API.",
-        "operationId": "clear_ai_plan_choice",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Clear Ai Plan Choice",
-        "tags": [
-          "ai"
-        ]
-      },
-      "put": {
-        "description": "Run on this plan and model in place of the Claude API, for every hosted case. 409 when the plan\nisn't connected.",
-        "operationId": "choose_ai_plan",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AiPlanChoice"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Choose Ai Plan",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans": {
-      "get": {
-        "description": "The subscriptions Heimdall can run on in place of the Claude API (ADR-0060), how each is connected\nand which one is chosen. Nothing is contacted, and no key or token is returned.",
-        "operationId": "get_ai_plans",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Ai Plans",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/chatgpt/callback": {
-      "get": {
-        "description": "Where OpenAI sends the browser after a sign-in. Public; the state in the address is checked.",
-        "operationId": "chatgpt_callback",
-        "responses": {
-          "200": {
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Chatgpt Callback",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/chatgpt/finish": {
-      "post": {
-        "description": "Finish a sign-in with the address the browser ended up on.",
-        "operationId": "finish_chatgpt_sign_in",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatGptFinishIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Finish Chatgpt Sign In",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/chatgpt/sign-in": {
-      "post": {
-        "description": "Start a ChatGPT sign-in; the answer holds the address to open. returns_here says whether the\nbrowser can come back to Heimdall by itself.",
-        "operationId": "start_chatgpt_sign_in",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatGptSignIn"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Start Chatgpt Sign In",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/chatgpt/sign-out": {
-      "post": {
-        "description": "End the ChatGPT session. confirmed is false when OpenAI couldn't be told.",
-        "operationId": "sign_out_of_chatgpt",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatGptSignOutIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatGptSignedOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Sign Out Of Chatgpt",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/{plan}/key": {
-      "delete": {
-        "description": "Remove a plan's key. A plan that is chosen stays chosen, and AI runs stop until another choice.",
-        "operationId": "clear_ai_plan_key",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan",
-            "required": true,
-            "schema": {
-              "title": "Plan",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Clear Ai Plan Key",
-        "tags": [
-          "ai"
-        ]
-      },
-      "put": {
-        "description": "Enter or replace a plan's key. It is stored encrypted under HEIMDALL_SECRETS_KEY and never\nreturned. 422 without accept_risk where the provider doesn't clearly allow this use.",
-        "operationId": "set_ai_plan_key",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan",
-            "required": true,
-            "schema": {
-              "title": "Plan",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AiPlanKeyIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlans"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Set Ai Plan Key",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/ai/plans/{plan}/models": {
-      "get": {
-        "description": "The models the connected account can use, asked of the provider by the AI worker.",
-        "operationId": "get_ai_plan_models",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "plan",
-            "required": true,
-            "schema": {
-              "title": "Plan",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiPlanModels"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Ai Plan Models",
         "tags": [
           "ai"
         ]
@@ -18217,49 +17031,6 @@
         ]
       }
     },
-    "/api/cases/{case_id}/imports": {
-      "get": {
-        "description": "The case's imports, newest first, undone ones included, without the problems of each (GRAPH-010).",
-        "operationId": "list_imports",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "title": "Case Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportList"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Imports",
-        "tags": [
-          "graph"
-        ]
-      }
-    },
     "/api/cases/{case_id}/incidents": {
       "get": {
         "description": "The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).",
@@ -18966,51 +17737,6 @@
         ]
       }
     },
-    "/api/cases/{case_id}/sanctions": {
-      "get": {
-        "description": "The people and organisations of the case that may be on a loaded list (INV-006). Computed on each call.",
-        "operationId": "get_case_sanctions",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "case_id",
-            "required": true,
-            "schema": {
-              "title": "Case Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "min_score",
-            "required": false,
-            "schema": {
-              "default": 0.7,
-              "maximum": 1.0,
-              "minimum": 0.5,
-              "title": "Min Score",
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseSanctionsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Case Sanctions",
-        "tags": [
-          "sanctions"
-        ]
-      }
-    },
     "/api/cases/{case_id}/timeline": {
       "get": {
         "description": "Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.",
@@ -19176,6 +17902,77 @@
         "summary": "Update Entity",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/across": {
+      "get": {
+        "description": "One thing in every case that knows it: the entity with what it is the same as in other cases, every value with who says it and where, what disagrees, its links and notes. With a date, as Heimdall knew it then, and what changed since (GRAPH-013).",
+        "operationId": "entity_across",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A time in the past, or a day, which stands for its end in UTC.",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Across"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "It took too long."
+          }
+        },
+        "summary": "Entity Across",
+        "tags": [
+          "explore"
         ]
       }
     },
@@ -19356,51 +18153,6 @@
         "summary": "List Entity Recipes",
         "tags": [
           "recipes"
-        ]
-      }
-    },
-    "/api/entities/{entity_id}/sanctions": {
-      "get": {
-        "description": "One person or organisation held against the loaded sanctions and PEP collections (INV-006). Computed on each call; nothing leaves the machine and nothing is written to the graph.",
-        "operationId": "get_entity_sanctions",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "entity_id",
-            "required": true,
-            "schema": {
-              "title": "Entity Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "min_score",
-            "required": false,
-            "schema": {
-              "default": 0.7,
-              "maximum": 1.0,
-              "minimum": 0.5,
-              "title": "Min Score",
-              "type": "number"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntitySanctionsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Entity Sanctions",
-        "tags": [
-          "sanctions"
         ]
       }
     },
@@ -21452,92 +20204,6 @@
         ]
       }
     },
-    "/api/imports/{import_id}": {
-      "get": {
-        "description": "One import with what it did and the problems it reported.",
-        "operationId": "get_import",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "import_id",
-            "required": true,
-            "schema": {
-              "title": "Import Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Import",
-        "tags": [
-          "graph"
-        ]
-      }
-    },
-    "/api/imports/{import_id}/undo": {
-      "post": {
-        "description": "Take an import back in one step: values only it states are retracted and merges it caused\ncome apart; what anything else states stays (GRAPH-010).",
-        "operationId": "undo_import",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "import_id",
-            "required": true,
-            "schema": {
-              "title": "Import Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ImportOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Undo Import",
-        "tags": [
-          "graph"
-        ]
-      }
-    },
     "/api/inbox": {
       "get": {
         "description": "What waits for the operator in every case, what is running, and the jobs that ended after `since` (UI-007). Computed on each call.",
@@ -22417,7 +21083,7 @@
     },
     "/api/monitors/{monitor_id}": {
       "delete": {
-        "description": "Deletes a monitor and the rules that listen to it alone. Its alerts and the jobs of its checks stay in the case.",
+        "description": "Deletes a monitor. Its alerts and the jobs of its checks stay in the case.",
         "operationId": "delete_monitor",
         "parameters": [
           {
@@ -22636,334 +21302,6 @@
         ]
       }
     },
-    "/api/rule-kinds": {
-      "get": {
-        "description": "What a rule can listen to and take from an alert, and the highest limits.",
-        "operationId": "list_rule_kinds",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleKindsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "List Rule Kinds",
-        "tags": [
-          "rules"
-        ]
-      }
-    },
-    "/api/rule-starts": {
-      "get": {
-        "description": "What rules did with alerts, newest first. Ask by `job_id` or `investigation_id` for the rule behind a job.",
-        "operationId": "list_rule_starts",
-        "parameters": [
-          {
-            "description": "Only this case.",
-            "in": "query",
-            "name": "case_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Case Id"
-            }
-          },
-          {
-            "description": "Only this rule.",
-            "in": "query",
-            "name": "rule_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Rule Id"
-            }
-          },
-          {
-            "description": "Only this alert.",
-            "in": "query",
-            "name": "alert_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Alert Id"
-            }
-          },
-          {
-            "description": "Only the start with this job.",
-            "in": "query",
-            "name": "job_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Job Id"
-            }
-          },
-          {
-            "description": "Only the start with this investigation.",
-            "in": "query",
-            "name": "investigation_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Investigation Id"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 200,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "`next_cursor` of the page before.",
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Cursor"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleStartsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Rule Starts",
-        "tags": [
-          "rules"
-        ]
-      }
-    },
-    "/api/rules": {
-      "get": {
-        "description": "The rules of every case, or of one (CORE-016), by name.",
-        "operationId": "list_rules",
-        "parameters": [
-          {
-            "description": "Only this case.",
-            "in": "query",
-            "name": "case_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RulesOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "List Rules",
-        "tags": [
-          "rules"
-        ]
-      },
-      "post": {
-        "description": "Makes a rule: when an alert of a chosen kind comes in, start a recipe or the geolocation agent. It is off until it is turned on, starts at most once per alert, and an alert raised by what a rule started starts nothing.",
-        "operationId": "create_rule",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RuleIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Rule",
-        "tags": [
-          "rules"
-        ]
-      }
-    },
-    "/api/rules/{rule_id}": {
-      "delete": {
-        "description": "Deletes a rule. What it started stays, and so does the list of its starts.",
-        "operationId": "delete_rule",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "rule_id",
-            "required": true,
-            "schema": {
-              "title": "Rule Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Delete Rule",
-        "tags": [
-          "rules"
-        ]
-      },
-      "patch": {
-        "description": "Turns a rule on or off, or changes its name, its values or its limits. What it listens to and what it starts stay as they are.",
-        "operationId": "update_rule",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "rule_id",
-            "required": true,
-            "schema": {
-              "title": "Rule Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RulePatch"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RuleOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Update Rule",
-        "tags": [
-          "rules"
-        ]
-      }
-    },
     "/api/runs/{run_id}/handoff": {
       "post": {
         "description": "A one-time live-view link for a run waiting for you after a browser challenge (UI-003).",
@@ -23051,6 +21389,100 @@
         "summary": "Resume Run",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/same-as": {
+      "post": {
+        "description": "Say that two entities of different cases are the same thing, or aren't. It takes the place of what was said about them before. Nothing is merged. Audited in both cases (GRAPH-013).",
+        "operationId": "state_same_as",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SameAsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "That was said already."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "State Same As",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/same-as/{word_id}": {
+      "delete": {
+        "description": "Take back what was said about two entities; the rules of matching decide again. Audited.",
+        "operationId": "withdraw_same_as",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "word_id",
+            "required": true,
+            "schema": {
+              "title": "Word Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Nothing is said under this id, or it was taken back."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Same As",
+        "tags": [
+          "explore"
         ]
       }
     },

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id FROM graph.entity e WHERE e.id = ANY($1::varchar[]) AND EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND graph.known_at(st.first_seen, st.retracted_at, st.ai_status, st.decided_at, $2) OFFSET 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f4772c479861d94f72b8d9b9d38f3ffe8f163e628f6b957c95f6e0c20aeca7f4"
+}

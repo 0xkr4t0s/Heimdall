@@ -55,6 +55,495 @@ export type AccountLinkOut = {
 };
 
 /**
+ * Across
+ *
+ * One thing in every case that knows it (GRAPH-013).
+ */
+export type Across = {
+    /**
+     * At
+     *
+     * The moment it is shown as of; null for now
+     */
+    at: string | null;
+    /**
+     * Changes
+     *
+     * From the date shown until now; null without one
+     */
+    changes: AcrossChanges | null;
+    /**
+     * Entities
+     *
+     * It and what it is the same as in other cases, by when they became known
+     */
+    entities: Array<AcrossPart>;
+    /**
+     * Entity
+     *
+     * The entity asked for, or what it was merged into
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Known
+     *
+     * Whether anything was said about the entity by then. If not, the lists are empty
+     */
+    known: boolean;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Links
+     */
+    links: Array<AcrossLink>;
+    /**
+     * Notes
+     *
+     * Newest first
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Properties
+     */
+    properties: Array<AcrossProperty>;
+    /**
+     * Truncated
+     *
+     * There is more than is listed
+     */
+    truncated: boolean;
+    /**
+     * Words
+     *
+     * The last one first
+     */
+    words: Array<AcrossWord>;
+};
+
+/**
+ * AcrossCase
+ */
+export type AcrossCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * AcrossChange
+ *
+ * A value with statements that came or went since.
+ */
+export type AcrossChange = {
+    /**
+     * Came
+     */
+    came: Array<AcrossStatement>;
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Is
+     *
+     * Someone says it now
+     */
+    is: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Property
+     */
+    property: string;
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Was
+     *
+     * Someone said it on the date shown
+     */
+    was: boolean;
+    /**
+     * Went
+     */
+    went: Array<AcrossStatement>;
+};
+
+/**
+ * AcrossChanges
+ *
+ * What is different now from the date shown. What came and went in between isn't in it.
+ */
+export type AcrossChanges = {
+    /**
+     * Joined
+     */
+    joined: Array<AcrossMoved>;
+    /**
+     * Left
+     */
+    left: Array<AcrossMoved>;
+    /**
+     * Linked
+     */
+    linked: Array<AcrossEdge>;
+    /**
+     * Notes
+     *
+     * Written or edited since, as they are now
+     */
+    notes: Array<AcrossNote>;
+    /**
+     * Unlinked
+     */
+    unlinked: Array<AcrossEdge>;
+    /**
+     * Values
+     */
+    values: Array<AcrossChange>;
+};
+
+/**
+ * AcrossEdge
+ *
+ * A line of the graph with this thing at one end.
+ */
+export type AcrossEdge = {
+    /**
+     * Directed
+     */
+    directed: boolean;
+    /**
+     * Evidence
+     */
+    evidence: Array<string>;
+    /**
+     * Prop
+     */
+    prop: string | null;
+    /**
+     * Relation
+     *
+     * The relationship it stands for; null when `prop` of `source` names `target`
+     */
+    relation: AcrossEntity | null;
+    /**
+     * Schema
+     */
+    schema: string;
+    source: AcrossEntity;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    target: AcrossEntity;
+};
+
+/**
+ * AcrossEntity
+ *
+ * An entity as it was called on the date shown.
+ */
+export type AcrossEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossLink
+ *
+ * Why two of the entities are one thing.
+ */
+export type AcrossLink = {
+    /**
+     * A
+     */
+    a: string;
+    /**
+     * B
+     */
+    b: string;
+    /**
+     * Why
+     *
+     * The operator said so, they have the same strong identifier, or (people and organisations) the same email
+     */
+    why: 'stated' | 'identifier' | 'email';
+};
+
+/**
+ * AcrossMoved
+ *
+ * An entity that became part of the thing or left it, and the one that shows it.
+ */
+export type AcrossMoved = {
+    entity: AcrossEntity;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * AcrossNote
+ */
+export type AcrossNote = {
+    /**
+     * Body Md
+     */
+    body_md: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Edited Since
+     *
+     * It was edited after the date shown, and this is its text now
+     */
+    edited_since: boolean;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * AcrossPart
+ */
+export type AcrossPart = {
+    /**
+     * Caption
+     */
+    caption: string;
+    case: AcrossCase;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Known Since
+     *
+     * When the first value of it that is shown came into the graph
+     */
+    known_since: string;
+    /**
+     * Merged
+     *
+     * What was merged into it
+     */
+    merged: Array<string>;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * AcrossProperty
+ */
+export type AcrossProperty = {
+    /**
+     * Disagree
+     *
+     * The property has one true value, and those said can't all be right
+     */
+    disagree: boolean;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Total
+     *
+     * How many different values it has
+     */
+    total: number;
+    /**
+     * Type
+     */
+    type: string;
+    /**
+     * Values
+     *
+     * The first 200 of them
+     */
+    values: Array<AcrossValue>;
+};
+
+/**
+ * AcrossStatement
+ *
+ * Who says a value, and where.
+ */
+export type AcrossStatement = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Entity Id
+     *
+     * The one of `entities` that shows it
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Known Since
+     *
+     * When it was first said, or when a model's word was accepted
+     */
+    known_since: string;
+    /**
+     * Last Seen
+     *
+     * When it was last said; null when that was after the date shown
+     */
+    last_seen: string | null;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Retracted At
+     *
+     * When it was taken back, if that was after the date shown
+     */
+    retracted_at: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * The tool, or `operator`
+     */
+    source: string;
+};
+
+/**
+ * AcrossValue
+ */
+export type AcrossValue = {
+    /**
+     * Cut
+     */
+    cut: boolean;
+    /**
+     * Entity
+     *
+     * What it names, when it is another entity
+     */
+    entity: AcrossEntity | null;
+    /**
+     * Said
+     *
+     * The first 50 of them
+     */
+    said: Array<AcrossStatement>;
+    /**
+     * Total
+     *
+     * How many statements say it
+     */
+    total: number;
+    /**
+     * Value
+     *
+     * The value as first said, up to 1,000 characters
+     */
+    value: string;
+};
+
+/**
+ * AcrossWord
+ *
+ * What the operator said about two entities.
+ */
+export type AcrossWord = {
+    a: AcrossEntity;
+    b: AcrossEntity;
+    /**
+     * Contradicted
+     *
+     * The two were said not to be the same, and both are part of this thing by way of others
+     */
+    contradicted: boolean;
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     *
+     * For DELETE /api/same-as/{word_id}
+     */
+    id: string;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -255,142 +744,6 @@ export type AgentState = {
 };
 
 /**
- * AiPlan
- */
-export type AiPlan = {
-    /**
-     * Account
-     */
-    account: string | null;
-    /**
-     * Company
-     */
-    company: string;
-    /**
-     * Connected
-     */
-    connected: boolean;
-    /**
-     * Connects With
-     */
-    connects_with: 'sign_in' | 'key';
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Key Hint
-     */
-    key_hint: string | null;
-    /**
-     * Manage Url
-     */
-    manage_url: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Problem
-     */
-    problem: string | null;
-    /**
-     * Says
-     */
-    says: string;
-    /**
-     * Says Url
-     */
-    says_url: string;
-    /**
-     * Standing
-     */
-    standing: 'allowed' | 'unclear' | 'ruled_out';
-};
-
-/**
- * AiPlanChoice
- */
-export type AiPlanChoice = {
-    /**
-     * Model
-     */
-    model: string;
-    /**
-     * Plan
-     */
-    plan: string;
-    /**
-     * Vision
-     */
-    vision?: boolean;
-};
-
-/**
- * AiPlanKeyIn
- */
-export type AiPlanKeyIn = {
-    /**
-     * Accept Risk
-     */
-    accept_risk?: boolean;
-    /**
-     * Api Key
-     */
-    api_key: string;
-};
-
-/**
- * AiPlanModel
- */
-export type AiPlanModel = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Name
-     */
-    name: string;
-};
-
-/**
- * AiPlanModels
- */
-export type AiPlanModels = {
-    /**
-     * Models
-     */
-    models: Array<AiPlanModel>;
-};
-
-/**
- * AiPlans
- */
-export type AiPlans = {
-    /**
-     * Choice
-     */
-    choice: AiPlanChoice | null;
-    /**
-     * Choice Problem
-     */
-    choice_problem: string | null;
-    /**
-     * Key Storage Ready
-     */
-    key_storage_ready: boolean;
-    /**
-     * Plans
-     */
-    plans: Array<AiPlan>;
-    /**
-     * Sign In Waiting
-     */
-    sign_in_waiting: boolean;
-};
-
-/**
  * AiStatus
  */
 export type AiStatus = {
@@ -588,7 +941,7 @@ export type AlertOut = {
     /**
      * Kind
      */
-    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit';
     /**
      * Monitor Id
      */
@@ -613,12 +966,6 @@ export type AlertOut = {
      * When the webhook took it.
      */
     pushed_at: string | null;
-    /**
-     * Rule Start Id
-     *
-     * The start of a rule whose work raised it; such an alert starts nothing.
-     */
-    rule_start_id: string | null;
     /**
      * Seen At
      */
@@ -1449,85 +1796,6 @@ export type CasePatch = {
      * Title
      */
     title?: string | null;
-};
-
-/**
- * CaseSanctionsOut
- *
- * The people and organisations of a case that may be on a loaded list.
- */
-export type CaseSanctionsOut = {
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Datasets
-     */
-    datasets: Array<SanctionsDataset>;
-    /**
-     * Items
-     *
-     * The best match first.
-     */
-    items: Array<ScreenedEntity>;
-    /**
-     * Screened
-     *
-     * People and organisations looked at, the last changed first, at most 300.
-     */
-    screened: number;
-    /**
-     * Total
-     *
-     * People and organisations in the case.
-     */
-    total: number;
-};
-
-/**
- * ChatGptFinishIn
- */
-export type ChatGptFinishIn = {
-    /**
-     * Address
-     */
-    address: string;
-};
-
-/**
- * ChatGptSignIn
- */
-export type ChatGptSignIn = {
-    /**
-     * Returns Here
-     */
-    returns_here: boolean;
-    /**
-     * Url
-     */
-    url: string;
-};
-
-/**
- * ChatGptSignOutIn
- */
-export type ChatGptSignOutIn = {
-    /**
-     * Forget
-     */
-    forget?: boolean;
-};
-
-/**
- * ChatGptSignedOut
- */
-export type ChatGptSignedOut = {
-    /**
-     * Confirmed
-     */
-    confirmed: boolean;
-    plans: AiPlans;
 };
 
 /**
@@ -2411,48 +2679,6 @@ export type EntityRef = {
      * Schema
      */
     schema: string;
-};
-
-/**
- * EntitySanctionsOut
- *
- * One person or organisation against the loaded collections.
- */
-export type EntitySanctionsOut = {
-    /**
-     * Cut Short
-     *
-     * More listed names were similar than are compared.
-     */
-    cut_short: boolean;
-    /**
-     * Datasets
-     */
-    datasets: Array<SanctionsDataset>;
-    /**
-     * Entity Id
-     *
-     * The entity screened: the one it was merged into, if it was.
-     */
-    entity_id: string;
-    /**
-     * Matches
-     *
-     * Best first, at most 25.
-     */
-    matches: Array<SanctionsMatch>;
-    /**
-     * Screened
-     *
-     * False for something that is neither a person nor an organisation.
-     */
-    screened: boolean;
-    /**
-     * Total
-     *
-     * All that reach the score.
-     */
-    total: number;
 };
 
 /**
@@ -4475,71 +4701,29 @@ export type ImportIn = {
 };
 
 /**
- * ImportList
- */
-export type ImportList = {
-    /**
-     * Items
-     */
-    items: Array<ImportOut>;
-};
-
-/**
  * ImportOut
  */
 export type ImportOut = {
     /**
-     * Case Id
-     */
-    case_id: string;
-    /**
      * Created
      *
-     * Entities the case shows since this import
+     * Entities new to the case
      */
     created: number;
-    /**
-     * Created At
-     */
-    created_at: string;
     /**
      * Evidence Sha256
      */
     evidence_sha256: string;
     /**
-     * File Name
-     *
-     * The name the file was uploaded under
-     */
-    file_name: string | null;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Kind
-     *
-     * What was read: ftm for an entity stream
-     */
-    kind: string;
-    /**
      * Lines
-     *
-     * Lines or rows of the file that hold something
      */
     lines: number;
     /**
-     * Merged
-     *
-     * Entities merged because of what the import stated
-     */
-    merged: number;
-    /**
      * Problems
      *
-     * What was left out and why, at most the first 200; not in the list of imports
+     * What was left out and why, at most the first 200
      */
-    problems?: Array<ImportProblem>;
+    problems: Array<ImportProblem>;
     /**
      * Problems Total
      */
@@ -4551,45 +4735,17 @@ export type ImportOut = {
      */
     skipped: number;
     /**
-     * Source
-     */
-    source: string | null;
-    /**
      * Statements
-     *
-     * Values added
      */
     statements: number;
     /**
-     * Suggested
-     *
-     * Pairs suggested as one thing
-     */
-    suggested: number;
-    /**
-     * Suggestions Left Out
-     *
-     * Such pairs beyond the 2,000 an import suggests
-     */
-    suggestions_left_out: number;
-    /**
      * Unchanged
-     *
-     * Entities the case already showed with everything the file says
      */
     unchanged: number;
     /**
-     * What undoing it did
-     */
-    undone: UndoOut | null;
-    /**
-     * Undone At
-     */
-    undone_at: string | null;
-    /**
      * Updated
      *
-     * Entities the case already showed that got statements
+     * Entities the case already had that got statements
      */
     updated: number;
 };
@@ -4612,12 +4768,6 @@ export type ImportProblem = {
      * Message
      */
     message: string;
-    /**
-     * Sheet
-     *
-     * The sheet, for a file that has sheets
-     */
-    sheet?: string;
 };
 
 /**
@@ -4663,7 +4813,7 @@ export type InboxAlerts = {
      *
      * The newest alert's.
      */
-    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit';
     /**
      * Alerts
      *
@@ -7149,386 +7299,6 @@ export type ResultOut = {
 };
 
 /**
- * RuleIn
- */
-export type RuleIn = {
-    /**
-     * Action
-     */
-    action: 'recipe' | 'agent';
-    /**
-     * Alert Kind
-     *
-     * One of `GET /rule-kinds`.
-     */
-    alert_kind?: string;
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Changes
-     *
-     * What it looks at in an alert.
-     */
-    changes?: Array<'new' | 'changed' | 'gone'>;
-    /**
-     * Day Starts
-     *
-     * Starts a day (UTC).
-     */
-    day_starts: number;
-    /**
-     * Day Usd
-     *
-     * The most its starts of a day (UTC) may spend together; at least `run_usd`.
-     */
-    day_usd: number;
-    /**
-     * Input
-     *
-     * The recipe's fields that are always the same.
-     */
-    input?: {
-        [key: string]: unknown;
-    };
-    /**
-     * Monitor Id
-     *
-     * Only this monitor's alerts; null: every monitor of the case. The rule is deleted with it.
-     */
-    monitor_id?: string | null;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Recipe
-     *
-     * The recipe to start; left out for the agent.
-     */
-    recipe?: string | null;
-    /**
-     * Run Usd
-     *
-     * The most one start may spend on hosted AI.
-     */
-    run_usd: number;
-    /**
-     * Take
-     *
-     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
-     */
-    take?: {
-        [key: string]: string;
-    };
-};
-
-/**
- * RuleKindsOut
- */
-export type RuleKindsOut = {
-    /**
-     * Alert Kinds
-     */
-    alert_kinds: Array<string>;
-    /**
-     * Max Day Starts
-     */
-    max_day_starts: number;
-    /**
-     * Max Day Usd
-     */
-    max_day_usd: number;
-    /**
-     * Max Run Usd
-     */
-    max_run_usd: number;
-    /**
-     * Sources
-     */
-    sources: Array<string>;
-    /**
-     * Values
-     */
-    values: Array<RuleValues>;
-};
-
-/**
- * RuleOut
- */
-export type RuleOut = {
-    /**
-     * Action
-     */
-    action: 'recipe' | 'agent';
-    /**
-     * Active
-     */
-    active: boolean;
-    /**
-     * Active Since
-     *
-     * When it was last turned on.
-     */
-    active_since: string | null;
-    /**
-     * Alert Kind
-     */
-    alert_kind: string;
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Case Title
-     */
-    case_title: string;
-    /**
-     * Changes
-     */
-    changes: Array<'new' | 'changed' | 'gone'>;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Day Starts
-     */
-    day_starts: number;
-    /**
-     * Day Usd
-     */
-    day_usd: number;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Input
-     *
-     * Fixed fields.
-     */
-    input: {
-        [key: string]: unknown;
-    };
-    /**
-     * Last Started At
-     */
-    last_started_at: string | null;
-    /**
-     * Monitor Id
-     */
-    monitor_id: string | null;
-    /**
-     * Monitor Name
-     */
-    monitor_name: string | null;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Recipe
-     */
-    recipe: string | null;
-    /**
-     * Run Usd
-     */
-    run_usd: number;
-    /**
-     * Take
-     *
-     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
-     */
-    take: {
-        [key: string]: string;
-    };
-    /**
-     * Today Starts
-     *
-     * Starts since midnight UTC.
-     */
-    today_starts: number;
-    /**
-     * Today Usd
-     *
-     * What today's starts have spent, or may still spend while they are at work.
-     */
-    today_usd: number;
-};
-
-/**
- * RulePatch
- */
-export type RulePatch = {
-    /**
-     * Active
-     *
-     * Turning it on makes it listen from now on.
-     */
-    active?: boolean | null;
-    /**
-     * Changes
-     */
-    changes?: Array<'new' | 'changed' | 'gone'> | null;
-    /**
-     * Day Starts
-     */
-    day_starts?: number | null;
-    /**
-     * Day Usd
-     */
-    day_usd?: number | null;
-    /**
-     * Input
-     */
-    input?: {
-        [key: string]: unknown;
-    } | null;
-    /**
-     * Name
-     */
-    name?: string | null;
-    /**
-     * Run Usd
-     */
-    run_usd?: number | null;
-    /**
-     * Take
-     */
-    take?: {
-        [key: string]: string;
-    } | null;
-};
-
-/**
- * RuleStartOut
- */
-export type RuleStartOut = {
-    /**
-     * Alert Id
-     */
-    alert_id: string | null;
-    /**
-     * Alert Title
-     */
-    alert_title: string | null;
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Input
-     *
-     * What it was, or would have been, started with.
-     */
-    input: {
-        [key: string]: unknown;
-    };
-    /**
-     * Investigation Id
-     */
-    investigation_id: string | null;
-    /**
-     * Investigation Status
-     */
-    investigation_status: string | null;
-    /**
-     * Job Id
-     *
-     * The recipe's job, or the agent's first round.
-     */
-    job_id: string | null;
-    /**
-     * Job Status
-     */
-    job_status: string | null;
-    /**
-     * Left Out
-     *
-     * Further changes of the alert that the rule looks at: it starts once per alert.
-     */
-    left_out: number;
-    /**
-     * Max Usd
-     */
-    max_usd: number;
-    /**
-     * Outcome
-     *
-     * `skipped`: the alert had nothing for the rule; `limit`: over a daily limit; `failed`: refused.
-     */
-    outcome: 'started' | 'skipped' | 'limit' | 'failed';
-    /**
-     * Reason
-     */
-    reason: string | null;
-    /**
-     * Rule Id
-     *
-     * Null once the rule is deleted.
-     */
-    rule_id: string | null;
-    /**
-     * Rule Name
-     */
-    rule_name: string;
-    /**
-     * Spent Usd
-     */
-    spent_usd: number;
-    /**
-     * Ts
-     */
-    ts: string;
-};
-
-/**
- * RuleStartsOut
- */
-export type RuleStartsOut = {
-    /**
-     * Items
-     */
-    items: Array<RuleStartOut>;
-    /**
-     * Next Cursor
-     */
-    next_cursor: string | null;
-};
-
-/**
- * RuleValues
- */
-export type RuleValues = {
-    /**
-     * Adapter
-     */
-    adapter: string;
-    /**
-     * Fields
-     *
-     * What `values.<field>` can name.
-     */
-    fields: Array<string>;
-};
-
-/**
- * RulesOut
- */
-export type RulesOut = {
-    /**
-     * Items
-     */
-    items: Array<RuleOut>;
-};
-
-/**
  * RunOut
  */
 export type RunOut = {
@@ -7589,217 +7359,57 @@ export type RunOut = {
 };
 
 /**
- * SanctionsAdjustment
- *
- * Something beside the name that moved the score.
+ * SameAsIn
  */
-export type SanctionsAdjustment = {
+export type SameAsIn = {
     /**
-     * Agrees
+     * A
      */
-    agrees: boolean;
+    a: string;
     /**
-     * Aspect
+     * B
      */
-    aspect: 'birth_date' | 'country' | 'gender' | 'number' | 'lei';
+    b: string;
     /**
-     * Points
+     * Note
      */
-    points: number;
+    note?: string;
+    /**
+     * Same
+     *
+     * True: they are the same thing. False: they aren't, whatever the rules of matching say
+     */
+    same: boolean;
 };
 
 /**
- * SanctionsDataset
- *
- * An OpenSanctions collection as it is loaded.
+ * SameAsOut
  */
-export type SanctionsDataset = {
+export type SameAsOut = {
     /**
-     * Checked At
-     *
-     * When OpenSanctions was last asked for a newer version.
+     * A
      */
-    checked_at: string;
+    a: string;
     /**
-     * Entities
+     * B
      */
-    entities: number;
+    b: string;
     /**
-     * Last Error
-     *
-     * Why the last refresh failed; the older data stays in use.
+     * Decided At
      */
-    last_error: string | null;
-    /**
-     * Loaded At
-     */
-    loaded_at: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Title
-     */
-    title: string;
-    /**
-     * Version
-     */
-    version: string;
-};
-
-/**
- * SanctionsListing
- *
- * One designation of a listed entity.
- */
-export type SanctionsListing = {
-    /**
-     * Authority
-     */
-    authority: string | null;
-    /**
-     * End Date
-     */
-    end_date: string | null;
-    /**
-     * Program
-     */
-    program: string | null;
-    /**
-     * Reason
-     */
-    reason: string | null;
-    /**
-     * Source Url
-     */
-    source_url: string | null;
-    /**
-     * Start Date
-     */
-    start_date: string | null;
-    /**
-     * Status
-     */
-    status: string | null;
-};
-
-/**
- * SanctionsMatch
- *
- * A listed person or organisation that may be the one in the case.
- */
-export type SanctionsMatch = {
-    /**
-     * Adjustments
-     */
-    adjustments: Array<SanctionsAdjustment>;
-    /**
-     * Birth Dates
-     */
-    birth_dates: Array<string>;
-    /**
-     * Caption
-     */
-    caption: string;
-    /**
-     * Countries
-     */
-    countries: Array<string>;
-    /**
-     * Datasets
-     *
-     * The loaded collections it is in.
-     */
-    datasets: Array<string>;
-    /**
-     * Id
-     *
-     * OpenSanctions' id.
-     */
-    id: string;
-    /**
-     * Identifiers
-     *
-     * Identifiers both have.
-     */
-    identifiers: Array<string>;
-    /**
-     * Listings
-     */
-    listings: Array<SanctionsListing>;
-    /**
-     * Name
-     */
-    name: SanctionsNameFit | null;
-    /**
-     * Positions
-     */
-    positions: Array<string>;
-    /**
-     * Schema
-     */
-    schema: string;
-    /**
-     * Score
-     *
-     * 0 to 1.
-     */
-    score: number;
-    /**
-     * Sources
-     *
-     * The source lists behind them.
-     */
-    sources: Array<string>;
-    /**
-     * Topics
-     *
-     * Why it is listed: FollowTheMoney risk topics such as `sanction` and `role.pep`.
-     */
-    topics: Array<string>;
-};
-
-/**
- * SanctionsNameFit
- *
- * The two names that fit best.
- */
-export type SanctionsNameFit = {
-    /**
-     * Listed
-     */
-    listed: string;
-    /**
-     * Name
-     *
-     * The name in the case.
-     */
-    name: string;
-    /**
-     * Score
-     */
-    score: number;
-};
-
-/**
- * SanctionsSubject
- *
- * A person or organisation of the case.
- */
-export type SanctionsSubject = {
-    /**
-     * Caption
-     */
-    caption: string;
+    decided_at: string;
     /**
      * Id
      */
     id: string;
     /**
-     * Schema
+     * Note
      */
-    schema: string;
+    note: string;
+    /**
+     * Same
+     */
+    same: boolean;
 };
 
 /**
@@ -7832,33 +7442,6 @@ export type ScoreBreakdown = {
     frames: number;
     /**
      * Total
-     */
-    total: number;
-};
-
-/**
- * ScreenedEntity
- *
- * An entity of the case with matches.
- */
-export type ScreenedEntity = {
-    /**
-     * Cut Short
-     *
-     * More listed names were similar than are compared.
-     */
-    cut_short: boolean;
-    entity: SanctionsSubject;
-    /**
-     * Matches
-     *
-     * Best first, at most 3.
-     */
-    matches: Array<SanctionsMatch>;
-    /**
-     * Total
-     *
-     * All that reach the score.
      */
     total: number;
 };
@@ -8336,26 +7919,6 @@ export type SplitIn = {
 };
 
 /**
- * StatementImport
- */
-export type StatementImport = {
-    /**
-     * Import Id
-     */
-    import_id: string;
-    /**
-     * Line
-     *
-     * The line of a text file or the row of a sheet, counted from 1
-     */
-    line: number;
-    /**
-     * Sheet
-     */
-    sheet: string | null;
-};
-
-/**
  * StatementOut
  */
 export type StatementOut = {
@@ -8399,12 +7962,6 @@ export type StatementOut = {
      * Id
      */
     id: number;
-    /**
-     * Imports
-     *
-     * The imports that state it, and where in their file; left out when none does
-     */
-    imports?: Array<StatementImport>;
     /**
      * Last Seen
      */
@@ -9032,36 +8589,6 @@ export type TrackPoint = {
 };
 
 /**
- * UndoOut
- */
-export type UndoOut = {
-    /**
-     * Kept
-     *
-     * Values of the file that stay, because another import or the operator states them too
-     */
-    kept: number;
-    /**
-     * Removed
-     *
-     * Entities nothing is stated about any more
-     */
-    removed: number;
-    /**
-     * Retracted
-     *
-     * Values taken back
-     */
-    retracted: number;
-    /**
-     * Unmerged
-     *
-     * Merges taken back
-     */
-    unmerged: number;
-};
-
-/**
  * UsageTotals
  */
 export type UsageTotals = {
@@ -9456,235 +8983,6 @@ export type SetAnthropicKeyResponses = {
 };
 
 export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
-
-export type ClearAiPlanChoiceData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plan-choice';
-};
-
-export type ClearAiPlanChoiceResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type ClearAiPlanChoiceResponse = ClearAiPlanChoiceResponses[keyof ClearAiPlanChoiceResponses];
-
-export type ChooseAiPlanData = {
-    body: AiPlanChoice;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plan-choice';
-};
-
-export type ChooseAiPlanErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ChooseAiPlanError = ChooseAiPlanErrors[keyof ChooseAiPlanErrors];
-
-export type ChooseAiPlanResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type ChooseAiPlanResponse = ChooseAiPlanResponses[keyof ChooseAiPlanResponses];
-
-export type GetAiPlansData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plans';
-};
-
-export type GetAiPlansResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type GetAiPlansResponse = GetAiPlansResponses[keyof GetAiPlansResponses];
-
-export type ChatgptCallbackData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plans/chatgpt/callback';
-};
-
-export type ChatgptCallbackResponses = {
-    /**
-     * Successful Response
-     */
-    200: string;
-};
-
-export type ChatgptCallbackResponse = ChatgptCallbackResponses[keyof ChatgptCallbackResponses];
-
-export type FinishChatgptSignInData = {
-    body: ChatGptFinishIn;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plans/chatgpt/finish';
-};
-
-export type FinishChatgptSignInErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type FinishChatgptSignInError = FinishChatgptSignInErrors[keyof FinishChatgptSignInErrors];
-
-export type FinishChatgptSignInResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type FinishChatgptSignInResponse = FinishChatgptSignInResponses[keyof FinishChatgptSignInResponses];
-
-export type StartChatgptSignInData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plans/chatgpt/sign-in';
-};
-
-export type StartChatgptSignInResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChatGptSignIn;
-};
-
-export type StartChatgptSignInResponse = StartChatgptSignInResponses[keyof StartChatgptSignInResponses];
-
-export type SignOutOfChatgptData = {
-    body?: ChatGptSignOutIn;
-    path?: never;
-    query?: never;
-    url: '/api/ai/plans/chatgpt/sign-out';
-};
-
-export type SignOutOfChatgptErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type SignOutOfChatgptError = SignOutOfChatgptErrors[keyof SignOutOfChatgptErrors];
-
-export type SignOutOfChatgptResponses = {
-    /**
-     * Successful Response
-     */
-    200: ChatGptSignedOut;
-};
-
-export type SignOutOfChatgptResponse = SignOutOfChatgptResponses[keyof SignOutOfChatgptResponses];
-
-export type ClearAiPlanKeyData = {
-    body?: never;
-    path: {
-        /**
-         * Plan
-         */
-        plan: string;
-    };
-    query?: never;
-    url: '/api/ai/plans/{plan}/key';
-};
-
-export type ClearAiPlanKeyErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ClearAiPlanKeyError = ClearAiPlanKeyErrors[keyof ClearAiPlanKeyErrors];
-
-export type ClearAiPlanKeyResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type ClearAiPlanKeyResponse = ClearAiPlanKeyResponses[keyof ClearAiPlanKeyResponses];
-
-export type SetAiPlanKeyData = {
-    body: AiPlanKeyIn;
-    path: {
-        /**
-         * Plan
-         */
-        plan: string;
-    };
-    query?: never;
-    url: '/api/ai/plans/{plan}/key';
-};
-
-export type SetAiPlanKeyErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type SetAiPlanKeyError = SetAiPlanKeyErrors[keyof SetAiPlanKeyErrors];
-
-export type SetAiPlanKeyResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlans;
-};
-
-export type SetAiPlanKeyResponse = SetAiPlanKeyResponses[keyof SetAiPlanKeyResponses];
-
-export type GetAiPlanModelsData = {
-    body?: never;
-    path: {
-        /**
-         * Plan
-         */
-        plan: string;
-    };
-    query?: never;
-    url: '/api/ai/plans/{plan}/models';
-};
-
-export type GetAiPlanModelsErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetAiPlanModelsError = GetAiPlanModelsErrors[keyof GetAiPlanModelsErrors];
-
-export type GetAiPlanModelsResponses = {
-    /**
-     * Successful Response
-     */
-    200: AiPlanModels;
-};
-
-export type GetAiPlanModelsResponse = GetAiPlanModelsResponses[keyof GetAiPlanModelsResponses];
 
 export type AcceptProposalData = {
     body: AcceptIn;
@@ -10926,36 +10224,6 @@ export type ImportGraphResponses = {
 
 export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
 
-export type ListImportsData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/imports';
-};
-
-export type ListImportsErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ListImportsError = ListImportsErrors[keyof ListImportsErrors];
-
-export type ListImportsResponses = {
-    /**
-     * Successful Response
-     */
-    200: ImportList;
-};
-
-export type ListImportsResponse = ListImportsResponses[keyof ListImportsResponses];
-
 export type ListIncidentsData = {
     body?: never;
     path: {
@@ -11381,32 +10649,6 @@ export type StartRecipeResponses = {
 
 export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
 
-export type GetCaseSanctionsData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: {
-        /**
-         * Min Score
-         */
-        min_score?: number;
-    };
-    url: '/api/cases/{case_id}/sanctions';
-};
-
-export type GetCaseSanctionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: CaseSanctionsOut;
-};
-
-export type GetCaseSanctionsResponse = GetCaseSanctionsResponses[keyof GetCaseSanctionsResponses];
-
 export type GetTimelineData = {
     body?: never;
     path: {
@@ -11512,6 +10754,51 @@ export type UpdateEntityResponses = {
 };
 
 export type UpdateEntityResponse = UpdateEntityResponses[keyof UpdateEntityResponses];
+
+export type EntityAcrossData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * At
+         *
+         * A time in the past, or a day, which stands for its end in UTC.
+         */
+        at?: string | null;
+    };
+    url: '/api/entities/{entity_id}/across';
+};
+
+export type EntityAcrossErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+    /**
+     * It took too long.
+     */
+    503: unknown;
+};
+
+export type EntityAcrossError = EntityAcrossErrors[keyof EntityAcrossErrors];
+
+export type EntityAcrossResponses = {
+    /**
+     * Successful Response
+     */
+    200: Across;
+};
+
+export type EntityAcrossResponse = EntityAcrossResponses[keyof EntityAcrossResponses];
 
 export type ListEntityCrossCaseMatchesData = {
     body?: never;
@@ -11636,32 +10923,6 @@ export type ListEntityRecipesResponses = {
 };
 
 export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
-
-export type GetEntitySanctionsData = {
-    body?: never;
-    path: {
-        /**
-         * Entity Id
-         */
-        entity_id: string;
-    };
-    query?: {
-        /**
-         * Min Score
-         */
-        min_score?: number;
-    };
-    url: '/api/entities/{entity_id}/sanctions';
-};
-
-export type GetEntitySanctionsResponses = {
-    /**
-     * Successful Response
-     */
-    200: EntitySanctionsOut;
-};
-
-export type GetEntitySanctionsResponse = GetEntitySanctionsResponses[keyof GetEntitySanctionsResponses];
 
 export type SplitEntityData = {
     body: SplitIn;
@@ -12955,66 +12216,6 @@ export type TestHelperResponses = {
 
 export type TestHelperResponse = TestHelperResponses[keyof TestHelperResponses];
 
-export type GetImportData = {
-    body?: never;
-    path: {
-        /**
-         * Import Id
-         */
-        import_id: string;
-    };
-    query?: never;
-    url: '/api/imports/{import_id}';
-};
-
-export type GetImportErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetImportError = GetImportErrors[keyof GetImportErrors];
-
-export type GetImportResponses = {
-    /**
-     * Successful Response
-     */
-    200: ImportOut;
-};
-
-export type GetImportResponse = GetImportResponses[keyof GetImportResponses];
-
-export type UndoImportData = {
-    body?: never;
-    path: {
-        /**
-         * Import Id
-         */
-        import_id: string;
-    };
-    query?: never;
-    url: '/api/imports/{import_id}/undo';
-};
-
-export type UndoImportErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type UndoImportError = UndoImportErrors[keyof UndoImportErrors];
-
-export type UndoImportResponses = {
-    /**
-     * Successful Response
-     */
-    200: ImportOut;
-};
-
-export type UndoImportResponse = UndoImportResponses[keyof UndoImportResponses];
-
 export type GetInboxData = {
     body?: never;
     path?: never;
@@ -13704,187 +12905,6 @@ export type ListRecipesResponses = {
 
 export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
 
-export type ListRuleKindsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/rule-kinds';
-};
-
-export type ListRuleKindsResponses = {
-    /**
-     * Successful Response
-     */
-    200: RuleKindsOut;
-};
-
-export type ListRuleKindsResponse = ListRuleKindsResponses[keyof ListRuleKindsResponses];
-
-export type ListRuleStartsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Case Id
-         *
-         * Only this case.
-         */
-        case_id?: string | null;
-        /**
-         * Rule Id
-         *
-         * Only this rule.
-         */
-        rule_id?: string | null;
-        /**
-         * Alert Id
-         *
-         * Only this alert.
-         */
-        alert_id?: string | null;
-        /**
-         * Job Id
-         *
-         * Only the start with this job.
-         */
-        job_id?: string | null;
-        /**
-         * Investigation Id
-         *
-         * Only the start with this investigation.
-         */
-        investigation_id?: string | null;
-        /**
-         * Limit
-         */
-        limit?: number;
-        /**
-         * Cursor
-         *
-         * `next_cursor` of the page before.
-         */
-        cursor?: string | null;
-    };
-    url: '/api/rule-starts';
-};
-
-export type ListRuleStartsErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ListRuleStartsError = ListRuleStartsErrors[keyof ListRuleStartsErrors];
-
-export type ListRuleStartsResponses = {
-    /**
-     * Successful Response
-     */
-    200: RuleStartsOut;
-};
-
-export type ListRuleStartsResponse = ListRuleStartsResponses[keyof ListRuleStartsResponses];
-
-export type ListRulesData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Case Id
-         *
-         * Only this case.
-         */
-        case_id?: string | null;
-    };
-    url: '/api/rules';
-};
-
-export type ListRulesResponses = {
-    /**
-     * Successful Response
-     */
-    200: RulesOut;
-};
-
-export type ListRulesResponse = ListRulesResponses[keyof ListRulesResponses];
-
-export type CreateRuleData = {
-    body: RuleIn;
-    path?: never;
-    query?: never;
-    url: '/api/rules';
-};
-
-export type CreateRuleErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type CreateRuleError = CreateRuleErrors[keyof CreateRuleErrors];
-
-export type CreateRuleResponses = {
-    /**
-     * Successful Response
-     */
-    201: RuleOut;
-};
-
-export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
-
-export type DeleteRuleData = {
-    body?: never;
-    path: {
-        /**
-         * Rule Id
-         */
-        rule_id: string;
-    };
-    query?: never;
-    url: '/api/rules/{rule_id}';
-};
-
-export type DeleteRuleResponses = {
-    /**
-     * Successful Response
-     */
-    204: void;
-};
-
-export type DeleteRuleResponse = DeleteRuleResponses[keyof DeleteRuleResponses];
-
-export type UpdateRuleData = {
-    body: RulePatch;
-    path: {
-        /**
-         * Rule Id
-         */
-        rule_id: string;
-    };
-    query?: never;
-    url: '/api/rules/{rule_id}';
-};
-
-export type UpdateRuleErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type UpdateRuleError = UpdateRuleErrors[keyof UpdateRuleErrors];
-
-export type UpdateRuleResponses = {
-    /**
-     * Successful Response
-     */
-    200: RuleOut;
-};
-
-export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
-
 export type StartHandoffData = {
     body?: never;
     path: {
@@ -13948,6 +12968,73 @@ export type ResumeRunResponses = {
 };
 
 export type ResumeRunResponse = ResumeRunResponses[keyof ResumeRunResponses];
+
+export type StateSameAsData = {
+    body: SameAsIn;
+    path?: never;
+    query?: never;
+    url: '/api/same-as';
+};
+
+export type StateSameAsErrors = {
+    /**
+     * No such entity.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StateSameAsError = StateSameAsErrors[keyof StateSameAsErrors];
+
+export type StateSameAsResponses = {
+    /**
+     * That was said already.
+     */
+    200: SameAsOut;
+    /**
+     * Successful Response
+     */
+    201: SameAsOut;
+};
+
+export type StateSameAsResponse = StateSameAsResponses[keyof StateSameAsResponses];
+
+export type WithdrawSameAsData = {
+    body?: never;
+    path: {
+        /**
+         * Word Id
+         */
+        word_id: string;
+    };
+    query?: never;
+    url: '/api/same-as/{word_id}';
+};
+
+export type WithdrawSameAsErrors = {
+    /**
+     * Nothing is said under this id, or it was taken back.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type WithdrawSameAsError = WithdrawSameAsErrors[keyof WithdrawSameAsErrors];
+
+export type WithdrawSameAsResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type WithdrawSameAsResponse = WithdrawSameAsResponses[keyof WithdrawSameAsResponses];
 
 export type SearchData = {
     body?: never;

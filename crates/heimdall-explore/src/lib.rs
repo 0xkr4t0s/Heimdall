@@ -11,11 +11,13 @@
 //!
 //! The crate only reads the graph. What it writes are its saved sets.
 
+pub mod across;
 pub mod check;
 mod error;
 pub mod query;
 pub mod routes;
 pub mod run;
+pub mod same;
 pub mod sets;
 pub mod sql;
 pub mod vocabulary;
