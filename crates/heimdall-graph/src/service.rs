@@ -44,6 +44,9 @@ impl Origin {
     }
 }
 
+/// The link between two accounts that show the same avatar (INV-003).
+pub const SAME_AVATAR: &str = "HdSameAvatar";
+
 /// Provenance shared by every statement of one write (GRAPH-002).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Source {
@@ -122,6 +125,10 @@ pub struct WriteOptions<'a> {
     /// Add statements to this existing entity (e.g. one without a strong identifier) instead of
     /// the one the props identify.
     pub entity_id: Option<String>,
+    /// The ID a new entity gets when it has no usable strong identifier, instead of a fresh `hd-u-`
+    /// one ([`heimdall_ftm::record_id`]). With it, a malformed strong identifier is reported through
+    /// `on_invalid` and doesn't fail the write: the value is stated, it just isn't the entity's key.
+    pub unkeyed_id: Option<String>,
     /// Each AI statement's cited passage, added to its `ai_meta`.
     pub citations: Option<&'a Citations>,
     /// Values that can't be stored are reported here and skipped instead of failing the write.
@@ -132,7 +139,7 @@ pub struct WriteOptions<'a> {
 
 impl Default for WriteOptions<'_> {
     fn default() -> Self {
-        Self { entity_id: None, citations: None, on_invalid: None, resolve: true }
+        Self { entity_id: None, unkeyed_id: None, citations: None, on_invalid: None, resolve: true }
     }
 }
 
@@ -501,7 +508,7 @@ pub async fn write_entity(
     source: &Source,
     opts: WriteOptions<'_>,
 ) -> Result<WriteResult> {
-    let WriteOptions { entity_id: given_id, citations, mut on_invalid, resolve } = opts;
+    let WriteOptions { entity_id: given_id, unkeyed_id, citations, mut on_invalid, resolve } = opts;
     let reporting = on_invalid.is_some();
     let mut sink = |message: String| {
         if let Some(report) = on_invalid.as_mut() {
@@ -525,9 +532,20 @@ pub async fn write_entity(
     };
     let (entity_id, existing) = match given_id {
         None => {
-            let entity_id = heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?;
+            let keyed = match unkeyed_id.as_ref().map(|_| heimdall_ftm::strong_key(schema, props)) {
+                None | Some(Ok(Some(_))) => true,
+                Some(Ok(None)) => false,
+                Some(Err(err)) => {
+                    sink(format!("{err}; kept, but not used to identify the entity"));
+                    false
+                }
+            };
+            let entity_id = match unkeyed_id {
+                Some(id) if !keyed => id,
+                _ => heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?,
+            };
             // An identifier that is only an AI proposal gets its fingerprint once accepted (AI-001).
-            if !source.is_proposal() {
+            if keyed && !source.is_proposal() {
                 fingerprint = heimdall_ftm::fingerprint(schema, props).map_err(identity_error)?;
             }
             let existing = get_entity_row(conn, &entity_id).await?;
@@ -718,6 +736,10 @@ async fn refresh_chunk(conn: &mut PgConnection, roots: &[String], out: &mut Vec<
         captions.push(entity.caption.clone());
         stated.push(!values.is_empty());
         for edge in edges_for(&entity.schema, &entity.id, &values) {
+            // Accounts merged because they share an avatar don't share it with themselves (INV-003).
+            if edge.schema == SAME_AVATAR && edge.source_id == edge.target_id {
+                continue;
+            }
             edges.push(entity, edge);
         }
     }

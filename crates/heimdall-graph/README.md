@@ -6,7 +6,7 @@ The entity graph in Rust (card R9, ADR-0043): statements with provenance, the on
 |--------|-------|-----------------|
 | `service` | `write_entity`, `retract_statement`, the case's graph lock, merge roots and clusters, captions, fingerprints and edges rebuilt in the writing transaction, `Source` (operator, adapter run, AI run) | `graph/service.py` |
 | `edges` | The edges an entity's entity-typed values make | `graph/edges.py` |
-| `resolution` | Strong-identifier auto-merge, merge suggestions, merge, undo, split, the merge log | `graph/resolution.py` |
+| `resolution` | Strong-identifier auto-merge, merge suggestions, merge, undo, split, the merge log; new in Rust, "same avatar" suggestions from `HdSameAvatar` links (INV-003) | `graph/resolution.py` |
 | `matching` | The rules of `resolution` in memory, for one entity or 100,000 at once | `graph/resolution.py` |
 | `proposals` | The AI proposals queue: list, accept with edits, reject | `graph/proposals.py` |
 | `crosscase` | Entities matching an entity of another case | `graph/crosscase.py` |

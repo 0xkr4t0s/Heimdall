@@ -12,7 +12,7 @@ use sqlx::PgConnection;
 
 use crate::error::Result;
 use crate::models::Entity;
-use crate::service::{compatible, is_a};
+use crate::service::{SAME_AVATAR, compatible, group_props, is_a};
 
 /// Weak matches (GRAPH-003): the properties both entities must share a value of, by group.
 const GROUP_OF: [(&str, &str); 7] = [
@@ -33,6 +33,24 @@ pub const RULES: [(&[&str], f32, &str); 5] = [
     (&["name", "address"], 0.7, "same name and address"),
     (&["name", "country"], 0.6, "same name and country"),
 ];
+
+/// The rule of a live [`SAME_AVATAR`] link: score and reason. The one weak rule that holds between
+/// different strong identifiers: accounts on two platforms always have those, and one person using both
+/// is what a shared avatar hints at (INV-003).
+pub const SAME_AVATAR_RULE: (f32, &str) = (0.6, "same avatar");
+
+/// Why two companies merged that share a register number but not a fingerprint.
+const SAME_NUMBER: &str = "same register number";
+
+/// What the strong rules look at besides fingerprints. An LEI is the stronger identifier (03 §3), so a
+/// company known by its LEI has another fingerprint than the same company known by its number alone;
+/// the number is what brings the two together, unless each has an LEI of its own.
+const STRONG: [&str; 3] = ["email", REGISTERED, "leiCode"];
+
+/// Not a property but what two of them say: the entity's number in its country's company register
+/// ([`heimdall_ftm::register_number`]), read from its own values. A number that repeats within its country
+/// (a German one, between courts) says too little to be one, whichever source wrote it.
+const REGISTERED: &str = "jurisdiction:registrationNumber";
 
 /// The properties of which every rule in [`RULES`] needs one. The case is searched for these only: in
 /// a big case thousands share a country.
@@ -93,6 +111,8 @@ pub(crate) struct Matcher {
     facts: Vec<(&'static str, Vec<Node>)>,
     fact_index: HashMap<(&'static str, String), Fact>,
     by_fingerprint: HashMap<String, Vec<Node>>,
+    /// The two accounts of each live avatar link looked at.
+    avatars: Vec<(Node, Node)>,
     /// Pairs the operator keeps apart, both ways.
     apart: HashMap<Node, Vec<Node>>,
     /// Entities whose values the case was already searched for.
@@ -102,8 +122,9 @@ pub(crate) struct Matcher {
     alone: HashSet<Node>,
 }
 
-fn property(name: &str) -> Option<&'static str> {
-    GROUP_OF.iter().find(|(prop, _)| *prop == name).map(|(prop, _)| *prop)
+/// The properties the rules look at.
+fn properties() -> impl Iterator<Item = &'static str> {
+    GROUP_OF.iter().map(|(prop, _)| *prop).chain(["leiCode"])
 }
 
 fn group_of(prop: &str) -> &'static str {
@@ -120,6 +141,7 @@ impl Matcher {
             facts: Vec::new(),
             fact_index: HashMap::new(),
             by_fingerprint: HashMap::new(),
+            avatars: Vec::new(),
             apart: HashMap::new(),
             searched: HashSet::new(),
             alone: HashSet::new(),
@@ -189,7 +211,7 @@ impl Matcher {
             let at = self.index[&id];
             self.nodes[at].live = true;
         }
-        let props: Vec<String> = GROUP_OF.iter().map(|(prop, _)| (*prop).to_owned()).collect();
+        let props: Vec<String> = properties().map(str::to_owned).collect();
         let rows = sqlx::query!(
             r#"SELECT DISTINCT entity_id, prop, value_norm AS "value_norm!" FROM graph.statement
                WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL
@@ -200,16 +222,10 @@ impl Matcher {
         .fetch_all(&mut *conn)
         .await?;
         for row in rows {
-            let Some(prop) = property(&row.prop) else { continue };
-            let next = self.facts.len();
-            let fact = *self.fact_index.entry((prop, row.value_norm)).or_insert(next);
-            if fact == next {
-                self.facts.push((prop, Vec::new()));
-            }
-            let at = self.index[&row.entity_id];
-            self.facts[fact].1.push(at);
-            self.nodes[at].facts.push(fact);
+            let Some(prop) = properties().find(|prop| *prop == row.prop) else { continue };
+            self.state(self.index[&row.entity_id], prop, row.value_norm);
         }
+        self.add_register_numbers(conn, &new).await?;
         for pair in sqlx::query!(
             "SELECT entity_a, entity_b FROM graph.merge_suggestion \
              WHERE status = 'rejected' AND entity_a = ANY($1::varchar[]) \
@@ -239,8 +255,70 @@ impl Matcher {
         Ok(())
     }
 
-    /// Know every entity of the case that shares a fingerprint, name, phone or email with these or with
-    /// what is merged with them.
+    /// Note that an entity holds a value.
+    fn state(&mut self, at: Node, prop: &'static str, value: String) {
+        let next = self.facts.len();
+        let fact = *self.fact_index.entry((prop, value)).or_insert(next);
+        if fact == next {
+            self.facts.push((prop, Vec::new()));
+        }
+        self.facts[fact].1.push(at);
+        self.nodes[at].facts.push(fact);
+    }
+
+    async fn add_register_numbers(&mut self, conn: &mut PgConnection, ids: &[String]) -> Result<()> {
+        let rows = sqlx::query!(
+            "SELECT entity_id, prop, value FROM graph.statement WHERE entity_id = ANY($1::varchar[]) \
+             AND prop IN ('jurisdiction', 'registrationNumber') AND retracted_at IS NULL \
+             AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
+            ids,
+        )
+        .fetch_all(&mut *conn)
+        .await?;
+        let mut stated: HashMap<String, Vec<(String, String)>> = HashMap::new();
+        for row in rows {
+            stated.entry(row.entity_id).or_default().push((row.prop, row.value));
+        }
+        for (id, values) in stated {
+            let number = heimdall_ftm::register_number(&group_props(values)).filter(|number| {
+                number.split_once(':').is_some_and(|(place, _)| heimdall_ftm::numbers_are_national(place))
+            });
+            if let Some(number) = number {
+                self.state(self.index[&id], REGISTERED, number);
+            }
+        }
+        Ok(())
+    }
+
+    /// Know the accounts that these links say share an avatar. Entities that aren't such links are
+    /// passed over.
+    pub async fn add_avatars(&mut self, conn: &mut PgConnection, links: &[String]) -> Result<()> {
+        let mut pairs = Vec::new();
+        for chunk in links.chunks(CHUNK) {
+            let rows = sqlx::query!(
+                "SELECT s.value AS subject, o.value AS object FROM graph.entity e \
+                 JOIN graph.statement s ON s.entity_id = e.id AND s.prop = 'subject' AND s.retracted_at IS NULL \
+                   AND (s.ai_status IS NULL OR s.ai_status = 'accepted') \
+                 JOIN graph.statement o ON o.entity_id = e.id AND o.prop = 'object' AND o.retracted_at IS NULL \
+                   AND (o.ai_status IS NULL OR o.ai_status = 'accepted') \
+                 WHERE e.id = ANY($1::varchar[]) AND e.case_id = $2 AND e.schema = $3 ORDER BY s.id, o.id",
+                chunk,
+                self.case_id,
+                SAME_AVATAR,
+            )
+            .fetch_all(&mut *conn)
+            .await?;
+            pairs.extend(rows.into_iter().map(|row| (row.subject, row.object)));
+        }
+        let accounts: Vec<String> = pairs.iter().flat_map(|(a, b)| [a.clone(), b.clone()]).collect();
+        self.add(conn, &accounts).await?;
+        self.avatars
+            .extend(pairs.iter().filter_map(|(a, b)| Some((*self.index.get(a)?, *self.index.get(b)?))));
+        Ok(())
+    }
+
+    /// Know every entity of the case that shares a fingerprint, name, phone, email or register number
+    /// with these or with what is merged with them.
     async fn search(&mut self, conn: &mut PgConnection, from: &[Node]) -> Result<()> {
         let roots: BTreeSet<Node> = from.iter().map(|at| self.root(*at)).collect();
         let members = roots.iter().flat_map(|root| self.clusters[root].members.iter().copied());
@@ -287,6 +365,27 @@ impl Matcher {
             .await?;
             found.extend(rows);
         }
+        let numbers: BTreeSet<String> = self
+            .fact_index
+            .iter()
+            .filter(|((prop, _), fact)| *prop == REGISTERED && facts.contains(fact))
+            .filter_map(|((_, key), _)| key.split_once(':'))
+            .map(|(_, number)| number.to_owned())
+            .collect();
+        for chunk in Vec::from_iter(numbers).chunks(CHUNK) {
+            // However it was written: `ix_graph_statement_register_number` holds this expression.
+            let rows = sqlx::query_scalar!(
+                "SELECT DISTINCT entity_id FROM graph.statement \
+                 WHERE upper(regexp_replace(value, '[\\s./-]', '', 'g')) = ANY($2::text[]) \
+                   AND prop = 'registrationNumber' AND case_id = $1 AND retracted_at IS NULL \
+                   AND (ai_status IS NULL OR ai_status = 'accepted')",
+                self.case_id,
+                chunk,
+            )
+            .fetch_all(&mut *conn)
+            .await?;
+            found.extend(rows);
+        }
         self.add(conn, &Vec::from_iter(found)).await
     }
 
@@ -323,6 +422,19 @@ impl Matcher {
         !a.is_empty() && !b.is_empty() && a.is_disjoint(b)
     }
 
+    fn differ_by_lei(&self, a: Node, b: Node) -> bool {
+        let leis = |root: Node| -> HashSet<Fact> {
+            self.clusters[&root]
+                .facts
+                .iter()
+                .copied()
+                .filter(|fact| self.facts[*fact].0 == "leiCode")
+                .collect()
+        };
+        let (a, b) = (leis(a), leis(b));
+        !a.is_empty() && !b.is_empty() && a.is_disjoint(&b)
+    }
+
     /// Other clusters that are the same thing as `root` by a strong identifier, oldest first.
     fn strong(&mut self, root: Node) -> Vec<(Node, &'static str)> {
         let mut found: HashMap<Node, &'static str> = HashMap::new();
@@ -337,16 +449,20 @@ impl Matcher {
                 }
             }
         }
-        if is_a(&self.nodes[root].entity.schema, "LegalEntity") {
+        let schema = self.nodes[root].entity.schema.as_str();
+        let company = schema == "LegalEntity" || is_a(schema, "Organization");
+        let by_value =
+            [(REGISTERED, SAME_NUMBER, company), ("email", "same email", is_a(schema, "LegalEntity"))];
+        for (by, reason, _) in by_value.into_iter().filter(|(_, _, applies)| *applies) {
             for fact in &self.clusters[&root].facts {
                 let (prop, holders) = &self.facts[*fact];
-                if *prop != "email" {
+                if *prop != by {
                     continue;
                 }
                 for at in holders {
                     let other = self.root(*at);
                     if other != root {
-                        found.entry(other).or_insert("same email");
+                        found.entry(other).or_insert(reason);
                     }
                 }
             }
@@ -360,14 +476,19 @@ impl Matcher {
     fn leads_on(&self, root: Node, other: Node) -> bool {
         let (root, other) = (&self.clusters[&root], &self.clusters[&other]);
         !other.fingerprints.is_subset(&root.fingerprints)
-            || other.facts.iter().any(|fact| self.facts[*fact].0 == "email" && !root.facts.contains(fact))
+            || other
+                .facts
+                .iter()
+                .any(|fact| STRONG.contains(&self.facts[*fact].0) && !root.facts.contains(fact))
     }
 
     fn may_merge(&self, root: Node, other: Node, reason: &str) -> Option<String> {
         let schema = compatible(&self.nodes[root].entity.schema, &self.nodes[other].entity.schema)?;
-        // Only AI proposals so far (AI-001), or a mailbox two things share.
+        // Only AI proposals so far (AI-001), a mailbox two things share, or two companies filed under one
+        // number.
         let refused = !self.clusters[&other].live
             || (reason == "same email" && self.differ(root, other))
+            || (reason == SAME_NUMBER && self.differ_by_lei(root, other))
             || self.kept_apart(root, other);
         (!refused).then_some(schema)
     }
@@ -456,11 +577,36 @@ impl Matcher {
         (!refused).then_some((*score, reason))
     }
 
-    /// The weak matches of `ids`, which [`Matcher::merge`] was called with. With `shared_by`, a value
+    /// The rule of an avatar link between two clusters, if they may be one thing.
+    fn same_avatar(&self, a: Node, b: Node) -> Option<(f32, &'static str)> {
+        let refused = compatible(&self.nodes[a].entity.schema, &self.nodes[b].entity.schema).is_none()
+            || !self.clusters[&a].live
+            || !self.clusters[&b].live
+            || self.kept_apart(a, b);
+        (!refused).then_some(SAME_AVATAR_RULE)
+    }
+
+    /// Whether a known avatar link joins two clusters.
+    fn linked(&self, a: Node, b: Node) -> bool {
+        self.avatars.iter().any(|(x, y)| {
+            let (x, y) = (self.root(*x), self.root(*y));
+            (x, y) == (a, b) || (y, x) == (a, b)
+        })
+    }
+
+    fn suggestion(&self, a: Node, b: Node, (score, reason): (f32, &'static str)) -> Suggestion {
+        let (a, b) = (&self.nodes[a].entity.id, &self.nodes[b].entity.id);
+        let (a, b) = if a < b { (a, b) } else { (b, a) };
+        Suggestion { a: a.clone(), b: b.clone(), reason, score }
+    }
+
+    /// The weak matches of `ids`, which [`Matcher::merge`] was called with, and those of the avatar links
+    /// known. With `shared_by`, a value
     /// more entities than that hold says nothing.
     pub fn suggest(&self, ids: &[String], shared_by: Option<usize>) -> Vec<Suggestion> {
         let mut out = Vec::new();
         let mut done: HashSet<(Node, Node)> = HashSet::new();
+        let mut suggested: HashSet<(Node, Node)> = HashSet::new();
         let mut roots: HashSet<Node> = HashSet::new();
         for id in ids {
             let Some(&at) = self.index.get(id) else { continue };
@@ -479,11 +625,20 @@ impl Matcher {
                 if !done.insert((root.min(other), root.max(other))) {
                     continue;
                 }
-                if let Some((score, reason)) = self.weak(root, other) {
-                    let (a, b) = (&self.nodes[root].entity.id, &self.nodes[other].entity.id);
-                    let (a, b) = if a < b { (a, b) } else { (b, a) };
-                    out.push(Suggestion { a: a.clone(), b: b.clone(), reason, score });
+                if let Some(rule) = self.weak(root, other) {
+                    suggested.insert((root.min(other), root.max(other)));
+                    out.push(self.suggestion(root, other, rule));
                 }
+            }
+        }
+        // No other rule scores lower, so a pair that has one keeps it.
+        for (a, b) in &self.avatars {
+            let (a, b) = (self.root(*a), self.root(*b));
+            if a != b
+                && suggested.insert((a.min(b), a.max(b)))
+                && let Some(rule) = self.same_avatar(a, b)
+            {
+                out.push(self.suggestion(a, b, rule));
             }
         }
         out
@@ -524,18 +679,20 @@ impl Matcher {
                 pair.windows(2).for_each(|two| join(two[0], two[1]));
             }
         }
-        for (_, holders) in self.facts.iter().filter(|(prop, _)| *prop == "email") {
+        for (prop, holders) in self.facts.iter().filter(|(prop, _)| ["email", REGISTERED].contains(prop)) {
+            // An address doesn't join two that are different by a strong identifier, and a register number
+            // not two with an LEI each, but both may belong with one that has none.
+            let plain = |node: &Known| match *prop {
+                "email" => node.entity.fingerprint.is_none(),
+                _ => !node.facts.iter().any(|fact| self.facts[*fact].0 == "leiCode"),
+            };
             let of_people: Vec<Node> = holders
                 .iter()
                 .copied()
                 .filter(|at| is_a(&self.nodes[*at].entity.base_schema, "LegalEntity"))
                 .collect();
             for same in self.by_cluster(&of_people) {
-                // An address doesn't join two that are different by a strong identifier, but both may
-                // belong with one that has none.
-                let Some(plain) = same.iter().find(|at| self.nodes[**at].entity.fingerprint.is_none()) else {
-                    continue;
-                };
+                let Some(plain) = same.iter().find(|at| plain(&self.nodes[**at])) else { continue };
                 same.iter().for_each(|at| join(*plain, *at));
             }
         }
@@ -556,7 +713,10 @@ impl Matcher {
     pub fn weigh(&self, a: &str, b: &str) -> std::result::Result<Option<(f32, &'static str)>, SameEntity> {
         let (Some(&a), Some(&b)) = (self.index.get(a), self.index.get(b)) else { return Ok(None) };
         let (a, b) = (self.root(a), self.root(b));
-        if a == b { Err(SameEntity) } else { Ok(self.weak(a, b)) }
+        if a == b {
+            return Err(SameEntity);
+        }
+        Ok(self.weak(a, b).or_else(|| if self.linked(a, b) { self.same_avatar(a, b) } else { None }))
     }
 }
 

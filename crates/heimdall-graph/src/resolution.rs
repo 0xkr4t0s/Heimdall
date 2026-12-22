@@ -11,9 +11,11 @@
 //! Pairs the operator keeps apart (a rejected suggestion, an undone merge, a split) are stored as
 //! rejected suggestions, and neither auto-merge nor suggestions bring them together again.
 //!
-//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint) or, for people
-//! and organisations, the same email. Weaker matches only become suggestions ([`RULES`]). Two
-//! entities whose strong identifiers differ are never matched, and schemata merge only when one is
+//! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint), for people and
+//! organisations the same email, or for organisations the same number in the same national register
+//! (unless their LEIs differ). Weaker matches only become suggestions ([`RULES`]). Two
+//! entities whose strong identifiers differ are never matched (accounts that share an avatar apart,
+//! [`SAME_AVATAR_RULE`]), and schemata merge only when one is
 //! a kind of the other.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -27,11 +29,12 @@ use crate::error::{GraphError, Result};
 use crate::matching::{Matcher, Merge, Suggestion};
 use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
-    cluster_of, compatible, entities_by_id, get_entity_locked, get_entity_row, key_of, lock_case, now, obj,
-    own_props_of, recompute_fingerprint, refresh_entity, refresh_roots, root_of, roots_of, set_fingerprint,
+    SAME_AVATAR, cluster_of, compatible, entities_by_id, get_entity_locked, get_entity_row, key_of,
+    lock_case, now, obj, own_props_of, recompute_fingerprint, refresh_entity, refresh_roots, root_of,
+    roots_of, set_fingerprint,
 };
 
-pub use crate::matching::RULES;
+pub use crate::matching::{RULES, SAME_AVATAR_RULE};
 
 pub const SYSTEM: &str = "system";
 
@@ -494,6 +497,9 @@ pub(crate) async fn resolve_many(
     matcher.add(conn, ids).await?;
     let merges = matcher.merge(conn, ids).await?;
     let audit = write_merges(conn, case_id, &merges).await?;
+    let links = ids.iter().filter_map(|id| matcher.root_of(id)).filter(|root| root.schema == SAME_AVATAR);
+    let links: BTreeSet<String> = links.map(|link| link.id.clone()).collect();
+    matcher.add_avatars(conn, &Vec::from_iter(links)).await?;
     let mut suggestions = matcher.suggest(ids, limits.map(|l| l.shared_by));
     let mut left_out = 0;
     if let Some(limits) = limits

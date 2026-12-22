@@ -111,7 +111,7 @@ pub async fn load(conn: &mut PgConnection, case_id: &str, batch: Batch, what: Lo
             touched.push(entity.id.clone());
         }
     }
-    touched.sort_unstable();
+    // In the order of the file: where two companies claim one number, the first gets it.
     let resolved = resolve_many(conn, case_id, &touched, Some(SUGGESTIONS)).await?;
     report.merged = resolved.merged;
     report.suggested = resolved.suggested;

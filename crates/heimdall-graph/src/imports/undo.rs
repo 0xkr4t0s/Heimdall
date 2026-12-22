@@ -19,7 +19,7 @@ use crate::error::{GraphError, Result};
 use crate::matching::{Matcher, Merge, SameEntity};
 use crate::models::MergeLog;
 use crate::resolution::{SYSTEM, entity, recompute_schema, referrers, resolve_many, write_merges};
-use crate::service::{lock_case, now, obj, own_props_of, refresh_roots, roots_of};
+use crate::service::{SAME_AVATAR, lock_case, now, obj, own_props_of, refresh_roots, roots_of};
 
 /// What an undo did.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,7 +30,7 @@ pub struct UndoReport {
     pub kept: usize,
     /// Entities nothing is stated about any more.
     pub removed: usize,
-    /// Merges taken back.
+    /// Merges taken back, less those that what is left still asks for.
     pub unmerged: usize,
 }
 
@@ -83,7 +83,6 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     let named = named(conn, &empty).await?;
     let apart = clusters.come_apart(&named);
     let mut entries = unmerge(conn, case_id, actor, import_id, &apart).await?;
-    report.unmerged = apart.len();
     let members: Vec<String> = clusters.members().cloned().collect();
     for members in clusters.clusters.values() {
         if members.len() > 1 {
@@ -93,7 +92,13 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
         }
     }
     let live: Vec<String> = members.iter().filter(|id| clusters.live.contains(*id)).cloned().collect();
-    entries.extend(resolve_many(conn, case_id, &live, Some(SUGGESTIONS)).await?.audit);
+    let mut again = live.clone();
+    // Accounts that came apart may still share an avatar.
+    again.extend(avatar_links(conn, &members).await?.into_iter().filter(|id| !clusters.live.contains(id)));
+    let resolved = resolve_many(conn, case_id, &again, Some(SUGGESTIONS)).await?;
+    // Some come apart only to merge again, around another entity.
+    report.unmerged = apart.len().saturating_sub(resolved.merged);
+    entries.extend(resolved.audit);
     entries.extend(keep_named(conn, case_id, &clusters, &named).await?);
     let roots = roots_of(conn, members.clone()).await?;
     let mut stale: BTreeSet<String> = roots.values().cloned().collect();
@@ -109,7 +114,10 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     )
     .execute(&mut *conn)
     .await?;
-    review_suggestions(conn, case_id, &members).await?;
+    let mut reviewed = members.clone();
+    reviewed.extend(accounts_linked(conn, &concerned).await?);
+    reviewed.extend(roots_of(conn, reviewed.clone()).await?.into_values());
+    review_suggestions(conn, case_id, &reviewed).await?;
 
     sqlx::query!(
         "UPDATE graph.import SET undo_report = $2 WHERE id = $1",
@@ -175,6 +183,31 @@ async fn named(conn: &mut PgConnection, ids: &[String]) -> Result<HashSet<String
     .collect())
 }
 
+/// The avatar links of these accounts.
+async fn avatar_links(conn: &mut PgConnection, accounts: &[String]) -> Result<Vec<String>> {
+    Ok(sqlx::query_scalar!(
+        "SELECT DISTINCT e.id FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id \
+         WHERE st.prop_type = 'entity' AND st.value = ANY($1::text[]) AND e.schema = $2 \
+         AND st.retracted_at IS NULL AND (st.ai_status IS NULL OR st.ai_status = 'accepted')",
+        accounts,
+        SAME_AVATAR,
+    )
+    .fetch_all(&mut *conn)
+    .await?)
+}
+
+/// The accounts that those of `ids` which are avatar links joined, also by a value taken back.
+async fn accounts_linked(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<String>> {
+    Ok(sqlx::query_scalar!(
+        "SELECT DISTINCT st.value FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id \
+         WHERE st.entity_id = ANY($1::varchar[]) AND st.prop_type = 'entity' AND e.schema = $2",
+        ids,
+        SAME_AVATAR,
+    )
+    .fetch_all(&mut *conn)
+    .await?)
+}
+
 /// The merged clusters an undo touches, after the values are gone.
 struct Clusters {
     /// By root, with every member.
@@ -225,7 +258,8 @@ impl Clusters {
 
     /// The merges that don't hold any more. One the system made is taken back when nothing of what it
     /// brought in belongs with anything else that is left; where parts of a cluster belong with others
-    /// across its merges, all of them are taken back, and resolution merges anew what is one.
+    /// across its merges, or it is held together by an entity nothing is stated about any more, those
+    /// are taken back, and resolution merges anew what is one.
     fn come_apart(&self, named: &HashSet<String>) -> Vec<&MergeLog> {
         let mut size: HashMap<usize, usize> = HashMap::new();
         for group in self.group.values() {
@@ -253,6 +287,15 @@ impl Clusters {
                 if closed && !needed {
                     cut.insert(id);
                 }
+            }
+            // Nothing is stated about it itself any more, only about what was merged into it: it would
+            // go on lending them its place and its schema. They merge anew without it.
+            for id in members.iter().filter(|id| !self.live.contains(*id)) {
+                if self.groups_in(id, &below, &BTreeSet::new()).is_empty() {
+                    continue;
+                }
+                let merged = below.get(id.as_str()).into_iter().flatten().copied();
+                cut.extend(merged.chain([id.as_str()]).filter(|id| system(id).is_some()));
             }
             for start in std::iter::once(root.as_str()).chain(cut.clone()) {
                 if self.groups_in(start, &below, &cut).len() > 1 {
@@ -381,6 +424,10 @@ async fn review_suggestions(conn: &mut PgConnection, case_id: &str, ids: &[Strin
     let pairs: Vec<String> =
         open.iter().flat_map(|s| [s.entity_a.clone(), s.entity_b.clone()]).flatten().collect();
     matcher.add(conn, &pairs).await?;
+    let known: Vec<String> =
+        matcher.clusters().flat_map(|cluster| cluster.members).map(str::to_owned).collect();
+    let links = avatar_links(conn, &known).await?;
+    matcher.add_avatars(conn, &links).await?;
     let mut gone = Vec::new();
     for s in open {
         let (Some(id), Some(a), Some(b)) = (s.id, s.entity_a, s.entity_b) else { continue };

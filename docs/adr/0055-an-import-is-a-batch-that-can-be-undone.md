@@ -13,7 +13,7 @@ Statements are never deleted and merges never move them ([ADR-0022](0022-merges-
 - **An import is a row** (`graph.import`: the file, its source name, who, when, the counts and the first problems). **Every statement it states has a link to it** (`graph.import_statement`) with the sheet and the line or row. A value two imports state is one statement with two links.
 - **Undoing means: as if the file had never been loaded.** Not "the case as it was then", because work done since has to stay.
   - A statement is retracted when only imports state it (`statement.import_only`) and none of them still stands. The operator stating the same value from the same file by hand clears the flag.
-  - A merge the system made is taken back when what is left no longer supports it. One that something else supports stays. What came apart is resolved again, so entities that still belong together are one afterwards. The pairs are **not** kept apart, because nobody said that they differ: loading the file again merges them again.
+  - A merge the system made is taken back when what is left no longer supports it. One that something else supports stays. What came apart is resolved again, so entities that still belong together are one afterwards. So is what was held together by an entity that only the import stated: they merge anew without it, because it would go on lending them its schema. The pairs are **not** kept apart, because nobody said that they differ: loading the file again merges them again.
   - Decisions of the operator stay: their merges, their splits, pairs they keep apart.
   - Open suggestions are weighed again, and those nothing supports go.
   - An entity about which nothing is stated any more is hidden (`entity.emptied`). Its row and its retracted statements stay on record. If something still names it (an adapter linked it to a person, say) and one entity is left of those it was merged with, it leads there.
@@ -30,7 +30,7 @@ Statements are never deleted and merges never move them ([ADR-0022](0022-merges-
 - **`COPY` into the tables, or loading without indexes:** faster still, but the case would have to be closed to everything else meanwhile, and the goal was met without it.
 
 ## Consequences
-- On four cores 50,000 table rows with three entities each (112,501 entities, 487,503 values) load in 67 s and are undone in 38 s; 5,000 people take 3 s where they took 36 s. The limits of one load are now 150,000 entities and 600,000 values.
+- On four cores 50,000 table rows with three entities each (112,501 entities, 487,503 values) load in 87 s and are undone in 49 s; 5,000 people take 3 s where they took 36 s. The limits of one load are now 150,000 entities and 600,000 values.
 - The case's graph is locked for as long; other cases aren't.
 - Postgres is told the new size of the tables at the end of a big load (`graph.refresh_statistics`, which runs as the tables' owner). Without that the entity list took minutes until autovacuum came by.
 - Anything that loads a file (Q1b, Q6) fills a `Batch` and gets the list, the places and the undo with it. A write by hand or by an adapter needs nothing.

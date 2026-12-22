@@ -12,6 +12,7 @@
 # (each tool's requirements.txt; bump with scripts/update_tools.sh), linked into /usr/local/bin:
 #   yt-dlp (+ deno for YouTube's JS challenges, + curl_cffi)  media_ingest
 #   maigret, sherlock                                         inv_username (ADR-0027)
+#   heimdall-holehe (holehe)                                  inv_email
 #   heimdall-transcribe (faster-whisper)                      media_transcribe (ADR-0018)
 # heimdall-c2pa (tools/c2pa/, media_c2pa) is Rust, built from its own lock file.
 # Debian's tools are held to their series (security updates only): ffmpeg 5.1, ExifTool 12.x and
@@ -29,11 +30,13 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.0 /uv /usr/local/bin/uv
 COPY tools/py/yt-dlp/requirements.txt /src/yt-dlp/
 COPY tools/py/maigret/requirements.txt /src/maigret/
 COPY tools/py/sherlock/requirements.txt /src/sherlock/
+COPY tools/py/holehe/requirements.txt /src/holehe/
 COPY tools/py/transcribe/requirements.txt /src/transcribe/
-RUN for tool in yt-dlp maigret sherlock transcribe; do \
+RUN for tool in yt-dlp maigret sherlock holehe transcribe; do \
       uv venv --python /usr/local/bin/python3 "/opt/tools/$tool" \
       && VIRTUAL_ENV="/opt/tools/$tool" uv pip install --require-hashes -r "/src/$tool/requirements.txt" || exit 1; \
     done
+COPY tools/py/holehe/heimdall_holehe.py /opt/tools/holehe/
 COPY tools/py/transcribe/heimdall_transcribe.py /opt/tools/transcribe/
 
 # Whisper model for media_transcribe (AI-005), baked in so runs never download one. Another size:
@@ -60,6 +63,7 @@ RUN apt-get update \
       'libimage-exiftool-perl=12.*' 'tesseract-ocr=5.3.*' tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=venvs /opt/tools /opt/tools
+COPY tools/py/holehe/heimdall-holehe /usr/local/bin/heimdall-holehe
 COPY tools/py/transcribe/heimdall-transcribe /usr/local/bin/heimdall-transcribe
 COPY --from=c2pa /src/target/release/heimdall-c2pa /usr/local/bin/heimdall-c2pa
 RUN ln -s /opt/tools/yt-dlp/bin/yt-dlp /usr/local/bin/yt-dlp \
@@ -68,7 +72,7 @@ RUN ln -s /opt/tools/yt-dlp/bin/yt-dlp /usr/local/bin/yt-dlp \
  && ln -s /opt/tools/sherlock/bin/sherlock /usr/local/bin/sherlock \
  && useradd --create-home --uid 10001 heimdall \
  && yt-dlp --version && deno --version && maigret --version && sherlock --version \
- && heimdall-transcribe --version && heimdall-c2pa --version && ffmpeg -version && exiftool -ver && tesseract --list-langs
+ && heimdall-holehe --version && heimdall-transcribe --version && heimdall-c2pa --version && ffmpeg -version && exiftool -ver && tesseract --list-langs
 USER heimdall
 ENTRYPOINT ["tini", "--"]
 

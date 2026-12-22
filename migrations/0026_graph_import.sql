@@ -51,6 +51,10 @@ ALTER TABLE graph.statement ADD COLUMN import_only boolean DEFAULT false NOT NUL
 CREATE INDEX ix_graph_statement_reference ON graph.statement USING btree (value)
     WHERE (((prop_type)::text = 'entity'::text) AND (retracted_at IS NULL));
 
+-- Entity resolution finds a company by its register number, however that was written.
+CREATE INDEX ix_graph_statement_register_number ON graph.statement
+    USING btree (upper(regexp_replace(value, '[\s./-]', '', 'g'))) WHERE ((prop)::text = 'registrationNumber'::text);
+
 -- True while nothing is stated about an entity (with what is merged into it) because the loads that did
 -- were undone: the graph doesn't show it. Kept on the entity that shows the cluster only. An entity whose
 -- values were rejected by hand stays.

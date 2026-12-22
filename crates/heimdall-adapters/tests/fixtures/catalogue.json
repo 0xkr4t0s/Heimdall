@@ -66,7 +66,7 @@
     },
     {
       "kind": "api",
-      "manifest": "# MG.5a (GEO-015, 13 §5.4/§6): OSM features matching a near_feature constraint, over a box or a\n# polygon, from an Overpass API instance. Hits are run results only; nothing goes to the graph.\nname = \"geo_overpass\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"OSM feature search (Overpass)\"\ninputs = []\noutputs = [\"OverpassHit\"]\nsource_key = \"overpass\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: overpass-api.de asks for at most ~10,000 queries and ~1 GB a day per user and\n# gives each IP a few slots (HTTP 429 when they're busy). One query at a time, one every 5 s.\nrate = 1\nper_seconds = 5\nburst = 2\nconcurrency = 1\n\n[timeouts]\nrun_s = 240\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nendpoint = \"https://overpass-api.de/api/interpreter\"\nmax_area_km2 = 2500       # widest search area; bigger ones are refused before any request\nmax_results = 500         # hits returned; the query asks for one more to tell when it was cut\nquery_timeout_s = 90      # Overpass [timeout:]; the HTTP wait is this plus a margin\nmaxsize_bytes = 268435456 # Overpass [maxsize:] (256 MiB of server memory)\nmax_bytes = 20000000      # an answer bigger than this is refused (06 §8)\n",
+      "manifest": "# MG.5a (GEO-015, 13 §5.4/§6): OSM features matching a near_feature constraint, over a box or a\n# polygon, from an Overpass API instance. Hits are run results only; nothing goes to the graph.\nname = \"geo_overpass\"\nversion = \"1.0.0\"\nkind = \"api\"\ntitle = \"OSM feature search (Overpass)\"\ninputs = []\noutputs = [\"OverpassHit\"]\nsource_key = \"overpass\"\nenabled_by_default = true\nrequires = []\n\n[rate_limit]\n# 11-data-sources: overpass-api.de asks for at most ~10,000 queries and ~1 GB a day per user and\n# gives each IP a few slots (HTTP 429 when they're busy). One query at a time, one every 5 s.\nrate = 1\nper_seconds = 5\nburst = 2\nconcurrency = 1\n\n[timeouts]\nrun_s = 240\n\n[egress]\ndefault_route = \"vpn\"\n\n[retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n\n[config]\nendpoint = \"https://overpass-api.de/api/interpreter\"\n# The instance answers a browser's User-Agent, `ctx.http`'s default, with HTTP 406. This one names\n# the software, not the operator; override it with HEIMDALL_ADAPTER__GEO_OVERPASS__CLIENT_NAME.\nclient_name = \"Heimdall-geolocation/1.0\"\nmax_area_km2 = 2500       # widest search area; bigger ones are refused before any request\nmax_results = 500         # hits returned; the query asks for one more to tell when it was cut\nquery_timeout_s = 90      # Overpass [timeout:]; the HTTP wait is this plus a margin\nmaxsize_bytes = 268435456 # Overpass [maxsize:] (256 MiB of server memory)\nmax_bytes = 20000000      # an answer bigger than this is refused (06 §8)\n",
       "name": "geo_overpass",
       "package": "heimdall.adapters.geo_overpass",
       "requires": [],
@@ -298,6 +298,7 @@
         },
         "geo_overpass": {
           "config": {
+            "client_name": "Heimdall-geolocation/1.0",
             "endpoint": "https://overpass-api.de/api/interpreter",
             "max_area_km2": 2500,
             "max_bytes": 20000000,
@@ -305,7 +306,7 @@
             "maxsize_bytes": 268435456,
             "query_timeout_s": 90
           },
-          "config_hash": "741a87bbd13da28ae718a7a2fe182cbe64bfde95e1dd02a72d4caee13cc2faaa",
+          "config_hash": "2c3868836f2dbbee5c3d91982c03e57da10fdca0ec6b773c29cdc4d86e65b238",
           "missing_requirements": []
         },
         "geo_streetview": {
@@ -580,6 +581,7 @@
         "geo_overpass": {
           "config": {
             "api_key": "geo_overpass-made-up-key",
+            "client_name": "geo_overpass-client_name-override",
             "endpoint": "geo_overpass-endpoint-override",
             "max_area_km2": "geo_overpass-max_area_km2-override",
             "max_bytes": "geo_overpass-max_bytes-override",
@@ -587,7 +589,7 @@
             "maxsize_bytes": "geo_overpass-maxsize_bytes-override",
             "query_timeout_s": "geo_overpass-query_timeout_s-override"
           },
-          "config_hash": "544dbb3c5b8230af973c980f61ea832ac9617c33d797dd78244cabfd02b6b554",
+          "config_hash": "e60027bd5fc5b21f28e46eaf06015dd13b8dbe16d2cc6781a5b5e91d6dfc1491",
           "missing_requirements": []
         },
         "geo_streetview": {
@@ -826,6 +828,7 @@
         "HEIMDALL_ADAPTER__GEO_NOMINATIM__ENDPOINT": "geo_nominatim-endpoint-override",
         "HEIMDALL_ADAPTER__GEO_NOMINATIM__MAX_BYTES": "geo_nominatim-max_bytes-override",
         "HEIMDALL_ADAPTER__GEO_OVERPASS__API_KEY": "geo_overpass-made-up-key",
+        "HEIMDALL_ADAPTER__GEO_OVERPASS__CLIENT_NAME": "geo_overpass-client_name-override",
         "HEIMDALL_ADAPTER__GEO_OVERPASS__ENDPOINT": "geo_overpass-endpoint-override",
         "HEIMDALL_ADAPTER__GEO_OVERPASS__MAXSIZE_BYTES": "geo_overpass-maxsize_bytes-override",
         "HEIMDALL_ADAPTER__GEO_OVERPASS__MAX_AREA_KM2": "geo_overpass-max_area_km2-override",

@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "goldenCopy": {
+      "publishDate": "2026-12-21T16:00:00Z"
+    }
+  },
+  "data": {
+    "type": "lei-records",
+    "id": "TESTXX0000HARBOUR182",
+    "attributes": {
+      "lei": "TESTXX0000HARBOUR182",
+      "entity": {
+        "legalName": {
+          "name": "HARBOUR TRADING LIMITED",
+          "language": "en"
+        },
+        "otherNames": [
+          {
+            "name": "EXAMPLE QUAY LIMITED",
+            "language": "en",
+            "type": "PREVIOUS_LEGAL_NAME"
+          },
+          {
+            "name": "Harbour",
+            "language": "en",
+            "type": "TRADING_OR_OPERATING_NAME"
+          }
+        ],
+        "transliteratedOtherNames": [],
+        "legalAddress": {
+          "language": "en",
+          "addressLines": [
+            "1 Harbour Road"
+          ],
+          "addressNumber": null,
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Exampleton",
+          "region": "GB-DEV",
+          "country": "GB",
+          "postalCode": "EX1 1AA"
+        },
+        "headquartersAddress": {
+          "language": "en",
+          "addressLines": [
+            "Tower 4",
+            "Dock Lane"
+          ],
+          "addressNumber": null,
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Exampleton",
+          "region": null,
+          "country": "GB",
+          "postalCode": "EX3 3CC"
+        },
+        "registeredAt": {
+          "id": "RA000585",
+          "other": null
+        },
+        "registeredAs": "01234567",
+        "jurisdiction": "GB",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "H0PO",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": "1999-02-03T00:00:00Z",
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": []
+      },
+      "registration": {
+        "initialRegistrationDate": "2014-01-01T00:00:00Z",
+        "lastUpdateDate": "2026-01-01T00:00:00Z",
+        "status": "ISSUED",
+        "nextRenewalDate": "2027-01-01T00:00:00Z",
+        "managingLou": "EXAMPLE",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000585",
+          "other": null
+        },
+        "validatedAs": "01234567"
+      },
+      "bic": [
+        "EXMPGB2LXXX"
+      ],
+      "mic": null,
+      "ocid": null
+    },
+    "relationships": {
+      "direct-parent": {
+        "links": {
+          "relationship-record": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/direct-parent-relationship",
+          "lei-record": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/direct-parent"
+        }
+      },
+      "ultimate-parent": {
+        "links": {
+          "relationship-record": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/ultimate-parent-relationship",
+          "lei-record": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/ultimate-parent"
+        }
+      },
+      "direct-children": {
+        "links": {
+          "relationship-records": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/direct-child-relationships",
+          "related": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182/direct-children"
+        }
+      }
+    },
+    "links": {
+      "self": "https://api.gleif.org/api/v1/lei-records/TESTXX0000HARBOUR182"
+    }
+  }
+}

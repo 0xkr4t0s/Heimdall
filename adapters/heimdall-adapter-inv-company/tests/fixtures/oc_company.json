@@ -1,0 +1,80 @@
+{
+  "api_version": "0.4",
+  "results": {
+    "company": {
+      "name": "HARBOUR TRADING, INC.",
+      "company_number": "5550001",
+      "jurisdiction_code": "us_de",
+      "incorporation_date": "2001-02-03",
+      "dissolution_date": null,
+      "company_type": "Domestic Corporation",
+      "current_status": "Good Standing",
+      "inactive": false,
+      "registered_address_in_full": "5 Orange Street, Wilmington, DE, 19801",
+      "registered_address": {
+        "street_address": "5 Orange Street",
+        "locality": "Wilmington",
+        "region": "DE",
+        "postal_code": "19801",
+        "country": "United States"
+      },
+      "previous_names": [
+        {
+          "company_name": "QUAY HOLDINGS, INC.",
+          "con_date": "2003-01-01"
+        }
+      ],
+      "alternative_names": [],
+      "industry_codes": [
+        {
+          "industry_code": {
+            "code": "46.90",
+            "description": "Non-specialised wholesale trade",
+            "code_scheme_id": "eu_nace_2"
+          }
+        }
+      ],
+      "opencorporates_url": "https://opencorporates.com/companies/us_de/5550001",
+      "source": {
+        "publisher": "Delaware Secretary of State"
+      },
+      "officers": [
+        {
+          "officer": {
+            "id": 101,
+            "name": "ALEX SPECIMEN",
+            "position": "president",
+            "start_date": "2001-02-03",
+            "end_date": null,
+            "opencorporates_url": "https://opencorporates.com/officers/101"
+          }
+        },
+        {
+          "officer": {
+            "id": 102,
+            "name": "SAMPLE AGENTS LLC",
+            "position": "agent",
+            "opencorporates_url": "https://opencorporates.com/officers/102"
+          }
+        }
+      ],
+      "controlling_entity": {
+        "name": "Example Group, Inc.",
+        "jurisdiction_code": "us_de",
+        "company_number": "2927442",
+        "opencorporates_url": "https://opencorporates.com/companies/us_de/2927442"
+      },
+      "ultimate_controlling_company": null,
+      "ultimate_beneficial_owners": [],
+      "corporate_groupings": [
+        {
+          "corporate_grouping": {
+            "name": "Example Group",
+            "wikipedia_id": null
+          }
+        }
+      ],
+      "home_company": null
+    }
+  }
+}
