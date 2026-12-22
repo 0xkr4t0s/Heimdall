@@ -427,6 +427,7 @@
                   "done",
                   "paused",
                   "outside_tools",
+                  "private_values",
                   "budget.rounds",
                   "budget.tool_calls",
                   "budget.input_tokens",
@@ -452,7 +453,7 @@
               "type": "string"
             },
             "type": "array",
-            "description": "`outside_tools`: the tools the held calls would run.",
+            "description": "`outside_tools` and `private_values`: the tools the held calls would run.",
             "title": "Tools"
           },
           "held_calls": {

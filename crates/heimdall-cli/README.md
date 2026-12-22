@@ -1,6 +1,6 @@
 # heimdall-cli
 
-Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/heimdall/cli.py` (Typer 0.27, Click 8.5). The commands keep the Python names, options and output, so `deploy/docker-compose.yml` and the runbook (docs/10 §10) kept working at the switch (card R26).
+Layer 8 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/heimdall/cli.py` (Typer 0.27, Click 8.5). The commands keep the Python names, options and output, so `deploy/docker-compose.yml` and the runbook (docs/10 §10) kept working at the switch (card R26).
 
 | Command | Does | Built on |
 |---------|------|----------|

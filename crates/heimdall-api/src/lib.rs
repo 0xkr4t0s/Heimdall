@@ -1,4 +1,4 @@
-//! The Heimdall API (card R21, docs/02 §5.1 layer 6): the axum application, ported from
+//! The Heimdall API (card R21, docs/02 §5.1 layer 7): the axum application, ported from
 //! `create_app` in `heimdall/api/app.py`.
 //!
 //! [`app`] mounts every domain crate's router on `main` and adds what the Python application added
@@ -10,9 +10,12 @@
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
 //!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes`,
-//!   `heimdall-monitors` and the browser hand-off of `heimdall-browser` are nested under `/api`
-//!   inside this crate's, beside its own case summary and suggestion routes ([`case_ai`]). The live
-//!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
+//!   `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser hand-off of
+//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
+//!   suggestion routes ([`case_ai`]), and so are the Settings routes of `heimdall-helper-link`. The
+//!   live view's WebSocket (`heimdall-browser`) checks the session itself, the local helper's
+//!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
+//!   its own tokens and no session; all three are mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
 //!   `/api/...` catch-all's 404, HEAD refused, Starlette's trailing-slash redirect, and the SPA
@@ -59,6 +62,7 @@ use heimdall_http::security::security_headers;
 use heimdall_jobs::JobsState;
 use heimdall_jobs::plan_queue::RedisPlanDesk;
 use heimdall_maps::MapsState;
+use heimdall_mcp::McpState;
 use heimdall_monitors::routes::MonitorsState;
 use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
@@ -86,6 +90,7 @@ pub fn routes(state: AppState) -> Router {
         store: state.store.clone(),
         agent: state.agent.clone(),
     };
+    let mcp = McpState::new(&jobs);
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
@@ -122,12 +127,19 @@ pub fn routes(state: AppState) -> Router {
             enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_inbox::router::<AppState>())
+        .merge(heimdall_explore::router::<AppState>())
+        .merge(heimdall_helper_link::router::<AppState>(heimdall_helper_link::HelperState {
+            hub: state.helper.clone(),
+            redis: state.redis.clone(),
+            settings: state.settings.auth.clone(),
+        }))
         .merge(heimdall_monitors::router::<AppState>(MonitorsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
             registry: state.registry.clone(),
             enqueuer: state.enqueuer.clone(),
         }))
+        .merge(heimdall_mcp::router::<AppState>(mcp.clone()))
         .merge(case_ai::router())
         .route_layer(guard)
         .with_state(state.clone());
@@ -157,6 +169,8 @@ pub fn routes(state: AppState) -> Router {
             desk: Arc::new(RedisPlanDesk::new(state.redis.clone())),
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
+        .merge(heimdall_helper_link::link_router(state.helper.clone()))
+        .merge(heimdall_mcp::endpoint(mcp))
         .nest("/api", behind_sign_in)
 }
 

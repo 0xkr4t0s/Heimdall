@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name FROM graph.entity_set WHERE id <> $1\n             AND jsonb_path_exists(query, '$.** ? (@.saved == $id)', jsonb_build_object('id', $1::varchar))\n           ORDER BY name LIMIT 5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity_set",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5a8b3c3f4d9a2b15945dfb804be542f34bfd6490d59f04a24666c446b1306e8b"
+}

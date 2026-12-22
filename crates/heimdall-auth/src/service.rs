@@ -236,9 +236,7 @@ pub async fn login<C: ConnectionLike + Send>(
 ) -> Result<NewSession, AuthError> {
     let Login { username, password, totp_code, client, max_failures, window_s, now } = attempt;
     let key = failure_key(username, client);
-    let stored: Option<Vec<u8>> = redis::cmd("GET").arg(&key).query_async(redis).await?;
-    let failures = py_int(stored.as_deref().unwrap_or_default()).ok_or(AuthError::BadCounter)?;
-    if failures >= i128::from(max_failures) {
+    if failures(redis, &key).await? >= i128::from(max_failures) {
         audit::append(
             conn,
             Entry::new("operator", "auth.login_blocked")
@@ -273,17 +271,7 @@ pub async fn login<C: ConnectionLike + Send>(
         _ => None,
     };
     let (Some(op), Some(counter)) = (op, counter) else {
-        redis::pipe()
-            .atomic()
-            .cmd("INCR")
-            .arg(&key)
-            .ignore()
-            .cmd("EXPIRE")
-            .arg(&key)
-            .arg(window_s)
-            .ignore()
-            .query_async::<()>(redis)
-            .await?;
+        count_failure(redis, &key, window_s).await?;
         audit::append(
             conn,
             Entry::new("operator", "auth.login_failed").detail("username", username).detail("client", client),
@@ -318,6 +306,91 @@ pub async fn login<C: ConnectionLike + Send>(
     )
     .await?;
     Ok(NewSession { token, csrf_token })
+}
+
+/// A fresh authenticator code from the signed-in operator, for a step a stolen session alone must not
+/// be able to take.
+#[derive(Debug, Clone)]
+pub struct Confirm<'a> {
+    pub operator: &'a CurrentOperator,
+    pub totp_code: &'a str,
+    /// The client's address, which the failure counter is kept by.
+    pub client: &'a str,
+    pub max_failures: u32,
+    pub window_s: u64,
+    /// Seconds since the epoch; the clock when `None`.
+    pub now: Option<f64>,
+}
+
+/// Checks the code and uses it up, so neither a sign-in nor another confirmation takes it again: 422
+/// for a wrong or used one, 429 once too many failed. Wrong codes count with the failed sign-ins of
+/// the same name and client. The caller commits either way, so failed attempts stay audited.
+pub async fn confirm_totp<C: ConnectionLike + Send>(
+    conn: &mut PgConnection,
+    redis: &mut C,
+    attempt: Confirm<'_>,
+) -> Result<(), AuthError> {
+    let Confirm { operator, totp_code, client, max_failures, window_s, now } = attempt;
+    let key = failure_key(&operator.username, client);
+    if failures(redis, &key).await? >= i128::from(max_failures) {
+        return Err(AuthError::refused(429, "too many wrong codes; wait 15 minutes and try again"));
+    }
+    let Some(op) = operator_by_username(conn, &operator.username).await? else {
+        return Err(AuthError::refused(401, "your session has ended; sign in again"));
+    };
+    let now = now.unwrap_or_else(epoch_seconds);
+    let mut fresh = false;
+    if let Some(counter) = totp::matching_counter(&op.totp_secret, totp_code, now, op.totp_last_counter)? {
+        // Of two requests with one code, one gets it.
+        let used = sqlx::query!(
+            "UPDATE core.operator SET totp_last_counter = $2 WHERE id = $1 AND totp_last_counter < $2",
+            op.id,
+            counter
+        )
+        .execute(&mut *conn)
+        .await?;
+        fresh = used.rows_affected() == 1;
+    }
+    if !fresh {
+        count_failure(redis, &key, window_s).await?;
+        audit::append(
+            conn,
+            Entry::new("operator", "auth.confirm_failed")
+                .subject("operator", &op.id)
+                .detail("client", client),
+        )
+        .await?;
+        return Err(AuthError::refused(
+            422,
+            "that code is wrong or was already used; wait for the next one in your authenticator app",
+        ));
+    }
+    redis::cmd("DEL").arg(&key).query_async::<()>(redis).await?;
+    Ok(())
+}
+
+async fn failures<C: ConnectionLike + Send>(redis: &mut C, key: &str) -> Result<i128, AuthError> {
+    let stored: Option<Vec<u8>> = redis::cmd("GET").arg(key).query_async(redis).await?;
+    py_int(stored.as_deref().unwrap_or_default()).ok_or(AuthError::BadCounter)
+}
+
+async fn count_failure<C: ConnectionLike + Send>(
+    redis: &mut C,
+    key: &str,
+    window_s: u64,
+) -> Result<(), AuthError> {
+    redis::pipe()
+        .atomic()
+        .cmd("INCR")
+        .arg(key)
+        .ignore()
+        .cmd("EXPIRE")
+        .arg(key)
+        .arg(window_s)
+        .ignore()
+        .query_async::<()>(redis)
+        .await?;
+    Ok(())
 }
 
 /// The session of a cookie token, or `None` when there is none or it has been idle longer than

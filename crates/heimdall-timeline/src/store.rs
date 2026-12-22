@@ -13,6 +13,9 @@ use time::OffsetDateTime;
 use crate::claim::{self, Claim, Clue, DatedPage, Provenance, SunCheck};
 use crate::estimate::{Estimate, resolve};
 
+/// `heimdall_jobs::avatars::ADAPTER`: the avatars it downloads are no media items either (INV-003).
+const AVATAR_ADAPTER: &str = "inv_avatar";
+
 /// A sun check counts as made at the confirmed location within this distance of it: the sun is less
 /// than two minutes off across it.
 const NEAR_CONFIRMED_M: f64 = 25_000.0;
@@ -110,7 +113,7 @@ pub(crate) async fn timelines(
         .filter(|(_, i)| {
             i.derived_from.is_none()
                 && matches!(i.origin.as_str(), "upload" | "download")
-                && i.from.adapter.as_deref() != Some(THUMBS_ADAPTER)
+                && !matches!(i.from.adapter.as_deref(), Some(THUMBS_ADAPTER | AVATAR_ADAPTER))
         })
         .map(|(sha, _)| sha)
         .chain(also)

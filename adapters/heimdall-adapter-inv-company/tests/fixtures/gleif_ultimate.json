@@ -1,0 +1,111 @@
+{
+  "data": {
+    "type": "lei-records",
+    "id": "TESTXX0000ULTIMAT106",
+    "attributes": {
+      "lei": "TESTXX0000ULTIMAT106",
+      "entity": {
+        "legalName": {
+          "name": "Example Group, Inc.",
+          "language": "en"
+        },
+        "otherNames": [],
+        "transliteratedOtherNames": [],
+        "legalAddress": {
+          "language": "en",
+          "addressLines": [
+            "C/O Sample Agents",
+            "5 Orange Street"
+          ],
+          "addressNumber": null,
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Wilmington",
+          "region": "US-DE",
+          "country": "US",
+          "postalCode": "19801"
+        },
+        "headquartersAddress": {
+          "language": "en",
+          "addressLines": [
+            "C/O Sample Agents",
+            "5 Orange Street"
+          ],
+          "addressNumber": null,
+          "addressNumberWithinBuilding": null,
+          "mailRouting": null,
+          "city": "Wilmington",
+          "region": "US-DE",
+          "country": "US",
+          "postalCode": "19801"
+        },
+        "registeredAt": {
+          "id": "RA000602",
+          "other": null
+        },
+        "registeredAs": "2927442",
+        "jurisdiction": "US-DE",
+        "category": "GENERAL",
+        "legalForm": {
+          "id": "XTIQ",
+          "other": null
+        },
+        "associatedEntity": {
+          "lei": null,
+          "name": null
+        },
+        "status": "ACTIVE",
+        "expiration": {
+          "date": null,
+          "reason": null
+        },
+        "successorEntity": {
+          "lei": null,
+          "name": null
+        },
+        "successorEntities": [],
+        "creationDate": null,
+        "subCategory": null,
+        "otherAddresses": [],
+        "eventGroups": []
+      },
+      "registration": {
+        "initialRegistrationDate": "2014-01-01T00:00:00Z",
+        "lastUpdateDate": "2026-01-01T00:00:00Z",
+        "status": "LAPSED",
+        "nextRenewalDate": "2027-01-01T00:00:00Z",
+        "managingLou": "EXAMPLE",
+        "corroborationLevel": "FULLY_CORROBORATED",
+        "validatedAt": {
+          "id": "RA000602",
+          "other": null
+        },
+        "validatedAs": "2927442"
+      },
+      "bic": null,
+      "mic": null,
+      "ocid": null
+    },
+    "relationships": {
+      "direct-parent": {
+        "links": {
+          "reporting-exception": "https://api.gleif.org/api/v1/lei-records/TESTXX0000ULTIMAT106/direct-parent-reporting-exception"
+        }
+      },
+      "ultimate-parent": {
+        "links": {
+          "reporting-exception": "https://api.gleif.org/api/v1/lei-records/TESTXX0000ULTIMAT106/ultimate-parent-reporting-exception"
+        }
+      },
+      "direct-children": {
+        "links": {
+          "relationship-records": "https://api.gleif.org/api/v1/lei-records/TESTXX0000ULTIMAT106/direct-child-relationships",
+          "related": "https://api.gleif.org/api/v1/lei-records/TESTXX0000ULTIMAT106/direct-children"
+        }
+      }
+    },
+    "links": {
+      "self": "https://api.gleif.org/api/v1/lei-records/TESTXX0000ULTIMAT106"
+    }
+  }
+}

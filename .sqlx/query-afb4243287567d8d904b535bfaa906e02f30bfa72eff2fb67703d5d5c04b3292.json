@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM graph.entity_set_member WHERE set_id = $1 AND entity_id = ANY($2::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "afb4243287567d8d904b535bfaa906e02f30bfa72eff2fb67703d5d5c04b3292"
+}

@@ -23,7 +23,7 @@ AI (optional, [ADR-0010](adr/0010-llm-provider-abstraction.md)): for the Claude 
 
 To run on a coding subscription instead of the Claude API (AI-014, [ADR-0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)), connect it in Settings under AI, Your subscriptions; this needs `HEIMDALL_SECRETS_KEY`. ChatGPT is connected by signing in: OpenAI sends the browser back to `127.0.0.1` on Heimdall's port, so when Heimdall is opened from another machine that page doesn't load, and its address is pasted into Settings instead. OpenCode Go, MiniMax, Kimi, GLM and Qwen take the key the provider gives subscribers. Then choose **Use this plan** and a model, and say whether the model reads pictures (geolocation needs one that does). The `ai-worker` has to run: it does the sign-in and lists the models. Every case on the hosted policy then uses the plan. If its session ends or its key is removed, AI runs fail with `NotConfigured` until it is connected again or **Use the Claude API** is chosen. Investigations run in rounds on a plan, not as one session. `heimdall ai-check` tests the chosen plan.
 
-Geolocation agent ([13 §4.2](13-geolocation.md), MG.7a): an investigation's rounds and tool calls are ordinary jobs, and whichever worker ends one of them starts what comes next; the `ai` worker also checks running investigations at start-up and once a minute, so after a crash or restart they carry on by themselves. `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names, `*` at the end for a prefix) sets which tools run without asking; set it in `deploy/.env` so the API and every worker read the same list. `HEIMDALL_GEOINT__AGENT_ADAPTER` names the adapter that runs a round (default `ai_geolocate`, MG.7b); `demo_geolocate` plays a script without a model, for trying the loop. An investigation that waits says why in its trail (`runtime` steps) and in `agent.wait`. One that runs as a continuous session (13 §4.6; no agent does before U1c) needs a price for its model and stops at `HEIMDALL_GEOINT__SESSION_MAX_USD` and `HEIMDALL_GEOINT__SESSION_MAX_MINUTES`. When such a session keeps failing in the same way, `DELETE /api/geoint/investigations/{id}/session` and *Resume* start a new conversation from what is on record.
+Geolocation agent ([13 §4.2](13-geolocation.md), MG.7a): an investigation's rounds and tool calls are ordinary jobs, and whichever worker ends one of them starts what comes next; the `ai` worker also checks running investigations at start-up and once a minute, so after a crash or restart they carry on by themselves. `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names, `*` at the end for a prefix) sets which tools run without asking; set it in `deploy/.env` so the API and every worker read the same list. `HEIMDALL_GEOINT__AGENT_ADAPTER` names the adapter that runs a round (default `ai_geolocate`, MG.7b); `demo_geolocate` plays a script without a model, for trying the loop. An investigation that waits says why in its trail (`runtime` steps) and in `agent.wait`. One that runs as a continuous session (13 §4.6, §4.7; new ones do with `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` in `deploy/.env`, rounds are the default) needs a price for its model and stops at `HEIMDALL_GEOINT__SESSION_MAX_USD` and `HEIMDALL_GEOINT__SESSION_MAX_MINUTES`. When such a session keeps failing in the same way, *End conversation* in the budget dialog (`DELETE /api/geoint/investigations/{id}/session`) and *Continue* start a new conversation from what is on record.
 
 Map ([13 §8](13-geolocation.md#8-map)): fetch the basemap once, through the egress route `HEIMDALL_MAP__ROUTE` (default `vpn`): `docker compose -f deploy/docker-compose.yml exec api heimdall map fetch-basemap --bbox 13.0,52.3,13.8,52.7`. It cuts the whole world down to zoom 6 and the `--bbox` area (west,south,east,north) down to zoom 15 out of the newest Protomaps planet build with range requests, and fetches label fonts and sprites, into `/evidence/map/` (not evidence). Without `--bbox` it fetches the world only (a few tens of MB). An extract over `HEIMDALL_MAP__MAX_TILES` (400,000) tiles is refused: pick a smaller area or `--max-zoom`. Re-run it to change the area or update the data; `heimdall map info` shows what is installed. Imagery is optional: set `HEIMDALL_MAP__IMAGERY` to a JSON object of XYZ sources, e.g. `{"sat": {"url": "https://<host>/{z}/{y}/{x}", "title": "Satellite", "attribution": "…", "max_zoom": 19, "rate": 2}}`. The default worker fetches their tiles through each source's `route` (default `vpn`) and caches them under `/evidence/map/tiles/` for `refresh_days` (30). For the terrain tool (`geo_terrain`, [13 §6.3](13-geolocation.md#63-terrain-and-skyline-geo_terrain-geo-028)) add an elevation source named `terrain` to the same object: `"terrain": {"url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", "encoding": "terrarium", "max_zoom": 15, "rate": 10, "burst": 20, "refresh_days": 365}` (source notes in [11](11-data-sources.md)). Another name works with `HEIMDALL_ADAPTER__GEO_TERRAIN__SOURCE`. Until it is set, `geo_terrain` runs fail with "no imagery source 'terrain'".
 
@@ -41,7 +41,17 @@ Street-level photos ([13 §6.4](13-geolocation.md)): register an application on 
 
 Feature search over a country ([13 §6.8](13-geolocation.md)): `geo_overture` needs no account and is on. One search can read up to 12 GB of map files; on a slow or metered line set `HEIMDALL_ADAPTER__GEO_OVERTURE__MAX_READ_MB` lower. Its cache (`HEIMDALL_ADAPTER__GEO_OVERTURE__CACHE_MB`, 2,048; 0 turns it off) lies in `cache/geo_overture` on the evidence volume, isn't in the backup and can be deleted at any time.
 
+Conflict events ([11](11-data-sources.md#conflict-events)): `geo_gdelt` needs no account and is on. Start **Conflict events in the news (GDELT)** from New job with a box and at most 31 days; a month is about 3,000 files and 200 MB. Its reports show on the case's Map tab.
+
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python3 scripts/run_canaries.py geo_streetview`). If it fails, or interface is left in a picture, fix the `sources.google` section of `adapters/heimdall-adapter-geo-streetview/selectors.yaml` as in §5 (bump `version`, then `cargo run -p heimdall-cli -- selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
+
+Local helper (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)): a program on this computer that starts sealed containers for Heimdall. It needs Docker 28 or newer, the Rust toolchain to install it, and `HEIMDALL_SECRETS_KEY` in `deploy/.env`.
+
+1. `cargo install --path tools/helper --locked`, then `heimdall-helper test`. The first run builds two small images and downloads what they are built on. Every line should say `ok`.
+2. In **Settings → Local helper**, press **Pair a helper** and enter an authenticator code. Run `heimdall-helper pair` and paste the code Settings shows.
+3. `heimdall-helper run`, or let the system start it at login (`tools/helper/README.md` has both files). Settings then says **Connected**.
+
+Its limits are in `config.toml` in its folder (`~/Library/Application Support/heimdall-helper`, or `~/.config/heimdall-helper` on Linux); restart it after a change. After an update of Heimdall, install it again and restart it. To end the pairing, press **Disconnect** in Settings or run `heimdall-helper disconnect`. After restoring a backup on another computer, or with a new `HEIMDALL_SECRETS_KEY`, disconnect on both sides and pair again.
 
 ## 3. Daily operation
 
@@ -66,6 +76,22 @@ Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm 
   | One aircraft, 10 hours in the air | 1,200 | 0.2 MB | 0.04 MB | 4 MB | 0.02 MB a day, 7 MB a year |
   | An area with 50 aircraft at any time | 144,000 | 26 MB | 5 MB | 0.5 GB | 2 MB a day, 0.8 GB a year |
   | An area with 500 aircraft at any time | 1.4 million | 260 MB | 50 MB | 5 GB | 20 MB a day, 8 GB a year |
+
+### Connecting an AI assistant
+
+Optional (CORE-014). What the assistant reads goes to whoever runs its model; [06 §12](06-security-opsec.md#12-ai-assistants-over-mcp-core-014) says what it can and can't do.
+
+1. In Settings, under **AI assistants**, turn on "Let assistants connect" and make a token. Leave "may start tools" off for one that only reads. The token is shown once.
+2. Give it to the assistant, on the computer Heimdall runs on. For Claude Code, with the token in an environment variable so that it isn't in the shell's history or a project file:
+   ```
+   read -rs HEIMDALL_MCP_TOKEN && export HEIMDALL_MCP_TOKEN
+   claude mcp add --transport http --scope user heimdall http://127.0.0.1:8080/api/mcp \
+     --header 'Authorization: Bearer ${HEIMDALL_MCP_TOKEN}'
+   ```
+   `claude mcp list` then says it is connected. Any other client that takes an HTTP address and a header works too. One that runs in a browser or on its provider's servers doesn't.
+3. The assistant sees cases whose AI policy is "Claude API". Set a case to local only to hide it.
+
+To see what it did: `mcp.call` entries in the audit log. If a token leaks, press Revoke; it stops at once.
 
 ## 4. Updating
 
@@ -213,3 +239,22 @@ $eval                               # after a skill, prompt or model change: rec
 - `--allow-outside-tools` offers the tools that send the photo or a search to outside engines, as the approval in the workspace does. With `--record` they really do, so leave it off for photos that must stay unpublished. A baseline holds for one setting of it.
 - A changed agent asks new questions. A replay answers those as failed and says how many there were; run with `--record` to fill them in. Existing recordings are kept: delete `fixtures/<id>/` to record a photo again.
 - When done: `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml rm -fs eval-postgres eval-redis`.
+
+**Rounds against a session** (U1c). Both shapes run on the same photos, and the session becomes the default only if it scores better. `HEIMDALL_AI__PRICES` must have the model's price, or no session opens: `{"claude-opus-5-6": {"input": 4, "output": 20}}` for the default model.
+
+```sh
+run="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm"
+cap="-e HEIMDALL_AI__CAP_DAY_USD=20 -e HEIMDALL_GEOINT__SESSION_MAX_USD=1.5 -e HEIMDALL_GEOINT__SESSION_MAX_MINUTES=30"
+session="-e HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session"
+docker compose -f deploy/docker-compose.yml stop browser-worker
+$run $cap geoint-eval --record --item <id>              # one photo each way first
+$run $cap $session geoint-eval --record --item <id>
+$run $cap geoint-eval --record --update-baseline --out /corpus/rounds.json
+$run $cap $session geoint-eval --record --out /corpus/session.json
+docker compose -f deploy/docker-compose.yml start browser-worker
+```
+
+- Cost: rounds took about $0.60 a photo in the live test of 2026-12-22. A session's cost isn't known yet; it stops at `SESSION_MAX_USD`, and the turn in progress can go a little over. For 10 photos that is about $6 for the rounds and at most about $16 for the session.
+- `CAP_DAY_USD` is the most one command can spend. Set it to twice the number of photos. A run that reaches it reports the photos left as failed and can't be compared.
+- The second full run prints its figures against the first. Look at the share within 25 km and the country first, then at the cost per photo solved. With 10 photos one photo is 0.1, so a difference of one says nothing.
+- Leave `--update-baseline` off for the session until it is the default.

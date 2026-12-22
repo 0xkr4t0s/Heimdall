@@ -10,6 +10,7 @@ import {
   boundsOfPoints,
   caseOverlay,
   confirmedLocation,
+  conflictPlaces,
   evidenceGps,
   metadataJobIds,
 } from "./case-map"
@@ -81,6 +82,35 @@ function metadata(over: Record<string, unknown> = {}): ResultOut {
   }
 }
 
+function report(id: string, over: Record<string, unknown> = {}): ResultOut {
+  return {
+    id: `R${id}`,
+    run_id: "RUN2",
+    kind: "ConflictEvent",
+    created_at: "2026-12-22T10:00:00Z",
+    payload: {
+      event_id: id,
+      date: "2026-12-20",
+      event_type: "Military force",
+      actors: ["RUSSIA", "UKRAINE"],
+      lat: 48.723,
+      lon: 37.5563,
+      place: "Kramatorsk, Ukraine",
+      precision: "place",
+      url: `https://www.news.test/${id}`,
+      mentions: 4,
+      ...over,
+    },
+  }
+}
+const nikopol = { lat: 47.5712, lon: 34.3964, place: "Nikopol, Ukraine" }
+
+const conflictJob = makeJob({
+  id: "JOBGDELT",
+  status: "succeeded",
+  runs: [{ ...makeJob().runs[0], adapter: "geo_gdelt", status: "succeeded" }],
+})
+
 const metadataJob = makeJob({
   id: "JOBMETA",
   status: "succeeded",
@@ -151,12 +181,53 @@ describe("case map helpers (GEO-003)", () => {
     ).toEqual(["JOBMETA"])
   })
 
+  it("gathers conflict reports by place, each once, most reports first (GEO-006)", () => {
+    const places = conflictPlaces([
+      report("1", nikopol),
+      report("2", { date: "2026-12-18" }),
+      report("3"),
+      report("3"),
+      report("4", { mentions: 9 }),
+      report("5", { lat: 95 }),
+      metadata(),
+    ])
+    expect(
+      places.map((p) => [p.name, p.reports.map((r) => r.event_id)])
+    ).toEqual([
+      ["Kramatorsk, Ukraine", ["4", "3", "2"]],
+      ["Nikopol, Ukraine", ["1"]],
+    ])
+    const overlay = caseOverlay([], [], places, "conflict:47.5712,34.3964", {
+      confirmed: "green",
+      gps: "blue",
+      conflict: "teal",
+      ring: "white",
+    })
+    expect(overlay.features.map((f) => f.properties)).toEqual([
+      {
+        key: "conflict:48.723,37.5563",
+        color: "teal",
+        radius: 7,
+        strokeColor: "white",
+        strokeWidth: 1,
+      },
+      {
+        key: "conflict:47.5712,34.3964",
+        color: "teal",
+        radius: 4,
+        strokeColor: "white",
+        strokeWidth: 3,
+      },
+    ])
+  })
+
   it("draws confirmed locations above GPS points, enlarging the selected one", () => {
     const [location] = [confirmedLocation(geolocation())!]
     const [gps] = evidenceGps([metadata()])
-    const overlay = caseOverlay([location], [gps], "loc:geo-1", {
+    const overlay = caseOverlay([location], [gps], [], "loc:geo-1", {
       confirmed: "green",
       gps: "blue",
+      conflict: "teal",
       ring: "white",
     })
     expect(overlay.features.map((f) => f.properties)).toEqual([
@@ -179,6 +250,7 @@ describe("Case Map tab (GEO-003 part)", () => {
   function serve({
     entities = [] as EntityDetail[],
     results = [] as ResultOut[],
+    conflicts = [] as ResultOut[],
     investigations = [] as unknown[],
   }) {
     server.use(
@@ -194,11 +266,16 @@ describe("Case Map tab (GEO-003 part)", () => {
       ),
       http.get(api("/cases/:id/jobs"), () =>
         HttpResponse.json({
-          items: results.length ? [metadataJob] : [],
+          items: [
+            ...(results.length ? [metadataJob] : []),
+            ...(conflicts.length ? [conflictJob] : []),
+          ],
           next_cursor: null,
         })
       ),
-      http.get(api("/jobs/:id/results"), () => HttpResponse.json(results)),
+      http.get(api("/jobs/:id/results"), ({ params }) =>
+        HttpResponse.json(params.id === conflictJob.id ? conflicts : results)
+      ),
       http.get(api("/cases/:id/geoint/investigations"), () =>
         HttpResponse.json({ items: investigations })
       )
@@ -299,5 +376,39 @@ describe("Case Map tab (GEO-003 part)", () => {
       [`gps:${SHA}`, false],
       ["loc:geo-1", true],
     ])
+  })
+
+  it("shows conflict reports by place with their articles, and hides them on request (GEO-006)", async () => {
+    serve({ conflicts: [report("1", nikopol), report("2"), report("3")] })
+    const user = userEvent.setup()
+    await renderApp(`/cases/${CASE}/map`)
+    const section = await screen.findByRole("region", {
+      name: "Conflict events in the news",
+    })
+    expect(within(section).getByText(/nobody checked/)).toBeInTheDocument()
+    expect(within(section).queryByRole("link")).not.toBeInTheDocument()
+    await user.click(
+      within(section).getByRole("button", { name: /Kramatorsk.*2 reports/ })
+    )
+    const links = within(section).getAllByRole("link", { name: "news.test" })
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "https://www.news.test/2",
+      "https://www.news.test/3",
+    ])
+
+    const dots = () =>
+      (
+        JSON.parse(
+          screen.getByTestId("overlay").textContent ?? "[]"
+        ) as unknown[]
+      ).length
+    expect(dots()).toBe(2)
+    await user.click(
+      within(section).getByRole("switch", {
+        name: "Show conflict events on the map",
+      })
+    )
+    expect(dots()).toBe(0)
+    expect(within(section).getByText("Nikopol, Ukraine")).toBeInTheDocument()
   })
 })

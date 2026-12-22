@@ -1,0 +1,24 @@
+{
+  "active_count": 1,
+  "ceased_count": 1,
+  "items_per_page": 100,
+  "start_index": 0,
+  "total_results": 2,
+  "items": [
+    {
+      "statement": "psc-details-not-confirmed",
+      "notified_on": "2018-02-01",
+      "links": {
+        "self": "/x"
+      }
+    },
+    {
+      "statement": "psc-exists-but-not-identified",
+      "notified_on": "2016-04-06",
+      "ceased_on": "2016-06-01",
+      "links": {
+        "self": "/y"
+      }
+    }
+  ]
+}

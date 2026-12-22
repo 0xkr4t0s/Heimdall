@@ -1,5 +1,58 @@
 {
   "paths": {
+    "/api/geoint/investigations/{investigation_id}/held/release": {
+      "post": {
+        "description": "Lets tool calls that are held for private details of the case (AI-013) send them. The same details may go to the same tool again in this investigation without asking. To go on without the calls, use `resume` or `next`. 409 when a call isn't held for that.",
+        "operationId": "release_held_calls",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Release Held Calls",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
     "/api/geoint/investigations/{investigation_id}/session": {
       "get": {
         "description": "The investigation's newest session (AI-012): one stored conversation with the case's model, and what its sessions have used of their budget.",
@@ -138,6 +191,27 @@
   },
   "components": {
     "schemas": {
+      "ReleaseIn": {
+        "additionalProperties": false,
+        "description": "The held calls to release.",
+        "properties": {
+          "calls": {
+            "description": "Their ids, as in the investigation's `agent.calls`.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Calls",
+            "type": "array"
+          }
+        },
+        "required": [
+          "calls"
+        ],
+        "title": "ReleaseIn",
+        "type": "object"
+      },
       "SessionBudgetIn": {
         "additionalProperties": false,
         "description": "A field left out stays as it is; null goes back to the setting (`HEIMDALL_GEOINT__SESSION_MAX_USD`, `HEIMDALL_GEOINT__SESSION_MAX_MINUTES`).",

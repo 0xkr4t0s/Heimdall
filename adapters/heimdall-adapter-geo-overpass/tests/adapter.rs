@@ -159,6 +159,7 @@ async fn geo015_hits_are_results_with_query_and_answer_as_evidence() {
 
     let [req] = &server.requests()[..] else { panic!("one request") };
     assert_eq!((req.method.as_str(), real(&req.target).as_str()), ("POST", REAL_ENDPOINT));
+    assert_eq!(req.header("user-agent"), Some("Heimdall-geolocation/1.0")); // a browser's gets HTTP 406
     let golden = String::from_utf8(fixture("golden_three_features.overpassql")).unwrap();
     assert_eq!(form(req)["data"], json!([golden]));
 

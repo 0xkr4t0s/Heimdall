@@ -51,15 +51,32 @@ async fn served_document_and_docs_pages_are_public() {
     }
 }
 
-/// 08 §3: every operation of the served document but sign-in, health and the ChatGPT callback (its state is checked) answers 401 without a
-/// session, as a problem (placeholder values are fine: the check runs first).
+/// The MCP endpoint takes POST alone. Its clients try GET and DELETE and expect 405, not the API's
+/// 404 for a method a route doesn't take (CORE-014).
+#[tokio::test]
+async fn core014_the_mcp_endpoint_says_it_has_no_stream_and_no_session() {
+    let evidence = tempfile::tempdir().unwrap();
+    let app = heimdall_api::app(common::unreachable_state(evidence.path(), None));
+    for method in ["GET", "DELETE"] {
+        assert_eq!(common::send(&app, method, "/api/mcp", &[]).await.status, 405, "{method}");
+    }
+}
+
+/// 08 §3: every operation of the served document but sign-in, health, the ChatGPT callback, which
+/// checks its state, and the MCP endpoint, which checks its own tokens, answers 401 without a session, as a problem (placeholder values are fine:
+/// the check runs first). An MCP token opens none of them (CORE-014).
 #[tokio::test]
 async fn s08_every_non_public_route_needs_sign_in() {
     let evidence = tempfile::tempdir().unwrap();
     let app = heimdall_api::app(common::unreachable_state(evidence.path(), None));
     let doc = DOCUMENT.as_ref().unwrap();
-    let public =
-        [("GET", "/api/health"), ("POST", "/api/auth/login"), ("GET", "/api/ai/plans/chatgpt/callback")];
+    let public = [
+        ("GET", "/api/health"),
+        ("POST", "/api/auth/login"),
+        ("POST", "/api/mcp"),
+        ("GET", "/api/ai/plans/chatgpt/callback"),
+    ];
+    let token = [("authorization".to_owned(), format!("Bearer hdmcp_{}", "A".repeat(43)))];
     let mut checked = 0;
     for (path, ops) in doc["paths"].as_object().unwrap() {
         for method in ops.as_object().unwrap().keys() {
@@ -68,7 +85,7 @@ async fn s08_every_non_public_route_needs_sign_in() {
                 continue;
             }
             let url = path.replace(['{', '}'], "");
-            let seen = common::send(&app, &method, &url, &[]).await;
+            let seen = common::send(&app, &method, &url, &token).await;
             assert_eq!(seen.status, 401, "{method} {path}");
             assert!(
                 seen.headers.contains(&("content-type".to_owned(), "application/problem+json".to_owned()))

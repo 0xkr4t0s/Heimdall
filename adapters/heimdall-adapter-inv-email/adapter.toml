@@ -1,0 +1,38 @@
+# W2.8 (INV-004): which services an email address is registered on (holehe), and its Gravatar profile.
+name = "inv_email"
+version = "1.0.0"
+kind = "tool"
+title = "Email search (holehe + Gravatar)"
+inputs = ["EmailAddress"]
+outputs = ["UserAccount", "HdWebResult", "HdProfileLink"]
+source_key = "email"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# A run takes two tokens, one for Gravatar (100 requests an hour without a key) and one for holehe,
+# which asks about 110 sites one to a few requests each (11 §Investigations).
+rate = 1
+per_seconds = 20
+burst = 4
+concurrency = 1
+
+[timeouts]
+run_s = 900
+
+[egress]
+# Every check reaches a service where the target may have an account (06 §2).
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+holehe_bin = "heimdall-holehe"  # tools/py/holehe, pinned in its requirements.txt
+gravatar_api = "https://api.gravatar.com/v3"
+request_timeout_s = 10          # per request to a site
+concurrency = 20                # sites asked at once
+
+[pivot]                         # input kind → input field (GRAPH-007)
+EmailAddress = "email"

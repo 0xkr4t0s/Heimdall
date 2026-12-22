@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPOSE_FILE = ROOT / "deploy" / "docker-compose.yml"
 # `#[ignore = "live: …"]`, then the test's name (other attributes may stand between).
 LIVE_TEST = re.compile(r'^#\[ignore = "live:([^\n]*)\]\n(?:#\[[^\n]*\n)*(?:async )?fn (\w+)\(', re.MULTILINE)
-SETTING = re.compile(r"HEIMDALL_ADAPTER__[A-Z0-9_]+")
+SETTING = re.compile(r"HEIMDALL_(?:ADAPTER__[A-Z0-9_]+|TEST_EMAIL)")
 MESSAGE_MAX = 500
 DEFAULT_TIMEOUT_S = 900  # a browser canary may wait on a hand-off
 
@@ -58,7 +58,7 @@ class Canary:
     package: str
     targets: list[str]
     tests: list[str]
-    # The adapter settings a test's reason names (an account's key): without them it can't run.
+    # The settings a test's reason names (an account's key, an address to look up): without them it can't run.
     needs: dict[str, list[str]] = field(default_factory=dict)
 
     def unset(self, environ: Mapping[str, str]) -> list[str]:

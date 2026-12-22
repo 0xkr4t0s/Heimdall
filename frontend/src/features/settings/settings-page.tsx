@@ -32,6 +32,8 @@ import {
 import { readPreference, writePreference } from "@/lib/preferences"
 
 import { AiPlansField } from "./ai-plans"
+import { AssistantsSection } from "./assistants"
+import { LocalHelperSection } from "./local-helper"
 import { SpendCapsField } from "./spend-caps"
 
 type Option<T extends string> = {
@@ -163,6 +165,8 @@ export function SettingsPage() {
           />
         </section>
         <AiSection />
+        <AssistantsSection />
+        <LocalHelperSection />
       </div>
     </>
   )

@@ -3,6 +3,7 @@
 import type {
   AgentState,
   InvestigationView,
+  SessionBudgetView,
   ToolCall,
 } from "@/api/gen/types.gen"
 import { type WaitReason, formatLatLon, label } from "./model"
@@ -16,7 +17,19 @@ export type AgentControls = {
   actions: AgentAction[]
   /** Calls held for the one-time approval; answered in the prompt, not in the header. */
   held: ToolCall[]
+  /** Calls held for what they would send of the case; answered in their own prompt. */
+  privateCalls: HeldCall[]
 }
+
+/** Something of the case that a call would send out (AI-013). */
+export type PrivateValue = {
+  kind: "name" | "address" | "contact" | "number" | "note" | "evidence"
+  value: string
+  field: string
+}
+
+/** The recorded API doesn't know what a call is held for. */
+export type HeldCall = ToolCall & { private?: PrivateValue[] }
 
 export function heldCalls(agent: AgentState | undefined): ToolCall[] {
   return (agent?.calls ?? []).filter((c) => c.state === "held")
@@ -29,14 +42,23 @@ export function runningCalls(agent: AgentState | undefined): ToolCall[] {
 /** The controls that the runtime would accept now (13 §4); anything else would be a 409. */
 export function agentControls(inv: InvestigationView): AgentControls {
   const agent = inv.agent
-  if (FINAL_STATUS.has(inv.status)) return { actions: [], held: [] }
+  if (FINAL_STATUS.has(inv.status))
+    return { actions: [], held: [], privateCalls: [] }
   const phase = agent?.phase ?? "idle"
   const paused = agent?.paused ?? false
-  const held = agent?.outside_tools === "ask" ? heldCalls(agent) : []
+  // The approval is asked for first; a call may still wait for what it sends after it.
+  const calls: HeldCall[] = heldCalls(agent)
+  const asks = (c: HeldCall) =>
+    agent?.outside_tools === "ask" && (c.outside || !c.private?.length)
+  const held = calls.filter(asks)
+  // After a pause the runtime asks again.
+  const privateCalls = paused
+    ? []
+    : calls.filter((c) => !asks(c) && c.private?.length)
   const busy = phase === "round" || runningCalls(agent).length > 0
   const actions: AgentAction[] = []
   // Going on would decline the held calls, so that choice belongs to the prompt that names them.
-  if (held.length === 0) {
+  if (held.length === 0 && privateCalls.length === 0) {
     if (paused) actions.push("resume")
     else if (!busy && inv.mode === "autopilot")
       actions.push(inv.status === "waiting" ? "resume" : "run")
@@ -45,7 +67,7 @@ export function agentControls(inv: InvestigationView): AgentControls {
   if (phase !== "idle" && !paused && inv.status !== "waiting")
     actions.push("pause")
   if (phase !== "idle") actions.push("cancel")
-  return { actions, held }
+  return { actions, held, privateCalls }
 }
 
 /** Something the agent started is still going, so the investigation will change by itself. */
@@ -100,6 +122,11 @@ export function agentLine(
           tone: "warning",
           text: "Waiting for your answer on outside tools.",
         }
+      case "private_values":
+        return {
+          tone: "warning",
+          text: "Waiting for your answer: a call would send private details of the case.",
+        }
       case "budget.rounds":
       case "budget.tool_calls":
       case "budget.input_tokens":
@@ -110,10 +137,14 @@ export function agentLine(
         }
       case "budget.usd":
       case "budget.minutes":
-        return {
-          tone: "warning",
-          text: `Stopped by the session's budget${detail ? `: ${detail}` : ""}.`,
-        }
+        // A model without a price stops here too, and no budget helps that.
+        return detail?.startsWith("no price")
+          ? { tone: "warning", text: `Stopped: ${detail}.` }
+          : {
+              tone: "warning",
+              budget: true,
+              text: `Out of budget${detail ? `: ${detail}` : ""}. Raise it to go on.`,
+            }
       case "round_failed":
         return {
           tone: "warning",
@@ -224,4 +255,33 @@ export type BudgetKey = (typeof BUDGET_FIELDS)[number]["key"]
 export function parseCount(text: string): number | null {
   const plain = text.trim().replaceAll(/[,\s]/g, "")
   return /^\d{1,10}$/.test(plain) ? Number(plain) : null
+}
+
+/** An amount typed as "7.50", "$7.50" or "1,000"; null for anything else. */
+export function parseDollars(text: string): number | null {
+  const plain = text.trim().replace(/^\$/, "").replaceAll(/[,\s]/g, "")
+  return /^\d{1,6}(\.\d{1,2})?$/.test(plain) ? Number(plain) : null
+}
+
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
+/** What an investigation that runs as one conversation has used of its budget (AI-012). */
+export function sessionBudgetFacts(budget: SessionBudgetView) {
+  const minutes = Math.floor(budget.used_minutes).toLocaleString("en")
+  const spent = dollars.format(budget.used_usd)
+  return [
+    {
+      name: "Spent",
+      used: spent,
+      line: `${spent} of ${dollars.format(budget.max_usd)}`,
+    },
+    {
+      name: "Minutes",
+      used: minutes,
+      line: `${minutes} of ${budget.max_minutes.toLocaleString("en")}`,
+    },
+  ]
 }
