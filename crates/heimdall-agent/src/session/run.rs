@@ -109,7 +109,7 @@ impl Runner<'_> {
             }
             self.may_go_on(&session, turns).await?;
             // Reads the case's policy again, after the wait for a call.
-            let provider = self.run.llm.next_call().await?;
+            let provider = self.alive(&session.id, self.run.llm.next_call()).await??;
             if provider.model() != session.model {
                 return Ok(SessionEnd::Yielded);
             }
@@ -264,11 +264,16 @@ impl Runner<'_> {
         let mut shown = Shown::new(&session.conversation, limits);
         let mut results = Vec::new();
         for call in &calls {
-            let (parts, is_error) = match known.remove(&call.id) {
-                Some(Known::Answer(answer)) => self.parts(answer, &mut shown).await?,
-                Some(Known::Result(result)) => self.parts(words::job_answer(&result), &mut shown).await?,
-                None => self.look(call, &mut shown).await?,
-            };
+            let found = known.remove(&call.id);
+            // Many large pictures take minutes to prepare.
+            let answered = self.alive(&session.id, async {
+                match found {
+                    Some(Known::Answer(answer)) => self.parts(answer, &mut shown).await,
+                    Some(Known::Result(result)) => self.parts(words::job_answer(&result), &mut shown).await,
+                    None => self.look(call, &mut shown).await,
+                }
+            });
+            let (parts, is_error) = answered.await??;
             results.push(ToolResult { call_id: call.id.clone(), parts, is_error });
         }
         let (mut note, heard_seq) = self.heard(session).await?;

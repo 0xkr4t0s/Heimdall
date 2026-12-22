@@ -776,6 +776,17 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - An unknown scene, one that doesn't cover the area, an area too big for the resolution and a style the scene can't have are refused before any quota is spent.
 - Live canaries: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`. The search one needs no account and passed on 2026-12-22. Left: the render one, once an account is set, and one look at a scene through the tile service (the `PopularWebMercator256` tile grid is not in Copernicus' own example).
 
+### Critical test cases, before and after compare (card W1.9)
+
+`geo_satellite_history` is in `heimdall-adapter-geo-cdse` (`tests/history.rs`), `geo_compare` in its own crate (`tests/adapter.rs`). Neither has a Python reference.
+
+- GEO-005 history: each equal part of the range gives its clearest scene, a part without one is named, and all pictures have the same grid; named scenes are drawn oldest first and once; an unknown scene is refused before any picture is paid for.
+- A failure after the first picture keeps what there is and ends the run as succeeded, so that a retry neither pays again nor lists a picture twice; one before it is the run's error.
+- NFR-008: without an account nothing is sent; the secret and token are in nothing kept. The manifest has `geo_cdse`'s source, limit, config and variables (`config_from`, `heimdall-adapter-sdk/tests/kit.rs`).
+- GEO-005 compare: the saved picture has the earlier one on the left whatever the input's order, and its `transform` names both by hash; pictures of another area, of the same moment, undated, not drawn by Heimdall or not in the case are refused and leave nothing. `heimdall-jobs/tests/queue.rs` checks that an adapter reads a capture's `transform` back, and `heimdall-adapters` that both sides agree on the picture's `op`.
+- Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
+- Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.

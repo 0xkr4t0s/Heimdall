@@ -4,7 +4,8 @@
 //! Dollars are the AI spend ledger's (AI-011) for every job of the investigation. A hosted call the
 //! ledger has no price for is counted at the price of the session's model, and without that price the
 //! budget can't be kept, so nothing runs. Minutes are those in which a run of the investigation was
-//! going, a tool's or the agent's, and overlapping ones count once: waiting for the operator is free.
+//! going, a tool's or the agent's, and overlapping ones count once. Waiting for the operator is free, also
+//! in a run that has paused for them (a CAPTCHA).
 
 use heimdall_ai::ledger;
 use heimdall_ai::limits::MICROS;
@@ -87,11 +88,23 @@ pub async fn spend(
     .fetch_one(&mut *conn)
     .await?;
     let minutes = sqlx::query_scalar!(
-        r#"SELECT coalesce(extract(epoch FROM sum(upper(busy) - lower(busy))) / 60, 0)::float8 AS "minutes!"
+        r#"WITH status AS (
+               SELECT e.run_id, e.ts, e.payload->>'status' AS status,
+                      lead(e.ts) OVER (PARTITION BY e.run_id ORDER BY e.id) AS until
+               FROM jobs.run_event e JOIN jobs.job j ON j.id = e.job_id
+               WHERE j.investigation_id = $1 AND e.type = 'run_status'
+           ), waited AS (
+               SELECT run_id, range_agg(tstzrange(ts, greatest(ts, coalesce(until, now())))) AS during
+               FROM status WHERE status = 'needs_human' GROUP BY run_id
+           )
+           SELECT coalesce(extract(epoch FROM sum(upper(busy) - lower(busy))) / 60, 0)::float8 AS "minutes!"
            FROM (
                SELECT unnest(range_agg(
-                   tstzrange(r.started_at, greatest(r.started_at, coalesce(r.finished_at, now()))))) AS busy
+                   tstzmultirange(tstzrange(
+                       r.started_at, greatest(r.started_at, coalesce(r.finished_at, now()))))
+                   - coalesce(w.during, '{}'::tstzmultirange))) AS busy
                FROM jobs.adapter_run r JOIN jobs.job j ON j.id = r.job_id
+               LEFT JOIN waited w ON w.run_id = r.id
                WHERE j.investigation_id = $1 AND r.started_at IS NOT NULL
            ) t"#,
         investigation_id

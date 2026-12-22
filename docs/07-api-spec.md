@@ -89,6 +89,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET/POST /api/aois` · `GET/POST /api/watches` | AOIs and watches | GEO-001/002 |
 | `GET /api/geo/tracks?kind=&id=&from=&to=` · `GET /api/geo/positions?bbox=&at=` | Track queries | GEO-003 |
 | `POST /api/jobs` with adapter `geo_cdse` | Satellite scene search and render ([13 §6.5](13-geolocation.md#65-satellite-scenes-geo_cdse-geo-004)); no route of its own, because the API never calls a source itself | GEO-004 |
+| `POST /api/jobs` with adapter `geo_satellite_history` or `geo_compare` | One place at several dates, and two of its pictures saved as a comparison ([13 §6.9](13-geolocation.md#69-satellite-pictures-over-time-and-before-and-after-geo-005)) | GEO-005 |
 | `GET/POST /api/monitors` · `GET /api/alerts` · `POST /api/alerts/{id}/seen` | Monitors and alerts | CORE-008/009 |
 | `GET /api/search?q=&case_id=&kind=&limit=&cursor=` | Global search over notes, evidence text (OCR, transcripts, page text) and job results, best first. `q` takes web-search syntax (`"a phrase"`, `or`, `-word`); `kind` (repeatable) is `entity`, `note`, `evidence` or `result`. Each hit carries its case, a title and a snippet as plain and matched runs (`[{text, match}]`), never markup. Entities are found by their live statements (not retracted, no pending AI proposals, not merged away) and carry `entity_schema`; every word must be in one value of the entity (ADR-0019) | CORE-007 |
 | `POST /api/cases/{case_id}/export` | Export → job → ZIP | CORE-011 |

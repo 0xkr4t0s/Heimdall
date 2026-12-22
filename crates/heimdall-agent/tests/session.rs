@@ -795,6 +795,26 @@ async fn ai012_minutes_count_the_runs_once_and_no_waiting() {
     let (_, view) = env.request("GET", "").await;
     assert_eq!(view["budget"]["used_minutes"].as_f64().unwrap().round(), 60.0);
     assert_eq!(view["budget"]["exhausted"], "60 of 60 minutes used");
+    // The tool's run waited 40 minutes of its hour for the operator, while no other was going.
+    env.sql(
+        "UPDATE jobs.adapter_run SET started_at = now() - interval '4 hours', finished_at = now() - interval '3 hours'
+         WHERE adapter <> 'ai_scripted_session'",
+    )
+    .await;
+    env.sql(
+        "INSERT INTO jobs.run_event (job_id, run_id, ts, type, payload)
+         SELECT r.job_id, r.id, now() - make_interval(mins => w.ago), 'run_status', jsonb_build_object('status', w.status)
+         FROM jobs.adapter_run r, (VALUES (1, 230, 'needs_human'), (2, 190, 'running')) AS w (n, ago, status)
+         WHERE r.adapter <> 'ai_scripted_session' ORDER BY w.n",
+    )
+    .await;
+    let (_, view) = env.request("GET", "").await;
+    assert_eq!(view["budget"]["used_minutes"].as_f64().unwrap().round(), 80.0);
+    env.sql(
+        "UPDATE jobs.adapter_run SET started_at = now() - interval '2 hours', finished_at = now() - interval '1 hour'",
+    )
+    .await;
+    env.sql("DELETE FROM jobs.run_event WHERE payload->>'status' = 'needs_human'").await;
     env.note("Go on.").await;
     assert!(env.runtime.resume(&env.id).await.is_err());
     env.request("PATCH", r#"{"max_minutes": 61}"#).await;
