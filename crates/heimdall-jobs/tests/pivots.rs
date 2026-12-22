@@ -1,5 +1,5 @@
-//! The `Text` pivot kind (GRAPH-007, card W1.6), which the Python reference doesn't have: offered for
-//! a text evidence item and for no other.
+//! The pivot kinds the Python reference doesn't have (GRAPH-007): `Text` (card W1.6), offered for a
+//! text evidence item and for no other, and `Phone` (card W2.9), for each phone number of an entity.
 #![allow(clippy::unwrap_used)]
 
 use heimdall_ftm::PropertyType;
@@ -27,15 +27,19 @@ fn entity() -> Entity {
 }
 
 fn content_hash(sha256: &str) -> Statement {
+    statement("contentHash", PropertyType::Checksum, sha256)
+}
+
+fn statement(prop: &str, prop_type: PropertyType, value: &str) -> Statement {
     let now = OffsetDateTime::UNIX_EPOCH;
     Statement {
         id: 1,
         key: "k".to_owned(),
         entity_id: "e1".to_owned(),
         case_id: CASE.to_owned(),
-        prop: "contentHash".to_owned(),
-        prop_type: PropertyType::Checksum.to_string(),
-        value: sha256.to_owned(),
+        prop: prop.to_owned(),
+        prop_type: prop_type.to_string(),
+        value: value.to_owned(),
         value_norm: None,
         lang: None,
         origin: "adapter".to_owned(),
@@ -85,4 +89,20 @@ async fn graph007_text_evidence_is_offered_as_text() {
             kinds.iter().map(|k| PivotValue { kind: (*k).to_owned(), value: sha.clone() }).collect();
         assert_eq!(values, expected, "{mime}");
     }
+}
+
+#[tokio::test]
+async fn graph007_each_phone_number_is_offered_as_phone() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let mut conn = db.runtime().acquire().await.unwrap();
+    let phone = |value| statement("phone", PropertyType::Phone, value);
+    let mut proposed = phone("+12025550123");
+    proposed.ai_status = Some("proposed".to_owned());
+    let statements = [phone("+442079460018"), phone("+33612345678"), phone("+442079460018"), proposed];
+    let values = pivot_values(&mut conn, &entity(), Some(&statements)).await.unwrap();
+    let expected: Vec<PivotValue> = ["+442079460018", "+33612345678"]
+        .into_iter()
+        .map(|value| PivotValue { kind: "Phone".to_owned(), value: value.to_owned() })
+        .collect();
+    assert_eq!(values, expected);
 }
