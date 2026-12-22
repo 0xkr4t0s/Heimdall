@@ -387,6 +387,8 @@ A CSV or Excel file (`.xlsx`, `.xls`) that is evidence of the case becomes entit
 | `1.234` where a number can be thousands or a fraction | kept as written |
 | `-`, `n/a`, `NULL` and the like | nothing; the list can be changed |
 
+**A model can fill in the mapping** where the case's AI policy allows one (`ai_columns`, prompt `map_columns`). It gets the columns with what the rules made of them, up to three examples each and the first eight rows, every cell cut to 120 characters, and what the operator says about the file; never the whole file. Its answer is held to the FollowTheMoney model and to the columns there are, and what doesn't fit is left out and named. It may not state values of its own: only the role of a link and the service of an account can be the same words on every row. A person is never told by a name alone. It isn't asked what is in doubt above; that stays the operator's. The result is a proposal for the form, not checked, and writes nothing to the graph.
+
 **The preview** runs the code of the load up to the first write. It gives the same counts and problems, except for merges and suggestions, which are found only once the values are in the case.
 
 Limits: 64 MB a file, 1 GiB unpacked, 1,000 columns, and what one import takes (150,000 entities, 600,000 values). A call list of 50,000 rows between 3,000 numbers (8,970 entities) is previewed in 2 s and loaded in 6 s on four cores.
