@@ -7,9 +7,11 @@ on:
   pull_request:
     paths:
       - "tools/py/**"
+      - "tools/c2pa/**"
       - "deploy/images/heimdall.Dockerfile"
       - "scripts/**"
       - "crates/heimdall-adapter-sdk/tests/fixtures/**"
+      - "crates/heimdall-graph/tests/fixtures/stream/**"
       - ".github/workflows/tools-py.yml"
 
 permissions:
@@ -31,6 +33,10 @@ jobs:
         run: uv run --no-project --python 3.12 --with pytest --with selectolax==1.0.0 pytest scripts/tests
       - name: The JSON fixtures are what Python's json module does
         run: uv run --no-project --python 3.12 python scripts/rust_parity/sdk_pyjson_fixtures.py --check
+      - name: The entity stream fixture is what FollowTheMoney writes
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev pkg-config # pyicu is built from source
+          uv run --no-project --python 3.12 --with followthemoney==4.11.0 python scripts/rust_parity/ftm_stream_fixtures.py --check
 
   # Each lock installs with its hashes, and the tool starts.
   envs:
@@ -76,4 +82,5 @@ jobs:
       - name: The tools run as the image's user
         run: |
           docker run --rm heimdall-tools:ci heimdall-transcribe --version
+          docker run --rm heimdall-tools:ci heimdall-c2pa --version
           docker run --rm heimdall-tools:ci sh -c 'yt-dlp --version && maigret --version && sherlock --version'

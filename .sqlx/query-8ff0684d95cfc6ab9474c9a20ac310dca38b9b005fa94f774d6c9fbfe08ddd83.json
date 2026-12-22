@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.sha256, i.origin, i.source_url, i.derived_from_sha256, i.transform, i.original_name\n         FROM jobs.run_event e\n         JOIN evidence.item i ON i.sha256 = e.payload->>'sha256' AND i.case_id = e.payload->>'case_id'\n         WHERE e.run_id = $1 AND e.type = 'evidence' ORDER BY e.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "origin",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "origin"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "derived_from_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "derived_from_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "transform",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "transform"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "original_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "8ff0684d95cfc6ab9474c9a20ac310dca38b9b005fa94f774d6c9fbfe08ddd83"
+}

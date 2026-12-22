@@ -22,6 +22,7 @@ Layer 7 (card R22, docs/02 §5.1): the one binary, `heimdall`. Ports `backend/he
 | `selectors-lock ADAPTER [--adapters-dir]` | records an adapter's `selectors.yaml` in its lock | `heimdall_adapter_sdk::browser_kit::write_lock` |
 | `profiles list\|add\|recycle [--index] [--force]` | browser profiles, their runs, failures and leases (10 §6) | `heimdall_browser::{ProfileStore, ProfilePool}` |
 | `ai-eval [--policy] [--prompt-version] [--corpus] [--baseline] [--doc]… [--out] [--interval] [--update-baseline] [--accept-regression]` | entity extraction on the eval corpus and the merge gate (08 §6, AI-007; card R23) | `heimdall_ai_eval` |
+| `geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--policy] [--item]… [--max-rounds] [--max-tool-calls] [--max-input-tokens] [--no-leads] [--no-challenge] [--no-match] [--judge] [--baseline] [--out] [--update-baseline] [--accept-regression]` | the geolocation agent on photos with a known position and the merge gate (08 §6.1, GEO-021; card MG.11a) | `heimdall_ai_eval::geoint_eval` |
 
 Every command writes through a `Console` (stdout, stderr, stdin, whether stdin is a terminal), so the tests run them in-process. Exit codes are Typer's: 0 done, 1 failed, 2 a usage error, written as Click writes it without Rich (`Error: Invalid value: ...`). A failure Python left to an uncaught exception is one line, `error: <message>`, instead of a traceback.
 

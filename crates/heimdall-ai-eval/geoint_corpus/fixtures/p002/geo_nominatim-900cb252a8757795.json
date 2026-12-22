@@ -1,0 +1,93 @@
+{
+  "adapter": "geo_nominatim",
+  "adapter_version": "1.0.0",
+  "recorded_at": "2026-12-22T03:22:04+00:00",
+  "input": {
+    "country_codes": [],
+    "language": null,
+    "latitude": null,
+    "limit": 10,
+    "longitude": null,
+    "query": "Space Launch Complex 40",
+    "viewbox": null,
+    "zoom": 18
+  },
+  "refused": null,
+  "summary": "2 places; first: Space Launch Complex 40, Centaur Road, Space Launch Complex 40, Brevard County, Florida, 32899, United States",
+  "tool_version": null,
+  "results": [
+    {
+      "kind": "NominatimPlace",
+      "payload": {
+        "address": {
+          "ISO3166-2-lvl4": "US-FL",
+          "aeroway": "Space Launch Complex 40",
+          "country": "United States",
+          "country_code": "us",
+          "county": "Brevard County",
+          "industrial": "Space Launch Complex 40",
+          "postcode": "32899",
+          "road": "Centaur Road",
+          "state": "Florida"
+        },
+        "bbox": [
+          -80.5794191,
+          28.5595615,
+          -80.5733485,
+          28.5652113
+        ],
+        "category": "aeroway",
+        "display_name": "Space Launch Complex 40, Centaur Road, Space Launch Complex 40, Brevard County, Florida, 32899, United States",
+        "importance": 0.4779790681261021,
+        "lat": 28.5624523,
+        "lon": -80.5770822,
+        "name": "Space Launch Complex 40",
+        "osm_id": 152954307,
+        "osm_type": "way",
+        "place_rank": 30,
+        "type": "launch_complex",
+        "url": "https://www.openstreetmap.org/way/152954307"
+      }
+    },
+    {
+      "kind": "NominatimPlace",
+      "payload": {
+        "address": {
+          "ISO3166-2-lvl4": "US-FL",
+          "country": "United States",
+          "country_code": "us",
+          "county": "Brevard County",
+          "industrial": "Space Launch Complex 40",
+          "state": "Florida"
+        },
+        "bbox": [
+          -80.5793188,
+          28.5595615,
+          -80.5733485,
+          28.5652113
+        ],
+        "category": "landuse",
+        "display_name": "Space Launch Complex 40, Brevard County, Florida, United States",
+        "importance": 0.08000999999999997,
+        "lat": 28.5624523,
+        "lon": -80.5770324,
+        "name": "Space Launch Complex 40",
+        "osm_id": 1316188247,
+        "osm_type": "way",
+        "place_rank": 24,
+        "type": "industrial",
+        "url": "https://www.openstreetmap.org/way/1316188247"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "b0fbe069739d2372463fb3f1709089b0180da829873c6a0ead74422c99caeddc",
+      "origin": "api",
+      "source_url": "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=Space+Launch+Complex+40&limit=10",
+      "derived_from": null,
+      "transform": null,
+      "original_name": "nominatim_search.json"
+    }
+  ]
+}

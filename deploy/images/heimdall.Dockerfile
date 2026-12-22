@@ -13,6 +13,7 @@
 #   yt-dlp (+ deno for YouTube's JS challenges, + curl_cffi)  media_ingest
 #   maigret, sherlock                                         inv_username (ADR-0027)
 #   heimdall-transcribe (faster-whisper)                      media_transcribe (ADR-0018)
+# heimdall-c2pa (tools/c2pa/, media_c2pa) is Rust, built from its own lock file.
 # Debian's tools are held to their series (security updates only): ffmpeg 5.1, ExifTool 12.x and
 # Tesseract 5.3 with English, Russian and Arabic data (MV-016).
 
@@ -46,6 +47,11 @@ allow_patterns=['config.json', 'model.bin', 'tokenizer.json', 'vocabulary.*', 'p
     "$WHISPER_MODEL" "$WHISPER_MODEL_REVISION" \
  && rm -rf /models/whisper/*/.cache
 
+FROM rust:1.97.0-slim-bookworm AS c2pa
+WORKDIR /src
+COPY tools/c2pa/ ./
+RUN cargo build --release --locked
+
 FROM python:3.12.15-slim-bookworm AS tools-nomodel
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -55,13 +61,14 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=venvs /opt/tools /opt/tools
 COPY tools/py/transcribe/heimdall-transcribe /usr/local/bin/heimdall-transcribe
+COPY --from=c2pa /src/target/release/heimdall-c2pa /usr/local/bin/heimdall-c2pa
 RUN ln -s /opt/tools/yt-dlp/bin/yt-dlp /usr/local/bin/yt-dlp \
  && ln -s /opt/tools/yt-dlp/bin/deno /usr/local/bin/deno \
  && ln -s /opt/tools/maigret/bin/maigret /usr/local/bin/maigret \
  && ln -s /opt/tools/sherlock/bin/sherlock /usr/local/bin/sherlock \
  && useradd --create-home --uid 10001 heimdall \
  && yt-dlp --version && deno --version && maigret --version && sherlock --version \
- && heimdall-transcribe --version && ffmpeg -version && exiftool -ver && tesseract --list-langs
+ && heimdall-transcribe --version && heimdall-c2pa --version && ffmpeg -version && exiftool -ver && tesseract --list-langs
 USER heimdall
 ENTRYPOINT ["tini", "--"]
 

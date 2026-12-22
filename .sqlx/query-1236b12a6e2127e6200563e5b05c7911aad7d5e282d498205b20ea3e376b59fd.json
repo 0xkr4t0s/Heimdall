@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT payload->'ai'->>'prompt' AS \"prompt!\" FROM geoint.step\n               WHERE payload->'ai'->>'prompt' IS NOT NULL ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prompt!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1236b12a6e2127e6200563e5b05c7911aad7d5e282d498205b20ea3e376b59fd"
+}

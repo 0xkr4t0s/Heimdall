@@ -1,0 +1,251 @@
+{
+  "components": {
+    "schemas": {
+      "ImportIn": {
+        "properties": {
+          "evidence_sha256": {
+            "description": "The uploaded file, evidence of the case",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Files imported under one source share their entity ids; without one a file's ids are its own",
+            "title": "Source"
+          }
+        },
+        "required": [
+          "evidence_sha256"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "ImportOut": {
+        "properties": {
+          "created": {
+            "description": "Entities new to the case",
+            "title": "Created",
+            "type": "integer"
+          },
+          "evidence_sha256": {
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "lines": {
+            "title": "Lines",
+            "type": "integer"
+          },
+          "problems": {
+            "description": "What was left out and why, at most the first 200",
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "problems_total": {
+            "title": "Problems Total",
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Lines and entities not imported",
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "statements": {
+            "title": "Statements",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          },
+          "updated": {
+            "description": "Entities the case already had that got statements",
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evidence_sha256",
+          "lines",
+          "created",
+          "updated",
+          "unchanged",
+          "skipped",
+          "statements",
+          "problems",
+          "problems_total"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
+      "ImportProblem": {
+        "properties": {
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity's id in the file",
+            "title": "Entity"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "entity",
+          "message"
+        ],
+        "title": "ImportProblem",
+        "type": "object"
+      }
+    }
+  },
+  "paths": {
+    "/api/cases/{case_id}/graph/export": {
+      "get": {
+        "description": "The case's entities as a FollowTheMoney entity stream (GRAPH-008): JSON lines, one entity a\nline, with its live values. `vocabulary=ftm` keeps to the schemata FollowTheMoney ships.",
+        "operationId": "export_graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "vocabulary",
+            "required": false,
+            "schema": {
+              "default": "heimdall",
+              "enum": [
+                "heimdall",
+                "ftm"
+              ],
+              "title": "Vocabulary",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json+ftm": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "x-heimdall-entities": {
+                "description": "Entities in the stream",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-heimdall-left-out": {
+                "description": "Entities of the case the vocabulary has no schema for",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Graph",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/graph/import": {
+      "post": {
+        "description": "State the entities of a FollowTheMoney entity stream, an evidence file of the case, as the\noperator's, citing the file (GRAPH-008). What can't be stated is left out and reported.",
+        "operationId": "import_graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Graph",
+        "tags": [
+          "graph"
+        ]
+      }
+    }
+  }
+}

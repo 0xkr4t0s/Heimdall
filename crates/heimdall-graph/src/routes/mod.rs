@@ -7,6 +7,9 @@
 //! rolled back on any error (`api/deps.py`). Errors are problem details with the Python texts; an
 //! unexpected failure is Starlette's plain-text 500.
 //!
+//! [`stream_router`] adds the two routes of entity streams (GRAPH-008), which the Python API never had.
+//! It also needs [`EvidenceFiles`] from the state.
+//!
 //! Left to later cards: `GET /entities/{entity_id}/pivots` needs the adapter registry and the job
 //! rules (`heimdall-jobs`, card R18), so it is added with them.
 
@@ -15,6 +18,7 @@ pub mod input;
 pub mod output;
 mod proposals;
 mod resolution;
+mod stream;
 
 use axum::Router;
 use axum::extract::FromRef;
@@ -26,6 +30,8 @@ use heimdall_store::Database;
 use sqlx::{PgConnection, Postgres, Transaction};
 
 use crate::error::GraphError;
+
+pub use stream::EvidenceFiles;
 
 /// The routes, for a state that holds the [`Database`] (the runtime role's pool).
 pub fn router<S>() -> Router<S>
@@ -63,6 +69,25 @@ where
         .route("/cases/{case_id}/ai/proposals", get(proposals::list_proposals))
         .route("/ai/proposals/{proposal_id}/accept", post(proposals::accept_proposal))
         .route("/ai/proposals/{proposal_id}/reject", post(proposals::reject_proposal))
+}
+
+/// Entity stream export and import (GRAPH-008), for a state that also holds the case's evidence
+/// files.
+pub fn stream_router<S>() -> Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+    Database: FromRef<S>,
+    EvidenceFiles: FromRef<S>,
+{
+    Router::new()
+        .route("/cases/{case_id}/graph/export", get(stream::export_graph))
+        .route("/cases/{case_id}/graph/import", post(stream::import_graph))
+}
+
+/// The OpenAPI part of [`stream_router`]. `heimdall-api` holds the part of [`router`]'s
+/// routes.
+pub fn openapi() -> serde_json::Value {
+    serde_json::from_str(include_str!("../../data/openapi.json")).unwrap_or(serde_json::Value::Null)
 }
 
 /// Why a route failed: a problem with the Python text, or an unexpected failure, which the Python

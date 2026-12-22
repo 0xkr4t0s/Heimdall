@@ -8,6 +8,7 @@ on:
       - "crates/**"
       - "adapters/**"
       - "xtask/**"
+      - "tools/c2pa/**"
       - "migrations/**"
       - ".sqlx/**"
       - "deploy/postgres/**"
@@ -70,6 +71,10 @@ jobs:
       # heimdall-adapter-media-metadata's tests run the real ExifTool and ffprobe (MV-007).
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic-dev ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-ara libimage-exiftool-perl
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            tools/c2pa
       - name: Create Heimdall roles (as deploy/postgres/init does)
         working-directory: deploy/postgres/init
         env:
@@ -92,7 +97,18 @@ jobs:
       # heimdall-browser's tests drive Chromium through Playwright's driver (ADR-0046). The build
       # above assembled the driver playwright-rs pins; this installs the Chromium of that version.
       - run: npx --yes playwright-core@1.65.2 install --with-deps chromium chromium-headless-shell
+      # heimdall-c2pa, a workspace of its own (tools/c2pa/README.md). heimdall-adapter-media-c2pa's
+      # tests run it from PATH (MV-017).
+      - name: Check and build heimdall-c2pa
+        working-directory: tools/c2pa
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked --no-run
+          cargo build --locked
+          echo "$PWD/target/debug" >> "$GITHUB_PATH"
       # No network in CI tests (docs/08 §2 rule 4): only loopback is reachable while they run.
+      - run: scripts/ci/offline.sh cargo test --manifest-path tools/c2pa/Cargo.toml --locked --offline
       - run: scripts/ci/offline.sh cargo test --workspace --locked --offline
 
   # The checked queries (ADR-0045): .sqlx holds what sqlx learned about each `query!` from a migrated
@@ -139,3 +155,7 @@ jobs:
       - uses: actions/checkout@v4
       # Licences, sources, yanked crates and advisories (deny.toml).
       - uses: EmbarkStudios/cargo-deny-action@v2
+      # The same for heimdall-c2pa, with its own deny.toml.
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: tools/c2pa/Cargo.toml

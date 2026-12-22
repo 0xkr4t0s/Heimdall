@@ -7,9 +7,13 @@
 //! document the way `ai_extract` does, through the adapter catalogue
 //! (`heimdall_adapters::ai_extract`: its chunking, prompt, output schema, quote location and plan).
 //! `heimdall ai-eval` (in `heimdall-cli`) runs it.
+//!
+//! [`geoint_eval`] is the other evaluation: the geolocation agent on photos with a known position
+//! (docs/13 §10, GEO-021), run by `heimdall geoint-eval`.
 
 pub mod corpus;
 mod expected;
+pub mod geoint_eval;
 pub mod py;
 pub mod run;
 pub mod score;

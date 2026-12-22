@@ -73,6 +73,7 @@ pub fn routes(state: AppState) -> Router {
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
+        .merge(heimdall_graph::routes::stream_router::<AppState>())
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
         .merge(heimdall_jobs::router::<AppState>(JobsState {

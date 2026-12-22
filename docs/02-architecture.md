@@ -86,6 +86,7 @@ flowchart TB
 | UI components | shadcn/ui (Base UI primitives), lucide icons, bundled Fontsource fonts; design in [12](12-ui-design.md) | [0011](adr/0011-shadcn-ui-component-layer.md) |
 | Graph view | Cytoscape.js (switch to Sigma.js if cases exceed ~5k visible nodes) | 0003 |
 | Map | MapLibre GL JS + deck.gl (tracks, heatmaps) | 0003 |
+| Content Credentials | `heimdall-c2pa` (`tools/c2pa/`), a separate Rust program around the `c2pa` crate with no HTTP client compiled in: linked into the backend, that crate would turn on serde_json's `preserve_order` for the whole workspace ([`tools/c2pa/README.md`](../tools/c2pa/README.md)) | card W1.5 |
 | Lint / types / tests | rustfmt, clippy (warnings are errors), `cargo test`, `cargo deny`, `cargo xtask check-layers`; eslint, tsc, vitest, Playwright Test | [08](08-test-plan.md) |
 
 ## 5. Repository layout
@@ -108,6 +109,7 @@ heimdall/
 ├── migrations/                # SQL migrations run by sqlx: 0012_baseline.sql, then one file per change (ADR-0045)
 ├── .sqlx/                     # what sqlx learned about each checked query; refreshed with `cargo sqlx prepare --workspace`
 ├── tools/py/                  # the Python that remains, each tool with its own locked environment (card R24)
+├── tools/c2pa/                # heimdall-c2pa, the Content Credentials reader: its own workspace and lock file (card W1.5)
 ├── xtask/                     # `cargo xtask check-layers`
 ├── frontend/
 │   ├── package.json
@@ -146,7 +148,7 @@ heimdall/
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | The exchanges recorded from the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new |
 | 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
-| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, routes | `graph/` (rest) |
+| 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, entity streams in and out, routes | `graph/` (rest) |
 | 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
 | 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
 | 2 | `heimdall-solver` | The constraint solver and its bundled layers, pure and offline | `geoint/solver.py`, `geoint/data/` |
@@ -162,8 +164,8 @@ heimdall/
 | 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
-| 6 | `heimdall-ai-eval` | Extraction eval and, later, the geolocation eval | `ai_eval/` |
-| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval | `cli.py` |
+| 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
+| 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 

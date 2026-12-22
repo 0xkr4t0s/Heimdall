@@ -79,4 +79,5 @@ These actions are visible to third parties and are **off by default**. They're s
 
 - Pin Rust deps with `Cargo.lock` (`cargo deny` checks licences, sources and advisories) and JS deps with `package-lock.json`. The Python tools (yt-dlp, Maigret, Sherlock, the transcription CLI) install from hash-locked requirements files (`tools/py/<tool>/requirements.txt`) into their own environments; ExifTool, ffmpeg and Tesseract come from Debian, each held to one release series in the Dockerfile.
 - Upgrades are deliberate PRs that record the new versions. yt-dlp needs frequent updates: it's pinned exactly in `tools/py/yt-dlp/requirements.in` (with its deno and curl_cffi extras) and locked in `requirements.txt` beside it; `scripts/update_tools.sh` bumps both, and it's verified by running the canaries.
+- `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
