@@ -153,7 +153,7 @@ The backend was ported from Python crate by crate and switched at gate G3 ([09](
 | No network in tests | pytest-socket | `scripts/ci/offline.sh` runs the test step with every address but loopback refused, after proving the block holds |
 | Database drift | `alembic check` | `cargo sqlx prepare --workspace --check` (queries, migrations and `.sqlx/` agree), and the baseline migration compared with Alembic's head through `schema.json` ([ADR-0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md)) |
 | Dependency licences | review in the PR body | `cargo deny check` (`deny.toml`), which also checks sources, yanked crates and advisories |
-| API contract | — | a diff against the frozen `frontend/src/api/openapi.json` (card R21) and the replay of the recorded exchanges: `heimdall-contract` holds the recording and the harness (card R7), `heimdall-api` replays it against itself; all 348 exchanges match (cards R21, R26) |
+| API contract | — | a diff against the committed `frontend/src/api/openapi.json` (card R21) and the replay of the recorded exchanges: `heimdall-contract` holds the recording and the harness (card R7), `heimdall-api` replays it against itself; all 348 exchanges match (cards R21, R26) |
 | Golden files | fusion and solver JSON | the same files, read by the Rust tests |
 
 **Rules**, on top of §2 (1 to 3 applied to the port cards):
@@ -231,7 +231,7 @@ Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Mo
 - Validation (07 §1): query, path, header and body errors carry FastAPI's `loc` and pydantic's `msg`, every error of a request in one 422 (missing, bounds, string lengths, literals, lists, booleans, a body that isn't JSON, isn't an object or doesn't parse); integers, floats and booleans read from text as pydantic 2.13 reads them on 73 strings each; query strings parse as Starlette parses them on 26 strings.
 - Cursors: written as `json.dumps` plus URL-safe base64 on 8 values and read back on 53 strings, including lenient base64 (junk, stray and early padding) and JSON in UTF-16 or UTF-32.
 - SSE: event lines equal the job events route's, ASCII-escaped; `Last-Event-ID` and `?after=` resume as there.
-- OpenAPI: `finish_document` turns the frozen `openapi.json`, stripped of summaries, parameter titles, the 422 responses and the validation schemas, back into the frozen document.
+- OpenAPI: `finish_document` turns the Python API's document (`crates/heimdall-contract/recording/openapi.json`), stripped of summaries, parameter titles, the 422 responses and the validation schemas, back into the same document.
 
 ### Critical test cases, `heimdall-geoint-types` (card R6)
 
@@ -244,7 +244,7 @@ Fixtures from `http_fixtures.py`, run on Python 3.12 as the backend image is. Mo
 
 The recording, `crates/heimdall-contract/recording/api.json`, is written by `scripts/rust_parity/contract_api.py record`: it drives `contract_scenario.py` through the real Python application twice, each time on a database migrated from nothing, with adapters run inline and only `demo_echo` and the AI adapters started (no network). What differs between the two runs is a variable and is written as `{{kind:n}}` (ULIDs, timestamps, tokens, derived ids, cursors, database serials); a value that only depends on the day of the run or measures it is written as `{{any-…}}`; everything else must be equal in both runs or the recording is refused. A rerun writes the same file. It needs Postgres and Redis from `docker-compose.test.yml` and Python 3.12.
 
-- The recording is whole: each of the 91 operations of `frontend/src/api/openapi.json` has an exchange, 76 of them with a 2xx answer; the statuses 200, 201, 202, 204, 400, 401, 403, 404, 409 and 422 all occur; a request only uses variables an earlier answer gave; exchange names are unique (`tests/recording.rs`).
+- The recording is whole: each of the 91 operations of the Python API's document (`recording/openapi.json`) has an exchange, 76 of them with a 2xx answer; the statuses 200, 201, 202, 204, 400, 401, 403, 404, 409 and 422 all occur; a request only uses variables an earlier answer gave; exchange names are unique (`tests/recording.rs`).
 - Numbers keep the form Python wrote: `0.00001` from a response model and `1e-05` from `json.dumps` are both in the file, and a float32 search rank keeps every digit.
 - NFR-008: the recording holds no credential. The operator's password is the made-up one of the integration tests, session and CSRF tokens are variables, and the key sent to the settings route says it is made up.
 - The harness against a stand-in server on loopback that answers the recording back with ids, times and tokens of its own and refuses any request that is not the recorded one (`tests/replay.rs`): the whole recording replays cleanly; an exchange that waits for a job is asked again until the answer is the recorded one, and is a difference when the wait runs out; without the TOTP secret the sign-in is skipped with the reason, as is every exchange that needs a value no answer gave; a server that isn't there is reported, not raised.
