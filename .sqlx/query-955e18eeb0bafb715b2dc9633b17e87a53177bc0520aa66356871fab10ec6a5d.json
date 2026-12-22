@@ -1,0 +1,111 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.id, j.status, j.input->>'title' AS title, j.created_at, j.finished_at,\n                  r.error_message AS \"error_message?\", x.payload AS \"payload?\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'report_sha256') AS \"report_available!\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'zip_sha256') AS \"zip_available!\"\n           FROM jobs.job j\n           LEFT JOIN jobs.adapter_run r ON r.job_id = j.id\n           LEFT JOIN jobs.run_result x ON x.run_id = r.id AND x.kind = 'CaseExport'\n           WHERE j.case_id = $1 AND j.recipe = $2\n           ORDER BY j.created_at DESC, j.id DESC LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "error_message?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "payload?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "report_available!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "zip_available!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      true,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "955e18eeb0bafb715b2dc9633b17e87a53177bc0520aa66356871fab10ec6a5d"
+}

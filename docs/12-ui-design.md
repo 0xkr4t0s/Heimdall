@@ -4,7 +4,7 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
-Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a first screen for what waits and a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). [Section Q](09-roadmap.md#q--load-ask-and-act) adds an Explorer, a page for one thing across cases, dossiers and a question box ([ADR-0054](adr/0054-load-ask-and-act-inside-one-operator.md)). Until a card merges, this doc describes what is built.
 
 ## 1. Direction: "Light table"
 
@@ -19,7 +19,7 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 ## 2. Shell and navigation
 
 - **Rail** (shadcn `sidebar`, `collapsible="icon"`): Cases, Search, Monitors, Adapter health; Settings at the bottom.
-- **Case workspace**: a header with the case title, then tabs Overview · Graph · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
+- **Case workspace**: a header with the case title, then tabs Overview · Graph · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes · Report (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
 - Tools (reverse search, username search, etc.) open as jobs inside the case. Their working views live under the Jobs tab, e.g. `/cases/:id/jobs/:jobId`.
 - Page content is capped at 1360–1400 px wide with 40 px side padding. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
 - The command palette (`command`, ⌘K or Ctrl+K, or its button on the rail) is available everywhere after sign-in (UI-004), except over an open dialog. Top to bottom it offers:
@@ -293,6 +293,7 @@ Graph (Cytoscape.js) and map (MapLibre) render on `bg-canvas`. Their node, edge 
 | Notes, Monitors, empty states | — | CORE-010, CORE-008 | Not designed yet |
 | Timeline: the case's images and videos on one time axis, sorted by best estimate. Each row has the estimate in words, its trust, a warning when a date doesn't fit, and a lane with the possible time as a band and a mark per claim. Trust is how filled a mark is (full, half, hollow); a claim that was set aside is a grey diamond. A row opens to every claim with its source, the reason for its trust, conflicts, and links to the evidence, job, geolocation or page. The axis follows all media or only the open items; dates far outside it are an arrow at the edge ([03 §7](03-data-model.md#7-time-claims)) | `/cases/:id/timeline` | MV-018 | W1 |
 | Incidents: the case's events beside the one that is open, with its images and videos numbered as the timeline sorts them. On top, in words, how many are located and how far apart, and whether all can be from one moment. Then the map: a numbered marker (success colour) per confirmed location with its accuracy circle; markers that would hide each other become one ("1, 3"), and clicking it goes through its items. Then the Timeline tab's rows on one axis, each with its number, its confirmed location or **Geolocate**, a warning naming the items it can't share a moment with, and Remove; the last lane is the time possible for all of them. A marker and a row select each other. **New incident** and **Add media** pick from the case's images and videos ([03 §8](03-data-model.md#8-incidents)) | `/cases/:id/incidents?event=` | MV-019 | W1 |
+| Report: a form (title, opening text, and for entities, evidence files and notes a choice of all, some or, where it makes sense, none; "Choose" opens a filterable tick list), then the reports made so far with live progress, what each holds, Download report, Download ZIP and, when there is one, Download time stamp. An archived case shows only the list ([05 §7](05-evidence-spec.md)) | `/cases/:id/report` | CORE-011 | W1 (W1.1) |
 
 Settings shows only whether each API key is set; values never reach the UI (NFR-008). The Anthropic key can be entered there in a password field: after saving, Settings shows only its last 4 characters, with Replace and Remove ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). Under it, Spend caps (AI-011) shows today's AI use and takes the caps per case and per day, in tokens or US dollars, and the hosted model's price per million tokens; an empty field means no cap.
 

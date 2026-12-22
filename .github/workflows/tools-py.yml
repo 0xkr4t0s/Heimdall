@@ -12,6 +12,8 @@ on:
       - "scripts/**"
       - "crates/heimdall-adapter-sdk/tests/fixtures/**"
       - "crates/heimdall-graph/tests/fixtures/stream/**"
+      - "crates/heimdall-ftm/data/**"
+      - "crates/heimdall-ftm/tests/fixtures/phone_plans.json"
       - ".github/workflows/tools-py.yml"
 
 permissions:
@@ -33,6 +35,8 @@ jobs:
         run: uv run --no-project --python 3.12 --with pytest --with selectolax==1.0.0 pytest scripts/tests
       - name: The JSON fixtures are what Python's json module does
         run: uv run --no-project --python 3.12 python scripts/rust_parity/sdk_pyjson_fixtures.py --check
+      - name: The phone number plans and cases are what phonenumbers has
+        run: uv run --no-project --python 3.12 --with phonenumbers==9.0.41 python scripts/phone_data.py --check
       - name: The entity stream fixture is what FollowTheMoney writes
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev pkg-config # pyicu is built from source

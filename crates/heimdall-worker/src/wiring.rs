@@ -13,6 +13,8 @@
 //! - **The recipes** (card W2.4, `heimdall-recipes`,
 //!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
 //!   moves the recipe of a job along when it ends the job's last run.
+//! - **The case export** (card W1.1, `heimdall-report`): a run of the platform that needs the
+//!   database, added to the compiled-in adapters here and nowhere else.
 
 use std::sync::Arc;
 
@@ -22,13 +24,30 @@ use heimdall_adapter_sdk::{AdapterError, BrowserSession};
 use heimdall_agent::AgentRuntime;
 use heimdall_browser::BrowserRuntime;
 use heimdall_core::Settings;
+use heimdall_evidence::FilesystemBlobStore;
 use heimdall_jobs::Enqueuer;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
 use heimdall_jobs::recipe::RecipeHook;
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
 use heimdall_recipes::Recipes;
+use heimdall_report::ExportCase;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
+
+use crate::error::{Result, WorkerError};
+
+/// What this process can run: every compiled-in adapter, with its config read from `environ`, and
+/// the case export.
+pub fn registry(
+    environ: &[(String, String)],
+    db: &Database,
+    store: &FilesystemBlobStore,
+    settings: &Arc<Settings>,
+) -> Result<Registry> {
+    let mut runs = heimdall_adapters::adapters();
+    runs.push(heimdall_adapters::erase(ExportCase::new(db.clone(), store.clone(), settings.clone())));
+    Registry::new(runs, environ).map_err(|e| WorkerError::Setup(e.to_string()))
+}
 
 /// What the agent runtime is built on (the reference's `AgentRuntime(db, redis, enqueuer,
 /// registry, settings)`, made on the worker's resources).

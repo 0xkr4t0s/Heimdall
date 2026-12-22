@@ -3,8 +3,8 @@
 //!
 //! The document is merged from each mounted crate's part (`openapi()` of `heimdall-auth`,
 //! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent`,
-//! `heimdall-browser`, `heimdall-timeline` and `heimdall-recipes`) and the part this crate
-//! holds (`data/openapi.json`: the health route, and the routes of `heimdall-graph`, `heimdall-jobs`,
+//! `heimdall-browser`, `heimdall-timeline`, `heimdall-recipes` and `heimdall-report`)
+//! and the part this crate holds (`data/openapi.json`: the health route, and the routes of `heimdall-graph`, `heimdall-jobs`,
 //! `heimdall-fusion`, `heimdall-maps` and [`crate::case_ai`], which export none of their own yet). A
 //! new or changed route is described in its crate's part (or in `data/openapi.json`); then
 //! `npm run gen:api` in `frontend/` writes the merged document to `frontend/src/api/openapi.json`,
@@ -41,6 +41,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         // The entity streams (GRAPH-008); the rest of the crate's routes are in this crate's part.
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+        ("heimdall-report", heimdall_report::openapi()),
         ("heimdall-inbox", heimdall_inbox::routes::openapi()),
         ("heimdall-recipes", heimdall_recipes::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),

@@ -20,6 +20,7 @@ heimdall-geoint.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
 heimdall-recipes.workspace = true
+heimdall-report.workspace = true
 heimdall-store.workspace = true
 redis.workspace = true
 sqlx.workspace = true

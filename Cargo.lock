@@ -1703,6 +1703,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-inv-phone"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-ftm",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-inv-username"
 version = "0.1.0"
 dependencies = [
@@ -2045,6 +2058,7 @@ dependencies = [
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-geo-weather",
+ "heimdall-adapter-inv-phone",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",
@@ -2200,6 +2214,7 @@ dependencies = [
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-recipes",
+ "heimdall-report",
  "heimdall-store",
  "heimdall-timeline",
  "hex",
@@ -2696,6 +2711,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-report"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "heimdall-adapter-sdk",
+ "heimdall-cases",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-ftm",
+ "heimdall-geoint",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-imaging",
+ "heimdall-jobs",
+ "heimdall-store",
+ "hex",
+ "image",
+ "pretty_assertions",
+ "redis",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "zip",
+]
+
+[[package]]
 name = "heimdall-solver"
 version = "0.1.0"
 dependencies = [
@@ -2771,6 +2822,7 @@ dependencies = [
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-recipes",
+ "heimdall-report",
  "heimdall-store",
  "image",
  "pretty_assertions",
