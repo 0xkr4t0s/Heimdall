@@ -303,7 +303,7 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 16] = [
 /// `auto_tools` are the tools the agent runs without asking (13 §6); every other tool on offer is
 /// an outside tool and needs the operator's one approval per investigation. Set it as a JSON list,
 /// e.g. `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai`
-/// adapter that runs a round.
+/// adapter that runs a round, `case_agent_adapter` the one that does for a case investigation (AI-009).
 ///
 /// An investigation that runs as one session (AI-012, ADR-0049) has a budget in money and time in place
 /// of the first three: `session_max_usd` and `session_max_minutes`.
@@ -318,6 +318,7 @@ pub struct GeointSettings {
     pub extra_skills_dir: Option<PathBuf>,
     pub auto_tools: Vec<String>,
     pub agent_adapter: String,
+    pub case_agent_adapter: String,
 }
 
 impl Default for GeointSettings {
@@ -331,6 +332,7 @@ impl Default for GeointSettings {
             extra_skills_dir: None,
             auto_tools: DEFAULT_AUTO_TOOLS.iter().map(|tool| (*tool).to_owned()).collect(),
             agent_adapter: "ai_geolocate".to_owned(),
+            case_agent_adapter: "ai_investigate".to_owned(),
         }
     }
 }
@@ -643,8 +645,8 @@ impl Default for AlertSettings {
     }
 }
 
-/// The collector (02 §6.4, GEO-001, NFR-010): how often it asks for aircraft positions, which sources
-/// it asks, and how long it keeps what they say. New with the Rust backend.
+/// The collector (02 §6.4, GEO-001, GEO-002, NFR-010): how often it asks for aircraft positions, which
+/// sources it asks, where it hears ships, and how long it keeps what they say. New with the Rust backend.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CollectorSettings {
@@ -662,6 +664,11 @@ pub struct CollectorSettings {
     pub airplaneslive_api_key: Option<Secret>,
     /// What the airplanes.live plan allows, by the day. The smallest has 250,000 requests a month.
     pub airplaneslive_requests_per_day: u32,
+    /// The `/v1/stream` of an aiscast server: Open Waters, or one of the operator's own. Empty turns
+    /// ship tracking off.
+    pub ais_url: String,
+    /// Sent to it when set. Open Waters answers without one, for a smaller area and fewer ships.
+    pub ais_api_key: Option<Secret>,
     /// Every position is kept this long.
     pub retention_days: u32,
     /// One position per aircraft in each interval of this many seconds is kept for good.
@@ -687,6 +694,8 @@ impl Default for CollectorSettings {
             adsblol_requests_per_day: 500,
             airplaneslive_api_key: None,
             airplaneslive_requests_per_day: 8000,
+            ais_url: "wss://ais.openwaters.io/v1/stream".to_owned(),
+            ais_api_key: None,
             retention_days: 90,
             sample_s: 300,
         }
@@ -826,6 +835,11 @@ impl Settings {
                 let message = format!("expected {} or more", CollectorSettings::MIN_REQUESTS_PER_DAY);
                 return Err(ConfigError::at(&["collector", name], message));
             }
+        }
+        let ais_url = &collector.ais_url;
+        if !(ais_url.is_empty() || ais_url.starts_with("wss://") || ais_url.starts_with("ws://")) {
+            let message = "expected a wss:// or ws:// address, or nothing".to_owned();
+            return Err(ConfigError::at(&["collector", "ais_url"], message));
         }
         if !(1..=CollectorSettings::MAX_RETENTION_DAYS).contains(&collector.retention_days) {
             let message = format!("expected 1 to {} days", CollectorSettings::MAX_RETENTION_DAYS);
@@ -1020,6 +1034,7 @@ mod tests {
             ("HEIMDALL_COLLECTOR__POLL_S", "1"),
             ("HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY", "0"),
             ("HEIMDALL_COLLECTOR__AIRPLANESLIVE_REQUESTS_PER_DAY", "0"),
+            ("HEIMDALL_COLLECTOR__AIS_URL", "https://ais.openwaters.io/v1/stream"),
             ("HEIMDALL_COLLECTOR__RETENTION_DAYS", "0"),
             ("HEIMDALL_COLLECTOR__SAMPLE_S", "0"),
         ] {

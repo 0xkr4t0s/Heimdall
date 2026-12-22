@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT 1 AS \"n!\" FROM graph.entity WHERE id = $1 AND ($2::varchar[] IS NULL OR case_id = ANY($2::varchar[]))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2fdfbe0b58faf30db264692f379b79084f3fd656e6199391abe1c5b257e5ff83"
+}

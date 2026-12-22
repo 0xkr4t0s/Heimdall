@@ -12,6 +12,7 @@ use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 
+use crate::media::{self, Media, media_key};
 use crate::schedule::next_due;
 use crate::watch::{WATCHES, watch_of};
 use crate::{Error, Result};
@@ -31,6 +32,10 @@ pub struct Monitor {
     pub input: Value,
     pub every_s: i32,
     pub severity: String,
+    /// `keep`, `search` or `geolocate`: what happens to new photos and videos.
+    pub media: String,
+    /// Photos and videos the recipe hasn't started on yet.
+    pub media_waiting: i64,
     pub active: bool,
     /// `operator` or `system`; `None` while active.
     pub paused_by: Option<String>,
@@ -63,6 +68,8 @@ pub struct NewMonitor {
     pub input: Map<String, Value>,
     pub every_s: i32,
     pub severity: AlertSeverity,
+    /// `None` keeps them: they go to the search engines only when the operator chose that.
+    pub media: Option<Media>,
 }
 
 /// What can be changed later. The adapter and its input can't: what it knows belongs to them.
@@ -71,6 +78,7 @@ pub struct MonitorPatch {
     pub name: Option<String>,
     pub every_s: Option<i32>,
     pub severity: Option<AlertSeverity>,
+    pub media: Option<Media>,
     pub active: Option<bool>,
 }
 
@@ -79,8 +87,11 @@ pub fn state_key(monitor_id: &str) -> String {
     format!("monitor:{monitor_id}:state")
 }
 
-/// The request of a check: an ordinary job of one run.
-pub(crate) fn check_request(case_id: &str, adapter: &str, input: Map<String, Value>) -> JobRequest {
+/// The request of a check: an ordinary job of one run, with the adapter's switches for a monitor.
+pub(crate) fn check_request(case_id: &str, adapter: &str, mut input: Map<String, Value>) -> JobRequest {
+    for switch in watch_of(adapter).map_or(&[][..], |w| w.switches) {
+        input.insert((*switch).to_owned(), Value::Bool(true));
+    }
     JobRequest {
         case_id: case_id.to_owned(),
         adapters: vec![adapter.to_owned()],
@@ -111,13 +122,15 @@ pub async fn create(
             }],
         ));
     }
+    let media = new.media.unwrap_or(Media::Keep);
+    check_media(&new.adapter, media)?;
     let request = check_request(&new.case_id, &new.adapter, new.input.clone());
     let staged = stage_job(&mut *conn, registry, &request).await?;
     let id = new_id();
     sqlx::query!(
-        "INSERT INTO monitors.monitor (id, case_id, name, adapter, input, every_s, severity, next_run_at, job_id, \
-                                       last_run_at) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+        "INSERT INTO monitors.monitor (id, case_id, name, adapter, input, every_s, severity, media, next_run_at, \
+                                       job_id, last_run_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
         id,
         new.case_id,
         new.name,
@@ -125,15 +138,32 @@ pub async fn create(
         Value::Object(new.input),
         new.every_s,
         new.severity.as_str(),
+        media.as_str(),
         next_due(now, new.every_s, now),
         staged.job.id,
         now
     )
     .execute(&mut *conn)
     .await?;
-    let details = json!({"adapter": new.adapter, "every_s": new.every_s, "severity": new.severity.as_str()});
+    let details = json!({"adapter": new.adapter, "every_s": new.every_s, "severity": new.severity.as_str(),
+                         "media": media.as_str()});
     record(conn, "operator", "monitor.create", &new.case_id, &id, details).await?;
     Ok((id, staged))
+}
+
+/// Only a watch that finds photos and videos can do something with them.
+fn check_media(adapter: &str, media: Media) -> Result<()> {
+    if media == Media::Keep || watch_of(adapter).is_some_and(|w| w.media.is_some()) {
+        return Ok(());
+    }
+    Err(Error::with_errors(
+        422,
+        "this tool finds no photos or videos",
+        vec![FieldError {
+            loc: vec![LocPart::from("body"), LocPart::from("media")],
+            msg: "only keep is possible for this tool".to_owned(),
+        }],
+    ))
 }
 
 /// The monitors of one case or of every case, by name.
@@ -148,12 +178,14 @@ pub async fn get(conn: &mut PgConnection, id: &str) -> Result<Monitor> {
 async fn read(conn: &mut PgConnection, case_id: Option<&str>, id: Option<&str>) -> Result<Vec<Monitor>> {
     Ok(sqlx::query_as!(
         Monitor,
-        r#"SELECT m.id, m.case_id, c.title AS case_title, m.name, m.adapter, m.input, m.every_s, m.severity, m.active,
+        r#"SELECT m.id, m.case_id, c.title AS case_title, m.name, m.adapter, m.input, m.every_s, m.severity, m.media, m.active,
                   m.paused_by, m.next_run_at, m.job_id, m.last_job_id, m.last_run_at, m.last_ok_at, m.failures,
                   m.error_class, m.last_error, m.created_at,
                   (SELECT count(*) FROM monitors.item i WHERE i.monitor_id = m.id AND i.gone_at IS NULL) AS "items!",
                   (SELECT count(*) FROM monitors.alert a WHERE a.monitor_id = m.id AND a.seen_at IS NULL)
-                    AS "unseen_alerts!"
+                    AS "unseen_alerts!",
+                  (SELECT count(*) FROM monitors.media q
+                    WHERE q.monitor_id = m.id AND q.started_at IS NULL AND q.error IS NULL) AS "media_waiting!"
            FROM monitors.monitor m JOIN core."case" c ON c.id = m.case_id
            WHERE ($1::varchar IS NULL OR m.case_id = $1) AND ($2::varchar IS NULL OR m.id = $2)
            ORDER BY lower(m.name), m.id"#,
@@ -172,13 +204,16 @@ pub async fn update(
     now: OffsetDateTime,
 ) -> Result<()> {
     let old = sqlx::query!(
-        "SELECT case_id, name, every_s, severity, active, next_run_at, last_run_at, failures \
+        "SELECT case_id, name, adapter, every_s, severity, media, active, next_run_at, last_run_at, failures \
          FROM monitors.monitor WHERE id = $1 FOR UPDATE",
         id
     )
     .fetch_optional(&mut *conn)
     .await?
     .ok_or_else(not_found)?;
+    if let Some(media) = patch.media {
+        check_media(&old.adapter, media)?;
+    }
     let every_s = patch.every_s.unwrap_or(old.every_s);
     let active = patch.active.unwrap_or(old.active);
     let resumed = active && !old.active;
@@ -195,17 +230,26 @@ pub async fn update(
            paused_by = CASE WHEN $5 THEN NULL ELSE coalesce(paused_by, 'operator') END, \
            failures = CASE WHEN $7 THEN 0 ELSE failures END, \
            error_class = CASE WHEN $7 THEN NULL ELSE error_class END, \
-           last_error = CASE WHEN $7 THEN NULL ELSE last_error END, updated_at = now() WHERE id = $1",
+           last_error = CASE WHEN $7 THEN NULL ELSE last_error END, media = $8, updated_at = now() WHERE id = $1",
         id,
         patch.name.as_deref().unwrap_or(&old.name),
         every_s,
         patch.severity.map_or(old.severity.as_str(), |s| s.as_str()),
         active,
         next_run_at,
-        resumed
+        resumed,
+        patch.media.map_or(old.media.as_str(), |m| m.as_str())
     )
     .execute(&mut *conn)
     .await?;
+    if patch.media == Some(Media::Keep) {
+        media::drop_waiting(conn, id).await?;
+    } else if resumed || patch.media.is_some_and(|m| m.as_str() != old.media) {
+        media::retry(conn, id).await?;
+    }
+    if resumed || patch.media.is_some() {
+        alerts::clear(conn, &media_key(id)).await?;
+    }
     if resumed {
         alerts::clear(conn, &state_key(id)).await?;
     }
@@ -213,6 +257,7 @@ pub async fn update(
         "name": patch.name.is_some(),
         "every_s": patch.every_s,
         "severity": patch.severity.map(AlertSeverity::as_str),
+        "media": patch.media.map(Media::as_str),
         "active": patch.active,
     });
     record(conn, "operator", "monitor.update", &old.case_id, id, details).await
@@ -257,6 +302,7 @@ pub async fn delete(conn: &mut PgConnection, id: &str) -> Result<()> {
         .await?
         .ok_or_else(not_found)?;
     alerts::clear(conn, &state_key(id)).await?;
+    alerts::clear(conn, &media_key(id)).await?;
     record(conn, "operator", "monitor.delete", &case_id, id, json!({})).await
 }
 

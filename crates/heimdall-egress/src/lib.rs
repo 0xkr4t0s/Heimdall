@@ -6,6 +6,7 @@
 //!
 //! - [`route`]: named routes from settings, and the check that a route's proxy is up.
 //! - [`client`]: HTTP clients that use the route's proxy and nothing from the environment.
+//! - [`websocket`]: WebSocket connections, opened through such a client.
 //! - [`public_url`]: refuses URLs that point inside the platform's own network (06 §8).
 //! - [`tool_env`]: the environment a bundled CLI tool runs in (04 §6).
 //! - [`browser`]: Chromium flags and launch options for a route (04 §5.1).
@@ -19,6 +20,7 @@ pub mod public_url;
 pub mod ratelimit;
 pub mod route;
 pub mod tool_env;
+pub mod websocket;
 
 mod pyurl;
 
@@ -27,4 +29,6 @@ pub use client::{DEFAULT_USER_AGENT, HttpClientOptions, build_http_client, build
 pub use public_url::check_public_url;
 pub use ratelimit::{ConcurrencyLimiter, LimitError, RateLimit, RateLimiter};
 pub use route::{ROUTE_CHECK_TIMEOUT, ResolvedRoute, ensure_route_up, route_for};
+pub use tokio_tungstenite::tungstenite;
 pub use tool_env::{tool_env, tool_env_from};
+pub use websocket::{WebSocket, connect_websocket};

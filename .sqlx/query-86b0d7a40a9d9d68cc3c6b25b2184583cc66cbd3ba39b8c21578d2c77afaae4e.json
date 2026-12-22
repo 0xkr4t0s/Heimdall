@@ -1,0 +1,157 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title,\n                  i.subject_sha256 AS \"subject_sha256!\", i.agent, i.updated_at,\n                  s.original_name AS subject_name, p.open AS \"open!\", l.id AS \"candidate_id?\",\n                  l.label AS \"label?\", l.score::float8 AS score, count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS open FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n           ) p\n           LEFT JOIN LATERAL (\n               SELECT id, label, score FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n               ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1\n           ) l ON true\n           WHERE i.status = 'waiting' AND i.goal IS NULL AND c.status = 'open'\n           ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE \"C\", i.id\n           LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subject_sha256!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "subject_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "agent",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "agent"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "subject_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "candidate_id?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "label?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.candidate",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "score",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "86b0d7a40a9d9d68cc3c6b25b2184583cc66cbd3ba39b8c21578d2c77afaae4e"
+}

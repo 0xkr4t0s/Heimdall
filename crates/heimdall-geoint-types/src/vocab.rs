@@ -109,7 +109,15 @@ str_enum! {
 
 str_enum! {
     /// What an investigation looks at.
-    SubjectKind { Image = "image", Frame = "frame", Video = "video", }
+    SubjectKind {
+        Image = "image",
+        Frame = "frame",
+        Video = "video",
+        /// A case investigation without evidence of its own: the operator's question (AI-009).
+        Goal = "goal",
+        /// A case investigation of a post or another text of the case (GEO-026).
+        Text = "text",
+    }
 }
 
 str_enum! {
@@ -241,6 +249,14 @@ pub const TOOLS: [&str; 19] = [
     "web_search",
 ];
 
+/// Tools the agent of a case investigation may ask for besides [`TOOLS`] (13 §6, AI-009), sorted.
+/// `inv_*` and `ti_*` stand for every adapter of those areas.
+pub const CASE_TOOLS: [&str; 7] =
+    ["capture_page", "fact_google", "geo_gdelt", "inv_*", "media_c2pa", "media_ingest", "ti_*"];
+
+/// Those of [`CASE_TOOLS`] that leave a trace outside whatever they are asked.
+pub const CASE_OUTSIDE_TOOLS: [&str; 1] = ["fact_google"];
+
 /// The triage tag for a technique that is always offered (as is no tag).
 pub const ANY_SCENE: &str = "any";
 
@@ -294,7 +310,9 @@ mod tests {
 
     #[test]
     fn lists_are_sorted_where_they_are_searched() {
-        assert!(TOOLS.is_sorted() && SCENE_TAGS.is_sorted() && ISO_ALPHA2.is_sorted());
+        assert!(
+            TOOLS.is_sorted() && CASE_TOOLS.is_sorted() && SCENE_TAGS.is_sorted() && ISO_ALPHA2.is_sorted()
+        );
         assert!(is_iso_alpha2("XK") && !is_iso_alpha2("EU") && is_tool("revimg_*"));
     }
 

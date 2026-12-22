@@ -5906,8 +5906,8 @@
   },
   "summary": null,
   "error": {
-   "class": "InvalidInput",
-   "message": "crt.sh: not found",
+   "class": "SourceUnavailable",
+   "message": "crt.sh: HTTP 404",
    "retry_after": null
   },
   "requests": [
@@ -6078,8 +6078,8 @@
   },
   "summary": null,
   "error": {
-   "class": "InvalidInput",
-   "message": "crt.sh: not found",
+   "class": "SourceUnavailable",
+   "message": "crt.sh: HTTP 404",
    "retry_after": null
   },
   "requests": [
@@ -19860,8 +19860,8 @@
   },
   "summary": null,
   "error": {
-   "class": "InvalidInput",
-   "message": "crt.sh: not found",
+   "class": "SourceUnavailable",
+   "message": "crt.sh: HTTP 404",
    "retry_after": null
   },
   "requests": [
@@ -22156,8 +22156,8 @@
   },
   "summary": null,
   "error": {
-   "class": "InvalidInput",
-   "message": "crt.sh: not found",
+   "class": "SourceUnavailable",
+   "message": "crt.sh: HTTP 404",
    "retry_after": null
   },
   "requests": [
@@ -23191,8 +23191,8 @@
   },
   "summary": null,
   "error": {
-   "class": "InvalidInput",
-   "message": "crt.sh: not found",
+   "class": "SourceUnavailable",
+   "message": "crt.sh: HTTP 404",
    "retry_after": null
   },
   "requests": [

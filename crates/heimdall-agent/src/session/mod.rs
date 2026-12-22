@@ -16,12 +16,15 @@
 //! - [`store`]: the rows, and the guarded transactions a run writes in.
 //! - [`budget`]: dollars and minutes.
 //! - [`looking`]: `evidence_list` and `evidence_view`.
+//! - [`case`]: the tools a case investigation has on top, from its plan to its findings (AI-009).
 //! - [`reader`]: text from outside, which the model gets only as quotes a separate call picked (AI-013).
 //! - [`words`]: everything the runtime says to the model, tool results included.
 
 pub mod budget;
+pub mod case;
 pub mod control;
 pub mod looking;
+mod quote;
 pub mod reader;
 pub mod recover;
 mod run;

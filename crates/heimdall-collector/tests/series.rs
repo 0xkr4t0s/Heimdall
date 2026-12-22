@@ -70,8 +70,8 @@ async fn keeps_samples_and_drops_the_rest(db: &Database, hypertable: bool) {
         .await
         .unwrap();
     assert_eq!(is_hypertable, hypertable);
-    let (positions, samples) = store::series_bytes(&mut conn).await.unwrap();
-    assert!(positions > 0 && samples > 0);
+    let bytes = store::series_bytes(&mut conn).await.unwrap();
+    assert!(bytes.positions_bytes > 0 && bytes.samples_bytes > 0);
 
     // One day's chunk, or its 60 rows. (The half hour can straddle midnight.)
     let gone = maintain(db, 90).await.unwrap();
@@ -238,11 +238,11 @@ async fn geo001_areas_and_watches_are_kept_through_the_api() {
     assert_eq!(env.send("POST", "/api/watches", Some(same)).await.0, 409);
     let in_a_case = json!({"id_type": "registration", "identifier": "D-AIUP", "case_id": "c1"});
     assert_eq!(env.send("POST", "/api/watches", Some(in_a_case)).await.0, 201);
-    let bad = json!({"id_type": "mmsi", "identifier": "244123456"});
-    assert_eq!(
-        env.send("POST", "/api/watches", Some(bad)).await.1["errors"][0]["loc"],
-        json!(["body", "id_type"])
-    );
+    for (id_type, identifier, field) in [("imo", "9321483", "id_type"), ("mmsi", "002442000", "identifier")] {
+        let bad = json!({"id_type": id_type, "identifier": identifier});
+        let (status, body) = env.send("POST", "/api/watches", Some(bad)).await;
+        assert_eq!((status, &body["errors"][0]["loc"]), (422, &json!(["body", field])));
+    }
     save(&env.db, &[sighting("3c66b0", utcnow(), 50.0)]).await;
     let listed = env.get("/api/watches").await;
     conforms("WatchesOut", &listed);

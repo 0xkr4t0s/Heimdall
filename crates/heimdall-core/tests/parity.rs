@@ -48,8 +48,8 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     for name in ["timestamp", "alerts", "collector", "sanctions", "reference"] {
         values.as_object_mut().unwrap().remove(name);
     }
-    // So is a session's budget (AI-012).
-    for name in ["session_max_usd", "session_max_minutes"] {
+    // So are a session's budget (AI-012) and the agent of case investigations (AI-009).
+    for name in ["session_max_usd", "session_max_minutes", "case_agent_adapter"] {
         values["geoint"].as_object_mut().unwrap().remove(name);
     }
     let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();

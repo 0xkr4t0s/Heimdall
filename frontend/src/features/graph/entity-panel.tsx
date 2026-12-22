@@ -45,7 +45,8 @@ export function EntityPanel({
   captionOf: (entityId: string) => string | undefined
   onOpen: (entityId: string) => void
   onJobStarted: (jobId: string) => void
-  onExpand: () => void
+  /** Only where there is a graph to expand in. */
+  onExpand?: () => void
   onFocus: () => void
   onClose: () => void
 }) {
@@ -99,13 +100,15 @@ export function EntityPanel({
       </div>
       {elsewhere ? null : (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={onExpand}>
-            <ExpandIcon />
-            Expand neighbours
-          </Button>
+          {onExpand ? (
+            <Button variant="outline" size="sm" onClick={onExpand}>
+              <ExpandIcon />
+              Expand neighbours
+            </Button>
+          ) : null}
           <Button variant="outline" size="sm" onClick={onFocus}>
             <Share2Icon />
-            Show only its network
+            {onExpand ? "Show only its network" : "Show in the graph"}
           </Button>
         </div>
       )}

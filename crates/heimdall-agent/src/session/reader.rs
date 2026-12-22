@@ -21,6 +21,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::guard::text::invisible;
+use crate::session::case::label_digits;
 use crate::session::words;
 
 pub const PROMPT: &str = "quote_outside";
@@ -264,6 +265,7 @@ fn harmless(result: &ToolResult, text: &str) -> bool {
     }
     text.trim().is_empty()
         || DATE.is_match(text)
+        || label_digits(text).is_some()
         || (text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit()))
         || result.input.values().any(|v| holds(v, text))
 }

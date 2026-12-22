@@ -56,10 +56,12 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
 heimdall-adapter-ai-geolocate = { path = "adapters/heimdall-adapter-ai-geolocate" }
+heimdall-adapter-ai-investigate = { path = "adapters/heimdall-adapter-ai-investigate" }
 heimdall-adapter-ai-scene-change = { path = "adapters/heimdall-adapter-ai-scene-change" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
+heimdall-adapter-capture-channel = { path = "adapters/heimdall-adapter-capture-channel" }
 heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
@@ -139,6 +141,11 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "stream",
 ] }
 
+# WebSockets to sources. Without `connect`: heimdall-egress opens them through its own HTTP client, and
+# clippy.toml disallows the crate's connectors. The version axum serves with; the tests of
+# heimdall-api and heimdall-helper-link add `connect`.
+tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["handshake"] }
+
 # RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
 # crypto provider reqwest's TLS already uses.
 rustls-pki-types = { version = "1.16", features = ["std"] }
@@ -205,6 +212,9 @@ unicode-script = "0.5.9"
 granit-parser = "3.1"
 html5ever = "0.40.1"
 markup5ever_rcdom = "0.40.1"
+# Web feeds in any encoding (capture_channel): read event by event, without a DTD or its entities.
+quick-xml = "0.43.0"
+encoding_rs = "0.8.44"
 # The tool kit kills a tool's whole process group (no unsafe code needed).
 rustix = { version = "1.1", features = ["process"] }
 
@@ -266,8 +276,6 @@ rpassword = "7.5"
 # Tests
 tempfile = "3.27"
 wiremock = "0.6.5"
-# A WebSocket client for the live-view tests (heimdall-api), the version axum serves with.
-tokio-tungstenite = "0.29.0"
 insta = { version = "1.49", features = ["json"] }
 pretty_assertions = "1.4.1"
 

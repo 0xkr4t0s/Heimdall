@@ -31,7 +31,7 @@ A monitor asks the same question again and again and tells the operator only wha
 - **Alert details in the push by default.** More useful on a phone. The title of an alert can be the name of a person under investigation, and that is the operator's to give away.
 
 ## Consequences
-- W3.2 adds a row to `WATCHES` for `ti_crtsh` and `ti_dns`. W3.7 and W3.8 can raise alerts from their own code with `alerts::raise`.
+- W3.2 added a row to `WATCHES` for `ti_crtsh` and `ti_dns`, and three fields to a row. `switches`: what an adapter emits for the operator can be too much, or too little, to compare (crt.sh's certificates come with a download each, DNS records don't say which types got no answer), so a check may ask the adapter for a result made for comparing. `unused`: the input fields that then have no meaning, which the form leaves out. `dated`: a source that gives only a part of what it has will show an old result late; it is remembered, and is no news. W3.7 and W3.8 can raise alerts from their own code with `alerts::raise`.
 - A field an adapter renames silently breaks its monitors, so `tests/watch.rs` reads every row from the adapter's own result type.
 - A monitor leaves one job per check in its case, about 8,800 a year at one an hour. Nothing deletes old checks, seen alerts or items yet; retention is NFR-010's.
 - The integrity check's alert is no longer only a log line. A clean check later doesn't take it back, because damage that comes and goes is worth a look.

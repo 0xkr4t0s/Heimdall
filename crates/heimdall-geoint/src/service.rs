@@ -140,8 +140,11 @@ fn opt_float_value(x: Option<f64>) -> Value {
 pub struct Investigation {
     pub id: String,
     pub case_id: String,
+    /// Empty when the subject is a goal (`subject_kind`), which has no evidence of its own.
     pub subject_sha256: String,
     pub subject_kind: String,
+    /// What a case investigation should find out (AI-009); `None` for one that locates a picture.
+    pub goal: Option<String>,
     pub title: String,
     pub status: String,
     pub mode: String,
@@ -168,6 +171,7 @@ impl Investigation {
             case_id: self.case_id.clone(),
             subject_sha256: self.subject_sha256.clone(),
             subject_kind: self.subject_kind.clone(),
+            goal: self.goal.clone(),
             title: self.title.clone(),
             status: self.status.clone(),
             mode: self.mode.clone(),
@@ -186,6 +190,7 @@ struct InvRecord {
     case_id: String,
     subject_sha256: String,
     subject_kind: String,
+    goal: Option<String>,
     title: String,
     status: String,
     mode: String,
@@ -204,6 +209,7 @@ impl From<InvRecord> for Investigation {
             case_id: r.case_id,
             subject_sha256: r.subject_sha256,
             subject_kind: r.subject_kind,
+            goal: r.goal,
             title: r.title,
             status: r.status,
             mode: r.mode,
@@ -358,8 +364,8 @@ async fn fetch_investigation(conn: &mut PgConnection, id: &str, lock: bool) -> R
     let row = if lock {
         sqlx::query_as!(
             InvRecord,
-            r#"SELECT id, case_id, subject_sha256, subject_kind, title, status, mode, budget, used, skills,
-                      agent, created_at, updated_at
+            r#"SELECT id, case_id, coalesce(subject_sha256, '') AS "subject_sha256!", subject_kind, goal, title,
+                      status, mode, budget, used, skills, agent, created_at, updated_at
                FROM geoint.investigation WHERE id = $1 FOR UPDATE"#,
             id
         )
@@ -368,8 +374,8 @@ async fn fetch_investigation(conn: &mut PgConnection, id: &str, lock: bool) -> R
     } else {
         sqlx::query_as!(
             InvRecord,
-            r#"SELECT id, case_id, subject_sha256, subject_kind, title, status, mode, budget, used, skills,
-                      agent, created_at, updated_at
+            r#"SELECT id, case_id, coalesce(subject_sha256, '') AS "subject_sha256!", subject_kind, goal, title,
+                      status, mode, budget, used, skills, agent, created_at, updated_at
                FROM geoint.investigation WHERE id = $1"#,
             id
         )
@@ -772,6 +778,7 @@ pub async fn open_investigation(
         case_id: case_id.to_owned(),
         subject_sha256: item.sha256,
         subject_kind,
+        goal: None,
         title,
         status: "open".to_owned(),
         mode: new.mode.clone(),
@@ -798,6 +805,110 @@ pub async fn open_investigation(
     refreshed(conn, &inv.id).await
 }
 
+/// What the operator opens a case investigation with (AI-009, GEO-026).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewCaseInvestigation {
+    /// What it should find out. Empty only with a subject: then where and when what it tells of happened.
+    pub goal: String,
+    /// A post, a page or another text of the case.
+    pub subject_sha256: Option<String>,
+    pub title: String,
+    pub mode: String,
+}
+
+/// The goal of an investigation that was opened on a text alone (GEO-026).
+pub const PLACE_AND_TIME: &str = "Find out where and when what this text describes happened.";
+const TITLE_CHARS: usize = 200;
+
+/// Opens an investigation on a goal, or on a text of the case.
+pub async fn create_case_investigation(
+    conn: &mut PgConnection,
+    case_id: &str,
+    new: &NewCaseInvestigation,
+    default_budget: &Budget,
+) -> Result<Investigation> {
+    if !case_exists(conn, case_id).await? {
+        return Err(GeointError::new(404, "case not found"));
+    }
+    let subject = match new.subject_sha256.as_deref() {
+        None => None,
+        Some(sha256) => {
+            let item = evidence(conn, case_id, sha256, "subject").await?;
+            let words = sqlx::query_scalar!(
+                r#"SELECT coalesce(text_content, '') <> '' AS "words!" FROM evidence.item
+                   WHERE sha256 = $1 AND case_id = $2"#,
+                item.sha256,
+                case_id
+            )
+            .fetch_one(&mut *conn)
+            .await?;
+            if !words {
+                return Err(GeointError::new(
+                    422,
+                    format!(
+                        "the subject has no text to start from ({}); a picture or a video is geolocated",
+                        item.mime
+                    ),
+                ));
+            }
+            Some(item)
+        }
+    };
+    let goal = match (pystr::strip(&new.goal), &subject) {
+        ("", None) => return Err(GeointError::new(422, "a case investigation needs a goal or a text")),
+        ("", Some(_)) => PLACE_AND_TIME.to_owned(),
+        (goal, _) => goal.to_owned(),
+    };
+    let title = match pystr::strip(&new.title) {
+        "" => pystr::prefix(goal.lines().next().unwrap_or_default(), TITLE_CHARS).to_owned(),
+        title => title.to_owned(),
+    };
+    let id = new_id();
+    let subject_kind = if subject.is_some() { "text" } else { "goal" };
+    let sha256 = subject.map(|s| s.sha256);
+    sqlx::query!(
+        "INSERT INTO geoint.investigation (id, case_id, subject_sha256, subject_kind, goal, title, status, mode,
+                                           budget, used, skills, agent)
+         VALUES ($1, $2, $3, $4, $5, $6, 'open', $7, $8, $9, '{}', '{}')",
+        id,
+        case_id,
+        sha256,
+        subject_kind,
+        goal,
+        title,
+        new.mode,
+        Value::Object(budget_map(default_budget)),
+        Value::Object(usage_map(&Usage::default())),
+    )
+    .execute(&mut *conn)
+    .await?;
+    let mut inv = refreshed(conn, &id).await?;
+    let details = vec![("subject_sha256", json!(sha256)), ("subject_kind", json!(subject_kind))];
+    let subject = ("investigation", id.as_str());
+    audit_entry(conn, &Writer::operator(), "geoint.investigation.create", &inv, subject, details).await?;
+    let payload = object(json!({"action": "open", "mode": inv.mode, "goal": goal}));
+    add_step(conn, &mut inv, "operator", payload, None, None, &Live::default()).await?;
+    refreshed(conn, &id).await
+}
+
+/// The case's investigations of a goal or a text, most recently changed first.
+pub async fn list_case_investigations(conn: &mut PgConnection, case_id: &str) -> Result<Vec<Investigation>> {
+    if !case_exists(conn, case_id).await? {
+        return Err(GeointError::new(404, "case not found"));
+    }
+    let rows = sqlx::query_as!(
+        InvRecord,
+        r#"SELECT id, case_id, coalesce(subject_sha256, '') AS "subject_sha256!", subject_kind, goal, title,
+                  status, mode, budget, used, skills, agent, created_at, updated_at
+           FROM geoint.investigation WHERE case_id = $1 AND goal IS NOT NULL
+           ORDER BY updated_at DESC, id DESC"#,
+        case_id
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows.into_iter().map(Investigation::from).collect())
+}
+
 async fn refreshed(conn: &mut PgConnection, id: &str) -> Result<Investigation> {
     fetch_investigation(conn, id, false)
         .await?
@@ -809,7 +920,8 @@ pub async fn get_investigation(conn: &mut PgConnection, investigation_id: &str) 
     refreshed(conn, investigation_id).await
 }
 
-/// The case's investigations, most recently changed first; with `subject_sha256`, only those on it.
+/// The case's investigations of a picture or video, most recently changed first; with `subject_sha256`,
+/// only those on it. [`list_case_investigations`] has the others.
 pub async fn list_investigations(
     conn: &mut PgConnection,
     case_id: &str,
@@ -821,10 +933,10 @@ pub async fn list_investigations(
     let subject = subject_sha256.filter(|s| !s.is_empty()).map(str::to_lowercase);
     Ok(sqlx::query_as!(
         InvRecord,
-        r#"SELECT id, case_id, subject_sha256, subject_kind, title, status, mode, budget, used, skills, agent,
-                  created_at, updated_at
+        r#"SELECT id, case_id, coalesce(subject_sha256, '') AS "subject_sha256!", subject_kind, goal, title,
+                  status, mode, budget, used, skills, agent, created_at, updated_at
            FROM geoint.investigation
-           WHERE case_id = $1 AND ($2::text IS NULL OR subject_sha256 = $2)
+           WHERE case_id = $1 AND goal IS NULL AND ($2::text IS NULL OR subject_sha256 = $2)
            ORDER BY updated_at DESC, id DESC"#,
         case_id,
         subject.as_deref(),
@@ -1397,8 +1509,34 @@ fn num(x: f64, places: usize) -> String {
     if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_owned() } else { text }
 }
 
-/// The graph entity of the subject (its `contentHash` is the subject's SHA-256), created as the
-/// operator's `Image`/`Video` if the case has none yet.
+/// What a confirmed place is the place of: the subject, or for a goal the page that names the place, the
+/// evidence of the first clue that speaks for it.
+async fn located(conn: &mut PgConnection, inv: &Investigation, cand: &CandidateView) -> Result<Item> {
+    if inv.subject_kind != "goal" {
+        return evidence(conn, &inv.case_id, &inv.subject_sha256, "subject").await;
+    }
+    let named = sqlx::query_scalar!(
+        r#"SELECT c.evidence_sha256 AS "sha256!" FROM geoint.clue c
+           JOIN evidence.item i ON i.case_id = $1 AND i.sha256 = c.evidence_sha256 AND i.deleted_at IS NULL
+           WHERE c.investigation_id = $2 AND c.id = ANY($3) AND c.status <> 'rejected'
+           ORDER BY array_position($3, c.id::text) LIMIT 1"#,
+        inv.case_id,
+        inv.id,
+        &cand.supports
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+    match named {
+        Some(sha256) => evidence(conn, &inv.case_id, &sha256, "evidence").await,
+        None => Err(GeointError::new(
+            422,
+            "no evidence of the case names this place, so nothing is located there",
+        )),
+    }
+}
+
+/// The graph entity of the located item (its `contentHash` is the item's SHA-256), created as the
+/// operator's `Image`, `Video` or `Document` if the case has none yet.
 async fn media_entity(conn: &mut PgConnection, inv: &Investigation, item: &Item) -> Result<String> {
     let found = sqlx::query_scalar!(
         "SELECT entity_id FROM graph.statement
@@ -1412,7 +1550,11 @@ async fn media_entity(conn: &mut PgConnection, inv: &Investigation, item: &Item)
     if let Some(entity_id) = found {
         return Ok(root_of(conn, &entity_id).await?);
     }
-    let schema = if inv.subject_kind == "video" { "Video" } else { "Image" };
+    let schema = match &item.mime {
+        mime if mime.starts_with("video/") => "Video",
+        mime if inv.goal.is_none() || mime.starts_with("image/") => "Image",
+        _ => "Document",
+    };
     let mut props = Props::new();
     props.set("contentHash", [item.sha256.clone()]);
     props.set("mimeType", [item.mime.clone()]);
@@ -1471,7 +1613,7 @@ pub async fn confirm_candidate(
     how: &Confirmation,
 ) -> Result<CandidateView> {
     let (mut inv, mut cand) = confirmable(conn, candidate_id, true).await?;
-    let subject = evidence(conn, &inv.case_id, &inv.subject_sha256.clone(), "subject").await?;
+    let subject = located(conn, &inv, &cand).await?;
     let cited = match how.evidence_sha256.as_deref().filter(|s| !s.is_empty()) {
         Some(sha) => Some(evidence(conn, &inv.case_id, sha, "evidence").await?.sha256),
         None => None,

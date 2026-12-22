@@ -81,6 +81,11 @@ impl Area {
         self.circle
     }
 
+    /// Its west, south, east and north ends.
+    pub fn bounds(&self) -> [f64; 4] {
+        bounds(&self.rings[0])
+    }
+
     /// Whether a place is in the area: inside the outer ring and in no hole.
     pub fn contains(&self, lat: f64, lon: f64) -> bool {
         let mut inside = false;
@@ -95,12 +100,17 @@ impl Area {
     }
 }
 
-fn circle_around(ring: &[Position]) -> Result<Circle, String> {
-    let bounds = |axis: usize| {
+fn bounds(ring: &[Position]) -> [f64; 4] {
+    let ends = |axis: usize| {
         ring.iter()
             .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), p| (low.min(p[axis]), high.max(p[axis])))
     };
-    let ((west, east), (south, north)) = (bounds(0), bounds(1));
+    let ((west, east), (south, north)) = (ends(0), ends(1));
+    [west, south, east, north]
+}
+
+fn circle_around(ring: &[Position]) -> Result<Circle, String> {
+    let [west, south, east, north] = bounds(ring);
     let too_wide = || {
         format!(
             "the area doesn't fit in a circle of {MAX_RADIUS_NM} nautical miles, the most a source answers \

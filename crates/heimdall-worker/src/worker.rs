@@ -50,7 +50,7 @@ use tokio::task::JoinSet;
 use crate::cron::next_cron;
 use crate::integrity::verify_integrity;
 use crate::queues::{CronJob, CronTask, QueueSpec, spec};
-use crate::wiring::{self, AgentResources, Sweep};
+use crate::wiring::{self, AgentResources, ChannelMedia, Sweep};
 use crate::{Result, WorkerError};
 
 /// Timings a test can shorten.
@@ -592,11 +592,13 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
             }
         }
         CronTask::RunMonitors => {
+            let media = ChannelMedia::new(&deps.registry, &deps.settings);
             let engine = Engine {
                 db: &deps.db,
                 redis: &deps.redis,
                 registry: &deps.registry,
                 enqueuer: deps.enqueuer.as_ref(),
+                media: Some(&media),
             };
             engine.tick(now()).await?;
         }

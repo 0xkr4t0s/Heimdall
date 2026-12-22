@@ -26,6 +26,7 @@ use heimdall_jobs::service::{JobRequest, create_job};
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_maps::{TileCache, TileRequestError, TileRequester, TileService};
+use heimdall_monitors::Media;
 use heimdall_monitors::alerts::{AlertKind, NewAlert, raise};
 use heimdall_monitors::rules::store::{Limits, NewRule, RulePatch};
 use heimdall_monitors::rules::{self, Action};
@@ -649,6 +650,7 @@ async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
         input: object(json!({"query": "quay"})),
         every_s: 900,
         severity: AlertSeverity::Warning,
+        media: None,
     };
     let mut tx = env.deps.db.begin().await.unwrap();
     let (_, staged) =
@@ -749,7 +751,87 @@ async fn core016_a_rule_starts_a_recipe_on_what_an_alert_names() {
     assert_eq!(actors, ["system", "system"]);
     env.db.drop().await;
 }
+/// The newest post of the scripted Telegram channel; each post has one photo of its own.
+static NEWEST_POST: AtomicUsize = AtomicUsize::new(2);
 
+fn telegram(url: &str) -> (u16, Vec<u8>) {
+    if let Some(n) = url.strip_prefix("http://cdn.example.org/").and_then(|n| n.strip_suffix(".jpg")) {
+        return (200, [JPEG, n.as_bytes()].concat());
+    }
+    if !url.starts_with("http://t.me/s/harbour") {
+        return (404, Vec::new());
+    }
+    let mut page = String::from(r#"<div class="tgme_channel_info"></div>"#);
+    for n in 1..=NEWEST_POST.load(Ordering::SeqCst) {
+        page.push_str(&format!(
+            r#"<div class="tgme_widget_message" data-post="harbour/{n}"><a class="tgme_widget_message_photo_wrap" style="background-image:url('http://cdn.example.org/{n}.jpg')"></a></div>"#
+        ));
+    }
+    (200, page.into_bytes())
+}
+
+/// The whole way of a followed channel: the real adapter, monitor and recipe on a scripted Telegram.
+#[tokio::test]
+async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
+    let (port, asked) = upstream(telegram).await;
+    let routes = format!(r#"{{"vpn": {{"proxy": "http://127.0.0.1:{port}"}}}}"#);
+    let Some(mut env) = env(&[("HEIMDALL_EGRESS__ROUTES", routes)]).await else { return };
+    let config = [("HEIMDALL_ADAPTER__CAPTURE_CHANNEL__TELEGRAM_URL".to_owned(), "http://t.me".to_owned())];
+    env.deps.registry = Arc::new(Registry::new(heimdall_adapters::adapters(), &config).unwrap());
+    let new = NewMonitor {
+        case_id: make_case(&env).await,
+        name: "Harbour".to_owned(),
+        adapter: "capture_channel".to_owned(),
+        input: object(json!({"channel": "@harbour"})),
+        every_s: 900,
+        severity: AlertSeverity::Info,
+        media: Some(Media::Geolocate),
+    };
+    let mut tx = env.deps.db.begin().await.unwrap();
+    let (_, staged) =
+        store::create(&mut tx, &env.deps.registry, new, heimdall_jobs::models::now()).await.unwrap();
+    tx.commit().await.unwrap();
+    env.deps.enqueuer.enqueue(&staged.runs[0].id, "default", 1, 0.0).await.unwrap();
+
+    let tick = async || {
+        heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunMonitors).await.unwrap()
+    };
+    let evidence = async || -> i64 {
+        sqlx::query_scalar("SELECT count(*) FROM evidence.item").fetch_one(env.deps.db.pool()).await.unwrap()
+    };
+    let mut job = staged.job.id.clone();
+    // The first check, one that finds nothing new, and one that finds the third post.
+    for (newest, saved) in [(2, 3), (2, 3), (3, 5)] {
+        NEWEST_POST.store(newest, Ordering::SeqCst);
+        let running = start(worker(&env, spec("default").unwrap(), fast()));
+        assert_eq!(wait_job(&env, &job, Duration::from_secs(20)).await, "succeeded");
+        running.stop().await;
+        assert_eq!(evidence().await, saved, "with {newest} posts");
+        sqlx::query("UPDATE monitors.monitor SET next_run_at = now()")
+            .execute(env.deps.db.pool())
+            .await
+            .unwrap();
+        tick().await;
+        job = sqlx::query_scalar("SELECT job_id FROM monitors.monitor")
+            .fetch_one(env.deps.db.pool())
+            .await
+            .unwrap();
+    }
+    let photos = asked.lock().unwrap().iter().filter(|u| u.contains("cdn.")).count();
+    assert_eq!(photos, 3, "each photo once");
+
+    let recipes: Vec<Value> = sqlx::query_scalar("SELECT input FROM jobs.job WHERE recipe = 'new_video'")
+        .fetch_all(env.deps.db.pool())
+        .await
+        .unwrap();
+    let photo: String =
+        sqlx::query_scalar("SELECT sha256 FROM evidence.item WHERE source_url = 'https://t.me/harbour/3'")
+            .fetch_one(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(recipes, [json!({"evidence_sha256": photo, "frames": "auto", "geolocate": true})]);
+    env.db.drop().await;
+}
 #[tokio::test]
 async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what_is_missing() {
     let Some(mut env) = env(&[]).await else { return };

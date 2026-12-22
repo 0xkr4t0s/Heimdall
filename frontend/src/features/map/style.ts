@@ -7,7 +7,7 @@ import type {
 } from "maplibre-gl"
 
 import type { MapConfig } from "@/api/gen/types.gen"
-import { HATCH_PREFIX, MARK_PREFIX, NAME_SEP } from "./marks"
+import { HATCH_PREFIX, MARK_PREFIX, MOVER_PREFIX, NAME_SEP } from "./marks"
 
 // The MapLibre style for Heimdall's map (docs/13-geolocation.md §8). Everything it references comes
 // from the API: the PMTiles basemap, label glyphs, sprites and cached imagery tiles. The UI makes no
@@ -23,6 +23,7 @@ export const OVERLAY_LAYERS = [
   "overlay-lines",
   "overlay-lines-dashed",
   "overlay-points",
+  "overlay-movers",
   "overlay-marks",
 ]
 
@@ -150,14 +151,16 @@ export function buildStyle(
   const linePaint: LineLayerSpecification["paint"] = {
     "line-color": ["coalesce", ["get", "color"], tokens.accent],
     "line-width": ["coalesce", ["get", "lineWidth"], 1.5],
+    "line-opacity": ["coalesce", ["get", "lineOpacity"], 1],
   }
   sources[OVERLAY_SOURCE] = {
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
   }
   // Areas under lines under points under marks. A feature's own properties style it (`color`,
-  // `fillOpacity`, `radius`, `strokeColor`, `strokeWidth`). `mark` draws a point as a state mark,
-  // `dashed` an outline that isn't checked and `hatch` an area that is ruled out (marks.ts).
+  // `fillOpacity`, `lineOpacity`, `radius`, `strokeColor`, `strokeWidth`). `mark` draws a point as a state mark,
+  // `dashed` an outline that isn't checked and `hatch` an area that is ruled out (marks.ts). `mover`
+  // draws something that moves, turned to its `heading`, with its `label` where the map has fonts.
   style.push(
     {
       id: "overlay-areas",
@@ -215,6 +218,7 @@ export function buildStyle(
         "all",
         ["==", ["geometry-type"], "Point"],
         ["!", ["has", "mark"]],
+        ["!", ["has", "mover"]],
       ],
       paint: {
         "circle-radius": ["coalesce", ["get", "radius"], 6],
@@ -225,6 +229,46 @@ export function buildStyle(
           tokens.canvas,
         ],
         "circle-stroke-width": ["coalesce", ["get", "strokeWidth"], 2],
+      },
+    },
+    {
+      id: "overlay-movers",
+      type: "symbol",
+      source: OVERLAY_SOURCE,
+      filter: ["has", "mover"],
+      layout: {
+        "icon-image": [
+          "image",
+          [
+            "concat",
+            MOVER_PREFIX,
+            ["get", "mover"],
+            NAME_SEP,
+            ["get", "color"],
+            NAME_SEP,
+            tokens.canvas,
+          ],
+        ],
+        "icon-rotate": ["coalesce", ["get", "heading"], 0],
+        "icon-rotation-alignment": "map",
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        "symbol-z-order": "source",
+        ...(bm?.glyphs
+          ? {
+              "text-field": ["coalesce", ["get", "label"], ""],
+              "text-font": ["Noto Sans Medium"],
+              "text-size": 12,
+              "text-anchor": "left",
+              "text-offset": [1.1, 0],
+              "text-optional": true,
+            }
+          : {}),
+      },
+      paint: {
+        "text-color": tokens.foreground,
+        "text-halo-color": tokens.canvas,
+        "text-halo-width": 1.5,
       },
     },
     {

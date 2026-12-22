@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.media SET error = NULL WHERE monitor_id = $1 AND started_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df905466e6b90dafa55ec2c4802401320e7500d2d1f1ad6e62e557816c0cbb34"
+}
