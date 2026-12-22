@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT e.id FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id WHERE st.prop_type = 'entity' AND st.value = ANY($1::text[]) AND e.schema = $2 AND st.retracted_at IS NULL AND (st.ai_status IS NULL OR st.ai_status = 'accepted')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "57fd8b87e87d8dfc6e86c69cbb3ef9128c6ddb60f8236d547b799ac70771b8fa"
+}

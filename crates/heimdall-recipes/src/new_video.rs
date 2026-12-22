@@ -101,6 +101,11 @@ impl Recipe for NewVideo {
         &["engines", "geolocate"]
     }
 
+    /// Without them it sends the frames to every engine that is on.
+    fn named_by_rules(&self) -> &'static [&'static str] {
+        &["engines"]
+    }
+
     fn input_schema(&self) -> Value {
         json!({
             "title": "New video",

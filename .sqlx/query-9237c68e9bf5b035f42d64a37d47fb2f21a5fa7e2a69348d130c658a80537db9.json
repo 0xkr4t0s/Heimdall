@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT entity_id, prop, value_norm AS \"value_norm!\" FROM graph.statement\n               WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL\n                 AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "prop",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "value_norm!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value_norm"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "9237c68e9bf5b035f42d64a37d47fb2f21a5fa7e2a69348d130c658a80537db9"
+}

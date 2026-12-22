@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max_usd FROM geoint.session_budget WHERE investigation_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "max_usd",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geoint.session_budget",
+            "name": "max_usd"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "c8302b5414daec8fda04315f0f416adbbc90483da6775f64916c3486a7e632c9"
+}

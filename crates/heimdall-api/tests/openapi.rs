@@ -62,15 +62,20 @@ async fn core014_the_mcp_endpoint_says_it_has_no_stream_and_no_session() {
     }
 }
 
-/// 08 §3: every operation of the served document but sign-in, health and the MCP endpoint, which
-/// checks its own tokens, answers 401 without a session, as a problem (placeholder values are fine:
+/// 08 §3: every operation of the served document but sign-in, health, the ChatGPT callback, which
+/// checks its state, and the MCP endpoint, which checks its own tokens, answers 401 without a session, as a problem (placeholder values are fine:
 /// the check runs first). An MCP token opens none of them (CORE-014).
 #[tokio::test]
 async fn s08_every_non_public_route_needs_sign_in() {
     let evidence = tempfile::tempdir().unwrap();
     let app = heimdall_api::app(common::unreachable_state(evidence.path(), None));
     let doc = DOCUMENT.as_ref().unwrap();
-    let public = [("GET", "/api/health"), ("POST", "/api/auth/login"), ("POST", "/api/mcp")];
+    let public = [
+        ("GET", "/api/health"),
+        ("POST", "/api/auth/login"),
+        ("POST", "/api/mcp"),
+        ("GET", "/api/ai/plans/chatgpt/callback"),
+    ];
     let token = [("authorization".to_owned(), format!("Bearer hdmcp_{}", "A".repeat(43)))];
     let mut checked = 0;
     for (path, ops) in doc["paths"].as_object().unwrap() {

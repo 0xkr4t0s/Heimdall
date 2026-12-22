@@ -143,6 +143,34 @@ pub async fn of_investigation(
     }
 }
 
+/// What an investigation in rounds may still spend, when someone set an amount for it: a rule that started
+/// it (CORE-016), or the operator. `None` without one: then its rounds, tool calls and tokens bound it.
+/// Only a hosted model needs a price.
+pub async fn of_rounds(
+    conn: &mut PgConnection,
+    settings: &Settings,
+    investigation_id: &str,
+    hosted: bool,
+) -> Result<Option<Spend>> {
+    let set = sqlx::query_scalar!(
+        "SELECT max_usd FROM geoint.session_budget WHERE investigation_id = $1",
+        investigation_id
+    )
+    .fetch_optional(&mut *conn)
+    .await?
+    .flatten();
+    if set.is_none() {
+        return Ok(None);
+    }
+    let mut spend = spend(conn, settings, investigation_id, &settings.ai.model).await?;
+    if !hosted {
+        spend.unpriced = None;
+    }
+    // Minutes bound sessions only.
+    spend.max_minutes = i32::MAX;
+    Ok(Some(spend))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -240,6 +240,7 @@ pub async fn neighbourhood(
                 AND n.case_id = $2
                 AND n.merged_into IS NULL
                 AND (cardinality($3::varchar[]) = 0 OR n.schema = ANY($3::varchar[]))
+                AND NOT n.emptied
                 AND (NOT $6 OR EXISTS (
                    SELECT 1 FROM graph.statement st
                    WHERE st.entity_id = n.id
@@ -278,8 +279,8 @@ pub async fn neighbourhood(
 }
 
 /// The case's graph without a root, for the graph view's first look: its entities (interval
-/// entities aside, they are the edges), newest change first, at depth 0, and the edges between
-/// them.
+/// entities aside, they are the edges; those an undone import leaves empty too), newest change first,
+/// at depth 0, and the edges between them.
 pub async fn case_graph(
     conn: &mut PgConnection,
     case_id: &str,
@@ -294,6 +295,7 @@ pub async fn case_graph(
                   e.created_at, e.updated_at
            FROM graph.entity e
            WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))
+             AND NOT e.emptied
              AND (NOT $3 OR EXISTS (
                SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL
                  AND (st.ai_status IS NULL OR st.ai_status = 'accepted')
@@ -336,9 +338,10 @@ pub struct Facets {
 pub async fn facets(conn: &mut PgConnection, case_id: &str) -> Result<Facets> {
     let edge = edge_schemata();
     let schemata = sqlx::query!(
-        r#"SELECT schema, count(*) AS "n!" FROM graph.entity
-           WHERE case_id = $1 AND merged_into IS NULL AND NOT (schema = ANY($2::varchar[]))
-           GROUP BY schema"#,
+        r#"SELECT e.schema, count(*) AS "n!" FROM graph.entity e
+           WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))
+             AND NOT e.emptied
+           GROUP BY e.schema"#,
         case_id,
         &edge,
     )

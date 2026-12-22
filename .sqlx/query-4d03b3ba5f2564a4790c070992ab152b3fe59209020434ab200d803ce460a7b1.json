@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT st.value FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id WHERE st.entity_id = ANY($1::varchar[]) AND st.prop_type = 'entity' AND e.schema = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4d03b3ba5f2564a4790c070992ab152b3fe59209020434ab200d803ce460a7b1"
+}

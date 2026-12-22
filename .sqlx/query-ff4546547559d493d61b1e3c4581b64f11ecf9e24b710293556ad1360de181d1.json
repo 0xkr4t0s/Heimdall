@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.import SET undone_at = $2, undone_by = $3 WHERE id = $1 AND undone_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ff4546547559d493d61b1e3c4581b64f11ecf9e24b710293556ad1360de181d1"
+}

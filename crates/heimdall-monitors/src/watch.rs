@@ -114,6 +114,8 @@ pub struct Found {
     pub title: String,
     pub url: Option<String>,
     pub watched: Map<String, Value>,
+    /// The key fields and the watched ones as they are in the result: what a rule can take (CORE-016).
+    pub values: Map<String, Value>,
     /// The evidence item the result names, if it names one.
     pub evidence_sha256: Option<String>,
 }
@@ -126,7 +128,10 @@ impl Watch {
         if key.iter().all(Value::is_null) {
             return None;
         }
-        let watched = self.watched.iter().map(|f| ((*f).to_owned(), settled(field(f)))).collect();
+        let watched: Map<String, Value> =
+            self.watched.iter().map(|f| ((*f).to_owned(), settled(field(f)))).collect();
+        let mut values: Map<String, Value> = self.key.iter().map(|f| ((*f).to_owned(), field(f))).collect();
+        values.extend(watched.clone());
         Some(Found {
             key: sha256_hex(canonical_json(&Value::Array(key)).as_bytes()),
             title: (self.title)(result).chars().take(MAX_TITLE).collect(),
@@ -137,6 +142,7 @@ impl Watch {
                 .filter(|u| !u.is_empty())
                 .map(str::to_owned),
             watched,
+            values,
             evidence_sha256: result.get("evidence_sha256").and_then(Value::as_str).map(str::to_owned),
         })
     }

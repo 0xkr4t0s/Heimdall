@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.merge_log SET undone_at = $2 WHERE id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6428231adc54cbdf6b8338e7248096a899ef636edadf98dd97a8840813736135"
+}

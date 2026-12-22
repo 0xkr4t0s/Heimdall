@@ -26,6 +26,9 @@ use heimdall_jobs::service::{JobRequest, create_job};
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_maps::{TileCache, TileRequestError, TileRequester, TileService};
+use heimdall_monitors::alerts::{AlertKind, NewAlert, raise};
+use heimdall_monitors::rules::store::{Limits, NewRule, RulePatch};
+use heimdall_monitors::rules::{self, Action};
 use heimdall_monitors::store::{self, NewMonitor};
 use heimdall_store::audit::{Entry, append};
 use heimdall_store::testing::TestDatabase;
@@ -371,6 +374,28 @@ fn health_lines_read_as_arqs() {
     );
 }
 
+// ---------- subscriptions ----------
+
+/// AI-014: the API asks over Redis, the `ai` worker does the task and its answer comes back. With
+/// nothing connected each task ends before any provider is contacted.
+#[tokio::test]
+async fn ai014_the_ai_worker_answers_for_the_subscriptions() {
+    use heimdall_ai::plans::{PlanAnswer, PlanDesk, PlanId, PlanTask};
+    use heimdall_jobs::plan_queue::RedisPlanDesk;
+    let Some(env) = env(&[]).await else { return };
+    let desk = RedisPlanDesk::new(env.deps.redis.clone()).with_wait(Duration::from_secs(10));
+    let running = start(worker(&env, spec("ai").unwrap(), fast()));
+    for task in [PlanTask::SignIn, PlanTask::Models { plan: PlanId::Kimi }] {
+        let answer = desk.ask(task.clone()).await.unwrap();
+        assert!(
+            matches!(&answer, PlanAnswer::Failed { class, .. } if class == "NotConfigured"),
+            "{task:?}: {answer:?}"
+        );
+    }
+    running.stop().await;
+    env.db.drop().await;
+}
+
 // ---------- tiles ----------
 
 const JPEG: &[u8] =
@@ -652,6 +677,76 @@ async fn core008_a_monitor_is_checked_by_the_worker_and_raises_an_alert() {
         .await
         .unwrap();
     assert_eq!(alerts, [("Quay: 1 new page".to_owned(), "warning".to_owned())]);
+    env.db.drop().await;
+}
+
+/// The real recipes, as far as their first runs: no worker takes those, so nothing leaves.
+#[tokio::test]
+async fn core016_a_rule_starts_a_recipe_on_what_an_alert_names() {
+    let Some(env) = env(&[]).await else { return };
+    let case_id = make_case(&env).await;
+    let rule = NewRule {
+        case_id: case_id.clone(),
+        name: "New shops".to_owned(),
+        alert_kind: "changes".to_owned(),
+        monitor_id: None,
+        changes: vec!["new".to_owned()],
+        action: Action::Recipe("domain_pivot".to_owned()),
+        input: object(json!({"max_subdomains": 3})),
+        take: [("domain".to_owned(), "host".to_owned())].into(),
+        limits: Limits { run_usd: 0.0, day_starts: 5, day_usd: 0.0 },
+    };
+    let mut tx = env.deps.db.begin().await.unwrap();
+    let on = RulePatch { active: Some(true), ..RulePatch::default() };
+    let id = rules::store::create(&mut tx, |_, _, _| Some(Vec::new()), rule).await.unwrap();
+    rules::store::update(&mut tx, |_, _, _| Some(Vec::new()), &id, &on, heimdall_jobs::models::now())
+        .await
+        .unwrap();
+    tx.commit().await.unwrap();
+    // None of the recipe's tools takes an IPv6 address for a domain, so the second starts nothing.
+    for url in ["https://Shop.Example/quay?x=1", "http://[2001:db8::7]/"] {
+        let changes = json!({"changes": [{"change": "new", "title": "A shop", "url": url}]});
+        let alert = NewAlert {
+            kind: AlertKind::Changes,
+            severity: AlertSeverity::Info,
+            title: "Found".to_owned(),
+            payload: changes,
+            monitor_id: None,
+            case_id: Some(&case_id),
+            dedupe_key: None,
+        };
+        raise(&mut env.deps.db.acquire().await.unwrap(), alert).await.unwrap();
+    }
+    for _ in 0..2 {
+        heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunRules).await.unwrap();
+    }
+    let jobs: Vec<(String, Value, Option<i64>, String)> =
+        sqlx::query_as("SELECT recipe, input, max_cost_micros, status FROM jobs.job")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    let input = json!({"domain": "shop.example", "max_subdomains": 3});
+    assert_eq!(jobs, [("domain_pivot".to_owned(), input, Some(0), "queued".to_owned())]);
+    let runs: Vec<(String, String)> = sqlx::query_as(
+        "SELECT adapter, input->>'domain' FROM jobs.adapter_run WHERE status = 'queued' ORDER BY adapter",
+    )
+    .fetch_all(env.deps.db.pool())
+    .await
+    .unwrap();
+    assert!(runs.len() >= 3 && runs.iter().all(|(_, domain)| domain == "shop.example"), "{runs:?}");
+    let ends: Vec<(String, Option<String>)> =
+        sqlx::query_as("SELECT outcome, reason FROM monitors.rule_start ORDER BY id")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!((ends.len(), ends[0].0.as_str(), ends[1].0.as_str()), (2, "started", "failed"));
+    assert!(ends[1].1.as_ref().unwrap().starts_with("input rejected by Domain pivot"), "{ends:?}");
+    let actors: Vec<String> =
+        sqlx::query_scalar("SELECT actor FROM core.audit_log WHERE action IN ('job.create', 'rule.start')")
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(actors, ["system", "system"]);
     env.db.drop().await;
 }
 

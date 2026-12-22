@@ -3,6 +3,7 @@ import { setupServer } from "msw/node"
 
 import type {
   AdapterOut,
+  AiPlans,
   AiStatus,
   AiUsageOut,
   HelperOut,
@@ -157,6 +158,42 @@ export const aiStatus: AiStatus = {
   default_policy: "hosted",
 }
 
+const aiPlan = {
+  connects_with: "key" as const,
+  says_url: "https://provider.example/terms",
+  manage_url: "https://provider.example/usage",
+  connected: false,
+  account: null,
+  key_hint: null,
+  problem: null,
+}
+
+export const aiPlans: AiPlans = {
+  choice: null,
+  choice_problem: null,
+  plans: [
+    {
+      ...aiPlan,
+      id: "chatgpt",
+      name: "ChatGPT",
+      company: "OpenAI",
+      connects_with: "sign_in",
+      standing: "allowed",
+      says: "OpenAI offers this sign-in for locally hosted apps.",
+    },
+    {
+      ...aiPlan,
+      id: "glm",
+      name: "GLM Coding Plan",
+      company: "Z.ai",
+      standing: "ruled_out",
+      says: "Z.ai says the plan may only be used within its supported tools.",
+    },
+  ],
+  sign_in_waiting: false,
+  key_storage_ready: true,
+}
+
 const noUse = {
   calls: 0,
   input_tokens: 0,
@@ -276,6 +313,7 @@ export const handlers = [
   http.get(api("/recipes"), () => HttpResponse.json([])),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/ai/plans"), () => HttpResponse.json(aiPlans)),
   http.get(api("/mcp/access"), () =>
     HttpResponse.json({ enabled: false, tokens: [] })
   ),

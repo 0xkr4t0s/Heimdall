@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity e SET caption = n.caption, updated_at = $3, emptied = e.emptied AND NOT n.stated FROM unnest($1::varchar[], $2::text[], $4::boolean[]) AS n(id, caption, stated) WHERE e.id = n.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "TextArray",
+        "Timestamptz",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c35e4e9a328747923db13f0960e305483e100fc1f9a1f641c79c43bf51aab560"
+}

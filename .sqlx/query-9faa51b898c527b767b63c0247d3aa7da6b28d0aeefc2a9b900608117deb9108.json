@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.statement_id, l.import_id, l.sheet, l.line FROM graph.import_statement l JOIN graph.import i ON i.id = l.import_id WHERE l.statement_id = ANY($1::bigint[]) AND i.undone_at IS NULL ORDER BY i.created_at, i.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "statement_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.import_statement",
+            "name": "statement_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "import_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.import_statement",
+            "name": "import_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sheet",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.import_statement",
+            "name": "sheet"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "line",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "graph.import_statement",
+            "name": "line"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "9faa51b898c527b767b63c0247d3aa7da6b28d0aeefc2a9b900608117deb9108"
+}

@@ -1,7 +1,8 @@
 # The geolocation evaluation on a deployment's images (docs/13 §10, docs/10-runbook.md §10): the
 # deployment's tools, browser, routes and AI key, with a scratch Postgres and Redis of its own.
 #   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm geoint-eval --help
-# HEIMDALL_EVAL_CORPUS in deploy/.env names the corpus directory on the host.
+# HEIMDALL_EVAL_CORPUS in deploy/.env names the corpus directory on the host; geoint-eval refuses to run
+# without it. `planted-eval` (docs/08 §6.2) runs the test with planted instructions and needs no corpus.
 services:
   geoint-eval:
     extends:
@@ -19,7 +20,24 @@ services:
       HEIMDALL_TEST_REDIS_URL: redis://eval-redis:6379/0
     volumes:
       - ${HEIMDALL_SKILLS_PATH:-./skills}:/skills:ro
-      - ${HEIMDALL_EVAL_CORPUS:?set HEIMDALL_EVAL_CORPUS to the corpus directory}:/corpus
+      - ${HEIMDALL_EVAL_CORPUS:-/dev/null}:/corpus
+    depends_on:
+      eval-postgres: { condition: service_healthy }
+      eval-redis: { condition: service_healthy }
+    restart: "no"
+
+  planted-eval:
+    extends:
+      file: docker-compose.yml
+      service: ai-worker
+    profiles: ["eval"]
+    entrypoint: ["tini", "--", "heimdall", "planted-eval"]
+    command: []
+    environment:
+      HEIMDALL_TEST_SUPER_URL: postgres://postgres:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_OWNER_URL: postgres://heimdall:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_APP_URL: postgres://heimdall_app:scratch@eval-postgres:5432/heimdall
+      HEIMDALL_TEST_REDIS_URL: redis://eval-redis:6379/0
     depends_on:
       eval-postgres: { condition: service_healthy }
       eval-redis: { condition: service_healthy }

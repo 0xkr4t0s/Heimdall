@@ -143,6 +143,9 @@ async fn grown(kit: &Kit, dice: &mut Dice) {
             }
         }
     }
+    // Half of the operator's words came in with a file.
+    kit.sql("UPDATE graph.statement SET import_only = true WHERE origin = 'operator' AND id % 2 = 0", &[])
+        .await;
     // Take back one in nine, more of what a model said, and all that some merged entities said
     // themselves: those are there only by what was merged into them.
     let said: Vec<(i64, bool, bool)> = sqlx::query_as(
@@ -196,6 +199,7 @@ struct Statement {
     first_day: String,
     last_day: String,
     ai_status: Option<String>,
+    import_only: bool,
     retracted: bool,
 }
 
@@ -243,7 +247,7 @@ impl World {
             "SELECT entity_id, prop, prop_type, value, coalesce(adapter, origin) AS source, origin, confidence,
                     to_char(first_seen AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS first_day,
                     to_char(last_seen AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS last_day,
-                    ai_status, retracted_at IS NOT NULL AS retracted FROM graph.statement",
+                    ai_status, import_only, retracted_at IS NOT NULL AS retracted FROM graph.statement",
         )
         .fetch_all(pool)
         .await
@@ -319,9 +323,10 @@ impl World {
                     "needs_you" => self.suggested.contains(id),
                     "not_checked" => said.any(|st| st.ai_status.as_deref() == Some("proposed")),
                     "ruled_out" => said.any(|st| st.ai_status.as_deref() == Some("rejected")),
-                    _ => {
-                        said.any(|st| st.origin == "operator" || st.ai_status.as_deref() == Some("accepted"))
-                    }
+                    _ => said.any(|st| {
+                        (st.origin == "operator" && !st.import_only)
+                            || st.ai_status.as_deref() == Some("accepted")
+                    }),
                 }
             }),
             "in" => self.has(test, id),

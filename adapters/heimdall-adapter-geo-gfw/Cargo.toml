@@ -1,0 +1,25 @@
+[package]
+name = "heimdall-adapter-geo-gfw"
+description = "Adapter geo_gfw (card Q5b, GEO-030): ships in an area on past dates, with their meetings, loitering, port calls and AIS gaps, from Global Fishing Watch."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+
+[lints]
+workspace = true

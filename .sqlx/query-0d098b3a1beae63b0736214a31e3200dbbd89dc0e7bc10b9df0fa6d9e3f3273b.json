@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.value AS subject, o.value AS object FROM graph.entity e JOIN graph.statement s ON s.entity_id = e.id AND s.prop = 'subject' AND s.retracted_at IS NULL AND (s.ai_status IS NULL OR s.ai_status = 'accepted') JOIN graph.statement o ON o.entity_id = e.id AND o.prop = 'object' AND o.retracted_at IS NULL AND (o.ai_status IS NULL OR o.ai_status = 'accepted') WHERE e.id = ANY($1::varchar[]) AND e.case_id = $2 AND e.schema = $3 ORDER BY s.id, o.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "subject",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "object",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "0d098b3a1beae63b0736214a31e3200dbbd89dc0e7bc10b9df0fa6d9e3f3273b"
+}

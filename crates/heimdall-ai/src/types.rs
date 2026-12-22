@@ -7,11 +7,14 @@ use std::time::Duration;
 use heimdall_core::errors::{AdapterError, ErrorClass};
 use serde_json::Value;
 
-/// Which provider answered: the Claude API or the local model.
+use crate::plans::PlanId;
+
+/// Which provider answered: the Claude API, the local model or one of the operator's subscriptions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProviderName {
     Anthropic,
     Ollama,
+    Plan(PlanId),
 }
 
 impl ProviderName {
@@ -19,6 +22,7 @@ impl ProviderName {
         match self {
             Self::Anthropic => "anthropic",
             Self::Ollama => "ollama",
+            Self::Plan(id) => id.as_str(),
         }
     }
 }

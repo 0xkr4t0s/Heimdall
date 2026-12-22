@@ -8,6 +8,8 @@
 //! - [`edges`]: the edges an entity's entity-typed values make. Pure.
 //! - [`resolution`]: strong-identifier auto-merge, merge suggestions, and the operator's merge,
 //!   undo and split (GRAPH-003/004).
+//! - [`imports`]: a file's entities loaded in one go as a batch that is listed and can be undone
+//!   (GRAPH-010, ADR-0055).
 //! - [`proposals`]: the AI proposals queue (AI-001, AI-002).
 //! - [`crosscase`]: entities of one case that are the same thing as an entity of another (GRAPH-006).
 //! - [`queries`]: entity lists, an entity's statements, value pivots, neighbourhoods and the graph
@@ -24,6 +26,8 @@
 pub mod crosscase;
 pub mod edges;
 mod error;
+pub mod imports;
+mod matching;
 pub mod models;
 pub mod proposals;
 mod pytext;

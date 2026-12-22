@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-ai-eval"
-description = "Layer 7: the AI evaluation (08 §6, AI-007). Sends the eval corpus to a provider the way ai_extract does, scores entity and relation precision and recall and citation validity, and checks the merge gate against the stored baseline; and the geolocation evaluation (GEO-021), which runs the agent on photos with a known position."
+description = "Layer 7: the AI evaluation (08 §6, AI-007). Sends the eval corpus to a provider the way ai_extract does, scores entity and relation precision and recall and citation validity, and checks the merge gate against the stored baseline; and the geolocation evaluation (GEO-021), which runs the agent on photos with a known position; and the test set of planted instructions (08 §6.2, AI-013)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,6 +10,7 @@ publish.workspace = true
 
 [dependencies]
 async-trait.workspace = true
+base64.workspace = true
 futures.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-adapters.workspace = true
@@ -18,8 +19,10 @@ heimdall-ai.workspace = true
 heimdall-cases.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
+heimdall-ftm.workspace = true
 heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
 heimdall-solver.workspace = true
@@ -37,6 +40,7 @@ time.workspace = true
 tokio.workspace = true
 
 [dev-dependencies]
+heimdall-imaging.workspace = true
 pretty_assertions.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
 

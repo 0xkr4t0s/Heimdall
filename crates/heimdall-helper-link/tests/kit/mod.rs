@@ -1,6 +1,7 @@
 //! What the tests of this crate share: the routes over the test Postgres and Redis, and a stand-in for the
 //! helper made of `heimdall-helper-protocol`, so a test can also be a wrong one.
 #![allow(clippy::unwrap_used, dead_code, unreachable_pub)]
+#![allow(clippy::disallowed_methods)] // WebSockets to the API under test, on loopback
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

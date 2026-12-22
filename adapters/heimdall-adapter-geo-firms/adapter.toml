@@ -1,0 +1,34 @@
+# Q5a (GEO-030, 11 "Fires"): heat that weather satellites saw on the ground, around a point or in an area.
+# Needs the free map key of NASA FIRMS (10-runbook §2). Results and evidence only.
+name = "geo_firms"
+version = "1.0.0"
+kind = "api"
+title = "Fires seen by satellite (NASA FIRMS)"
+inputs = []
+outputs = ["FireDetection"]
+source_key = "firms"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__GEO_FIRMS__MAP_KEY"]
+
+[rate_limit]
+# 11-data-sources: 5,000 transactions in 10 minutes, about 10 for a request of five days. This pace
+# spends at most 3,000.
+rate = 1
+per_seconds = 2
+burst = 5
+concurrency = 1
+
+[timeouts]
+run_s = 1800
+
+[egress]
+default_route = "direct"  # a public archive, asked as the key's owner (06 §2)
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+endpoint = "https://firms.modaps.eosdis.nasa.gov"
+map_key = ""              # HEIMDALL_ADAPTER__GEO_FIRMS__MAP_KEY
+max_bytes = 10000000      # an answer bigger than this is refused (06 §8); a day of the whole world is 2 MB

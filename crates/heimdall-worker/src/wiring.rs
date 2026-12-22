@@ -15,24 +15,30 @@
 //! - **The recipes** (card W2.4, `heimdall-recipes`,
 //!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
 //!   moves the recipe of a job along when it ends the job's last run.
+//! - **What the operator's rules start** (card Q7a, `heimdall-monitors`,
+//!   [ADR-0058](../../../docs/adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)): a recipe
+//!   or the agent, on the same resources ([`Starts`]).
 
 use std::sync::Arc;
 
 use async_trait::async_trait;
 use heimdall_adapter_sdk::registry::Registry;
 use heimdall_adapter_sdk::{AdapterError, BrowserSession};
-use heimdall_agent::AgentRuntime;
+use heimdall_agent::{AgentRuntime, Unattended};
 use heimdall_browser::BrowserRuntime;
 use heimdall_core::Settings;
 use heimdall_evidence::FilesystemBlobStore;
-use heimdall_jobs::Enqueuer;
+use heimdall_geoint::GeointError;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
 use heimdall_jobs::recipe::RecipeHook;
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
+use heimdall_jobs::{Deps, Enqueuer, JobError};
+use heimdall_monitors::rules::{Action, Begun, SUBJECT, Starter, Work};
 use heimdall_recipes::Recipes;
 use heimdall_report::ExportCase;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
+use sqlx::PgConnection;
 
 use crate::error::{Result, WorkerError};
 
@@ -104,6 +110,66 @@ pub fn agent(r: &AgentResources) -> AgentWiring {
 /// The recipes on this worker's adapters (card W2.4).
 pub fn recipes(registry: &Arc<Registry>, settings: &Settings) -> Arc<dyn RecipeHook> {
     Arc::new(Recipes::new(registry.clone(), &settings.geoint))
+}
+
+/// Starts what the operator's rules start (card Q7a).
+pub struct Starts {
+    recipes: Recipes,
+    agent: AgentRuntime,
+}
+
+impl Starts {
+    pub fn new(deps: &Deps) -> Self {
+        Self {
+            recipes: Recipes::new(deps.registry.clone(), &deps.settings.geoint),
+            agent: AgentRuntime::new(
+                deps.db.clone(),
+                deps.redis.clone(),
+                deps.enqueuer.clone(),
+                deps.registry.clone(),
+                deps.settings.clone(),
+            ),
+        }
+    }
+}
+
+#[async_trait]
+impl Starter for Starts {
+    async fn stage(&self, conn: &mut PgConnection, work: &Work) -> Result<Begun, JobError> {
+        match &work.action {
+            Action::Recipe(recipe) => {
+                let start = heimdall_recipes::Start {
+                    case_id: work.case_id.clone(),
+                    recipe: recipe.clone(),
+                    input: work.input.clone(),
+                    actor: Some("system".to_owned()),
+                    investigation_id: None,
+                };
+                let staged = self.recipes.stage(conn, &start).await?;
+                Ok(Begun { staged, investigation_id: None })
+            }
+            Action::Agent => {
+                let subject = work.input.get(SUBJECT).and_then(|v| v.as_str()).unwrap_or_default();
+                let start = Unattended {
+                    case_id: work.case_id.clone(),
+                    subject_sha256: subject.to_owned(),
+                    title: work.name.clone(),
+                    max_usd: work.max_usd,
+                };
+                let (id, staged) = self.agent.stage_unattended(conn, &start).await.map_err(refusal)?;
+                Ok(Begun { staged, investigation_id: Some(id) })
+            }
+        }
+    }
+}
+
+fn refusal(error: GeointError) -> JobError {
+    match error {
+        GeointError::Refused { status, detail } => JobError::refused(status, detail),
+        GeointError::Database(e) => JobError::Database(e),
+        GeointError::Audit(e) => JobError::Audit(e),
+        other => JobError::Internal(other.to_string()),
+    }
 }
 
 /// The browser runtime of the browser worker (the reference: `BrowserRuntime(settings, redis) if

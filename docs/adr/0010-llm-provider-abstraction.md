@@ -10,6 +10,7 @@ AI features (extraction, summaries, pivot suggestions) work best with a strong h
 ## Decision
 - `heimdall.ai.providers` defines one interface (`complete`, `structured(schema)`, `embed`) with two implementations: **Anthropic Claude API** (the default; model ID set in config, e.g. `HEIMDALL_AI__MODEL`) and **Ollama** (local).
 - Each case has an `llm_policy`: `hosted` (default), `local_only`, or `disabled`. AI tasks respect it strictly: `Providers.for_policy` never falls back from `local_only` to the hosted API, and an unknown value counts as `disabled`. The operator sets it when creating a case or on the case overview.
+- Since [ADR-0060](0060-coding-subscriptions-in-place-of-the-claude-api.md) the operator can put a coding subscription in the place of the Claude API; `hosted` then means that plan.
 - Prompts are versioned files in `ai/prompts/` (`extract_entities.v1.md`). Every AI output records the provider, model ID and prompt version.
 - Structured output (JSON-schema-constrained output) is used for extraction: Claude's structured outputs (`output_config.format`, through the SDK's `parse`) and Ollama's `format`. The result is validated against the Pydantic schema either way. Every proposed statement must cite an evidence span.
 - Transcription (Whisper-family) and embeddings for near-duplicate text run locally.

@@ -18,6 +18,7 @@ use axum::{Json, Router};
 use futures::StreamExt;
 use heimdall_ai::guard::{self, Secrets};
 use heimdall_ai::keys;
+use heimdall_ai::plans::stored_secrets;
 use heimdall_auth::CurrentOperator;
 use heimdall_core::config::Settings;
 use heimdall_core::vault::ANTHROPIC_API_KEY;
@@ -187,8 +188,8 @@ async fn insert_code_prompt(
     Ok(no_content())
 }
 
-/// Every secret Heimdall knows, the key stored in Settings with them. One that can't be read refuses the
-/// prompt, because it couldn't be looked for.
+/// Every secret Heimdall knows, with the key and the coding plans' credentials stored in Settings. A key that
+/// can't be read refuses the prompt, because it couldn't be looked for.
 async fn secrets(state: &CodeState) -> Result<Secrets, Problem> {
     let unreadable = |e: &dyn std::fmt::Display| {
         tracing::warn!(module = "helper", error = %e, "code.secrets_unreadable");
@@ -202,6 +203,8 @@ async fn secrets(state: &CodeState) -> Result<Secrets, Problem> {
         Err(keys::KeyError::Vault(e)) => return Err(unreadable(&e)),
         Err(keys::KeyError::Database(e)) => return Err(internal(&e)),
     }
+    let plans = stored_secrets(&mut conn, state.settings.secrets_key.as_ref()).await;
+    secrets.extend(plans.map_err(|e| internal(&e))?);
     Ok(secrets)
 }
 

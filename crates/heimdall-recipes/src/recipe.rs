@@ -29,6 +29,11 @@ pub trait Recipe: Send + Sync {
     fn adjustable(&self) -> &'static [&'static str] {
         &[]
     }
+    /// Input fields a rule (CORE-016) has to fill in, although they have a default: what leaves the machine
+    /// with nobody there is what the operator named.
+    fn named_by_rules(&self) -> &'static [&'static str] {
+        &[]
+    }
     /// The input's JSON schema, for the start form.
     fn input_schema(&self) -> Value;
     /// Checks an input and fills in the defaults. A value only the tools can judge (is this a

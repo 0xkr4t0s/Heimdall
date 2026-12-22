@@ -34,6 +34,17 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
+/// A prompt with its tool results in one order. They come in the order the calls ended, and a recording
+/// runs several calls at once.
+fn results_sorted(prompt: &str) -> String {
+    let (open, close) = ("<tool_results>\n", "\n</tool_results>");
+    let Some((before, rest)) = prompt.split_once(open) else { return prompt.to_owned() };
+    let (results, after) = rest.split_once(close).unwrap();
+    let mut calls: Vec<&str> = results.split("\n\nCall ").collect();
+    calls[1..].sort_unstable();
+    format!("{before}{open}{}{close}{after}", calls.join("\n\nCall "))
+}
+
 fn triage(place: &str, lat: f64, lon: f64, query: &str) -> String {
     json!({
         "assessment": "A first look.", "scene_tags": [], "skills": [],
@@ -226,7 +237,9 @@ async fn geo021_a_recorded_call_is_answered_the_same_without_the_network() {
     let found = json!([{"place_id": 1, "lat": "10.5", "lon": "20.25", "display_name": "Made-up place",
         "category": "tourism", "type": "attraction", "importance": 0.5, "boundingbox": ["10", "11", "20", "21"]}]);
     let server = ScriptedServer::start(move |_| {
-        Reply::ok(found.to_string()).header("Content-Type", "application/json")
+        // Slow enough that the crop asked for after it ends first.
+        let slow = std::time::Duration::from_secs(1);
+        Reply::ok(found.to_string()).header("Content-Type", "application/json").delay(slow)
     })
     .await
     .unwrap();
@@ -251,7 +264,7 @@ async fn geo021_a_recorded_call_is_answered_the_same_without_the_network() {
     let replayed = run(parts(dir.path(), &second, vec![])).await;
     assert_eq!(server.requests().len(), sent);
     assert_eq!(replayed.photos, recorded.photos);
-    let text = |m: &FakeProvider| m.prompts().iter().map(|p| p.user.clone()).collect::<Vec<_>>();
+    let text = |m: &FakeProvider| m.prompts().iter().map(|p| results_sorted(&p.user)).collect::<Vec<_>>();
     assert!(text(&second)[1].contains("Made-up place"));
     assert_eq!(text(&second), text(&first));
 }

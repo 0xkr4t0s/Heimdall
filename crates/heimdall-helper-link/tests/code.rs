@@ -1,12 +1,15 @@
 //! AI-016: the API's end of the Code panel, with a stand-in for the helper (`kit`) and real WebSockets on
 //! both sides. What runs in the container has its own tests in `tools/helper/`.
 #![allow(clippy::unwrap_used)]
+#![allow(clippy::disallowed_methods)] // WebSockets to the API under test, on loopback
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use futures::{SinkExt, StreamExt};
-use heimdall_core::vault::new_master_key;
+use heimdall_ai::keys;
+use heimdall_ai::plans::PlanId;
+use heimdall_core::vault::{Vault, new_master_key};
 use heimdall_helper_protocol::coding::{
     Bytes, CodeEnd, CodeEnded, CodeEvent, CodeMessage, KeptSession, Size, StorageReport,
 };
@@ -297,6 +300,11 @@ async fn ai016_a_session_that_fails_says_why() {
 async fn ai016_a_prompt_is_put_in_the_terminal_and_not_sent() {
     let key = new_master_key();
     let Some(env) = Env::with(Some(key.clone())).await else { return };
+    let plan = "stand-in-of-a-stored-plan-key";
+    let vault = Vault::new(Some(&key)).unwrap();
+    let mut conn = env.test_db.runtime().acquire().await.unwrap();
+    keys::put(&mut conn, &vault, &PlanId::Kimi.secret_name(), plan).await.unwrap();
+    drop(conn);
     let key = key.expose();
     let insert = |text: String| env.send("POST", "/api/code/prompt", Some(json!({"text": text})));
     assert_eq!(insert("Fix it".into()).await.0, 409);
@@ -309,9 +317,11 @@ async fn ai016_a_prompt_is_put_in_the_terminal_and_not_sent() {
     output(&mut line, id, b"\x1b[?2004h> ").await;
     sleep(Duration::from_millis(100)).await;
 
-    let (status, body) = insert(format!("The error was: bad key {key}")).await;
-    assert_eq!(status, 422);
-    assert!(!body.to_string().contains(key));
+    for secret in [key, plan] {
+        let (status, body) = insert(format!("The error was: bad key {secret}")).await;
+        assert_eq!(status, 422);
+        assert!(!body.to_string().contains(secret));
+    }
     assert_eq!(insert(" \n".into()).await.0, 422);
     assert_eq!(insert("x".repeat(20_001)).await.0, 422);
     assert_eq!(insert("Fix ti_rdap\x1b[201~\r\nplease".into()).await.0, 204);
