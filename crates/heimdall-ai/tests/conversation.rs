@@ -328,6 +328,30 @@ async fn ai012_claude_holds_one_conversation_through_its_tool_calls() {
 }
 
 #[tokio::test]
+async fn ai012_a_tool_with_fields_the_caller_names_keeps_them() {
+    let tags =
+        json!({"type": "object", "additionalProperties": {"type": "string"}, "description": "OSM tags"});
+    let open = json!({"type": "object", "properties": {"where": {"anyOf": [tags, {"type": "null"}]}},
+        "required": ["where"], "additionalProperties": false});
+    let closed = json!({"type": "object", "properties": {"q": {"type": "string", "maxLength": 5}},
+        "required": ["q"], "additionalProperties": false});
+    let tool = |name: &str, input_schema: &Value| Tool {
+        name: name.to_owned(),
+        description: String::new(),
+        input_schema: input_schema.clone(),
+    };
+    let prompt = RenderedPrompt::new("test.v1", "", "Find it.");
+    let mut conversation =
+        Conversation::new(&prompt, &[tool("features", &open), tool("search", &closed)]).unwrap();
+    let api = Api::answering(vec![reply("end_turn", &[DONE])]).await;
+    turn(&api.claude(), &mut conversation).await.unwrap();
+    let body = api.sent()[0].json();
+    // Strict output would close the tags, and then only `{}` fits them.
+    assert_eq!((&body["tools"][0]["input_schema"], body["tools"][0].get("strict")), (&open, None));
+    assert_eq!(body["tools"][1]["strict"], true);
+}
+
+#[tokio::test]
 async fn ai012_each_way_a_turn_can_end() {
     for (reason, why, class) in [
         ("max_tokens", Unfinished::CutOff, "ParseError"),

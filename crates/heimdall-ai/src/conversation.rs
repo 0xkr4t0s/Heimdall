@@ -28,7 +28,7 @@ use time::OffsetDateTime;
 
 use crate::ledger::{Estimate, estimate_tokens};
 use crate::prompts::RenderedPrompt;
-use crate::schema::transform_schema;
+use crate::schema::{open_ended, transform_schema};
 use crate::types::AiError;
 
 /// How long the API keeps a cached prefix after the request that last used it ([`crate::claude::CACHE_TTL`]),
@@ -39,8 +39,10 @@ const CACHE_WRITE: i64 = 2;
 const TOOL_NAME_MAX: usize = 128;
 
 /// A tool the model may call. Its input is held to the schema by the API (`strict`), except for
-/// keywords the API can't enforce, which reach the model as part of the description. The caller still
-/// reads the input into its own type and answers with [`ToolResult::error`] when it doesn't fit.
+/// keywords the API can't enforce, which reach the model as part of the description. A schema with fields
+/// named by the caller, such as map tags, goes as it is and without `strict`, which would allow only an
+/// empty object there. The caller still reads the input into its own type and answers with
+/// [`ToolResult::error`] when it doesn't fit.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Tool {
     /// Letters, digits, `_` and `-`, at most 128.
@@ -277,9 +279,13 @@ impl Conversation {
                 .ok_or_else(|| {
                     AiError::invalid_input(format!("{}: {} has no usable input schema", prompt.id, tool.name))
                 })?;
-            blocks.push(object(json!({
-                "name": tool.name, "description": tool.description, "input_schema": schema, "strict": true,
-            })));
+            blocks.push(object(if open_ended(&tool.input_schema) {
+                json!({"name": tool.name, "description": tool.description, "input_schema": tool.input_schema})
+            } else {
+                json!({
+                    "name": tool.name, "description": tool.description, "input_schema": schema, "strict": true,
+                })
+            }));
         }
         let opening = Opening { prompt: prompt.id.clone(), system: prompt.system.clone(), tools: blocks };
         let mut conversation = Self { opening, messages: Vec::new() };
