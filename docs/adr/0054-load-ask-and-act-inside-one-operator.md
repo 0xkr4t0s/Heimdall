@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (the ten additions were chosen by the owner on 2026-12-22, written into the docs with the cards of section Q)
 - **Date:** 2026-12-22
-- **Related requirements:** GRAPH-009 to GRAPH-013, CORE-016, CORE-017, INV-011, GEO-030, GEO-031, AI-014 (new); builds on GRAPH-006, GRAPH-008, CORE-008, CORE-011, CORE-013
+- **Related requirements:** GRAPH-009 to GRAPH-013, CORE-016, CORE-017, INV-011, GEO-030, GEO-031, AI-015 (new); builds on GRAPH-006, GRAPH-008, CORE-008, CORE-011, CORE-013
 
 ## Context
 Heimdall was compared with Palantir's Gotham and Foundry and with smaller link-analysis tools. It is ahead at collecting, at checking pictures and at proving where a value came from. It is behind in three places:
@@ -34,4 +34,4 @@ Two measurements shaped the plan. A day of ship positions around Denmark, one a 
 - Three new platform crates at layer 3 or above for loading and asking (`heimdall-tables`, `heimdall-explore`, `heimdall-ask`), one for place and time (`heimdall-nearby`), and five adapters.
 - The query's shape is a contract for four later cards, so Q2a is reviewed with them in mind.
 - The owner's accounts are needed for live checks: a NASA FIRMS key, a Global Fishing Watch token and the Copernicus account of W1.8, all free.
-- Reserved for the cards: ADR-0055 (imports as batches, Q1a), 0056 (the typed query, Q2a), 0057 (place and time, Q5d), 0058 (rules, Q7a), 0059 (questions as steps, Q8a), 0060 (dossiers, Q9a); migrations 0026 (Q1a), 0027 (Q1b), 0028 (Q2a), 0029 (Q4a), 0030 (Q5d, if needed), 0031 (Q6, if needed), 0032 (Q7a), 0033 (Q8a), 0034 (Q9a).
+- Reserved for the cards: ADR-0055 (imports as batches, Q1a), 0056 (the typed query, Q2a), 0057 (place and time, Q5d), 0058 (rules, Q7a), 0059 (questions as steps, Q8a), 0061 (dossiers, Q9a); migrations 0026 (Q1a), 0027 (Q1b), 0028 (Q2a), 0029 (Q4a), 0030 (Q5d, if needed), 0031 (Q6, if needed), 0032 (Q7a), 0033 (Q8a), 0034 (Q9a).
