@@ -85,7 +85,7 @@ pub struct WaitingInvestigation {
     /// `None` only when the stored state can't be read.
     pub reason: Option<&'static str>,
     pub detail: String,
-    /// `outside_tools`: the tools the held calls would run, and how many calls are held.
+    /// `outside_tools` and `private_values`: the tools the held calls would run, and how many calls are held.
     pub tools: Vec<String>,
     pub held_calls: usize,
     /// Candidates neither confirmed, rejected nor ruled out.
@@ -465,7 +465,7 @@ async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningI
                SELECT ts FROM geoint.step
                WHERE investigation_id = i.id AND kind = 'operator'
                  AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',
-                                              'outside_tools.allow')
+                                              'outside_tools.allow', 'private.release')
                ORDER BY seq DESC LIMIT 1
            ) s ON true
            CROSS JOIN LATERAL (
