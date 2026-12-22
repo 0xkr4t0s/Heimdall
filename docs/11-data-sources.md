@@ -40,6 +40,7 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Service | Adapter | Access / limits | Conf. |
 |---------|---------|-----------------|-------|
 | Target pages | `capture_page` (EVD-003) | Browser on the `capture` profiles over `vpn`. 1 page load / 5 s, burst 2, 1 concurrent; archive submissions and status polls of a run take tokens from the same bucket. | — |
+| Target pages on onion services | `capture_onion` (EVD-003, TI-004) | The capture of `capture_page`, over `tor` only, on the `capture_tor` profiles; no archive submissions. 1 page load / 10 s, burst 2, 1 concurrent; a page gets 120 s to load. Not checked live yet (2026-12-22: no Tor in the build sandbox). | — |
 | Internet Archive Save Page Now | `capture_page` with `archive: true` (EVD-004) | Anonymous `GET https://web.archive.org/save/<url>` through `ctx.http`: the answer is a redirect to (or `Content-Location` of) `/web/<14-digit timestamp>/<url>`, or the SPN2 status page with a job id polled at `/save/status/<job>` (JSON `status`, `timestamp`, `original_url`). Not checked live yet (2026-10-10: the build sandbox has no route to web.archive.org); the anonymous rate limit is unpublished, so a 429 is reported, not retried. | ❓ |
 | archive.today | `capture_page` with `archive: true` (EVD-004) | No API: `GET <archive_today_url>/submit/?anyway=1&url=<url>` in the browser, then wait (≤ `archive_timeout_s`) for `/wip/<id>` to become `/<id>`; any of its mirror domains counts. CAPTCHAs are common and go to the operator once. Not checked live yet (same reason). | ❓ |
 
@@ -63,7 +64,8 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 | Passive DNS (SecurityTrails, DNSDB, Mnemonic, CIRCL) | `ti_pdns_*` | Key-gated; free tiers vary. CIRCL needs a request. Re-check before building. | ❓ |
 | Shodan / Censys | `ti_shodan`, `ti_censys` | Key-gated | ❓ |
 | Have I Been Pwned | `ti_hibp` | Paid API key | ◐ |
-| Ahmia (Tor search) | `ti_ahmia` | Free; through Tor | ◐ |
+| Ahmia (Tor search) | `ti_ahmia` | Free, no key. HTML only, on its onion service `juhanurmihxlp77nkq76byazcldy2hlmovfu2epvl5ankdibsot4csyd.onion` (`endpoint`), over `tor` only. The start page's search form carries a hidden field that changes; a search without it is sent back to the start page, so each search is two requests: `/`, then `/search/?q=…&<hidden field>`. No published limit; Heimdall takes 1 request / 10 s, burst 3, 1 concurrent (bucket `onion_search`). Not checked live yet (2026-12-22: neither Tor nor ahmia.fi could be reached from the build sandbox; the page's form is as other clients of it describe). | ◐ access, ❓ limits |
+| Other onion search engines | `ti_ahmia` (`other_engines`) | None is set. The operator names them as `name=address` with `{query}` in the address; any link to a v3 onion service on the answer counts as a result. Same bucket, one request each. | — |
 | urlscan.io | `ti_urlscan` | Free search API with a key; use private submissions only | ❓ limits |
 | SpiderFoot | (reference/vendored modules) | **Effectively unmaintained:** last release v4.0 (2022-04-07), last commit on the default branch 2023-11-05. MIT. A fork, "Mirage" (poppopjmp/spiderfoot), exists but hasn't been evaluated. | ✅ |
 

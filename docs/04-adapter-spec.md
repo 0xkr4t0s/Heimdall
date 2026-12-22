@@ -130,7 +130,7 @@ concurrency = 1                    # max simultaneous runs for this source
 run_s = 300
 
 [egress]
-default_route = "vpn"              # direct | vpn | socks:<name> | tor
+default_route = "vpn"              # direct | vpn | socks:<name> | tor (see below)
 
 [retry]
 max_attempts = 2
@@ -139,6 +139,8 @@ on = ["RateLimited", "SourceUnavailable", "Timeout"]
 [pivot]                            # GRAPH-007: input kind → the input field that takes the value
 Image = "image_sha256"
 ```
+
+**Tor.** `default_route = "tor"` alone can be overridden by the operator, so an adapter for onion services also calls `require_tor(ctx.egress())?` first thing in `run` (`ti_ahmia`, `capture_onion`): any route but the one named `tor` over a SOCKS5 proxy is `NotConfigured`. `check_public_url` refuses onion addresses, so no other adapter takes one; code that may run on either kind of route uses `check_url_on(ctx.egress(), url)`, which allows them on Tor only.
 
 `[pivot]` makes the adapter a pivot from entities in the graph view (GRAPH-007, `heimdall.jobs.pivots`). Each key is an input kind and each value the field of the adapter's input that receives the entity's value; the other fields keep their defaults. Kinds: `Url` (each URL-typed value of the entity), `Image`, `Video`, `Audio`, `Text` (the case's evidence item the entity stands for, by its SHA-256 in `contentHash`, matched on MIME type), `Evidence` (any such item), or an FtM/`Hd*` schema name (the entity's caption, for that schema and its descendants). A pivot is offered only when the resulting input validates. An adapter without `[pivot]` offers none, e.g. one whose input needs more than one value (`media_crop`).
 

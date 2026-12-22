@@ -5,12 +5,28 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use heimdall_core::AdapterError;
 
 use crate::pyurl::{parse_ipv4, parse_ipv6, py_repr, urlsplit};
+use crate::route::ResolvedRoute;
+
+/// Whether the URL's host is an onion service's (`….onion`).
+pub fn is_onion_url(url: &str) -> bool {
+    let host = urlsplit(url).ok().and_then(|parts| parts.hostname()).unwrap_or_default();
+    host.trim_matches('.').to_lowercase().ends_with(".onion")
+}
+
+/// [`check_public_url`] for a request on `route`: an onion address passes on the Tor route only.
+pub fn check_url_on(route: &ResolvedRoute, url: &str) -> Result<(), AdapterError> {
+    if route.is_tor() && is_onion_url(url) { Ok(()) } else { check_public_url(url) }
+}
 
 /// Internal services have dot-less Docker names (redis, postgres, api) or private addresses.
 ///
 /// Ported as written: a host that is neither an IPv4 nor an IPv6 address counts as a name, and a
 /// name with a dot that doesn't end in `.local`, `.internal` or `.localhost` is public. "Public
 /// address" is `ipaddress.ip_address(host).is_global` of Python 3.12.13 and later.
+///
+/// Unlike the reference it also refuses onion addresses (W2.16): asked for on another route, one
+/// would only tell that route's DNS which service the operator looks at. What runs over Tor uses
+/// [`check_url_on`].
 pub fn check_public_url(url: &str) -> Result<(), AdapterError> {
     // Python raises ValueError on such a URL; here it is refused like a URL without a host.
     let no_host = || AdapterError::invalid_input("URL has no host");
@@ -22,6 +38,10 @@ pub fn check_public_url(url: &str) -> Result<(), AdapterError> {
     }
     let ip = parse_ipv4(&host).map(IpAddr::V4).or_else(|| parse_ipv6(&host).map(IpAddr::V6));
     match ip {
+        None if host.ends_with(".onion") => Err(AdapterError::invalid_input(format!(
+            "refusing onion address {}: it is reached over Tor only",
+            py_repr(&host)
+        ))),
         None => {
             let internal = !host.contains('.')
                 || [".local", ".internal", ".localhost"].iter().any(|suffix| host.ends_with(suffix));

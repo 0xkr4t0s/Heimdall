@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.sha256, i.case_id FROM evidence.item i WHERE i.origin = 'capture' AND i.adapter = 'capture_page' AND i.original_name = 'capture.json' AND i.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM evidence.item t WHERE t.case_id = i.case_id AND t.derived_from_sha256 = i.sha256 AND t.transform->>'tool' = $1) ORDER BY i.captured_at, i.sha256 LIMIT $2",
+  "query": "SELECT i.sha256, i.case_id FROM evidence.item i WHERE i.origin = 'capture' AND i.adapter IN ('capture_page', 'capture_onion') AND i.original_name = 'capture.json' AND i.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM evidence.item t WHERE t.case_id = i.case_id AND t.derived_from_sha256 = i.sha256 AND t.transform->>'tool' = $1) ORDER BY i.captured_at, i.sha256 LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -37,5 +37,5 @@
       false
     ]
   },
-  "hash": "43524a7e2798f8b27fcca77b1083659edcb1400c8e9fa3162381f1d2d4744bb0"
+  "hash": "329c8fe3e547ec650ceacb0ea1e4dec2ee192f9cc20038b7050f36fd71d18857"
 }

@@ -741,6 +741,16 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - CORE-012: the adapter is off without its key; `heimdall-adapters` leaves `WITHOUT_REFERENCE` out of what it compares with Python. GRAPH-007: `Text` is offered for text evidence only (`heimdall-jobs/tests/pivots.rs`).
 - The canary is `#[ignore = "live: …"]` and needs the key.
 
+### Critical test cases, `heimdall-adapter-ti-ahmia` and `capture_onion` (card W2.16)
+
+New in Rust, so there is no parity fixture. The search runs reach the SDK's `ScriptedServer` as a proxy; the captures run on headless Chromium through a SOCKS5 server written in the test. The pages are written by hand until a canary has recorded real ones (`tests/fixtures/README.md`).
+
+- TI-004, egress (`heimdall-egress/tests/egress.rs`): only the route named `tor` over a SOCKS5 proxy passes `require_tor`; `check_public_url` refuses onion addresses and `check_url_on` allows them on Tor only; Chromium's own resolver is off on the Tor route and unchanged on the others.
+- TI-004, search (`heimdall-adapter-ti-ahmia/tests/adapter.rs`): the hidden field of Ahmia's form goes with the search; each listed page gives a result, an `HdWebResult` and an `HdOnionService` citing the captured answer, and none is opened; every route but Tor is refused before anything is sent; Tor going down keeps nothing; an empty answer is a result and a changed site an error; one engine failing costs only its results; a hostile page costs no more than its size.
+- TI-004 and EVD-003, capture (`heimdall-adapter-capture-page/tests/adapter.rs`, `heimdall-adapters/tests/capture_onion.rs`): onion addresses only; the bundle and the `HdOnionService`; every name the page asks for reaches the SOCKS server as a name; Tor down, or unable to connect, captures nothing.
+- EVD-006: the manifest of a capture over Tor is timestamped too (`heimdall-evidence/tests/timestamp.rs`).
+- The canaries are `#[ignore = "live: …"]` and need a Tor client.
+
 ### Critical test cases, `heimdall-adapter-geo-embed` (card W1.11)
 
 There is no Python adapter to match. `tests/common` writes a small bucket (GeoTIFFs over two UTM zones and a Parquet index) and serves it with range requests; the header of a real file, the footer of the real index and 60 positions converted by PROJ are fixtures, recorded 2026-12-22.

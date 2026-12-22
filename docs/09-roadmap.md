@@ -413,7 +413,9 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.13 | First-uploader finder: copies ranked by earliest verified date from fused results and platform metadata; the earliest account as a `UserAccount` linked to the media; feeds the timeline | INV-010 | — | W2-A | Fable 5.2 medium | — |
 | W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
-| W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
+| W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture (`capture_onion`), failing closed when Tor is down. **Built** (Rust; not run live yet) | TI-004 | — | W2-A | Fable 5.2 medium | — |
+
+**Status (2026-12-22), W2.16:** built, waiting for a live run (TI-004). `ti_ahmia` asks Ahmia on its onion service, and any engine the operator adds, for the search terms and gives each listed page as a run result, an `HdWebResult` and the `HdOnionService` it is on, citing the captured answer. `capture_onion` is `capture_page`'s capture for onion addresses, in the same crate, with its own profiles. Both refuse every route but `tor`, and every other adapter now refuses onion addresses (06 §2). Open: both canaries on a machine with Tor (10 §2), and recorded pages in place of the hand-written fixtures.
 
 ### W3 — Watch over time
 
