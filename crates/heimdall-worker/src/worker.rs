@@ -29,6 +29,7 @@ use heimdall_core::Settings;
 use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
 use heimdall_jobs::models::now;
+use heimdall_jobs::plan_queue::{self, PlanRequest};
 use heimdall_jobs::queue::{CHANNEL, claim_next};
 use heimdall_jobs::runner::ORPHAN_GRACE_S;
 use heimdall_jobs::skills::SkillLoader;
@@ -37,6 +38,7 @@ use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
 use heimdall_monitors::Engine;
 use heimdall_monitors::push::push_alerts;
+use heimdall_monitors::rules::Rules;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use sqlx::postgres::PgListener;
@@ -236,6 +238,9 @@ impl Worker {
         loops.spawn(listen(shared.clone(), wake.clone(), stop_rx.clone()));
         if shared.spec.tiles && shared.tiles.is_some() {
             loops.spawn(serve_tiles(shared.clone(), stop_rx.clone()));
+        }
+        if shared.spec.plans {
+            loops.spawn(serve_plans(shared.clone(), stop_rx.clone()));
         }
         for job in shared.spec.crons.clone() {
             loops.spawn(run_cron(shared.clone(), job, stop_rx.clone()));
@@ -458,6 +463,53 @@ async fn fetch_tile(
     }
 }
 
+// ---------- subscriptions ----------
+
+/// What the API asks for the operator's subscriptions (AI-014), beside the runs. A
+/// request waits for no run: a full worker would leave the operator looking at a sign-in that hangs.
+async fn serve_plans(shared: Arc<Shared>, mut stop: watch::Receiver<bool>) {
+    let config = redis::AsyncConnectionConfig::new().set_response_timeout(None);
+    let mut tasks = JoinSet::new();
+    'connect: while !*stop.borrow() {
+        let mut conn = match shared.redis_client.get_multiplexed_async_connection_with_config(&config).await {
+            Ok(conn) => conn,
+            Err(e) => {
+                tracing::warn!(error = %e, "plans.wait_failed");
+                tokio::select! {
+                    () = stopped(&mut stop) => break,
+                    () = tokio::time::sleep(Duration::from_secs(1)) => continue,
+                }
+            }
+        };
+        while !*stop.borrow() {
+            while tasks.try_join_next().is_some() {}
+            match plan_queue::next_request(&mut conn, shared.options.tile_wait).await {
+                Ok(Some(request)) => {
+                    tasks.spawn(do_plan_task(shared.clone(), request));
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    tracing::warn!(error = %e, "plans.wait_failed");
+                    continue 'connect;
+                }
+            }
+        }
+    }
+    // A sign-in's code can be used once: let it finish.
+    while tasks.join_next().await.is_some() {}
+}
+
+async fn do_plan_task(shared: Arc<Shared>, request: PlanRequest) {
+    let environ: Vec<(String, String)> = std::env::vars().collect();
+    let done =
+        heimdall_ai::plans::desk::perform(&shared.deps.db, &shared.deps.settings, environ, &request.task)
+            .await;
+    let mut redis = shared.deps.redis.clone();
+    if let Err(e) = plan_queue::answer(&mut redis, &request, &done).await {
+        tracing::warn!(error = %e, "plans.answer_failed");
+    }
+}
+
 // ---------- cron ----------
 
 fn utc_now() -> PrimitiveDateTime {
@@ -542,6 +594,16 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
                 enqueuer: deps.enqueuer.as_ref(),
             };
             engine.tick(now()).await?;
+        }
+        CronTask::RunRules => {
+            let starter = wiring::Starts::new(deps);
+            let rules = Rules {
+                db: &deps.db,
+                redis: &deps.redis,
+                enqueuer: deps.enqueuer.as_ref(),
+                starter: &starter,
+            };
+            rules.tick(now()).await?;
         }
         CronTask::PushAlerts => {
             push_alerts(&deps.db, &deps.settings, now()).await?;

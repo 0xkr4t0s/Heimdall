@@ -26,6 +26,8 @@ pub enum CronTask {
     RefreshSanctions,
     /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
     RunMonitors,
+    /// Starts what the operator's rules start on new alerts (CORE-016).
+    RunRules,
     /// Sends new alerts to the webhook, when one is set (CORE-009).
     PushAlerts,
     /// `advance_investigations_task`: ADR-0033's safety net for geolocation investigations.
@@ -52,6 +54,8 @@ pub struct QueueSpec {
     pub max_jobs: usize,
     /// Serves the API's imagery tile requests (the default queue).
     pub tiles: bool,
+    /// Does what the API asks for the operator's subscriptions (the ai queue).
+    pub plans: bool,
     pub crons: Vec<CronJob>,
     pub job_timeout: Duration,
     /// Where the health line is written (arq's `health_check_key` was `arq:health-check:<queue>`).
@@ -102,6 +106,15 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
                 run_at_startup: false,
                 unique: true,
             },
+            // Soon after the monitors, whose alerts it reads, and apart from them: a rule that can't
+            // start anything doesn't hold up a check.
+            CronJob {
+                name: "cron:run_rules",
+                task: CronTask::RunRules,
+                schedule: CronSchedule { second: Some(15), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
             // Apart from the monitors: a slow webhook doesn't hold up a check.
             CronJob {
                 name: "cron:push_alerts",
@@ -125,6 +138,7 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
         queue: queue.to_owned(),
         max_jobs: if queue == "browser" { 1 } else { 10 },
         tiles: queue == "default",
+        plans: queue == "ai",
         crons,
         job_timeout: JOB_TIMEOUT,
         health_check_key: format!("heimdall:health-check:{queue}"),

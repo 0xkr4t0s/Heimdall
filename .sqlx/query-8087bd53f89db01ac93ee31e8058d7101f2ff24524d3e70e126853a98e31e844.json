@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.merge_log (id, case_id, kept_id, merged_id, actor, reason, ts) SELECT id, $5, kept, merged, $6, reason, $7 FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::text[]) AS m(id, kept, merged, reason)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "TextArray",
+        "Varchar",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8087bd53f89db01ac93ee31e8058d7101f2ff24524d3e70e126853a98e31e844"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) SELECT id, $6, a, b, reason, score FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::text[], $5::real[]) AS n(id, a, b, reason, score) ON CONFLICT (entity_a, entity_b) DO UPDATE SET reason = excluded.reason, score = excluded.score, updated_at = $7 WHERE s.status = 'open' AND s.score < excluded.score",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "TextArray",
+        "Float4Array",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "398604669072784d2983aa08917d45b4d78af23e01d4f18b846b2677ec6b3ea8"
+}

@@ -123,9 +123,10 @@ export function SpendCapsField() {
       <FieldLegend variant="label">Spend caps</FieldLegend>
       <FieldDescription>
         Once a cap is reached, AI runs fail before anything is sent to the
-        Claude API, autopilot included. Caps count Claude API tokens, input plus
-        output; the local model is counted but never stopped. Leave a field
-        empty for no cap. The day runs from midnight UTC.
+        Claude API or your subscription, autopilot included. Token caps count
+        both, input plus output; dollar caps count only the Claude API. The
+        local model is counted but never stopped. Leave a field empty for no
+        cap. The day runs from midnight UTC.
       </FieldDescription>
       <p>
         Today, all cases: {today.text}

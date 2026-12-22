@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                 SELECT 1 FROM monitors.rule_start s JOIN monitors.rule r ON r.id = s.rule_id\n                 WHERE s.rule_id = $1 AND s.outcome = $2 AND s.reason IS NOT DISTINCT FROM $3\n                   AND s.ts >= greatest(date_trunc('day', $4::timestamptz, 'UTC'), r.updated_at)\n                   AND NOT EXISTS (SELECT 1 FROM monitors.rule_start w\n                                   WHERE w.rule_id = s.rule_id AND w.outcome = 'started' AND w.ts > s.ts)\n               ) AS \"told!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "told!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4accd8666cde1a5d033bf84045ea53c6414d7bbfc8befba0addeb9f440930e5e"
+}

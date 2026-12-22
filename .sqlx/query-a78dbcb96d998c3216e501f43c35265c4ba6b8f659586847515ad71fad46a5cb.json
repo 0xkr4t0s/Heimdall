@@ -1,0 +1,130 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.case_id, e.schema, e.base_schema, e.caption, e.fingerprint, e.merged_into,\n                  e.created_at, e.updated_at\n           FROM graph.entity e\n           WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))\n             AND NOT e.emptied\n             AND (NOT $3 OR EXISTS (\n               SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL\n                 AND (st.ai_status IS NULL OR st.ai_status = 'accepted')\n                 AND (cardinality($4::varchar[]) = 0 OR st.adapter = ANY($4::varchar[]) OR st.origin = ANY($4::varchar[]))\n                 AND ($5::timestamptz IS NULL OR st.last_seen >= $5)))\n             AND ($6::varchar[] IS NULL OR e.schema = ANY($6::varchar[]))\n           ORDER BY e.updated_at DESC, e.id LIMIT $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "base_schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "base_schema"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "caption",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "fingerprint",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "fingerprint"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "merged_into",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "merged_into"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray",
+        "Bool",
+        "VarcharArray",
+        "Timestamptz",
+        "VarcharArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "a78dbcb96d998c3216e501f43c35265c4ba6b8f659586847515ad71fad46a5cb"
+}

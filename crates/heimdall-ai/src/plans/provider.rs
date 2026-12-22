@@ -1,0 +1,683 @@
+//! A subscription behind [`LlmProvider`]: OpenAI's Responses API for ChatGPT, Chat Completions for the
+//! plans that come with a key. One call per answer. Conversations with tools stay with the Claude API
+//! for now, so an investigation on a plan runs in rounds, as it does on the local model.
+
+use std::time::Duration;
+
+use async_trait::async_trait;
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as B64;
+use heimdall_core::config::Effort;
+use heimdall_core::errors::ErrorClass;
+use heimdall_core::secret::Secret;
+use heimdall_egress::{ROUTE_CHECK_TIMEOUT, ResolvedRoute, build_sdk_http_client, ensure_route_up};
+use heimdall_imaging::assert_metadata_free;
+use heimdall_store::Database;
+use reqwest::Response;
+use reqwest::header::HeaderMap;
+use serde_json::{Value, json};
+
+use super::chatgpt::{self, AuthServer};
+use super::{Plan, PlanId};
+use crate::claude::{MAX_RETRIES, effort_name, parse_retry_after, retry_timeout, should_retry};
+use crate::guard::{Secrets, check_prompt};
+use crate::prompts::RenderedPrompt;
+use crate::provider::{LlmProvider, OutputSchema};
+use crate::reply::Events;
+use crate::types::{AiError, AiErrorClass, Completion, Provenance, ProviderName, Structured, Usage};
+
+/// Heimdall says who it is to every plan. Never another client's name.
+pub(crate) const USER_AGENT: &str = concat!("heimdall/", env!("CARGO_PKG_VERSION"));
+/// About 130,000 tokens: what the smaller models behind the key plans take beside their answer.
+const KEY_PLAN_CHARS: i64 = 400_000;
+
+/// How a plan's requests are signed.
+#[derive(Clone)]
+pub enum PlanAuth {
+    /// The key the provider gives its subscribers.
+    Key(Secret),
+    /// The stored ChatGPT session, renewed as it runs out.
+    ChatGpt { db: Database, master: Option<Secret> },
+}
+
+impl std::fmt::Debug for PlanAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Key(_) => "Key",
+            Self::ChatGpt { .. } => "ChatGpt",
+        })
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct PlanConfig {
+    pub plan: &'static Plan,
+    pub model: String,
+    pub vision: bool,
+    pub auth: PlanAuth,
+    pub route: ResolvedRoute,
+    pub secrets: Secrets,
+    pub effort: Effort,
+    pub max_tokens: u32,
+    pub timeout: Duration,
+}
+
+#[derive(Debug, Clone)]
+pub struct PlanProvider {
+    config: PlanConfig,
+    client: reqwest::Client,
+    server: AuthServer,
+    base_url: String,
+    models_url: String,
+    sleep_between_retries: bool,
+}
+
+/// One answer.
+struct Answer {
+    text: String,
+    model: Option<String>,
+    usage: Usage,
+}
+
+enum Fault {
+    /// Asking again can help; how long the provider asked to wait.
+    Again(AiError, Option<HeaderMap>),
+    /// The credential was refused.
+    Rejected,
+    Final(AiError),
+}
+
+impl From<AiError> for Fault {
+    fn from(e: AiError) -> Self {
+        Self::Final(e)
+    }
+}
+
+/// A model the plan offers.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct PlanModel {
+    pub id: String,
+    pub name: String,
+}
+
+impl PlanProvider {
+    pub fn new(config: PlanConfig) -> Result<Self, AiError> {
+        let client = build_sdk_http_client(&config.route, config.timeout)?;
+        Ok(Self {
+            server: AuthServer::new(client.clone()),
+            client,
+            base_url: config.plan.base_url.to_owned(),
+            models_url: config.plan.models_url.to_owned(),
+            config,
+            sleep_between_retries: true,
+        })
+    }
+
+    /// Talk to a test server, for the API and the sign-in alike, and retry at once.
+    #[must_use]
+    pub fn with_test_server(mut self, base: &str) -> Self {
+        base.clone_into(&mut self.base_url);
+        self.models_url = format!("{base}/models");
+        self.server = self.server.with_base_url(base);
+        self.sleep_between_retries = false;
+        self
+    }
+
+    pub fn plan(&self) -> &'static Plan {
+        self.config.plan
+    }
+
+    pub fn secrets(&self) -> &Secrets {
+        &self.config.secrets
+    }
+
+    async fn credential(&self, rejected: Option<&Secret>) -> Result<Secret, AiError> {
+        match &self.config.auth {
+            PlanAuth::Key(key) => Ok(key.clone()),
+            PlanAuth::ChatGpt { db, master } => {
+                chatgpt::fresh_token(db, master.as_ref(), &self.server, rejected.map(Secret::expose)).await
+            }
+        }
+    }
+
+    fn responses_body(
+        &self,
+        prompt: &RenderedPrompt,
+        schema: Option<&OutputSchema<'_>>,
+    ) -> Result<Value, AiError> {
+        let mut content = Vec::new();
+        for image in &prompt.images {
+            assert_metadata_free(image.data())?;
+            content.push(json!({"type": "input_text", "text": format!("Image: {}", image.label())}));
+            content.push(json!({"type": "input_image", "detail": "high", "image_url": data_url(image)}));
+        }
+        content.push(json!({"type": "input_text", "text": prompt.user}));
+        let mut body = json!({
+            "model": self.config.model,
+            "input": [{"type": "message", "role": "user", "content": content}],
+            "reasoning": {"effort": responses_effort(self.config.effort)},
+            // Both are what plan use requires.
+            "store": false,
+            "stream": true,
+        });
+        if !prompt.system.is_empty() {
+            body["instructions"] = json!(prompt.system);
+        }
+        if let Some(schema) = schema {
+            // Not strict: strict mode refuses schemas with optional fields. The answer is checked here.
+            body["text"] = json!({"format": {
+                "type": "json_schema", "name": format_name(schema.name), "schema": schema.json_schema, "strict": false,
+            }});
+        }
+        Ok(body)
+    }
+
+    fn chat_body(
+        &self,
+        prompt: &RenderedPrompt,
+        schema: Option<&OutputSchema<'_>>,
+        max_tokens: Option<u32>,
+    ) -> Result<Value, AiError> {
+        let mut system = prompt.system.clone();
+        if let Some(schema) = schema {
+            // The plans' models differ in what `response_format` they take; all of them read.
+            if !system.is_empty() {
+                system.push_str("\n\n");
+            }
+            system.push_str(&format!(
+                "Answer with one JSON value that matches this JSON schema, and nothing before or after it:\n{}",
+                schema.json_schema
+            ));
+        }
+        let user = if prompt.images.is_empty() {
+            json!(prompt.user)
+        } else {
+            let mut parts = Vec::new();
+            for image in &prompt.images {
+                assert_metadata_free(image.data())?;
+                parts.push(json!({"type": "text", "text": format!("Image: {}", image.label())}));
+                parts.push(json!({"type": "image_url", "image_url": {"url": data_url(image)}}));
+            }
+            parts.push(json!({"type": "text", "text": prompt.user}));
+            Value::Array(parts)
+        };
+        let mut messages = Vec::new();
+        if !system.is_empty() {
+            messages.push(json!({"role": "system", "content": system}));
+        }
+        messages.push(json!({"role": "user", "content": user}));
+        // Reasoning counts towards it, so a caller's small limit would leave no room for the answer.
+        let room = max_tokens.unwrap_or(0).max(self.config.max_tokens);
+        Ok(json!({"model": self.config.model, "messages": messages, "max_tokens": room, "stream": false}))
+    }
+
+    /// One answer to the prompt, with the call's retries.
+    async fn ask(
+        &self,
+        prompt: &RenderedPrompt,
+        schema: Option<&OutputSchema<'_>>,
+        max_tokens: Option<u32>,
+        conversation: &str,
+    ) -> Result<Answer, AiError> {
+        let responses = self.config.plan.id == PlanId::ChatGpt;
+        let (path, body) = if responses {
+            ("responses", self.responses_body(prompt, schema)?)
+        } else {
+            ("chat/completions", self.chat_body(prompt, schema, max_tokens)?)
+        };
+        let (url, body) = (format!("{}/{path}", self.base_url), body.to_string());
+        let mut credential = self.credential(None).await?;
+        let (mut retries, mut renewed) = (0, false);
+        loop {
+            let mut request = self
+                .client
+                .post(&url)
+                .header("content-type", "application/json")
+                .header("user-agent", USER_AGENT)
+                .bearer_auth(credential.expose())
+                .body(body.clone());
+            if self.config.plan.id == PlanId::OpenCode {
+                request = request.header("x-opencode-session", conversation);
+            }
+            let fault = match request.send().await {
+                Err(e) => Fault::Again(self.transport(&e), None),
+                Ok(r) if !r.status().is_success() => self.refused(r).await,
+                Ok(r) if responses => match self.read_responses(r).await {
+                    Ok(answer) => return Ok(answer),
+                    Err(fault) => fault,
+                },
+                Ok(r) => match self.read_chat(r).await {
+                    Ok(answer) => return Ok(answer),
+                    Err(fault) => fault,
+                },
+            };
+            match fault {
+                Fault::Rejected if responses && !renewed => {
+                    renewed = true;
+                    credential = self.credential(Some(&credential)).await?;
+                }
+                Fault::Rejected => return Err(self.rejected()),
+                Fault::Again(_, headers) if retries < MAX_RETRIES => {
+                    if self.sleep_between_retries {
+                        let wait = retry_timeout(retries, headers.as_ref(), rand::random::<f64>());
+                        if wait > 60.0 {
+                            let mut e = self.rate_limited();
+                            e.retry_after = Duration::try_from_secs_f64(wait).ok();
+                            return Err(e);
+                        }
+                        tokio::time::sleep(Duration::from_secs_f64(wait)).await;
+                    }
+                    retries += 1;
+                }
+                Fault::Again(e, _) | Fault::Final(e) => return Err(e),
+            }
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        self.config.plan.name
+    }
+
+    fn transport(&self, e: &reqwest::Error) -> AiError {
+        if e.is_timeout() {
+            AiError::timeout(format!("{} timed out", self.name()))
+        } else {
+            AiError::source_unavailable(format!("{} can't be reached", self.name()))
+        }
+    }
+
+    fn unexpected(&self) -> AiError {
+        AiError::parse_error(format!("{} gave an answer that can't be read", self.name()))
+    }
+
+    fn rate_limited(&self) -> AiError {
+        AiError::adapter(ErrorClass::RateLimited, format!("{} asks to slow down", self.name()))
+    }
+
+    fn rejected(&self) -> AiError {
+        AiError::not_configured(match self.config.auth {
+            PlanAuth::Key(_) => format!("{} didn't accept the key; check it in Settings", self.name()),
+            PlanAuth::ChatGpt { .. } => {
+                "ChatGPT didn't accept the sign-in; sign in again in Settings".to_owned()
+            }
+        })
+    }
+
+    /// The plan is used up. Not retried: that would only keep knocking until the plan renews.
+    fn used_up(&self) -> AiError {
+        AiError::adapter(
+            ErrorClass::Blocked,
+            format!(
+                "{} says its usage limit is reached; see {} or choose another provider in Settings",
+                self.name(),
+                self.config.plan.manage_url
+            ),
+        )
+    }
+
+    /// What an error answer means. The provider's own words are only repeated where they help the
+    /// operator and hold no secret.
+    async fn refused(&self, response: Response) -> Fault {
+        let status = response.status().as_u16();
+        let headers = response.headers().clone();
+        let bytes = response.bytes().await.unwrap_or_default();
+        let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        self.fault(status, &body, headers)
+    }
+
+    fn fault(&self, status: u16, body: &Value, headers: HeaderMap) -> Fault {
+        let error = &body["error"];
+        let code = error["code"].as_str().or_else(|| error["type"].as_str()).unwrap_or("");
+        match code {
+            "subscription_sharing_usage_limit_exceeded" | "insufficient_quota" | "usage_limit_reached" => {
+                return Fault::Final(self.used_up());
+            }
+            "subscription_sharing_user_not_eligible" => {
+                return Fault::Final(AiError::not_configured(
+                    "OpenAI doesn't let this ChatGPT account or workspace use its plan in other apps",
+                ));
+            }
+            _ => {}
+        }
+        match status {
+            401 => Fault::Rejected,
+            402 => Fault::Final(self.used_up()),
+            403 => Fault::Final(AiError::not_configured(format!(
+                "{} refused access{}",
+                self.name(),
+                self.words(body)
+            ))),
+            429 => {
+                let mut e = self.rate_limited();
+                e.retry_after = parse_retry_after(&headers).and_then(|s| Duration::try_from_secs_f64(s).ok());
+                Fault::Again(e, Some(headers))
+            }
+            s if should_retry(s, &headers) => {
+                Fault::Again(AiError::source_unavailable(format!("{} error {s}", self.name())), Some(headers))
+            }
+            s => Fault::Final(AiError::invalid_input(format!(
+                "{} refused the request ({s}){}",
+                self.name(),
+                self.words(body)
+            ))),
+        }
+    }
+
+    /// `: <the provider's message>`, or nothing.
+    fn words(&self, body: &Value) -> String {
+        let message =
+            body["error"]["message"].as_str().or_else(|| body["detail"].as_str()).unwrap_or("").trim();
+        if message.is_empty() || self.config.secrets.iter().any(|s| message.contains(s.as_str())) {
+            return String::new();
+        }
+        format!(": {}", message.chars().take(200).collect::<String>())
+    }
+
+    /// The Responses stream. Only `response.completed` makes an answer.
+    async fn read_responses(&self, mut response: Response) -> Result<Answer, Fault> {
+        let mut events = Events::default();
+        let (mut text, mut refusal) = (String::new(), false);
+        loop {
+            let chunk = match response.chunk().await {
+                Ok(Some(chunk)) => chunk,
+                Ok(None) => {
+                    let e = AiError::source_unavailable(format!("{} ended its answer part way", self.name()));
+                    return Err(Fault::Again(e, None));
+                }
+                Err(e) => return Err(Fault::Again(self.transport(&e), None)),
+            };
+            for data in events.push(&chunk) {
+                if data == "[DONE]" {
+                    continue;
+                }
+                let event: Value = serde_json::from_str(&data).map_err(|_| self.unexpected())?;
+                let reply = &event["response"];
+                match event["type"].as_str().unwrap_or("") {
+                    "response.output_text.delta" => text.push_str(event["delta"].as_str().unwrap_or("")),
+                    "response.refusal.delta" | "response.refusal.done" => refusal = true,
+                    "response.completed" => {
+                        let usage = usage(reply, "input_tokens", "output_tokens");
+                        if refusal {
+                            return Err(self.declined().with_usage(usage).into());
+                        }
+                        return Ok(Answer { text, model: model(reply), usage });
+                    }
+                    "response.incomplete" => {
+                        let usage = usage(reply, "input_tokens", "output_tokens");
+                        let filtered = reply["incomplete_details"]["reason"] == "content_filter";
+                        let e = if filtered { self.declined() } else { cut_off() };
+                        return Err(e.with_usage(usage).into());
+                    }
+                    "response.failed" => return Err(self.failed(reply)),
+                    // The event carries the error's fields itself.
+                    "error" => return Err(self.failed(&json!({"error": event}))),
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// An error that came once the stream was open, where no status goes with it.
+    fn failed(&self, reply: &Value) -> Fault {
+        let status = match reply["error"]["code"].as_str().unwrap_or("") {
+            "rate_limit_exceeded" => 429,
+            "server_error"
+            | "server_is_overloaded"
+            | "subscription_sharing_usage_unavailable"
+            | "subscription_sharing_user_unavailable"
+            | "" => 503,
+            "subscription_sharing_invalid_user" => 401,
+            _ => 400,
+        };
+        self.fault(status, reply, HeaderMap::new())
+    }
+
+    async fn read_chat(&self, response: Response) -> Result<Answer, Fault> {
+        let bytes = response.bytes().await.map_err(|e| Fault::Again(self.transport(&e), None))?;
+        let reply: Value = serde_json::from_slice(&bytes).map_err(|_| self.unexpected())?;
+        let choice = &reply["choices"][0];
+        let usage = usage(&reply, "prompt_tokens", "completion_tokens");
+        match choice["finish_reason"].as_str() {
+            Some("length") => return Err(cut_off().with_usage(usage).into()),
+            Some("content_filter" | "sensitive") => return Err(self.declined().with_usage(usage).into()),
+            _ => {}
+        }
+        let text =
+            choice["message"]["content"].as_str().ok_or_else(|| self.unexpected().with_usage(usage))?;
+        Ok(Answer { text: without_reasoning(text).to_owned(), model: model(&reply), usage })
+    }
+
+    fn declined(&self) -> AiError {
+        AiError::model_refused(format!("{} declined the request", self.name()))
+    }
+
+    fn provenance(&self, answer: &Answer, prompt: &RenderedPrompt) -> Provenance {
+        Provenance {
+            provider: ProviderName::Plan(self.config.plan.id),
+            model: answer.model.clone().unwrap_or_else(|| self.config.model.clone()),
+            prompt: prompt.id.clone(),
+        }
+    }
+
+    async fn preflight(&self, prompt: &RenderedPrompt) -> Result<(), AiError> {
+        check_prompt(prompt, &self.config.secrets)?;
+        ensure_route_up(&self.config.route, ROUTE_CHECK_TIMEOUT).await?;
+        Ok(())
+    }
+
+    /// The models this account can use, in the provider's order.
+    pub async fn models(&self) -> Result<Vec<PlanModel>, AiError> {
+        ensure_route_up(&self.config.route, ROUTE_CHECK_TIMEOUT).await?;
+        let mut credential = self.credential(None).await?;
+        let mut renewed = false;
+        let body = loop {
+            let request = self
+                .client
+                .get(&self.models_url)
+                .header("user-agent", USER_AGENT)
+                .bearer_auth(credential.expose());
+            let response = request.send().await.map_err(|e| self.transport(&e))?;
+            if response.status().is_success() {
+                let bytes = response.bytes().await.map_err(|e| self.transport(&e))?;
+                break serde_json::from_slice::<Value>(&bytes).map_err(|_| self.unexpected())?;
+            }
+            match self.refused(response).await {
+                Fault::Rejected if !renewed && matches!(self.config.auth, PlanAuth::ChatGpt { .. }) => {
+                    renewed = true;
+                    credential = self.credential(Some(&credential)).await?;
+                }
+                Fault::Rejected => return Err(self.rejected()),
+                Fault::Again(e, _) | Fault::Final(e) => return Err(e),
+            }
+        };
+        read_models(&body).ok_or_else(|| self.unexpected())
+    }
+}
+
+/// `{"models": [{"slug", "display_name", "visibility"}]}` from ChatGPT, `{"data": [{"id"}]}` from the rest.
+fn read_models(body: &Value) -> Option<Vec<PlanModel>> {
+    let items = body["models"].as_array().or_else(|| body["data"].as_array())?;
+    let read = |item: &Value| {
+        if item["visibility"].as_str().is_some_and(|v| v != "list") {
+            return None;
+        }
+        let id = item["slug"].as_str().or_else(|| item["id"].as_str()).filter(|id| !id.is_empty())?;
+        let name = item["display_name"].as_str().or_else(|| item["name"].as_str()).unwrap_or(id);
+        Some(PlanModel { id: id.to_owned(), name: name.to_owned() })
+    };
+    Some(items.iter().filter_map(read).collect())
+}
+
+fn data_url(image: &heimdall_imaging::ImagePart) -> String {
+    format!("data:{};base64,{}", image.media_type().as_str(), B64.encode(image.data()))
+}
+
+fn responses_effort(effort: Effort) -> &'static str {
+    match effort {
+        Effort::Max => "xhigh",
+        other => effort_name(other),
+    }
+}
+
+/// A schema's name as the Responses API takes it.
+fn format_name(name: &str) -> String {
+    let known = |c: char| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' };
+    let name: String = name.chars().map(known).take(64).collect();
+    if name.is_empty() { "answer".to_owned() } else { name }
+}
+
+fn cut_off() -> AiError {
+    AiError::parse_error("the output hit the model's limit before it was complete")
+}
+
+fn model(reply: &Value) -> Option<String> {
+    reply["model"].as_str().filter(|m| !m.is_empty()).map(str::to_owned)
+}
+
+fn usage(reply: &Value, input: &str, output: &str) -> Usage {
+    let count = |name: &str| reply["usage"][name].as_i64();
+    Usage { input_tokens: count(input), output_tokens: count(output) }
+}
+
+fn both(a: Usage, b: Usage) -> Usage {
+    let sum = |a: Option<i64>, b: Option<i64>| Some(a? + b?);
+    Usage {
+        input_tokens: sum(a.input_tokens, b.input_tokens),
+        output_tokens: sum(a.output_tokens, b.output_tokens),
+    }
+}
+
+/// Some open models write their reasoning in front of the answer.
+fn without_reasoning(text: &str) -> &str {
+    let text = text.trim();
+    match text.strip_prefix("<think>") {
+        Some(rest) => rest.split_once("</think>").map_or("", |(_, answer)| answer.trim()),
+        None => text,
+    }
+}
+
+/// The JSON in an answer: all of it, what a code fence holds, or the outermost object.
+fn json_in(text: &str) -> Option<Value> {
+    let text = text.trim();
+    if let Ok(value) = serde_json::from_str(text) {
+        return Some(value);
+    }
+    let (start, end) = (text.find('{')?, text.rfind('}')?);
+    serde_json::from_str(text.get(start..=end)?).ok()
+}
+
+#[async_trait]
+impl LlmProvider for PlanProvider {
+    fn name(&self) -> ProviderName {
+        ProviderName::Plan(self.config.plan.id)
+    }
+
+    fn model(&self) -> &str {
+        &self.config.model
+    }
+
+    fn hosted(&self) -> bool {
+        true
+    }
+
+    fn input_chars(&self) -> Option<i64> {
+        (self.config.plan.id != PlanId::ChatGpt).then_some(KEY_PLAN_CHARS)
+    }
+
+    fn vision(&self) -> bool {
+        self.config.vision
+    }
+
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+
+    async fn complete(
+        &self,
+        prompt: &RenderedPrompt,
+        max_tokens: Option<u32>,
+    ) -> Result<Completion, AiError> {
+        self.preflight(prompt).await?;
+        let answer = self.ask(prompt, None, max_tokens, &conversation_id()).await?;
+        let provenance = self.provenance(&answer, prompt);
+        Ok(Completion { text: answer.text, provenance, usage: answer.usage })
+    }
+
+    /// The answer is held to the schema here. One that doesn't match is asked for once more, and both
+    /// are counted.
+    async fn structured(
+        &self,
+        prompt: &RenderedPrompt,
+        schema: &OutputSchema<'_>,
+        max_tokens: Option<u32>,
+    ) -> Result<Structured, AiError> {
+        self.preflight(prompt).await?;
+        let conversation = conversation_id();
+        let read = |text: &str| json_in(text).filter(|v| v.is_object() && (schema.accepts)(v));
+        let mut spent: Option<Usage> = None;
+        for _ in 0..2 {
+            let answer =
+                self.ask(prompt, Some(schema), max_tokens, &conversation).await.map_err(|e| {
+                    match (spent, e.usage) {
+                        (Some(before), Some(more)) => e.with_usage(both(before, more)),
+                        (Some(before), None) => e.with_usage(before),
+                        (None, _) => e,
+                    }
+                })?;
+            let usage = spent.map_or(answer.usage, |before| both(before, answer.usage));
+            if let Some(data) = read(&answer.text) {
+                return Ok(Structured { data, provenance: self.provenance(&answer, prompt), usage });
+            }
+            spent = Some(usage);
+        }
+        let e = AiError::new(
+            AiErrorClass::Adapter(ErrorClass::ParseError),
+            format!("{}: output does not match {}", prompt.id, schema.name),
+        );
+        Err(e.with_usage(spent.unwrap_or_default()))
+    }
+
+    async fn embed(&self, _texts: &[String]) -> Result<Vec<Vec<f64>>, AiError> {
+        Err(AiError::not_configured("embeddings run on the local model (ADR-0010)"))
+    }
+}
+
+fn conversation_id() -> String {
+    format!("{:032x}", rand::random::<u128>())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ai014_the_json_is_found_in_what_models_put_around_it() {
+        for text in [
+            r#"{"a":1}"#,
+            " {\"a\":1}\n",
+            "```json\n{\"a\":1}\n```",
+            "Here it is:\n{\"a\":1}\nDone.",
+            without_reasoning("<think>{\"b\":2} or so</think>\n{\"a\":1}"),
+        ] {
+            assert_eq!(json_in(text), Some(json!({"a": 1})), "{text}");
+        }
+        assert_eq!(json_in("no"), None);
+        assert_eq!(json_in("} {"), None);
+        assert_eq!(without_reasoning("<think>never closed"), "");
+    }
+
+    #[test]
+    fn ai014_model_lists_in_both_shapes() {
+        let ids = |body: Value| -> Option<Vec<String>> {
+            read_models(&body).map(|m| m.into_iter().map(|m| m.id).collect())
+        };
+        let chatgpt = json!({"models": [
+            {"slug": "b", "display_name": "B", "visibility": "list"},
+            {"slug": "hidden", "display_name": "H", "visibility": "hide"},
+            {"slug": "a", "display_name": "A", "visibility": "list"},
+        ]});
+        assert_eq!(ids(chatgpt), Some(vec!["b".to_owned(), "a".to_owned()]));
+        assert_eq!(ids(json!({"data": [{"id": "kimi-k3"}, {"id": ""}]})), Some(vec!["kimi-k3".to_owned()]));
+        assert_eq!(ids(json!({})), None);
+    }
+}

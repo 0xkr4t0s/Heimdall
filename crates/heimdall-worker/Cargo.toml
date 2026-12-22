@@ -14,6 +14,7 @@ heimdall-adapter-sdk.workspace = true
 heimdall-adapters.workspace = true
 heimdall-agent.workspace = true
 heimdall-browser.workspace = true
+heimdall-ai.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
 heimdall-geoint.workspace = true
@@ -34,7 +35,6 @@ tracing.workspace = true
 [dev-dependencies]
 heimdall-imaging.workspace = true
 axum.workspace = true
-heimdall-ai.workspace = true
 heimdall-geoint-types.workspace = true
 image.workspace = true
 pretty_assertions.workspace = true

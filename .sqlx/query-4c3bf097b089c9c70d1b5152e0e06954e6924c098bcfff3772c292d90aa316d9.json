@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.entity (id, case_id, schema, base_schema, caption, fingerprint, created_at, updated_at) SELECT id, $5, schema, schema, '', fingerprint, made, made FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::timestamptz[]) AS n(id, schema, fingerprint, made) ON CONFLICT (id) DO UPDATE SET updated_at = excluded.updated_at, emptied = false",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "TimestamptzArray",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4c3bf097b089c9c70d1b5152e0e06954e6924c098bcfff3772c292d90aa316d9"
+}

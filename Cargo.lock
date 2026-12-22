@@ -262,6 +262,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"
 dependencies = [
  "aws-lc-sys",
+ "untrusted 0.7.1",
  "zeroize",
 ]
 
@@ -1533,6 +1534,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-scene-change"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-suggest"
 version = "0.1.0"
 dependencies = [
@@ -1641,6 +1659,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-adsb-archive"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "flate2",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "hex",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-cdse"
 version = "0.1.0"
 dependencies = [
@@ -1696,6 +1733,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-firms"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "hex",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-gdelt"
 version = "0.1.0"
 dependencies = [
@@ -1713,6 +1767,21 @@ dependencies = [
  "time",
  "tokio",
  "zip",
+]
+
+[[package]]
+name = "heimdall-adapter-geo-gfw"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
 ]
 
 [[package]]
@@ -2353,6 +2422,7 @@ dependencies = [
  "futures",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-ai-geolocate",
+ "heimdall-adapter-ai-scene-change",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
  "heimdall-adapter-browser-warmup",
@@ -2360,10 +2430,13 @@ dependencies = [
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-fact-google",
+ "heimdall-adapter-geo-adsb-archive",
  "heimdall-adapter-geo-cdse",
  "heimdall-adapter-geo-compare",
  "heimdall-adapter-geo-embed",
+ "heimdall-adapter-geo-firms",
  "heimdall-adapter-geo-gdelt",
+ "heimdall-adapter-geo-gfw",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-opensky",
  "heimdall-adapter-geo-overpass",
@@ -2454,6 +2527,7 @@ name = "heimdall-ai"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "aws-lc-rs",
  "axum",
  "base64 0.23.1",
  "futures",
@@ -2467,6 +2541,7 @@ dependencies = [
  "rand 0.10.5",
  "regex",
  "reqwest",
+ "rustls-webpki",
  "serde",
  "serde_json",
  "sha2",
@@ -2487,6 +2562,7 @@ name = "heimdall-ai-eval"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "base64 0.23.1",
  "futures",
  "heimdall-adapter-sdk",
  "heimdall-adapters",
@@ -2495,8 +2571,11 @@ dependencies = [
  "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-ftm",
  "heimdall-geoint",
  "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-solver",
@@ -4787,7 +4866,7 @@ dependencies = [
  "cfg-if",
  "getrandom 0.2.17",
  "libc",
- "untrusted",
+ "untrusted 0.9.0",
  "windows-sys 0.52.0",
 ]
 
@@ -4914,7 +4993,7 @@ dependencies = [
  "aws-lc-rs",
  "ring",
  "rustls-pki-types",
- "untrusted",
+ "untrusted 0.9.0",
 ]
 
 [[package]]
@@ -6061,6 +6140,12 @@ dependencies = [
  "crypto-common 0.2.2",
  "ctutils",
 ]
+
+[[package]]
+name = "untrusted"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a156c684c91ea7d62626509bce3cb4e1d9ed5c4d978f7b4352658f96a4c26b4a"
 
 [[package]]
 name = "untrusted"

@@ -7,12 +7,14 @@ The entity graph in Rust (card R9, ADR-0043): statements with provenance, the on
 | `service` | `write_entity`, `retract_statement`, the case's graph lock, merge roots and clusters, captions, fingerprints and edges rebuilt in the writing transaction, `Source` (operator, adapter run, AI run) | `graph/service.py` |
 | `edges` | The edges an entity's entity-typed values make | `graph/edges.py` |
 | `resolution` | Strong-identifier auto-merge, merge suggestions, merge, undo, split, the merge log; new in Rust, "same avatar" suggestions from `HdSameAvatar` links (INV-003) | `graph/resolution.py` |
+| `matching` | The rules of `resolution` in memory, for one entity or 100,000 at once | `graph/resolution.py` |
 | `proposals` | The AI proposals queue: list, accept with edits, reject | `graph/proposals.py` |
 | `crosscase` | Entities matching an entity of another case | `graph/crosscase.py` |
 | `queries` | Entity lists, an entity's statements, value pivots, neighbourhoods, the whole-case view, facets | `graph/queries.py` |
 | `models` | The rows of `graph.*` | `graph/models.py` |
-| `stream` | Entity streams in and out (GRAPH-008): `export`, `read`, `import` | none (card X.2) |
-| `routes` | `router()`, the 18 routes; `stream_router()`, the 2 of entity streams; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
+| `imports` | Loads of a file's entities as batches (GRAPH-010): `Batch`, `load`, `list`, `get`, `origins`, `undo` | none (card Q1a) |
+| `stream` | Entity streams (GRAPH-008): `export`, and `read` into a `Batch` | none (card X.2) |
+| `routes` | `router()`, the 18 routes; `stream_router()`, the 2 of entity streams and the 3 of imports; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
 
 Every database function takes the caller's `&mut PgConnection`; functions that change the graph audit, so they must run in a transaction. `routes::router::<S>()` needs only `Database: FromRef<S>`. `heimdall-api` (R21) mounts it under `/api` behind the operator sign-in, security headers and fallbacks; each request is one transaction, committed on success and rolled back on any error, as `api/deps.py` does.
 
@@ -43,19 +45,41 @@ The card ran 200 random scenarios on seed 2 and 20,000 random bodies on seed 7 w
 
 ## Entity streams (card X.2, GRAPH-008)
 
-`stream::export` writes a case as FollowTheMoney JSON lines and `stream::import` states such a file in a case; what they do is in docs/03 §5.1, the routes in docs/07. There is no Python version.
+`stream::export` writes a case as FollowTheMoney JSON lines, and `stream::read` with `imports::load` states such a file in a case; what they do is in docs/03 §5.1, the routes in docs/07. There is no Python version.
 
-- `routes::stream_router::<S>()` is separate from `router()` because it also needs `EvidenceFiles: FromRef<S>`, which opens a stored evidence file by its hash: the blob store is `heimdall-evidence`'s, a crate of the same layer. `routes::openapi()` is the two routes' part of the API document (`data/openapi.json`); the other routes' part is in `heimdall-api`.
+- `routes::stream_router::<S>()` is separate from `router()` because it also needs `EvidenceFiles: FromRef<S>`, which opens a stored evidence file by its hash: the blob store is `heimdall-evidence`'s, a crate of the same layer. `routes::openapi()` is its routes' part of the API document (`data/openapi.json`); the other routes' part is in `heimdall-api`.
 - `stream::export` takes a connection, a case and a `Vocabulary`, so another crate can call it. `stream::export_selected` writes only the entities named, and leaves out values that name any other: the case export (docs/05 §7) uses it.
-- An import audits at its end, because every audit row takes the one lock on the hash chain and other work would wait for it.
-- An import tells Postgres to plan each query for the data it has now: tables that grow a thousandfold inside one transaction have no fresh statistics, and the cached plans scan them.
-- `resolution::suggest` looks up only name, phone and email across the case and compares the other properties of a rule among the entities those find. The answers are the same as before (the parity scenarios and 200 random ones on seed 41), and a new entity no longer costs a scan for every address and country it shares.
-- Known limits: many entities with one phone number, email or name and country still make a suggestion for every pair, as the rules say. An import can't be undone in one step. A nested entity as a value (`{"id": …}`) is read as a reference to its id only.
+- A nested entity as a value (`{"id": …}`) is read as a reference to its id only.
 
 The fixture comes from the library itself:
 
 ```sh
 uv run --no-project --python 3.12 --with followthemoney==4.11.0 python scripts/rust_parity/ftm_stream_fixtures.py
+```
+
+## Imports (card Q1a, GRAPH-010)
+
+What an import and its undo do is in docs/03 §5.1, why in ADR-0055. To load another kind of file, put what it says into a `Batch`, each value with its `Place`, and call `imports::load`:
+
+```rust
+let mut batch = Batch::new();
+batch.count_line();
+let place = Place { sheet: Some("People".into()), line: 2 };
+batch.add("row-2".into(), model().get("Person").unwrap(), &place, vec![("name".into(), vec!["Ada Example".into()])])?;
+let import = imports::load(&mut tx, case_id, batch, Load { kind: "sheet", evidence_sha256, source: None }).await?;
+```
+
+- Ids in a batch are the file's own. A value of an entity-typed property names another entity of the batch, or one of the case. Several rows can add to one entity.
+- `Batch::report` puts a problem of the reader's own next to those of the load.
+- Loading works in this order: ids, cleaned values and keys in memory (`prepare`), entities, statements and links in sets of 5,000 (`load`), one matching over everything touched (`resolution::resolve_many`), captions and edges, audit rows. The audit rows come last because each takes the one lock on the hash chain and other work would wait for it.
+- Settings of the transaction (`plan_for_growth`): Postgres plans each query anew and by index, because tables that grow a thousandfold inside one transaction have no fresh statistics. The writes themselves are the exception: with `force_custom_plan` every foreign key check is planned anew too, which made them twice as slow.
+- A new query over `graph.entity` leaves out rows with `emptied` set, or goes by live statements.
+- For many entities at once the case is searched between rounds of merging, not after each merge. What is one in the end is the same; the order of merges in the log can differ from single writes.
+
+`tests/import_speed.rs` measures (about four minutes; `SHAPE=<part of a name>` runs one):
+
+```sh
+cargo test --release -p heimdall-graph --test import_speed -- --ignored --nocapture
 ```
 
 ## Differences from the Python reference

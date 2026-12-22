@@ -45,6 +45,7 @@ fn app(db: &Database, settings: &Settings) -> Router {
         db: db.clone(),
         settings: Arc::new(settings.clone()),
         sessions: Sessions::new(OneSession),
+        desk: Arc::new(heimdall_ai::plans::NoDesk),
     })
 }
 

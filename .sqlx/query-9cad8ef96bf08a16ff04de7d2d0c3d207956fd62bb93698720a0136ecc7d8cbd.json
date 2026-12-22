@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity SET merged_into = NULL WHERE id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9cad8ef96bf08a16ff04de7d2d0c3d207956fd62bb93698720a0136ecc7d8cbd"
+}

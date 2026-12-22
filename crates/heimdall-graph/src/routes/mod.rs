@@ -7,7 +7,8 @@
 //! rolled back on any error (`api/deps.py`). Errors are problem details with the Python texts; an
 //! unexpected failure is Starlette's plain-text 500.
 //!
-//! [`stream_router`] adds the two routes of entity streams (GRAPH-008), which the Python API never had.
+//! [`stream_router`] adds the routes of entity streams (GRAPH-008) and of imports (GRAPH-010), which the
+//! Python API never had.
 //! It also needs [`EvidenceFiles`] from the state.
 //!
 //! Left to later cards: `GET /entities/{entity_id}/pivots` needs the adapter registry and the job
@@ -71,7 +72,7 @@ where
         .route("/ai/proposals/{proposal_id}/reject", post(proposals::reject_proposal))
 }
 
-/// Entity stream export and import (GRAPH-008), for a state that also holds the case's evidence
+/// Entity stream export and import (GRAPH-008), and the list and undo of imports (GRAPH-010), for a state that also holds the case's evidence
 /// files.
 pub fn stream_router<S>() -> Router<S>
 where
@@ -82,6 +83,9 @@ where
     Router::new()
         .route("/cases/{case_id}/graph/export", get(stream::export_graph))
         .route("/cases/{case_id}/graph/import", post(stream::import_graph))
+        .route("/cases/{case_id}/imports", get(stream::list_imports))
+        .route("/imports/{import_id}", get(stream::get_import))
+        .route("/imports/{import_id}/undo", post(stream::undo_import))
 }
 
 /// The OpenAPI part of [`stream_router`]. `heimdall-api` holds the part of [`router`]'s

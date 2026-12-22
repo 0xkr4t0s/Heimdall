@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { usedAgainstCap } from "@/features/case-ai/ai-usage"
+import { useHostedName } from "@/hooks/use-hosted-name"
 import { cn } from "@/lib/utils"
 import {
   agentControls,
@@ -53,8 +54,8 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "step", label: "Step" },
 ]
 
-const POLICIES: { value: LlmPolicy; label: string }[] = [
-  { value: "hosted", label: "Claude API" },
+const POLICIES: { value: LlmPolicy; label?: string }[] = [
+  { value: "hosted" },
   { value: "local_only", label: "Local model only" },
   { value: "disabled", label: "Off" },
 ]
@@ -244,6 +245,7 @@ function CaseSpend({
 /** AI-006: the policy belongs to the case, so a change here holds for all of its AI tasks. */
 function PolicyFact({ kase }: { kase: CaseOut | undefined }) {
   const queryClient = useQueryClient()
+  const hostedName = useHostedName()
   const save = useMutation({
     ...updateCaseMutation(),
     onSuccess: (c) =>
@@ -271,7 +273,7 @@ function PolicyFact({ kase }: { kase: CaseOut | undefined }) {
         >
           {POLICIES.map((p) => (
             <option key={p.value} value={p.value}>
-              {p.label}
+              {p.label ?? hostedName}
             </option>
           ))}
         </select>

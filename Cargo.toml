@@ -56,6 +56,7 @@ heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
 heimdall-adapter-ai-geolocate = { path = "adapters/heimdall-adapter-ai-geolocate" }
+heimdall-adapter-ai-scene-change = { path = "adapters/heimdall-adapter-ai-scene-change" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
@@ -63,10 +64,13 @@ heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
 heimdall-adapter-fact-google = { path = "adapters/heimdall-adapter-fact-google" }
+heimdall-adapter-geo-adsb-archive = { path = "adapters/heimdall-adapter-geo-adsb-archive" }
 heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
+heimdall-adapter-geo-firms = { path = "adapters/heimdall-adapter-geo-firms" }
 heimdall-adapter-geo-gdelt = { path = "adapters/heimdall-adapter-geo-gdelt" }
+heimdall-adapter-geo-gfw = { path = "adapters/heimdall-adapter-geo-gfw" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-opensky = { path = "adapters/heimdall-adapter-geo-opensky" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }
@@ -138,6 +142,8 @@ reqwest = { version = "0.13.5", default-features = false, features = [
 # RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
 # crypto provider reqwest's TLS already uses.
 rustls-pki-types = { version = "1.16", features = ["std"] }
+# Signs what the stand-in sign-in server of heimdall-ai's tests hands out.
+aws-lc-rs = "1.20"
 rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
 
 # Postgres and Redis

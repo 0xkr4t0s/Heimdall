@@ -12,10 +12,10 @@ use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 use time::{Duration, OffsetDateTime};
 
-use crate::alerts;
 use crate::schedule::next_due;
 use crate::watch::{WATCHES, watch_of};
 use crate::{Error, Result};
+use crate::{alerts, rules};
 
 /// `jobs.job.recipe` of every check.
 pub const RECIPE: &str = "monitor";
@@ -243,8 +243,15 @@ pub async fn check_now(conn: &mut PgConnection, id: &str, now: OffsetDateTime) -
     Ok(())
 }
 
-/// Deletes a monitor and what it knows. Its alerts and the jobs of its checks stay.
+/// Deletes a monitor, what it knows and the rules that listen to it alone. Its alerts and the jobs of its
+/// checks stay.
 pub async fn delete(conn: &mut PgConnection, id: &str) -> Result<()> {
+    // The monitor first, as a check does: what follows writes to the audit log.
+    sqlx::query_scalar!("SELECT id FROM monitors.monitor WHERE id = $1 FOR UPDATE", id)
+        .fetch_optional(&mut *conn)
+        .await?
+        .ok_or_else(not_found)?;
+    rules::store::delete_of_monitor(&mut *conn, id).await?;
     let case_id = sqlx::query_scalar!("DELETE FROM monitors.monitor WHERE id = $1 RETURNING case_id", id)
         .fetch_optional(&mut *conn)
         .await?

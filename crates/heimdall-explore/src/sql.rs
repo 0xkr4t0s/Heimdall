@@ -230,7 +230,11 @@ pub fn says(mark: Mark) -> Option<&'static str> {
         Mark::NeedsYou => None,
         Mark::NotChecked => Some("st.retracted_at IS NULL AND st.ai_status = 'proposed'"),
         Mark::Checked => {
-            Some("st.retracted_at IS NULL AND (st.origin = 'operator' OR st.ai_status = 'accepted')")
+            // An import states its values as the operator's, but nobody looked at each of them.
+            Some(
+                "st.retracted_at IS NULL \
+                 AND ((st.origin = 'operator' AND NOT st.import_only) OR st.ai_status = 'accepted')",
+            )
         }
         Mark::RuledOut => Some("st.retracted_at IS NULL AND st.ai_status = 'rejected'"),
     }

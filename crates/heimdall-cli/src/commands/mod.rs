@@ -10,6 +10,7 @@ pub mod evidence;
 pub mod geoint;
 pub mod geoint_eval;
 pub mod map;
+pub mod planted_eval;
 pub mod process;
 pub mod profiles;
 
@@ -54,6 +55,7 @@ pub async fn dispatch(
         }
         Command::AiEval(args) => eval::ai_eval(args, console, environ).await,
         Command::GeointEval(args) => geoint_eval::geoint_eval(args, console, environ).await,
+        Command::PlantedEval(args) => planted_eval::planted_eval(args, console, environ).await,
         Command::Openapi => catalogue::openapi(console),
         Command::Adapters => catalogue::adapters(console, environ),
         Command::Canaries(CanariesCommand::Record) => catalogue::canaries_record(console, environ).await,

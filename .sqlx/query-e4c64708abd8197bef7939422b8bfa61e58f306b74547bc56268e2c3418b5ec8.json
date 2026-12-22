@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_a AS \"a!\", entity_b AS \"b!\", reason AS \"reason!\", updated_at AS \"at!\"\n           FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_a = ANY($1::varchar[])\n           UNION SELECT entity_a, entity_b, reason, updated_at\n           FROM graph.merge_suggestion WHERE status = 'rejected' AND entity_b = ANY($1::varchar[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "a!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "b!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "reason!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e4c64708abd8197bef7939422b8bfa61e58f306b74547bc56268e2c3418b5ec8"
+}

@@ -4995,6 +4995,37 @@
     "title": "SplitIn",
     "type": "object"
    },
+   "StatementImport": {
+    "properties": {
+     "import_id": {
+      "title": "Import Id",
+      "type": "string"
+     },
+     "line": {
+      "description": "The line of a text file or the row of a sheet, counted from 1",
+      "title": "Line",
+      "type": "integer"
+     },
+     "sheet": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sheet"
+     }
+    },
+    "required": [
+     "import_id",
+     "sheet",
+     "line"
+    ],
+    "title": "StatementImport",
+    "type": "object"
+   },
    "StatementOut": {
     "properties": {
      "adapter": {
@@ -5061,6 +5092,14 @@
      "id": {
       "title": "Id",
       "type": "integer"
+     },
+     "imports": {
+      "description": "The imports that state it, and where in their file; left out when none does",
+      "items": {
+       "$ref": "#/components/schemas/StatementImport"
+      },
+      "title": "Imports",
+      "type": "array"
      },
      "last_seen": {
       "format": "date-time",

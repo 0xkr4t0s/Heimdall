@@ -196,10 +196,581 @@
           "ai"
         ]
       }
+    },
+    "/api/ai/plans": {
+      "get": {
+        "description": "The subscriptions Heimdall can run on in place of the Claude API (ADR-0060), how each is connected\nand which one is chosen. Nothing is contacted, and no key or token is returned.",
+        "operationId": "get_ai_plans",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Ai Plans",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plan-choice": {
+      "put": {
+        "description": "Run on this plan and model in place of the Claude API, for every hosted case. 409 when the plan\nisn't connected.",
+        "operationId": "choose_ai_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiPlanChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Ai Plan",
+        "tags": [
+          "ai"
+        ]
+      },
+      "delete": {
+        "description": "Back to the Claude API.",
+        "operationId": "clear_ai_plan_choice",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Ai Plan Choice",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/{plan}/key": {
+      "put": {
+        "description": "Enter or replace a plan's key. It is stored encrypted under HEIMDALL_SECRETS_KEY and never\nreturned. 422 without accept_risk where the provider doesn't clearly allow this use.",
+        "operationId": "set_ai_plan_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "title": "Plan",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiPlanKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Ai Plan Key",
+        "tags": [
+          "ai"
+        ]
+      },
+      "delete": {
+        "description": "Remove a plan's key. A plan that is chosen stays chosen, and AI runs stop until another choice.",
+        "operationId": "clear_ai_plan_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "title": "Plan",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear Ai Plan Key",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/{plan}/models": {
+      "get": {
+        "description": "The models the connected account can use, asked of the provider by the AI worker.",
+        "operationId": "get_ai_plan_models",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "title": "Plan",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlanModels"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ai Plan Models",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/chatgpt/sign-in": {
+      "post": {
+        "description": "Start a ChatGPT sign-in; the answer holds the address to open. returns_here says whether the\nbrowser can come back to Heimdall by itself.",
+        "operationId": "start_chatgpt_sign_in",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatGptSignIn"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start Chatgpt Sign In",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/chatgpt/finish": {
+      "post": {
+        "description": "Finish a sign-in with the address the browser ended up on.",
+        "operationId": "finish_chatgpt_sign_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatGptFinishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPlans"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish Chatgpt Sign In",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/chatgpt/callback": {
+      "get": {
+        "description": "Where OpenAI sends the browser after a sign-in. Public; the state in the address is checked.",
+        "operationId": "chatgpt_callback",
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Chatgpt Callback",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/plans/chatgpt/sign-out": {
+      "post": {
+        "description": "End the ChatGPT session. confirmed is false when OpenAI couldn't be told.",
+        "operationId": "sign_out_of_chatgpt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatGptSignOutIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatGptSignedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Out Of Chatgpt",
+        "tags": [
+          "ai"
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AiPlan": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company"
+          },
+          "connects_with": {
+            "enum": [
+              "sign_in",
+              "key"
+            ],
+            "type": "string",
+            "title": "Connects With"
+          },
+          "standing": {
+            "enum": [
+              "allowed",
+              "unclear",
+              "ruled_out"
+            ],
+            "type": "string",
+            "title": "Standing"
+          },
+          "says": {
+            "type": "string",
+            "title": "Says"
+          },
+          "says_url": {
+            "type": "string",
+            "title": "Says Url"
+          },
+          "manage_url": {
+            "type": "string",
+            "title": "Manage Url"
+          },
+          "connected": {
+            "type": "boolean",
+            "title": "Connected"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Hint"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "company",
+          "connects_with",
+          "standing",
+          "says",
+          "says_url",
+          "manage_url",
+          "connected",
+          "account",
+          "key_hint",
+          "problem"
+        ],
+        "title": "AiPlan",
+        "type": "object"
+      },
+      "AiPlanChoice": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "vision": {
+            "type": "boolean",
+            "default": false,
+            "title": "Vision"
+          }
+        },
+        "required": [
+          "plan",
+          "model"
+        ],
+        "title": "AiPlanChoice",
+        "type": "object"
+      },
+      "AiPlanKeyIn": {
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "title": "Api Key"
+          },
+          "accept_risk": {
+            "type": "boolean",
+            "default": false,
+            "title": "Accept Risk"
+          }
+        },
+        "required": [
+          "api_key"
+        ],
+        "title": "AiPlanKeyIn",
+        "type": "object"
+      },
+      "AiPlanModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AiPlanModel",
+        "type": "object"
+      },
+      "AiPlanModels": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/AiPlanModel"
+            },
+            "type": "array",
+            "title": "Models"
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "title": "AiPlanModels",
+        "type": "object"
+      },
+      "AiPlans": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiPlanChoice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "choice_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice Problem"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/AiPlan"
+            },
+            "type": "array",
+            "title": "Plans"
+          },
+          "sign_in_waiting": {
+            "type": "boolean",
+            "title": "Sign In Waiting"
+          },
+          "key_storage_ready": {
+            "type": "boolean",
+            "title": "Key Storage Ready"
+          }
+        },
+        "required": [
+          "choice",
+          "choice_problem",
+          "plans",
+          "sign_in_waiting",
+          "key_storage_ready"
+        ],
+        "title": "AiPlans",
+        "type": "object"
+      },
       "AiStatus": {
         "properties": {
           "default_policy": {
@@ -362,6 +933,66 @@
           "case"
         ],
         "title": "CaseAiUsageOut",
+        "type": "object"
+      },
+      "ChatGptFinishIn": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "title": "ChatGptFinishIn",
+        "type": "object"
+      },
+      "ChatGptSignIn": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "returns_here": {
+            "type": "boolean",
+            "title": "Returns Here"
+          }
+        },
+        "required": [
+          "url",
+          "returns_here"
+        ],
+        "title": "ChatGptSignIn",
+        "type": "object"
+      },
+      "ChatGptSignOutIn": {
+        "properties": {
+          "forget": {
+            "type": "boolean",
+            "default": false,
+            "title": "Forget"
+          }
+        },
+        "required": [],
+        "title": "ChatGptSignOutIn",
+        "type": "object"
+      },
+      "ChatGptSignedOut": {
+        "properties": {
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "plans": {
+            "$ref": "#/components/schemas/AiPlans"
+          }
+        },
+        "required": [
+          "confirmed",
+          "plans"
+        ],
+        "title": "ChatGptSignedOut",
         "type": "object"
       },
       "HTTPValidationError": {

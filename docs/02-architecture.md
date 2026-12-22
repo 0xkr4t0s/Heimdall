@@ -17,7 +17,7 @@ flowchart LR
   H -- HTTP APIs --> API[Public / keyed APIs<br/>crt.sh, RDAP, Companies House, GLEIF,<br/>adsb.lol, OpenSky, Copernicus, GDELT, ...]
   H -- WebSocket --> AIS[aisstream.io]
   H -- Tor --> ONION[Onion services / Ahmia]
-  H -- HTTPS --> LLM[Claude API<br/>or local Ollama]
+  H -- HTTPS --> LLM[Claude API,<br/>a coding subscription<br/>or local Ollama]
   H -- Save Page Now --> ARC[Internet Archive / archive.today]
 ```
 
@@ -80,7 +80,7 @@ Outside compose, on the operator's computer, runs **`heimdall-helper`** (optiona
 | Entity schema | FollowTheMoney's schema files + Heimdall extensions, read by `heimdall-ftm` (no Python library in the process) | [0005](adr/0005-followthemoney-entity-schema.md) |
 | Evidence storage | Content-addressed filesystem behind a `BlobStore` interface | [0009](adr/0009-content-addressed-evidence-store.md) |
 | Media | ffmpeg/ffprobe (keyframes via its scene score, ADR-0015), ExifTool, yt-dlp, pHash and crops in `heimdall-imaging`, Tesseract, faster-whisper (transcription, ADR-0018) | 0003, [0015](adr/0015-keyframes-with-ffmpeg-select.md), [0018](adr/0018-transcription-with-faster-whisper.md) |
-| LLM | Provider trait in `heimdall-ai`: Anthropic Claude API (default), Ollama (local). The Messages API is written by hand on `heimdall-egress`'s client (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | [0010](adr/0010-llm-provider-abstraction.md) |
+| LLM | Provider trait in `heimdall-ai`: Anthropic Claude API (default), the operator's coding subscription ([0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)), Ollama (local). The Messages API is written by hand on `heimdall-egress`'s client (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | [0010](adr/0010-llm-provider-abstraction.md) |
 | File types | The system libmagic through the `magic` crate (build needs `libmagic-dev`, the image `libmagic1`) | card R8 |
 | Logging | `tracing`, written as JSON lines with secret redaction by `heimdall-core` | card R0 |
 | Python that remains | Separate programs under `tools/py/`, each in its own hash-locked environment, started by the adapter SDK's tool kit, JSON in and out: yt-dlp, Maigret, Sherlock, a transcription CLI around faster-whisper (`heimdall-transcribe`). The image holds them with ffmpeg, ExifTool, Tesseract and the Whisper model ([`tools/py/README.md`](../tools/py/README.md)) | 0043, card R24 |
@@ -173,12 +173,12 @@ heimdall/
 | 5 | `heimdall-report` | Case export (CORE-011): gathers what was chosen, renders the report, packs the ZIP; the `case_export` run and its routes | new in Rust (W1.1) |
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
 | 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |
-| 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); routes | new in Rust (W3.1) |
+| 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); rules, by which an alert starts a recipe or the agent (CORE-016, ADR-0058); routes | new in Rust (W3.1, Q7a) |
 | 6 | `heimdall-mcp` | The MCP server (CORE-014): `POST /api/mcp` for AI assistants with its own tokens, the tools for case reads and adapter and recipe runs, and the switch and tokens in Settings (ADR-0040) | new in Rust (W2.6) |
-| 7 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
+| 7 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered, and what starts the work of a rule | `workers/` |
 | 7 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
 | 7 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
-| 8 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |
+| 8 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval, planted-eval | `cli.py` |
 
 **Adapter crates** sit beside layer 3. Each depends only on `heimdall-adapter-sdk`, `heimdall-core`, `heimdall-imaging`, `heimdall-ftm` and `heimdall-geoint-types`, and never on another adapter. **`heimdall-adapters` is the only crate that depends on adapter crates.** The three places that need adapters take them from it: the worker and the API get the same registry (the API lists adapters and checks job input against their manifests), the AI summary and suggestion routes read the adapters' result types, and the eval drives `ai_extract`'s parse code. `heimdall-jobs` and `heimdall-agent` are handed the registry as a value and don't depend on the catalogue, so their tests build without every adapter.
 

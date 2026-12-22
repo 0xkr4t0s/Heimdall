@@ -10,10 +10,13 @@
 //!
 //! [`geoint_eval`] is the other evaluation: the geolocation agent on photos with a known position
 //! (docs/13 §10, GEO-021), run by `heimdall geoint-eval`.
+//! [`planted`] is the test set of instructions planted in what the agent reads (docs/06 §10, AI-013),
+//! run by `heimdall planted-eval`.
 
 pub mod corpus;
 mod expected;
 pub mod geoint_eval;
+pub mod planted;
 pub mod py;
 pub mod run;
 pub mod score;

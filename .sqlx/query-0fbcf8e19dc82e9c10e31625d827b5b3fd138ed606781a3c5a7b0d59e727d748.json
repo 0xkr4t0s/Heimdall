@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.edge (case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed) SELECT case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::varchar[], $5::varchar[], $6::varchar[], $7::varchar[], $8::boolean[]) WITH ORDINALITY AS n(case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed, at) ORDER BY at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0fbcf8e19dc82e9c10e31625d827b5b3fd138ed606781a3c5a7b0d59e727d748"
+}

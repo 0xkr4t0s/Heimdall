@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.statement st SET retracted_at = $2 FROM graph.import_statement l WHERE l.import_id = $1 AND st.id = l.statement_id AND st.retracted_at IS NULL AND st.import_only AND NOT EXISTS (SELECT 1 FROM graph.import_statement o JOIN graph.import i ON i.id = o.import_id WHERE o.statement_id = st.id AND i.undone_at IS NULL) RETURNING st.entity_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2a1dfa2fed0a0dc6f56fa562a0837c8b6856b4e17177684eb2d4ce9eb0a4291d"
+}
