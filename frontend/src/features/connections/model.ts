@@ -105,8 +105,8 @@ export function askOf(
 
 /** The page's address for a question that was asked, or null when an address can't say it. */
 export function searchOf(chains: ExploreChainsIn): ConnectionsSearch | null {
-  const { avoid } = chains
-  if (avoid && !("ids" in avoid)) return null
+  const { avoid, shared } = chains
+  if (shared || (avoid && !("ids" in avoid))) return null
   return readConnections({
     ...chains,
     max: chains.max_links === DEFAULT_LINKS ? undefined : chains.max_links,
