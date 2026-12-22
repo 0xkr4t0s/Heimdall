@@ -8,6 +8,7 @@
 
 mod graph;
 mod held;
+mod near;
 
 use async_trait::async_trait;
 use heimdall_explore::ExploreError;
@@ -22,9 +23,9 @@ use crate::reader::Outside;
 /// The tool the answer is given with. It isn't a search and makes no step.
 pub const ANSWER: &str = "answer";
 
-/// The searches, in the order the model is told of them. `heimdall-nearby` (GEO-030, card Q5d) goes
-/// here: one more [`ReadTool`] and its line.
-pub static TOOLS: [&dyn ReadTool; 10] = [
+/// The searches, in the order the model is told of them. Another is one more [`ReadTool`] and its line
+/// here.
+pub static TOOLS: [&dyn ReadTool; 11] = [
     &held::ListCases,
     &graph::ListTypes,
     &graph::Find,
@@ -34,6 +35,7 @@ pub static TOOLS: [&dyn ReadTool; 10] = [
     &graph::OneThing,
     &held::SearchText,
     &held::Timeline,
+    &near::Nearby,
     &held::ReadEvidence,
 ];
 

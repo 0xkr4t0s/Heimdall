@@ -20,7 +20,7 @@ Open were: where a question lives, since a job belongs to one case and a questio
 - **An answer is a list of sentences, each with what it rests on.** It is given with a tool, not as text. Code checks that everything cited was shown in this conversation and still exists. A sentence without such a source is sent back once, then taken out, and the number taken out is kept. `not_held` is a full answer: it says what the cases don't hold, and cites the searches that found nothing.
 - **Limits.** 16 turns, 30 searches and 10 minutes a question, and the caps of the ledger (AI-011). A question about one case counts against that case's cap. One across cases belongs to none, so only the caps per day hold it. `ai_usage.question_id` says what each question cost.
 - **A deleted file takes along what was read of it** (EVD-007). A trigger empties every question that read it, also one that is being answered. A deleted case takes the questions that hold something of it.
-- **The crate is in layer 6**, where the card said 5. Q5d's `heimdall-nearby` is in layer 5, and its search belongs in the same list of tools. One layer up, the crate can call it directly.
+- **The crate is in layer 6**, where the card said 5. `heimdall-nearby` (Q5d) is in layer 5, and what else was at a place is one of the searches. One layer up, the crate calls it directly.
 
 ## Alternatives considered
 - **A job in a case.** It would give progress and cancelling for free. A question across cases would need a case it doesn't belong to, and its result would leave with that case's export.
@@ -36,6 +36,6 @@ Open were: where a question lives, since a job belongs to one case and a questio
 - A local model can't hold a conversation with tools yet, and neither can a coding subscription ([ADR-0060](0060-coding-subscriptions-in-place-of-the-claude-api.md)). With either, a question fails with `NotConfigured`, and a `local_only` case can't be asked at all.
 - A step opened in the Explorer isn't held to the question's cases. It can show rows of a case that was left out, to the operator only.
 - A changed step can't use a saved set, because a set can change and can hold ids of other cases.
-- The results of runs aren't searched, only entities, files, notes and what stands on the timeline.
+- The results of runs aren't searched by their text. What earlier runs found about a place comes with `nearby`; the rest is entities, files, notes and the timeline. The collector's positions belong to no case, so any question may use them.
 - Deleting a question deletes its conversation. The ledger keeps what it cost.
 - A new search is one `ReadTool` and one line in `heimdall_ask::tools::TOOLS`.

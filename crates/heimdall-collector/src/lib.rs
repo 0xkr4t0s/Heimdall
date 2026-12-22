@@ -14,6 +14,7 @@
 //! - [`ships`]: the connection to it: subscribing, reconnecting, storing.
 //! - [`thin`]: which sightings say something new (pure).
 //! - [`store`]: the `geo` schema; [`fleet`]: its vessels.
+//! - [`near`]: the tracks in a box over a window, and which of them stayed near each other (GEO-030).
 //! - [`process`]: `heimdall collector`, the long-running process.
 //! - [`routes`]: `/aois`, `/watches` and `/geo/...`.
 
@@ -22,6 +23,7 @@ pub mod ais;
 pub mod area;
 pub mod fleet;
 pub mod flights;
+pub mod near;
 pub mod process;
 pub mod routes;
 pub mod ships;

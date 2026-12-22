@@ -1,0 +1,108 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mmsi, ts, lat, lon, sog_kt, nav_status, method\n             FROM geo.vessel_position\n             WHERE ts BETWEEN $1 AND $2 AND lat BETWEEN $3 AND $4\n                 AND (lon BETWEEN $5 AND $6 OR lon BETWEEN $7 AND $8)\n             ORDER BY ts LIMIT $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sog_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "sog_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "nav_status",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "nav_status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_position",
+            "name": "method"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "bc989ffe7e0796b5db43ef177f255ed8eb1d5e91b41c301b897b3479b6cfe82b"
+}

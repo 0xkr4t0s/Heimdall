@@ -600,3 +600,50 @@ async fn ai015_every_search_runs_and_what_it_shows_can_be_cited() {
     assert_eq!(shown["answer"]["sentences"][1]["cites"][0]["name"], "pier.jpg");
     assert!(!sent(&model).contains(&sha(7)));
 }
+
+#[tokio::test]
+async fn ai015_what_else_was_near_comes_from_the_cases_it_may_use() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let kit = Kit::new(&db).await;
+    for (case, n) in [("c1", 1_u8), ("c3", 3)] {
+        kit.file(case, n, "").await;
+        kit.sql(
+            "INSERT INTO jobs.job (id, case_id, input, status) VALUES ('j' || $1, $1, '{}', 'succeeded')",
+            &[case],
+        )
+        .await;
+        kit.sql("INSERT INTO jobs.adapter_run (id, job_id, adapter, adapter_version, config_hash, status, input, queue) VALUES ('r' || $1, 'j' || $1, 'geo_firms', '1', 'h', 'succeeded', '{}', 'http')", &[case])
+            .await;
+        let fire = json!({"rank": 1, "lat": 56.01, "lon": 12.6, "position_error_m": 300.0, "seen_at": "2026-12-20T09:00:00Z",
+                          "seen_at_error_s": 360, "satellite": format!("NOAA-{n}"), "evidence_sha256": sha(n)});
+        kit.sql("INSERT INTO jobs.run_result (id, run_id, kind, payload) VALUES ('x' || $1, 'r' || $1, 'FireDetection', $2::text::jsonb)", &[case, &fire.to_string()])
+            .await;
+    }
+    let id = kit.ask("Did anything burn there?", Value::Null).await;
+    let place = json!({"point": {"lat": 56.0, "lon": 12.6}, "from": "2026-12-20T08:00:00Z", "to": "2026-12-20T10:00:00Z"});
+    let model = kit
+        .work([
+            calls("nearby", place.clone()),
+            answers(
+                "answered",
+                &[("A satellite saw a fire.", &[&label(1)]), ("No ship was looked for.", &["S1"])],
+                "",
+            ),
+        ])
+        .await;
+    let shown = kit.question(&id).await;
+    let step = &shown["steps"][0];
+    assert_eq!((&step["input"], &step["error"]), (&place, &Value::Null));
+    let hits = step["result"]["hits"].as_array().unwrap();
+    assert_eq!(
+        (hits.len(), &hits[0]["title"], &hits[0]["case"]["id"]),
+        (1, &json!("Fire seen by NOAA-1"), &json!("c1"))
+    );
+    assert!(hits[0].get("run_id").is_none());
+    let ships =
+        step["result"]["sources"].as_array().unwrap().iter().find(|s| s["source"] == "ships").unwrap();
+    assert_eq!(ships["state"], "not_covered");
+    assert_eq!((&shown["status"], &shown["answer"]["dropped"]), (&json!("done"), &json!(0)));
+    assert_eq!(shown["answer"]["sentences"][0]["cites"][0]["sha256"], sha(1));
+    assert!(!sent(&model).contains("NOAA-3"));
+}

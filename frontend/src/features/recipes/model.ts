@@ -10,6 +10,7 @@ export const RECIPE_TITLE: Record<string, string> = {
   domain_pivot: "Domain pivot",
   username_sweep: "Username sweep",
   new_video: "New video",
+  nearby: "What else was here",
 }
 
 /** The recipe a job runs on the server, or null for any other job. */

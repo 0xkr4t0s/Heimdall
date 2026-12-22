@@ -19,6 +19,7 @@ heimdall-explore.workspace = true
 heimdall-graph.workspace = true
 heimdall-http.workspace = true
 heimdall-jobs.workspace = true
+heimdall-nearby.workspace = true
 heimdall-store.workspace = true
 heimdall-timeline.workspace = true
 serde.workspace = true

@@ -238,6 +238,36 @@ pub async fn incident(conn: &mut PgConnection, case_id: &str, event_id: &str) ->
     }))
 }
 
+/// A media item with the locations the operator confirmed for it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LocatedMedia {
+    pub media: MediaTimeline,
+    /// Newest first.
+    pub locations: Vec<ConfirmedLocation>,
+}
+
+/// The case's images and videos that have a confirmed location, or are among `also` (SHA-256), with
+/// their time claims (GEO-030). A frame or crop in `also` counts for its original.
+pub async fn located_media(
+    conn: &mut PgConnection,
+    case_id: &str,
+    also: &[String],
+) -> Result<Vec<LocatedMedia>> {
+    let items = media(conn, case_id).await?;
+    let pictures = Pictures::read(conn, case_id, &items).await?;
+    let mut places = locations(conn, case_id, &items, &pictures).await?;
+    let also = also.iter().filter_map(|sha| live_original(&items, sha)).map(str::to_owned);
+    let wanted: BTreeSet<String> = places.keys().cloned().chain(also).collect();
+    if wanted.is_empty() {
+        return Ok(Vec::new());
+    }
+    let all = timelines(conn, case_id, &items, &wanted).await?;
+    let wanted = all.into_iter().filter(|m| wanted.contains(&m.sha256));
+    Ok(wanted
+        .map(|media| LocatedMedia { locations: places.remove(&media.sha256).unwrap_or_default(), media })
+        .collect())
+}
+
 /// A new event with these images and videos; returns its id.
 pub async fn create_incident(
     conn: &mut PgConnection,

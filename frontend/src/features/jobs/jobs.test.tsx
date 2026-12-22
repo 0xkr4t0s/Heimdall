@@ -194,6 +194,49 @@ describe("jobs panel (UI-002)", () => {
     )
   })
 
+  it("asks the failed sources of a nearby search again with its question", async () => {
+    const question = {
+      point: { lat: 56, lon: 12.6 },
+      radius_m: 5000,
+      area: null,
+      from: "2026-12-20T08:00:00Z",
+      to: "2026-12-20T10:00:00Z",
+      together: { within_m: 500, minutes: 10 },
+    }
+    const failed = makeJob({
+      status: "partial",
+      recipe: "nearby",
+      input: { question, not_asked: [] },
+      runs: [
+        { ...run, adapter: "geo_gdelt", status: "succeeded" },
+        {
+          ...run,
+          id: "01K6RUN0000000000000000002",
+          adapter: "geo_firms",
+          status: "failed",
+        },
+      ],
+    })
+    let body: unknown
+    server.use(
+      http.get(api(`/cases/${CASE}/jobs`), () =>
+        HttpResponse.json({ items: [failed], next_cursor: null })
+      ),
+      http.post(api(`/cases/${CASE}/nearby`), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({}, { status: 202 })
+      })
+    )
+    await renderApp(`/cases/${CASE}/jobs`)
+    expect(await screen.findByText("What else was here")).toBeInTheDocument()
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Run again" }))
+    await waitFor(() =>
+      expect(body).toEqual({ ...question, sources: ["geo_firms"] })
+    )
+  })
+
   it("starts a job from a form built from the adapter's input schema", async () => {
     let body: unknown
     server.use(

@@ -10,8 +10,9 @@
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
 //!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
-//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-ask`, `heimdall-mcp` and the browser
-//!   hand-off of `heimdall-browser` are nested under `/api` inside this crate's, beside its own case
+//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-nearby`, `heimdall-explore`,
+//!   `heimdall-ask`, `heimdall-mcp` and the browser hand-off of `heimdall-browser` are nested under
+//!   `/api` inside this crate's, beside its own case
 //!   summary and suggestion routes ([`case_ai`]), and so are the Settings and Code panel routes of
 //!   `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
 //!   panel's terminal (`heimdall-helper-link`) check the session themselves, the local helper's
@@ -66,6 +67,7 @@ use heimdall_jobs::plan_queue::RedisPlanDesk;
 use heimdall_maps::MapsState;
 use heimdall_mcp::McpState;
 use heimdall_monitors::routes::MonitorsState;
+use heimdall_nearby::NearbyState;
 use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -151,6 +153,12 @@ pub fn routes(state: AppState) -> Router {
             registry: state.registry.clone(),
             enqueuer: state.enqueuer.clone(),
             check_recipe: rules::check_recipe,
+        }))
+        .merge(heimdall_nearby::router::<AppState>(NearbyState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            registry: state.registry.clone(),
+            enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_mcp::router::<AppState>(mcp.clone()))
         .merge(case_ai::router())

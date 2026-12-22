@@ -4,7 +4,7 @@ Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-questi
 
 | Module | Holds |
 |--------|-------|
-| `tools` | What the model can search with: `graph` (the typed query, chains, connections, one thing across cases) and `held` (cases, text, timeline, files) |
+| `tools` | What the model can search with: `graph` (the typed query, chains, connections, one thing across cases), `held` (cases, text, timeline, files) and `near` (what else was at a place then) |
 | `reader` | Reads a file in a call without tools and passes on only what stands in it word for word |
 | `answer` | What an answer is, and the check that everything it cites was shown |
 | `run` | `Desk`: takes the questions that wait and holds the conversations. The `ai` worker runs it |
@@ -24,6 +24,7 @@ Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-questi
 ## For the screen (Q8b)
 
 - `find`, `count`, `find_chains` and `most_connected` have as `input` the body of `POST /api/explore`, `/explore/counts`, `/explore/chains` and `/explore/connected`. Opened there they aren't held to the question's cases, so a case that was left out can show up.
+- `nearby` has the body of `POST /api/nearby`, which isn't held to the question's cases there either. The operator can put an `area` in place of the point.
 - `look_at` opens an entity, `timeline` a case's timeline, `read_evidence` a file. Its `evidence` is the whole hash.
 - The answer is plain text. Show it as such, without links or markup of its own.
 - A question changes while it is answered: ask for it again every second or two until `ended_at` is there.
@@ -32,8 +33,6 @@ Asking in plain words (card Q8a, AI-015, [ADR-0059](../../docs/adr/0059-a-questi
 ## A further search
 
 A `ReadTool` in `src/tools/` and a line in `TOOLS`. It gets a read-only snapshot and the cases it may use, and must hold to them itself: `within` and `no_case` do it for a named case. Its result is what the model sees, so text of a file doesn't belong in it. What it shows can be cited as soon as its id or hash is in the result.
-
-For what else was near (Q5d): `heimdall_nearby` is in layer 5 and this crate in 6, so the tool calls it directly with the question's cases.
 
 ## Tests
 

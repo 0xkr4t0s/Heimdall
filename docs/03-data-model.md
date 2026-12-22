@@ -471,3 +471,26 @@ The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-
 - *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3; another LEI −0.3. What one side doesn't say changes nothing.
 
 Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.
+
+## 12. What else was here
+
+`heimdall-nearby` (GEO-030, [ADR-0057](adr/0057-what-else-was-here-says-how-sure-each-hit-is.md)) answers for a point with a radius (1 m to 100 km) or an area (at most 400 km wide and high), and a window of at most 28 days. It is computed on each call and stores nothing but the job that asks the outside sources.
+
+**Each hit says two things apart:** whether it was in the place (`in_place`) and in the window (`in_window`). `inside`: also with all of its error. `maybe`: with its error it can have been there, or the source doesn't say how exact it is and what it says lies inside. What can't have been there isn't a hit.
+
+| What | Its place, and how far off | Its time |
+|------|---------------------------|----------|
+| Aircraft and ships of the collector, aircraft of the archive | Sent by itself: 100 m. Worked out by receivers or radar: 1 km. On the straight line between two positions: that, and half the way to the nearer one | First and last time in the place, to the second; the archive to 10 seconds |
+| Ship activity (`geo_gfw`) | As the source says. "Somewhere in the searched area" counts only for the search that asked for this area | From and to, with the source's error |
+| Conflict event (`geo_gdelt`) | The middle of the town it names: 10 km. One known only to a region or a country is left out and counted (`too_vague`) | The day of the news and the day before |
+| Fire (`geo_firms`) | The pixel | The pass, and the minutes its strip took |
+| Satellite scene (`geo_cdse`) | It covers the point, or part of the area | Sentinel-1 a minute; Sentinel-2 up to 40 minutes after its strip began |
+| Image or video of a case | Its nearest confirmed location with that accuracy (100 m without one), else the coordinates in its file: 100 m | The windows of its best estimate (§7). Without a start it is `undated`: a `maybe`, unless it was known before the window began |
+
+The 100 m, 1 km, 10 km and 40 minutes are Heimdall's assumptions, not the sources' words. Results of earlier runs count whatever they were asked, each thing once (the newest); one that is more than 50 km off is left out and counted.
+
+**Between two positions** something was on a straight line while they are close in time: 2 minutes for an aircraft, 10 for a ship, and longer while it lay still. After a longer gap nobody knows where it was, and it isn't guessed. In the place again within 15 minutes is one visit.
+
+**Who stayed near whom** (`heimdall_collector::near::meetings`). Every minute each track is put where it was. A pair counts while it is within `within_m`, no more than 600 m apart in height, and its middle is in the place; three minutes apart or unheard don't end it. It has to last `minutes`, and to begin while at least one of the two moves: ships side by side all along didn't meet. Pairs that lay still for most of it (`still`) come last. Positions say that they were near, not that anything passed between them.
+
+**A source is never silent.** `empty` is said only by one that was asked and reaches the place and the time. The collector is `not_covered` where none of the operator's areas reaches the place. An outside source that is off, has no key or starts later is `not_asked`, with the reason; a list that is full, or cut, is `incomplete`.

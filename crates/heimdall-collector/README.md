@@ -14,6 +14,7 @@ Layer 3 of the Rust backend (cards W3.3, [ADR-0053](../../docs/adr/0053-flight-s
 | `src/thin.rs` | Which sightings are worth a row |
 | `src/store.rs` | The `geo` schema (migration 0018): areas, watches, aircraft |
 | `src/fleet.rs` | Its vessels (migration 0020) |
+| `src/near.rs` | `tracks()`: every track in a box over a window; `meetings()`: which of them stayed near each other. Pure but for the reading |
 | `src/routes.rs` | `router(CollectorState)`: `/aois`, `/watches`, `/geo/tracks`, `/geo/positions`, `/geo/vessel-tracks`, `/geo/vessel-positions`, `/geo/collector` |
 | `data/openapi.json` | These routes' part of the API document |
 
@@ -21,8 +22,8 @@ Layer 3 of the Rust backend (cards W3.3, [ADR-0053](../../docs/adr/0053-flight-s
 
 - **Ships on the map (left, after W3.4 and W3.5):** the case Map tab (W3.5, `frontend/src/features/map/`) draws every moving thing the same way. For ships add a `MoverKind` with its two converters in `movers.ts` (beside `aircraftTrack` and `aircraftMover`), a shape in `marks.ts`, the queries in `use-movers.ts`, and their rows and the watch form's kind in `tracking-section.tsx`. The slider, playback and track drawing need no change. `/geo/vessel-tracks` and `/geo/vessel-positions` have the rows, and `ships.credits` in `/geo/collector` is what to show with them.
 - **Parked aircraft in `/geo/positions`:** they are stored every ten minutes and the route looks five minutes back, so one that isn't watched comes and goes on the map. Watched ones don't: the map reads their tracks.
-- **W3.7 (alerts):** read `geo.aircraft_position` and `geo.vessel_position`; new rows are never older than an hour. A ship in port has a row every ten minutes, so one is dark only after more than that.
-- **Q5d (what else was here):** `fleet::placed_at` answers for a box and a moment. For a window ask `geo.vessel_position` and, past the retention period, `geo.vessel_sample`; both have an index by time, none by place.
+- **W3.7 (alerts):** read `geo.aircraft_position` and `geo.vessel_position`; new rows are never older than an hour. A ship in port has a row every ten minutes, so one is dark only after more than that. For two that stay near each other use `near::meetings`.
+- **A window of time:** `near::tracks` reads the whole positions as far back as they are kept and the samples before that; `fleet::placed_at` answers for a box and a moment. The tables have an index by time, none by place.
 
 ## Not obvious
 

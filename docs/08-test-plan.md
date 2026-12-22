@@ -1002,6 +1002,17 @@ New in Rust, so there is no parity to prove. A scripted server plays FIRMS; its 
 - A failure that is tried again gives nothing yet; any other keeps what was found, in one evidence item with every answer as sent. Rows that can't be read are counted, and an answer of another shape is an error.
 - Live canary: `python3 scripts/run_canaries.py geo_firms` with the key set. Not run yet.
 
+### Critical test cases, `heimdall-nearby` (card Q5d)
+
+The rules are tested without a database (`place`, `hit`, `question`, and `near` in `heimdall-collector`), the rest through the routes on the test Postgres with the real adapters in the registry, none of which is called. Every answer is held to `data/openapi.json`.
+
+- GEO-030, place: distances from a point and from an area's edge, a hole isn't in the area, a box on both sides of the 180th meridian and round a pole; an aircraft that crossed between two positions is found, one unheard for longer is not.
+- GEO-030, how sure: each kind of result inside, perhaps inside and outside, by place and by time; "somewhere in the searched area" counts for that search only; a report known to a country only is counted, not listed.
+- GEO-030, who met whom: coming alongside is a meeting; lying side by side all along, passing, another height and a gap are not; the pairs found among 40 ships drifting at random are those a full comparison finds.
+- GEO-030, sources: an empty Heimdall names all eight, and where nothing is collected says so; a table that can't be read fails alone; one result found in two cases is there once, and deleted evidence isn't offered.
+- GEO-030, the job: every source that is on and reaches the time gets an input its adapter takes; the others are named with the reason; none left is a 409 and no job; failed, empty and running runs are told apart.
+- Live: `cargo test -p heimdall-nearby --test live -- --ignored --nocapture` asks the three sources that need no key about an airport three days ago (about 50 MB).
+
 ### Critical test cases, tracks and the time slider (card W3.5)
 
 Frontend only, `features/map/`: `movers.test.ts`, `time-window.test.ts` and `case-map.test.tsx`, on made-up positions behind MSW.
@@ -1144,6 +1155,7 @@ New in Rust, so there are no Python fixtures. `tests/ask.rs` goes through the ro
 
 - AI-015: an answer comes with its steps and sources; each step's input is the API's request; every tool runs, and what it shows can be cited; one with a wrong query gets an error that helps.
 - AI-015, AI-006: of a case that isn't open to a hosted model nothing reaches the model, by any tool or id, nor its name; the operator sees which were left out. A policy changed meanwhile ends the question before the next call and keeps it from being continued.
+- AI-015, GEO-030, AI-006: what else was at a place names each source's state, brings no hit of a case that was left out, and its hits can be cited.
 - AI-015: a changed step runs as changed, those beside it keep their results, later ones are made anew, and the old question stays as it was; a step run again; a further question, also after the first is deleted.
 - AI-015: a sentence citing what wasn't shown is sent back once and then taken out; an answer of which nothing is left is a failure; `not_held` says what is missing.
 - AI-013: a file with a planted instruction reaches the model only as quotes that stand in it.
