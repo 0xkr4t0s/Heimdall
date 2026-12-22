@@ -2152,6 +2152,7 @@ dependencies = [
  "heimdall-geoint-types",
  "heimdall-graph",
  "heimdall-http",
+ "heimdall-inbox",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-store",
@@ -2526,6 +2527,27 @@ dependencies = [
  "sha2",
  "thiserror",
  "time",
+]
+
+[[package]]
+name = "heimdall-inbox"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-store",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
 ]
 
 [[package]]

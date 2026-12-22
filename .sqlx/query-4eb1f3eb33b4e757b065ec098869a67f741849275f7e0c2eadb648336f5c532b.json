@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.case_id, i.sha256, i.original_name FROM evidence.item i JOIN unnest($1::varchar[], $2::varchar[]) AS w(case_id, sha256) ON i.case_id = w.case_id AND i.sha256 = w.sha256",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "original_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "original_name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "4eb1f3eb33b4e757b065ec098869a67f741849275f7e0c2eadb648336f5c532b"
+}
