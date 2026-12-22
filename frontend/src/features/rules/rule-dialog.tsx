@@ -189,8 +189,11 @@ function RuleForm({
         usualRecipe(startable, sources))
   const schema = recipe?.input_schema ?? {}
   const taking = agent ? Object.keys(rule.take) : textFields(schema)
+  // One the rule has stays on offer when it is off: frames go there again once it is back on.
   const engines = (recipe?.tools ?? []).filter(
-    (t) => t.adapter.startsWith("revimg_") && t.enabled
+    (t) =>
+      t.adapter.startsWith("revimg_") &&
+      (t.enabled || listOf(rule?.input[ENGINES]).includes(t.adapter))
   )
   const asksEngines = ENGINES in ((schema.properties as object) ?? {})
 
@@ -496,7 +499,10 @@ function RuleForm({
         <Field data-invalid={Boolean(errors[ENGINES])}>
           <Checks
             label="Search engines"
-            options={engines.map((t) => ({ value: t.adapter, label: t.title }))}
+            options={engines.map((t) => ({
+              value: t.adapter,
+              label: t.enabled ? t.title : `${t.title} (off now)`,
+            }))}
             chosen={listOf(now.input[ENGINES])}
             onChange={(next) =>
               edit(change)({ input: { ...now.input, [ENGINES]: next } })

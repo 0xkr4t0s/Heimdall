@@ -314,6 +314,35 @@ describe("the rules (CORE-016)", () => {
     })
   })
 
+  it("shows a chosen engine that is off, so that it can be taken off", async () => {
+    const user = userEvent.setup()
+    rules = [
+      makeRule({
+        recipe: "new_video",
+        input: {
+          frames: "pick",
+          engines: ["revimg_google_lens", "revimg_yandex"],
+        },
+        take: { url: "url" },
+      }),
+    ]
+    await renderApp("/monitors")
+    await user.click(
+      within(await card("Look up new sites")).getByRole("button", {
+        name: "Change",
+      })
+    )
+    const form = await screen.findByRole("form", { name: "Change the rule" })
+    const off = within(form).getByLabelText("Google Lens (off now)")
+    expect(off).toBeChecked()
+    await user.click(off)
+    await user.click(within(form).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(sent.PATCH).toHaveLength(1))
+    expect(sent.PATCH[0]).toMatchObject({
+      input: { engines: ["revimg_yandex"] },
+    })
+  })
+
   it("lets the limits of a rule on the agent be changed", async () => {
     const user = userEvent.setup()
     rules = [
