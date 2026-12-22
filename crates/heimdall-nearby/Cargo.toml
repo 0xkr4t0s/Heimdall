@@ -1,0 +1,39 @@
+[package]
+name = "heimdall-nearby"
+description = "Layer 5: what else was at a place in a window of time (GEO-030): what Heimdall holds, one job that asks the outside sources, and who stayed near whom, each hit with its distance, its time and how exact both are."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-adapter-sdk.workspace = true
+heimdall-collector.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-jobs.workspace = true
+heimdall-store.workspace = true
+heimdall-timeline.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-adapters.workspace = true
+heimdall-core.workspace = true
+heimdall-evidence.workspace = true
+heimdall-ftm.workspace = true
+pretty_assertions.workspace = true
+tempfile.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

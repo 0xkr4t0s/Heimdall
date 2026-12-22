@@ -11,6 +11,7 @@ export const RECIPE_TITLE: Record<string, string> = {
   username_sweep: "Username sweep",
   new_video: "New video",
   site_watch: "Site watch",
+  nearby: "What else was here",
 }
 
 /** The recipe a job runs on the server, or null for any other job. */

@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM geo.aoi\n                   WHERE active AND ST_Intersects(geom, ST_MakeEnvelope($1, $2, $3, $4, 4326))) AS \"touched!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "touched!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "805061960b59eda933f035ab9eedc81a3a7ca66842b82ee2ccd6e66f59587cc9"
+}

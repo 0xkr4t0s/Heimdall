@@ -9636,6 +9636,509 @@ export type NearFeatureValue = {
 };
 
 /**
+ * NearbyCase
+ */
+export type NearbyCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * NearbyHit
+ */
+export type NearbyHit = {
+    /**
+     * Case
+     */
+    case: NearbyCase | null;
+    /**
+     * Details
+     *
+     * What the source says about it, in its own fields.
+     */
+    details: {
+        [key: string]: unknown;
+    };
+    /**
+     * Distance M
+     *
+     * From the point asked about; from the edge of an area, 0 inside.
+     */
+    distance_m: number;
+    /**
+     * Entity Id
+     *
+     * The confirmed location.
+     */
+    entity_id: string | null;
+    /**
+     * Evidence Sha256
+     *
+     * In that case, while it is there.
+     */
+    evidence_sha256: string | null;
+    /**
+     * From
+     */
+    from: string | null;
+    /**
+     * Id
+     *
+     * The same for the same thing in the next answer.
+     */
+    id: string;
+    /**
+     * In Place
+     *
+     * `maybe`: with that error it can also have been outside.
+     */
+    in_place: 'inside' | 'maybe';
+    /**
+     * In Window
+     */
+    in_window: 'inside' | 'maybe';
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'aircraft' | 'ship' | 'fire' | 'conflict_event' | 'satellite_scene' | 'media';
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Nearest At
+     *
+     * When what moved was at `lat`, `lon`.
+     */
+    nearest_at: string | null;
+    /**
+     * Position Basis
+     *
+     * How the position is known: `sent` by the aircraft or ship, `worked_out` by receivers or radar, on the line `between` two received positions, the middle of a satellite's `pixel`, the middle of the town or place a report names (`named_place`), somewhere in the `searched_area`, the `mean` of a ship's positions, its `port`, a picture that `covers` the place, `confirmed` by you, or as the `file` says.
+     */
+    position_basis: 'sent' | 'worked_out' | 'between' | 'pixel' | 'named_place' | 'searched_area' | 'mean' | 'port' | 'covers' | 'confirmed' | 'file';
+    /**
+     * Position Error M
+     *
+     * How far off the position can be. Null: the source doesn't say.
+     */
+    position_error_m: number | null;
+    /**
+     * Result Id
+     */
+    result_id: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * As in `sources`.
+     */
+    source: string;
+    /**
+     * Time Basis
+     *
+     * What `from` and `to` are: the first and last time it was `seen` in the place, how long it `lasted`, the span in which its one `moment` lies, the `news_day` with the day before, or `undated`: it existed by `to`.
+     */
+    time_basis: 'seen' | 'lasted' | 'moment' | 'news_day' | 'undated';
+    /**
+     * Time Error S
+     *
+     * How far off `from` and `to` can be. Null: the source doesn't say.
+     */
+    time_error_s: number | null;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * To
+     *
+     * Null: it hadn't ended when the source last looked.
+     */
+    to: string | null;
+    /**
+     * Visits
+     *
+     * When what moved was in the place; at most 50.
+     */
+    visits: Array<NearbyVisit>;
+};
+
+/**
+ * NearbyIn
+ *
+ * A place and a window of time.
+ */
+export type NearbyIn = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point?: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m?: number | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together?: NearbyTogether;
+};
+
+/**
+ * NearbyJob
+ */
+export type NearbyJob = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'succeeded' | 'partial' | 'failed' | 'cancelled';
+};
+
+/**
+ * NearbyJobIn
+ *
+ * A place, a window of time, and whom to ask.
+ */
+export type NearbyJobIn = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point?: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m?: number | null;
+    /**
+     * Sources
+     *
+     * The outside sources to ask, by adapter; all of them when it isn't given.
+     */
+    sources?: Array<string> | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together?: NearbyTogether;
+};
+
+/**
+ * NearbyMeeting
+ *
+ * Two that stayed near each other. Positions say that, not that anything passed between them.
+ */
+export type NearbyMeeting = {
+    /**
+     * Distance M
+     *
+     * Of that middle, as a hit's.
+     */
+    distance_m: number;
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Lat
+     *
+     * The middle between them then.
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Nearest At
+     */
+    nearest_at: string;
+    /**
+     * Nearest M
+     *
+     * The least distance between them, to the minute.
+     */
+    nearest_m: number;
+    /**
+     * Pair
+     */
+    pair: [
+        NearbyParty,
+        NearbyParty
+    ];
+    /**
+     * Still
+     *
+     * Both lay still for most of it, as in a port or on an apron.
+     */
+    still: boolean;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
+ * NearbyOut
+ */
+export type NearbyOut = {
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Hits
+     *
+     * By time, the undated last.
+     */
+    hits: Array<NearbyHit>;
+    /**
+     * Job
+     */
+    job: NearbyJob | null;
+    /**
+     * Meetings
+     *
+     * Those that moved first.
+     */
+    meetings: Array<NearbyMeeting>;
+    /**
+     * Meetings Note
+     *
+     * What the list of pairs lacks.
+     */
+    meetings_note: string | null;
+    question: NearbyQuestion;
+    /**
+     * Sources
+     */
+    sources: Array<NearbySource>;
+};
+
+/**
+ * NearbyParty
+ */
+export type NearbyParty = {
+    /**
+     * Identifier
+     *
+     * The ICAO address or the MMSI.
+     */
+    identifier: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft' | 'ship';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * NearbyPoint
+ */
+export type NearbyPoint = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+};
+
+/**
+ * NearbyQuestion
+ *
+ * The question as it was read.
+ */
+export type NearbyQuestion = {
+    /**
+     * Area
+     *
+     * A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.
+     */
+    area: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * From
+     *
+     * With its zone.
+     */
+    from: string;
+    /**
+     * Point
+     *
+     * Give either point or area.
+     */
+    point: NearbyPoint | null;
+    /**
+     * Radius M
+     *
+     * Around the point; 5000 when it isn't given.
+     */
+    radius_m: number | null;
+    /**
+     * To
+     *
+     * At most 28 days after `from`. A window that reaches into the future ends now.
+     */
+    to: string;
+    together: NearbyTogether;
+};
+
+/**
+ * NearbySource
+ */
+export type NearbySource = {
+    /**
+     * Hits
+     *
+     * Hits in this answer.
+     */
+    hits: number;
+    /**
+     * Message
+     */
+    message: string | null;
+    /**
+     * More
+     *
+     * Hits farther away that the list leaves out.
+     */
+    more: number;
+    /**
+     * Run Id
+     *
+     * The run that asked it.
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * `aircraft`, `ships` or `media` for what Heimdall holds itself, else the adapter.
+     */
+    source: string;
+    /**
+     * State
+     *
+     * `empty`: it was asked and has nothing for this place and time. `incomplete`: there is more than was read. `not_covered`: it doesn't reach this place or time. `not_asked`: `message` says why.
+     */
+    state: 'found' | 'empty' | 'incomplete' | 'not_covered' | 'failed' | 'running' | 'not_asked';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Too Vague
+     *
+     * What it has that is too inexact to say anything about this place.
+     */
+    too_vague: number;
+};
+
+/**
+ * NearbyTogether
+ *
+ * What counts as two aircraft or ships staying near each other.
+ */
+export type NearbyTogether = {
+    /**
+     * Minutes
+     *
+     * For how long at least.
+     */
+    minutes?: number;
+    /**
+     * Within M
+     *
+     * How near, in metres.
+     */
+    within_m?: number;
+};
+
+/**
+ * NearbyVisit
+ */
+export type NearbyVisit = {
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * To
+     */
+    to: string;
+};
+
+/**
  * NextStepOut
  */
 export type NextStepOut = {
@@ -16159,6 +16662,44 @@ export type ListNearDuplicatesResponses = {
 
 export type ListNearDuplicatesResponse = ListNearDuplicatesResponses[keyof ListNearDuplicatesResponses];
 
+export type StartNearbyJobData = {
+    body: NearbyJobIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/nearby';
+};
+
+export type StartNearbyJobErrors = {
+    /**
+     * No such case
+     */
+    404: unknown;
+    /**
+     * The case is archived, or no source can be asked
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartNearbyJobError = StartNearbyJobErrors[keyof StartNearbyJobErrors];
+
+export type StartNearbyJobResponses = {
+    /**
+     * Successful Response
+     */
+    202: NearbyOut;
+};
+
+export type StartNearbyJobResponse = StartNearbyJobResponses[keyof StartNearbyJobResponses];
+
 export type ListNotesData = {
     body?: never;
     path: {
@@ -19504,6 +20045,59 @@ export type CheckMonitorResponses = {
 };
 
 export type CheckMonitorResponse = CheckMonitorResponses[keyof CheckMonitorResponses];
+
+export type SearchNearbyData = {
+    body: NearbyIn;
+    path?: never;
+    query?: never;
+    url: '/api/nearby';
+};
+
+export type SearchNearbyErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchNearbyError = SearchNearbyErrors[keyof SearchNearbyErrors];
+
+export type SearchNearbyResponses = {
+    /**
+     * Successful Response
+     */
+    200: NearbyOut;
+};
+
+export type SearchNearbyResponse = SearchNearbyResponses[keyof SearchNearbyResponses];
+
+export type GetNearbyJobData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/nearby/{job_id}';
+};
+
+export type GetNearbyJobErrors = {
+    /**
+     * No such search
+     */
+    404: unknown;
+};
+
+export type GetNearbyJobResponses = {
+    /**
+     * Successful Response
+     */
+    200: NearbyOut;
+};
+
+export type GetNearbyJobResponse = GetNearbyJobResponses[keyof GetNearbyJobResponses];
 
 export type DeleteNoteData = {
     body?: never;

@@ -52,6 +52,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-tables", heimdall_tables::routes::openapi()),
         ("heimdall-helper-link", heimdall_helper_link::openapi()),
         ("heimdall-monitors", heimdall_monitors::routes::openapi()),
+        ("heimdall-nearby", heimdall_nearby::routes::openapi()),
         ("heimdall-recipes", heimdall_recipes::routes::openapi()),
         ("heimdall-mcp", heimdall_mcp::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
