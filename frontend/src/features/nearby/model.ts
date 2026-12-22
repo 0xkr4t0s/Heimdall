@@ -384,9 +384,16 @@ export function sourceLine(source: NearbySource): {
 export function emptyText(sources: NearbySource[]): string {
   if (sources.some((s) => s.state === "running"))
     return "Nothing so far. Some sources are still being asked."
-  const out = sources.filter((s) => s.state === "failed").length
-  return out
-    ? `Nothing found, but ${out === 1 ? "one source" : `${out} sources`} failed, so there can be more.`
+  const many = (state: NearbySource["state"], did: string) => {
+    const n = sources.filter((s) => s.state === state).length
+    return n ? [`${n === 1 ? "one source" : `${n} sources`} ${did}`] : []
+  }
+  const out = [
+    ...many("failed", "failed"),
+    ...many("incomplete", "couldn't be read to the end"),
+  ]
+  return out.length
+    ? `Nothing found, but ${out.join(" and ")}, so there can be more.`
     : "Nothing was found in this place and time. The sources below say how far each of them reaches."
 }
 

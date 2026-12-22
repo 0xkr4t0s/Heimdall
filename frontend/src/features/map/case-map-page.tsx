@@ -408,6 +408,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
           ) : null}
           {spot ? (
             <SpotBar
+              // The last 24 hours are those before this click.
+              key={spot.join(" ")}
               caseId={caseId}
               point={spot}
               time={time}

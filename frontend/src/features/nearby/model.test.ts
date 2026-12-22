@@ -226,6 +226,9 @@ describe("in words", () => {
     expect(emptyText([empty, makeSource("b", "failed")])).toMatch(
       /one source failed/
     )
+    expect(emptyText([empty, makeSource("b", "incomplete")])).toMatch(
+      /^Nothing found, but one source couldn't be read to the end/
+    )
     expect(emptyText([empty, makeSource("b", "running")])).toMatch(/so far/)
   })
 
