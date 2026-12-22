@@ -269,7 +269,7 @@ impl Sandbox {
 }
 
 /// `docker create` with what holds for every container. There is no way to add a folder.
-fn sealed(label: &str) -> [&str; 15] {
+fn sealed(label: &str) -> [&str; 16] {
     [
         "create",
         "--label",
@@ -281,6 +281,8 @@ fn sealed(label: &str) -> [&str; 15] {
         "--read-only",
         // No shared memory, which would be a place to write outside the limit.
         "--ipc=none",
+        // The search domain of the computer's own network is none of its business.
+        "--dns-search=.",
         "--log-driver=none",
         "--restart=no",
         "--no-healthcheck",

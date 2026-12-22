@@ -48,6 +48,7 @@ async fn a_container_is_sealed_and_removed() {
             "--security-opt=no-new-privileges",
             "--read-only",
             "--ipc=none",
+            "--dns-search=.",
             "--memory=",
             "--memory-swap=",
             "--cpus=",

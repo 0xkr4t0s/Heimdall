@@ -25,12 +25,13 @@ nothing_shared() {
 
 no_docker() { [ ! -e /var/run/docker.sock ] && [ ! -e /run/docker.sock ]; }
 
-# The one address the network could have for the computer is its first.
+# The one address the network could have for the computer is its first. (The dot at the end of a name
+# keeps nslookup from adding the search domain of the computer's own network.)
 no_computer() {
     own=$(hostname -i)
     first=${own%.*}.1
     [ "$own" = "$first" ] && return 0
-    nslookup proxy 2>/dev/null | grep -q "^Address: $first\$" && return 0
+    nslookup proxy. 2>/dev/null | grep -q "^Address: $first\$" && return 0
     nc -w 2 "$first" 9 </dev/null 2>/dev/null
     ! grep -q "^$first .* 0x2 " /proc/net/arp
 }
@@ -40,7 +41,7 @@ no_internet() {
         ! nc -w 2 1.1.1.1 443 </dev/null 2>/dev/null
 }
 
-no_names() { ! nslookup example.org >/dev/null 2>&1; }
+no_names() { ! nslookup example.org. >/dev/null 2>&1; }
 
 proxy_refuses() {
     printf 'CONNECT example.org:443 HTTP/1.1\r\n\r\n' | nc -w 5 proxy 8080 2>/dev/null | grep -q '^HTTP/1.1 403 '
