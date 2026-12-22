@@ -696,13 +696,15 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - GEO-012 (`heimdall-adapter-ai-geolocate`): the hits and the searched area in the evidence reach the solver before the model is asked, marked truncated when the answer isn't complete.
 - Live, from any machine: `cargo test --release -p heimdall-adapter-geo-overture --test live -- --ignored --nocapture` (Luxembourg, about 80 MB). Checked on 2026-12-22 against a separate search with pyarrow, shapely and pyproj over 23,469 km² of western Germany: each of the 687 stretches of bridge that search found near a river is in a hit, and each of the adapter's 631 places is on such a bridge.
 
-### Critical test cases, `heimdall-timeline` (card W1.4)
+### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)
 
-New in Rust, so there are no Python fixtures; the rules are 03 §7.
+New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 
 - MV-018, the rules (`tests/claims.rs`): what each source is read as, with its relation, trust and windows; a time without an offset covers every time zone; a clock that was never set, a container date in a platform's copy and a cut-off sun check set no limit they shouldn't; a sun check speaks only for the dates it searched; a less trusted claim never overrules a more trusted one, and both name the conflict; the estimate's basis leaves out claims a tighter one made redundant.
 - MV-018, the case (`tests/timeline.rs`, Postgres): claims found through a keyframe count for the video; thumbnails, crops and deleted originals are no items; repeated downloads and pages count once; only exact, dated matches count; a claim outlives its deleted evidence and says so; the answer fits the crate's `data/openapi.json`; an unknown case is a 404 problem.
 - MV-018, the tab (`frontend/src/features/timeline/`): the server's order, each claim with its evidence link, trust and conflicts, clock readings without a time zone never shifted, the axis at every scale from minutes to decades, and a server without the route explained.
+- MV-019, the case (`tests/incidents.rs`, Postgres): a location confirmed on a keyframe counts for its video; a position confirmed again replaces the old one whole, never one new coordinate with one old; the pairs and the set that share no moment, with and without low-trust dates; each link cites its item and is made once; an item that can't be added leaves nothing written; removing retracts and erases nothing; events other sources wrote are incidents, AI proposals aren't; a merged event answers under both ids; another case's event is a 404; the answers fit `data/openapi.json`.
+- MV-019, the tab (`frontend/src/features/incidents/`): markers and rows tied by number both ways, markers that would hide each other grouped, the sentences on places and times, create, add and remove, an unknown `?event=`, and a server without the route explained.
 
 ### Critical test cases, `heimdall-c2pa` and `heimdall-adapter-media-c2pa` (card W1.5)
 
