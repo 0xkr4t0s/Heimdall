@@ -46,7 +46,10 @@ import {
 } from "@/features/jobs/schema-form"
 import { changesOf } from "@/features/monitors/model"
 import {
+  AGENT_LIMITS,
   DEFAULT_LIMITS,
+  PHOTO,
+  SUBJECT,
   actionTitle,
   changeTaken,
   changeText,
@@ -69,13 +72,16 @@ const SELECT =
 const FIXED = "fixed"
 /** `new_video` sends frames out, so a rule names where to (ADR-0058). */
 const ENGINES = "engines"
+/** The geolocation agent, among the recipes in the select. */
+const AGENT = "agent:geolocate"
 
 /** A new rule on a monitor (null: one that is gone, so any of the case), or one to change. */
 export type RuleTarget =
   | { caseId: string; monitorId: string | null; alert?: AlertOut }
   | { rule: RuleOut }
 
-// CORE-016: when a monitor finds something, start a recipe with values from the alert, within limits.
+// CORE-016: when a monitor finds something, start a recipe with values from the alert, or the
+// geolocation agent on a photo of it, within limits.
 export function RuleDialog({
   target,
   onClose,
@@ -177,10 +183,18 @@ function RuleForm({
   const changes =
     picked?.filter((c) => shownChanges.includes(c)) ?? offered.slice(0, 1)
 
-  const sources = sourcesFor(ruleKinds, listens)
-  const agent = rule?.action === "agent"
+  // The agent looks at a picture, so only at what comes from a monitor that finds some.
+  const photos =
+    ruleKinds.sources.includes(PHOTO) &&
+    (listens ? kind?.media === true : kinds.some((k) => k.media))
+  const sources = sourcesFor(ruleKinds, listens).filter(
+    (s) => photos || s !== PHOTO
+  )
   const startable = recipes.filter((r) => r.enabled)
   const [recipeName, setRecipeName] = React.useState(rule?.recipe ?? "")
+  const agent = rule
+    ? rule.action === "agent"
+    : photos && (recipeName === AGENT || startable.length === 0)
   const recipe = agent
     ? undefined
     : rule
@@ -188,7 +202,7 @@ function RuleForm({
       : (startable.find((r) => r.name === recipeName) ??
         usualRecipe(startable, sources))
   const schema = recipe?.input_schema ?? {}
-  const taking = agent ? Object.keys(rule.take) : textFields(schema)
+  const taking = agent ? [SUBJECT] : textFields(schema)
   // One the rule has stays on offer when it is off: frames go there again once it is back on.
   const engines = (recipe?.tools ?? []).filter(
     (t) =>
@@ -206,11 +220,11 @@ function RuleForm({
         fixed.filter((f) => rule.input[f] !== null).map((f) => [f, FIXED])
       ),
     }
-    return { [rule.recipe ?? ""]: { take, input: rule.input } }
+    return { [rule.recipe ?? AGENT]: { take, input: rule.input } }
   })
-  const key = recipe?.name ?? ""
+  const key = agent ? AGENT : (recipe?.name ?? "")
   const now: Chosen = chosen[key] ?? {
-    take: usualTake(taking, sources),
+    take: agent ? { [SUBJECT]: PHOTO } : usualTake(taking, sources),
     input: defaultsOf(schema),
   }
   const change = (next: Partial<Chosen>) =>
@@ -231,15 +245,16 @@ function RuleForm({
     )
   )
 
-  const [limits, setLimits] = React.useState(() =>
+  const [typed, setLimits] = React.useState(() =>
     rule
       ? {
           run: String(rule.run_usd),
           starts: String(rule.day_starts),
           day: String(rule.day_usd),
         }
-      : DEFAULT_LIMITS
+      : null
   )
+  const limits = typed ?? (agent ? AGENT_LIMITS : DEFAULT_LIMITS)
   const run = amount(limits.run, ruleKinds.max_run_usd)
   const starts = parseCount(limits.starts)
   const day = amount(limits.day, ruleKinds.max_day_usd)
@@ -260,7 +275,9 @@ function RuleForm({
           : null,
   }
 
-  const title = agent ? actionTitle(rule) : (recipe?.title ?? "")
+  const title = agent
+    ? actionTitle({ action: "agent", recipe: null })
+    : (recipe?.title ?? "")
   const shownName =
     name ?? (listens ? `${title}: ${listens.name}` : title).slice(0, 200)
 
@@ -323,8 +340,9 @@ function RuleForm({
           ...same,
           case_id: caseId,
           monitor_id: listens?.id ?? null,
-          action: "recipe",
-          recipe: key,
+          ...(agent
+            ? { action: "agent" as const }
+            : { action: "recipe" as const, recipe: key }),
         },
       })
   }
@@ -423,16 +441,28 @@ function RuleForm({
                 {r.title}
               </option>
             ))}
-            <option disabled>
-              Geolocation agent (no alert names a picture yet)
+            <option value={AGENT} disabled={!photos}>
+              {photos
+                ? "Geolocation agent"
+                : "Geolocation agent (needs a monitor that finds photos)"}
             </option>
           </select>
         )}
-        {recipe ? <FieldDescription>{recipe.summary}</FieldDescription> : null}
+        {agent ? (
+          <FieldDescription>
+            Works out where one new photo of each alert was taken, and passes
+            over photos a rule had located before. It sees the photo and nothing
+            the post says, and still asks you before it uses outside tools.
+          </FieldDescription>
+        ) : recipe ? (
+          <FieldDescription>{recipe.summary}</FieldDescription>
+        ) : null}
       </Field>
 
       {taking.map((field) => {
-        const { label, required } = fieldOf(schema, field)
+        const { label, required } = agent
+          ? { label: "Picture", required: true }
+          : fieldOf(schema, field)
         const source = sourceOf(field)
         const id = `take-${field}`
         const from = sample ?? first
@@ -456,7 +486,11 @@ function RuleForm({
                 {required ? "Choose where it comes from" : "Leave empty"}
               </option>
               <optgroup label="From the alert">
-                {sourcesOfField(field, sources).map((s) => (
+                {(agent
+                  ? // A rule made through the API may take the file itself.
+                    [...new Set([PHOTO, sourceOf(SUBJECT)])].filter(Boolean)
+                  : sourcesOfField(field, sources)
+                ).map((s) => (
                   <option key={s} value={s}>
                     {sourceText(s)}
                   </option>
@@ -482,7 +516,15 @@ function RuleForm({
             {example && value ? (
               <FieldDescription className="break-words">
                 In the alert of <Time value={example.ts} />:{" "}
-                <span className="font-medium text-foreground">{value}</span>
+                {source === PHOTO ? (
+                  <img
+                    src={`/api/evidence/${value}/content?case_id=${encodeURIComponent(caseId)}`}
+                    alt="The photo it would take"
+                    className="mt-1.5 max-h-32 rounded-md bg-media"
+                  />
+                ) : (
+                  <span className="font-medium text-foreground">{value}</span>
+                )}
               </FieldDescription>
             ) : null}
           </Field>
@@ -600,8 +642,7 @@ function fieldOf(schema: Record<string, unknown>, field: string) {
   >
   const required = schema.required
   return {
-    // The agent has no form; its one field is the picture to look at.
-    label: properties[field]?.title ?? "Picture or video",
+    label: properties[field]?.title ?? field,
     required: Array.isArray(required) && required.includes(field),
   }
 }

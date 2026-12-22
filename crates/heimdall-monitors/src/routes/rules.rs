@@ -226,7 +226,7 @@ struct RuleValues {
 #[derive(Serialize)]
 struct RuleKindsOut {
     alert_kinds: Vec<&'static str>,
-    sources: [&'static str; 4],
+    sources: [&'static str; SOURCES.len()],
     values: Vec<RuleValues>,
     max_run_usd: f64,
     max_day_starts: i64,

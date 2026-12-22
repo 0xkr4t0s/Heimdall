@@ -45,6 +45,9 @@ pub struct Change {
     pub fields: Vec<FieldChange>,
     /// What identifies it and what is watched; of one that is gone only the latter is known.
     pub values: Map<String, Value>,
+    /// The saved photos of it, by hash, in the order the source gave them (CORE-015).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub photos: Vec<String>,
 }
 
 /// What a check brought.
@@ -80,6 +83,7 @@ pub fn diff(
             evidence_sha256: item.evidence_sha256.clone(),
             fields,
             values: item.values.clone(),
+            photos: item.photos.clone(),
         };
         match known.get(&item.key).filter(|k| !k.gone) {
             None => {
@@ -110,6 +114,7 @@ pub fn diff(
                 evidence_sha256: None,
                 fields: Vec::new(),
                 values: k.watched.clone(),
+                photos: Vec::new(),
             });
             out.gone.push(key.clone());
         }

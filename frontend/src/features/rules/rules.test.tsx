@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 
 import type {
   AlertOut,
+  MonitorKind,
   MonitorOut,
   RuleOut,
   RuleStartOut,
@@ -17,6 +18,7 @@ import {
 import { api, makeCase, makeInbox, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import {
+  CHANNEL_KIND,
   RDAP_KIND,
   RECIPES,
   RULE_KINDS,
@@ -30,6 +32,7 @@ import {
 let monitors: MonitorOut[]
 let alerts: AlertOut[]
 let rules: RuleOut[]
+let kinds: MonitorKind[]
 let starts: RuleStartOut[]
 /** Bodies of the changing requests, by method. */
 let sent: Record<string, unknown[]>
@@ -38,13 +41,14 @@ beforeEach(() => {
   monitors = [makeMonitor()]
   alerts = [makeAlert()]
   rules = []
+  kinds = [SEARCH_KIND, RDAP_KIND]
   starts = []
   sent = { POST: [], PATCH: [], DELETE: [] }
   server.use(
     http.get(api("/monitors"), () => HttpResponse.json({ items: monitors })),
     http.get(api("/monitor-kinds"), () =>
       HttpResponse.json({
-        items: [SEARCH_KIND, RDAP_KIND],
+        items: kinds,
         min_every_s: 900,
         max_every_s: 7_776_000,
       })
@@ -181,6 +185,103 @@ describe("making a rule (CORE-016)", () => {
       changes: ["new", "changed"],
       take: { domain: "host" },
     })
+  })
+
+  const PHOTO = "ab".repeat(32)
+  const channel = () => {
+    kinds = [CHANNEL_KIND, SEARCH_KIND]
+    monitors = [
+      makeMonitor({
+        name: "Harbour channel",
+        adapter: "capture_channel",
+        input: { channel: "@harbour" },
+      }),
+    ]
+    const post = {
+      change: "new",
+      title: "Post",
+      url: "https://t.me/harbour/3",
+      evidence_sha256: "f".repeat(64),
+      fields: [],
+      values: { key: "k" },
+    }
+    alerts = [
+      makeAlert({
+        title: "Harbour channel: 2 new posts",
+        payload: {
+          counts: { new: 2, changed: 0, gone: 0 },
+          photos: 2,
+          changes: [post, { ...post, photos: [PHOTO, "cd".repeat(32)] }],
+        },
+      }),
+    ]
+  }
+
+  it("starts the geolocation agent on a new photo of a followed channel", async () => {
+    channel()
+    const user = userEvent.setup()
+    await renderApp("/monitors")
+    expect(await card(alerts[0].title)).toHaveTextContent("2 photos saved")
+    const form = await openFromAlert(user)
+    await user.selectOptions(
+      within(form).getByLabelText("Start"),
+      "Geolocation agent"
+    )
+    expect(form).toHaveTextContent(
+      "still asks you before it uses outside tools"
+    )
+    expect(
+      within(form).getByRole("img", { name: "The photo it would take" })
+    ).toHaveAttribute("src", `/api/evidence/${PHOTO}/content?case_id=c1`)
+    expect(within(form).queryByLabelText("Domain")).toBeNull()
+    // A photo costs more than a recipe's default allows.
+    expect(form).toHaveTextContent("At most 5 starts and $10.00 a day")
+    await user.click(within(form).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(sent.POST).toHaveLength(1))
+    expect(sent.POST[0]).toEqual({
+      case_id: "c1",
+      name: "Geolocation agent: Harbour channel",
+      monitor_id: "mon1",
+      changes: ["new"],
+      action: "agent",
+      input: {},
+      take: { subject_sha256: "photo_sha256" },
+      run_usd: 2,
+      day_starts: 5,
+      day_usd: 10,
+    })
+    expect(await card("Geolocation agent: Harbour channel")).toHaveTextContent(
+      "start Geolocation agent with its first new photo"
+    )
+  })
+
+  it("offers the agent, and photos, only where a monitor finds some", async () => {
+    const user = userEvent.setup()
+    const first = await renderApp("/monitors")
+    let form = await openFromAlert(user)
+    expect(
+      within(form).getByRole("option", { name: /^Geolocation agent \(needs/ })
+    ).toBeDisabled()
+    await user.selectOptions(within(form).getByLabelText("Start"), "New video")
+    const names = within(form)
+      .getAllByRole("option")
+      .map((o) => o.textContent)
+    expect(names).toContain("The file saved from it")
+    expect(names).not.toContain("Its first new photo")
+    first.unmount()
+
+    // Any monitor of the case may be one that does; the choice goes when this one is meant again.
+    kinds = [CHANNEL_KIND, SEARCH_KIND]
+    await renderApp("/monitors")
+    form = await openFromAlert(user)
+    const which = within(form).getByLabelText("When this finds something")
+    await user.selectOptions(which, "Any monitor of the case")
+    const start = within(form).getByLabelText("Start")
+    await user.selectOptions(start, "Geolocation agent")
+    expect(within(form).getByLabelText("Picture")).toHaveValue("photo_sha256")
+    await user.selectOptions(which, "Harbour news")
+    expect(within(form).queryByLabelText("Picture")).toBeNull()
+    expect(start).toHaveValue("domain_pivot")
   })
 
   it("says when the alert would have started nothing", async () => {

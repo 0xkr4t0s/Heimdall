@@ -85,6 +85,8 @@ export type Change = {
   fields: FieldChange[]
   /** What identifies the result and what is watched in it: what a rule can take. */
   values?: Record<string, unknown>
+  /** The saved photos of it, by hash (CORE-015); absent when it has none. */
+  photos?: string[]
 }
 export type DamagedFile = {
   sha256: string

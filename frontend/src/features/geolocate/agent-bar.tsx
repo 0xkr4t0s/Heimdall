@@ -39,7 +39,7 @@ import {
   type AgentAction,
   type BudgetKey,
 } from "./agent"
-import { budgetLine } from "./model"
+import { budgetLine, type WaitReason } from "./model"
 import { inputClass, useGeointMutation } from "./parts"
 import { SessionBudgetDialog, useSession } from "./session-budget"
 
@@ -98,7 +98,11 @@ export function AgentBar({
   const aiOff = kase?.llm_policy === "disabled"
   const { actions } = agentControls(inv)
   const line = agentLine(inv, toolTitles)
-  const session = useSession(inv)
+  const spending = useSession(inv)
+  const session = spending?.session ? spending : undefined
+  const stopped = inv.agent?.wait?.reason as WaitReason | undefined
+  // Rounds have limits of their own, but one a rule started stops at its dollars too (CORE-016).
+  const inDollars = session ?? (stopped === "budget.usd" ? spending : undefined)
   const canGoOn = actions.includes("resume") && !aiOff
   const starts = (a: AgentAction) => a !== "pause" && a !== "cancel"
 
@@ -181,10 +185,10 @@ export function AgentBar({
           Edit budget
         </Button>
       )}
-      {editing && session ? (
+      {editing && inDollars ? (
         <SessionBudgetDialog
           investigation={inv}
-          view={session}
+          view={inDollars}
           canGoOn={canGoOn}
           onClose={() => setEditing(false)}
         />

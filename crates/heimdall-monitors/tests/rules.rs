@@ -27,15 +27,17 @@ struct Echo<'a>(&'a Env);
 #[async_trait]
 impl Starter for Echo<'_> {
     async fn stage(&self, conn: &mut PgConnection, work: &Work) -> Result<Begun> {
+        let mut input = work.input.clone();
+        input.entry("query").or_insert_with(|| json!("the agent"));
         let request = JobRequest {
             case_id: work.case_id.clone(),
             adapters: vec!["demo_echo".to_owned()],
-            input: work.input.clone(),
+            input,
             actor: Some("system".to_owned()),
             ..JobRequest::default()
         };
         let staged = stage_job(conn, &self.0.registry, &request).await?;
-        match work.input["query"].as_str() {
+        match work.input.get("query").and_then(Value::as_str) {
             Some("refuse") => Err(Error::refused(409, "the tool is off")),
             Some("break") => Err(Error::Internal("the disk is full".to_owned())),
             _ => Ok(Begun { staged, investigation_id: None }),
@@ -232,6 +234,99 @@ async fn core016_nothing_a_rule_started_starts_a_rule() {
     // A check of a monitor is nobody's work but the monitor's.
     alert(&env, None, json!({"job_id": "UNKNOWN"}), &["From a check"]).await;
     assert_eq!(tick(&env, now()).await, did(2, 0, 0));
+    env.test.drop().await;
+}
+
+// ---------- photos ----------
+
+/// A post of a followed channel with these photos, as `capture_channel` tells of it.
+fn post(n: u32, photos: &[&str]) -> (&'static str, Value) {
+    let url = format!("https://t.me/harbour/{n}");
+    let media: Vec<Value> = photos.iter().map(|s| json!({"kind": "image", "sha256": s.repeat(64)})).collect();
+    let page = "f".repeat(64);
+    (
+        "ChannelPost",
+        json!({"key": url, "url": url, "title": "Find this", "evidence_sha256": page, "media": media}),
+    )
+}
+
+impl Env {
+    /// The next check of a channel finds these posts, newest first.
+    async fn posts(&self, monitor: &str, posts: &[(&str, Value)]) {
+        self.sql("UPDATE monitors.monitor SET next_run_at = now()").await;
+        self.tick(now()).await;
+        self.end(monitor, "succeeded", None, posts).await;
+        self.tick(now()).await;
+    }
+}
+
+fn agent() -> Value {
+    json!({"action": "agent", "recipe": null, "input": {}, "take": {"subject_sha256": "photo_sha256"}})
+}
+
+#[tokio::test]
+async fn core016_the_agent_gets_each_new_photo_of_a_channel_once() {
+    let Some(env) = env().await else { return };
+    let channel = env.watch("Harbour", "capture_channel").await;
+    let mut on_channel = agent();
+    on_channel["monitor_id"] = json!(channel);
+    rule(&env, on_channel.clone()).await;
+    // What was there before is no news.
+    env.posts(&channel, &[post(1, &["a"])]).await;
+    assert_eq!(tick(&env, now()).await, did(0, 0, 0));
+
+    // Only saved, as the monitor is set to: a rule needs no search for it.
+    env.posts(&channel, &[post(3, &["b", "c"]), post(2, &[])]).await;
+    let payload = env.alerts().await[0]["payload"].clone();
+    assert_eq!((&payload["photos"], &payload["counts"]["new"]), (&json!(2), &json!(2)));
+    assert_eq!(payload["changes"][0]["photos"], json!(["b".repeat(64), "c".repeat(64)]));
+    assert_eq!(payload["changes"][1].get("photos"), None);
+    assert_eq!(tick(&env, now()).await, did(1, 0, 0));
+    let first = starts(&env).await[0].clone();
+    // The hash and nothing the post says.
+    assert_eq!(
+        (&first["input"], &first["left_out"]),
+        (&json!({"subject_sha256": "b".repeat(64)}), &json!(1))
+    );
+
+    // A repost is passed over, and alone it starts nothing, for another rule of the case neither.
+    env.posts(&channel, &[post(4, &["b", "d"])]).await;
+    assert_eq!(tick(&env, now()).await, did(1, 0, 0));
+    assert_eq!(starts(&env).await[1]["input"]["subject_sha256"], "d".repeat(64));
+    on_channel["name"] = json!("A second");
+    rule(&env, on_channel).await;
+    env.posts(&channel, &[post(5, &["d"])]).await;
+    env.posts(&channel, &[post(6, &[])]).await;
+    assert_eq!(tick(&env, now()).await, did(0, 4, 0));
+    let why: Vec<Value> = starts(&env).await[2..].iter().map(|s| s["reason"].clone()).collect();
+    let repost = "a rule has had every photo in the alert located before";
+    for reason in [repost, "the alert has no photo_sha256"] {
+        assert_eq!(why.iter().filter(|w| *w == reason).count(), 2, "{why:?}");
+    }
+    assert_eq!(told(&env).await, []);
+
+    // Two rules on one alert take a photo each, also with two workers at once.
+    env.posts(&channel, &[post(7, &["1", "2"])]).await;
+    let (one, two) = tokio::join!(tick(&env, now()), tick(&env, now()));
+    assert_eq!(one.started + two.started, 2);
+    let all = starts(&env).await;
+    let mut last: Vec<&str> =
+        all[6..].iter().map(|s| s["input"]["subject_sha256"].as_str().unwrap()).collect();
+    last.sort_unstable();
+    assert_eq!(last, ["1".repeat(64), "2".repeat(64)]);
+    env.test.drop().await;
+}
+
+#[tokio::test]
+async fn core016_only_a_monitor_that_finds_photos_can_give_one() {
+    let Some(env) = env().await else { return };
+    let (_, kinds) = env.call("GET", "/api/rule-kinds", None).await;
+    assert!(kinds["sources"].as_array().unwrap().contains(&json!("photo_sha256")));
+    let mut new = body();
+    new.as_object_mut().unwrap().extend(agent().as_object().unwrap().clone());
+    new["monitor_id"] = json!(env.watch("Quay", "web_search").await);
+    let (status, answer) = env.call("POST", "/api/rules", Some(new)).await;
+    assert!(status == 422 && answer.to_string().contains("results have no photos"), "{answer}");
     env.test.drop().await;
 }
 
