@@ -173,7 +173,7 @@ export function ConfirmLocationDialog({
   const noBundles =
     confirm.error instanceof ApiError &&
     (confirm.error as ApiError).status === 404 &&
-    /^not found$/i.test((confirm.error as ApiError).message)
+    /^no API route /.test((confirm.error as ApiError).message)
 
   const value = accuracy.trim() === "" ? null : Number(accuracy)
   const badAccuracy =

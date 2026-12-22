@@ -1468,7 +1468,12 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     server.use(
       http.post(api("/geoint/candidates/:id/confirm-with-bundle"), () =>
         HttpResponse.json(
-          { title: "Not Found", detail: "Not Found", status: 404 },
+          {
+            title: "Not Found",
+            detail:
+              "no API route /api/geoint/candidates/K1/confirm-with-bundle",
+            status: 404,
+          },
           { status: 404 }
         )
       )
