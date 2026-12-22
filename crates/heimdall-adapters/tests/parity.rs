@@ -1,9 +1,8 @@
 //! The catalogue against the Python reference's `Registry.discover()`: fixtures from
 //! `scripts/rust_parity/adapters_fixtures.py` (docs/08 §8 rule 2).
 //!
-//! Every adapter in the catalogue, but for those of `WITHOUT_REFERENCE`, must be one the reference
-//! discovers, under the same name, version and kind, and the registry must give it the config, hash
-//! and missing requirements Python gives it.
+//! Every adapter in the catalogue but those in `WITHOUT_REFERENCE` (which must not be in the
+//! reference) must be one the reference discovers, under the same name, version and kind, and the registry must give it the config, hash and missing requirements Python gives it.
 //! Adapters still to port are in the fixture and not in the catalogue; each adapter card adds its
 //! line and these tests then cover it.
 #![allow(clippy::unwrap_used)]
@@ -16,7 +15,7 @@ use heimdall_adapter_sdk::case_kit::CaseInput;
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterMeta, DynAdapter, Registry, RunContext, RunSummary,
 };
-use heimdall_adapters::{ADAPTER_NAMES, reference_registry};
+use heimdall_adapters::{ADAPTER_NAMES, WITHOUT_REFERENCE, adapters, reference_registry};
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
 
@@ -83,8 +82,12 @@ fn core012_every_reference_adapter_has_a_port_card_and_a_crate_name() {
 fn core012_the_catalogue_holds_only_reference_adapters_with_their_manifest() {
     let fixture = fixture();
     let reference = reference_adapters(&fixture);
-    for registered in reference_registry(&[]).unwrap().iter() {
-        let meta = registered.adapter.meta();
+    for adapter in adapters() {
+        let meta = adapter.meta();
+        if WITHOUT_REFERENCE.contains(&meta.name.as_str()) {
+            assert!(!reference.contains_key(&meta.name), "{} is in the reference", meta.name);
+            continue;
+        }
         let Some(expected) = reference.get(&meta.name) else {
             panic!("{} is not an adapter of the reference", meta.name);
         };

@@ -1319,6 +1319,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-geolocate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-suggest"
 version = "0.1.0"
 dependencies = [
@@ -1460,6 +1478,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-streetlevel"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-streetview"
 version = "0.1.0"
 dependencies = [
@@ -1549,6 +1583,19 @@ dependencies = [
  "tempfile",
  "tokio",
  "unicode-properties",
+]
+
+[[package]]
+name = "heimdall-adapter-media-c2pa"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
@@ -1827,6 +1874,7 @@ dependencies = [
  "flate2",
  "futures",
  "heimdall-adapter-ai-extract",
+ "heimdall-adapter-ai-geolocate",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
  "heimdall-adapter-browser-warmup",
@@ -1836,11 +1884,13 @@ dependencies = [
  "heimdall-adapter-fact-google",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
+ "heimdall-adapter-geo-streetlevel",
  "heimdall-adapter-geo-streetview",
  "heimdall-adapter-geo-suncalc",
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-inv-username",
+ "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",
  "heimdall-adapter-media-ingest",
  "heimdall-adapter-media-keyframes",
@@ -1969,6 +2019,7 @@ dependencies = [
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-store",
+ "heimdall-timeline",
  "hex",
  "pretty_assertions",
  "redis",
@@ -2157,6 +2208,7 @@ dependencies = [
  "bytes",
  "futures",
  "heimdall-core",
+ "heimdall-egress",
  "heimdall-http",
  "heimdall-imaging",
  "heimdall-store",
@@ -2166,8 +2218,12 @@ dependencies = [
  "pretty_assertions",
  "rand 0.10.5",
  "regex",
+ "reqwest",
+ "rustls-pki-types",
+ "rustls-webpki",
  "serde",
  "serde_json",
+ "sha1 0.11.0",
  "sha2",
  "sqlx",
  "tempfile",
@@ -2176,6 +2232,7 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+ "wiremock",
 ]
 
 [[package]]
@@ -2434,6 +2491,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-timeline"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "heimdall-core",
+ "heimdall-evidence",
+ "heimdall-fusion",
+ "heimdall-geoint-types",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-store",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+]
+
+[[package]]
 name = "heimdall-worker"
 version = "0.1.0"
 dependencies = [
@@ -2442,13 +2521,16 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-adapters",
  "heimdall-agent",
+ "heimdall-ai",
  "heimdall-browser",
  "heimdall-core",
  "heimdall-evidence",
  "heimdall-geoint",
+ "heimdall-geoint-types",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-store",
+ "image",
  "pretty_assertions",
  "redis",
  "serde",

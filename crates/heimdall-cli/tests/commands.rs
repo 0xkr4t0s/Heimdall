@@ -69,10 +69,11 @@ async fn each_adapter_is_listed_as_python_listed_it() {
     let (code, stdout, _) = run(&["adapters"], &[], "").await;
     assert_eq!(code, 0);
     assert!(!stdout.is_empty());
-    let ported = |line: &&str| {
-        !heimdall_adapters::WITHOUT_REFERENCE.contains(&line.split(' ').next().unwrap_or_default())
-    };
-    for line in stdout.lines().filter(ported) {
+    for line in stdout.lines() {
+        let name = line.split_whitespace().next().unwrap_or("");
+        if heimdall_adapters::WITHOUT_REFERENCE.contains(&name) {
+            continue; // built in Rust; Python never had it
+        }
         assert!(python.contains(&line), "{line:?} is not a line Python printed");
     }
 }

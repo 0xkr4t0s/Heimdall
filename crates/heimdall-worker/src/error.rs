@@ -14,6 +14,8 @@ pub enum WorkerError {
     Jobs(#[from] heimdall_jobs::JobError),
     #[error("evidence: {0}")]
     Evidence(#[from] heimdall_evidence::EvidenceError),
+    #[error("trusted timestamp: {0}")]
+    Timestamp(#[from] heimdall_evidence::timestamp::TimestampError),
     #[error("audit: {0}")]
     Audit(#[from] heimdall_store::audit::AuditError),
     #[error("blob store: {0}")]

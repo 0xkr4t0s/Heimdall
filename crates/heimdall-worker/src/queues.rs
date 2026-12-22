@@ -20,6 +20,8 @@ pub struct UnknownQueue(pub String);
 pub enum CronTask {
     /// `verify_integrity_task`: every blob and the audit chain (EVD-005).
     VerifyIntegrity,
+    /// Trusted timestamps for new capture manifests (EVD-006). Not in the reference.
+    StampEvidence,
     /// `advance_investigations_task`: ADR-0033's safety net for geolocation investigations.
     AdvanceInvestigations,
 }
@@ -56,18 +58,29 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
         return Err(UnknownQueue(queue.to_owned()));
     }
     let crons = match queue {
-        "default" => vec![CronJob {
-            name: "cron:verify_integrity_task",
-            task: CronTask::VerifyIntegrity,
-            schedule: CronSchedule {
-                weekday: Some(6),
-                hour: Some(3),
-                minute: Some(0),
-                ..CronSchedule::default()
+        "default" => vec![
+            CronJob {
+                name: "cron:verify_integrity_task",
+                task: CronTask::VerifyIntegrity,
+                schedule: CronSchedule {
+                    weekday: Some(6),
+                    hour: Some(3),
+                    minute: Some(0),
+                    ..CronSchedule::default()
+                },
+                run_at_startup: false,
+                unique: true,
             },
-            run_at_startup: false,
-            unique: true,
-        }],
+            // Every minute, so that a token's time is close to the capture's. Without a configured
+            // authority it does nothing.
+            CronJob {
+                name: "cron:stamp_evidence",
+                task: CronTask::StampEvidence,
+                schedule: CronSchedule { second: Some(40), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+        ],
         // Rounds run here; one worker sweeping is enough.
         "ai" => vec![CronJob {
             name: "cron:advance_investigations_task",

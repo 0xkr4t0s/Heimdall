@@ -183,25 +183,26 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 |----|----------|--------------|
 | H1 | fixtures | the owner's approval |
 | MG.14, MG.11b | the operator's private skills repository | now |
-| MG.5c | a new adapter crate | G1 |
-| MG.7b | a new adapter crate (`ai_geolocate`) | G2 |
+| MG.5c | `heimdall-adapter-geo-streetlevel` | G1 |
+| MG.7b | a new adapter crate (`ai_geolocate`) | G2 (**done**) |
 | MG.8b | frontend, plus `heimdall-geoint` | MG.7b |
 | MG.7c | `heimdall-agent` | MG.7b, A13, A27 |
-| MG.9 | `heimdall-agent` | MG.7b, MG.8b |
+| MG.9 | `heimdall-agent` | MG.7b, MG.8b, U1c |
 | MG.11a | `heimdall-ai-eval` | MG.7b, R23 |
-| MG.12a | a new adapter crate | MG.7b, MG.8b, MG.5c, A26 |
+| MG.12a | a new adapter crate | MG.7b, MG.8b, MG.5c, A26, the first `geoint-eval` baseline |
 | W1.1, W1.2 | a new crate, `heimdall-report` | MG.8b; W1.2 after W1.1 |
 | W1.3 | a new adapter crate | MG.7b, A15 |
 | W1.4, W1.12 | a new crate, `heimdall-timeline` | G1; W1.12 after W1.4 |
 | W1.5, W1.6, W1.7, W1.8, W1.11 | a new adapter crate each | G1 |
 | W1.9 | a new adapter crate | W1.8 |
-| W1.10 | `heimdall-agent` | MG.7c |
-| W2.1 | docs | MG done |
+| W1.10 | `heimdall-agent` | MG.7c, U1d |
+| W2.1 | docs | MG done, U1d |
 | W2.2 | a new crate, `heimdall-investigate` | G3, W2.1, W2.4 |
 | W2.3 | frontend | W2.2 |
 | W2.4 | a new crate, `heimdall-recipes` | G3 |
 | W2.6 | a new crate, `heimdall-mcp` | W2.4 |
-| W2.5, W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
+| W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
+| W2.5 | a new adapter crate | G3, the owner's decision ([section U](#u--upgrades-first-block)) |
 | W2.11 | a new crate, `heimdall-sanctions` | G3 |
 | W2.13 | `heimdall-fusion` | G3 |
 | W2.14, W2.15 | two adapter crates each, one thread per crate | G3 |
@@ -232,12 +233,12 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 | H1 | Scrub the `media_ingest` fixture `2026-10-03_archiveorg_info.json` (both copies: `backend/heimdall/adapters/media_ingest/fixtures/` and `adapters/heimdall-adapter-media-ingest/tests/fixtures/`, then rerun `media_ingest_fixtures.py`, whose `parse.json` and `runs.json` carry one address): the two real email addresses and the commenter usernames become placeholders of the same shape; search every fixture for other real addresses or usernames and list the result in the PR. History is not rewritten | — (public-repo hygiene, 08 §2) | — | Opus 5.5 medium | — |
 | MG.5a ∥ | `geo_overpass` (Overpass QL from a `near_feature` constraint over a box or polygon, area and result caps, query and response as evidence) + `geo_nominatim` (forward and reverse, 1 req/s); run results only, runnable by hand; verify each public instance's limits in 11 | GEO-015 | — | Fable 5.2 medium | — |
 | MG.5b ∥ | `geo_suncalc` (local): sun azimuth and elevation at a place and time; candidate times for a shadow bearing or ratio at a place; candidate latitudes for a ratio at a known time; GeoJSON line for the map | GEO-016 | — | Opus 5.5 medium | — |
-| MG.5c ∥ | `geo_streetlevel` (Mapillary API v4, on only with a client token): images near a point with id, position, compass angle and date, up to N captured as evidence | GEO-017 | — | Opus 5.5 medium | — |
+| MG.5c ∥ | `geo_streetlevel` (Mapillary API v4, on only with a client token): images near a point with id, position, compass angle and date, up to N captured as evidence. **Built** (Rust; the live canary still needs the operator's token) | GEO-017 | — | Opus 5.5 medium | — |
 | MG.5d ∥ | `geo_streetview` browser adapter on the warm, leased profiles: position/heading/pitch/zoom views and walks with a heading sweep; Google Street View implemented, other viewers later by selector file; each view evidence with panorama id, capture date, requested and actual position; hand-off on consent pages and challenges; added to the tool list in `geoint/vocab.py`; pacing in 11, profile warm-up in 10 | GEO-022 | — | Fable 5.2 medium | — |
 | MG.5e ∥ | `web_search` (new adapter): a query in, ranked results out with the results page as evidence; one engine first through the browser kit on the warm profiles (the card picks it and records it in 11); optional read mode captures the visible text of up to N result pages; an outside tool with the noisy badge. **Built** (DuckDuckGo's HTML results page; live canary still to run) | GEO-023 (part) | — | Fable 5.2 medium | — |
 | MG.6 ∥ | Solver (`geoint/solver.py`, offline): every constraint kind in `geoint/types.py`, bundled Natural Earth countries and an ecoregion biome layer (about 30 MB), candidate space as geometry, elimination naming one constraint and one clue, ranking with `score_parts`, proposed constraints weigh less, a prior slot at weight 0 while GEO-018 is deferred, conflicting pairs reported; `geoint/service.py` re-runs it on clue decisions and new candidates | GEO-012 | — | Fable 5.2 high | ADR-0035 (if the score departs from 13) |
 | MG.7a ∥ | Agent runtime (plumbing, no prompts): tool calls checked against the tool list and installed adapters, one job per call linked to the investigation, results summarised for the next round, tools not installed never offered; autopilot queues the next round when the round's jobs finish, step mode waits; pause, resume, cancel; `HEIMDALL_GEOINT__AUTO_TOOLS` and the once-per-investigation outside-tool approval (withdrawable, not offered with noisy actions off); budget checked before each round and call; `ctx.skills`; start/next/pause/resume/allow/withdraw API; a scripted test adapter | GEO-011, GEO-014 (plumbing) | — | Fable 5.2 high | migration 0012 (if needed), ADR-0033 |
-| MG.7b | `ai_geolocate`, the agent: prompts `geolocate_triage.v1` and `geolocate_round.v1`, reply schema in `geoint/schema.py`, triage picks skills through `ctx.skills` and gives its own first guesses as low-confidence candidates (standing in for the deferred prior), later rounds read `ctx.read_geoint`, every clue records `skill@version`, the case's AI policy applies, only installed and allowed tools are described, output outside the closed lists is dropped and logged; a live run on three openly licensed photos reported in the PR | GEO-011, GEO-013, GEO-014 | MG.6, MG.7a (MG.5a–e used when merged) | Fable 5.2 high | — |
+| MG.7b | `ai_geolocate`, the agent: prompts `geolocate_triage.v1` and `geolocate_round.v1`, reply schema in the adapter crate, triage picks skills through `ctx.skills` and gives its own first guesses as low-confidence candidates (standing in for the deferred prior), later rounds read `ctx.read_geoint`, every clue records `skill@version`, the case's AI policy applies, only installed and allowed tools are described, output outside the closed lists is dropped and logged; a live run on three openly licensed photos reported in the PR | GEO-011, GEO-013, GEO-014 | MG.6, MG.7a (MG.5a–e used when merged) | Fable 5.2 high | — |
 | MG.7c | Open-web leads and the challenge pass: once outside tools are allowed, reverse image search on the subject or crops and `web_search` on readable text; place names in fused result pages and web results geocoded through `geo_nominatim` and added as lead candidates with the page as evidence; before the shortlist, `geolocate_challenge.v1` lists what contradicts the top candidate, as a trail step that adjusts the score and is kept for the bundle; off switches for the eval | GEO-023, GEO-024 | MG.7b, MG.5a, MG.5e | Fable 5.2 medium | — |
 | MG.8a ∥ | Geolocate workspace worked by hand (`features/geolocate/`, `/cases/:id/geolocate/:investigationId`): media pane with clue boxes, map pane with candidates by status, area drawing as `within`/`not_within`, confirm and reject, trail pane with feedback; entry points on images, keyframes and the Evidence tab; the case Map tab shows confirmed geolocations and evidence GPS; uses only the merged API, mode and budget read-only; live updates from the `geoint` event | UI-006 (part), GEO-010, GEO-003 (part) | — | Fable 5.2 medium | — |
 | MG.8b | Agent controls and the verification bundle: mode switch (Autopilot default), Run, Next round, Pause, budget and spend, AI policy; trail with rounds, the one-time "Allow outside tools for this investigation" prompt and Withdraw, tool results, solver updates; candidate space, Overpass hits, sun line and street-level points on the map; shortlist view; confirm dialog building the bundle on the server (subject crop, reference, side-by-side, trail JSON), hashed through the capture pipeline and cited by the `HdGeolocation`; bundle manifest in 05 | UI-006, GEO-012 | MG.6, MG.7a, MG.8a | Fable 5.2 medium | — |
@@ -267,6 +268,8 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 **Status (2026-12-18), MG.7a:** done: the agent runtime, with no prompts (GEO-011 and GEO-014 stay partial until MG.7b's `ai_geolocate`; [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md), migration `0012`). `heimdall/jobs/agent.py` runs an investigation in rounds: a round is a job of the agent adapter (`HEIMDALL_GEOINT__AGENT_ADAPTER`), its tool calls (`ctx.geoint.finish_round`) become one job each, linked by `job.investigation_id`, and their results reach the next round as `tool_result` steps. Only installed adapters in the tool list are offered (`ctx.geoint.tools`). Autopilot queues the next round when the round's jobs finish; step mode waits. It stops at the round, tool-call and input-token budgets, waits at the first outside tool until the operator allows them for the investigation (`HEIMDALL_GEOINT__AUTO_TOOLS`; withdrawable; not offered with the case's noisy actions off), and can be paused, resumed and cancelled. The worker that ends an investigation's job moves it along, under the investigation's row lock, with a once-a-minute sweep on the `ai` worker as repair, so retries and jobs finishing together start nothing twice. `ai` adapters get the skills as `ctx.skills`. `demo_geolocate` is a scripted agent that drives the loop in tests and, set as the agent adapter, in the workspace. API: `run`, `next`, `pause`, `resume`, `cancel`, `outside-tools/allow`, `outside-tools/withdraw` and `tools` under `/api/geoint/investigations/{id}`.
 
 **Status (2026-12-18), MG.8a:** done (UI-006 part, GEO-010, GEO-003 part). The Geolocate workspace at `/cases/:id/geolocate/:investigationId` works by hand on the API of MG.2: the media pane shows the subject with its clue boxes and adds a clue from a drawn or typed box; the map pane shows candidates coloured by status and the areas clues rule in or out, adds a candidate from a click or typed coordinates, draws an area as a `within` or `not_within` constraint, and confirms or rejects; the trail pane lists every step and takes a note for the next round. Mode and budget are shown read-only. Opened with **Geolocate** on an image or video in Evidence and on every keyframe. The case Map tab shows confirmed geolocations (from the graph) and evidence GPS (from `media_metadata` results). Running the agent from the header, the outside-tools prompt, the candidate space and tool layers on the map, and the verification bundle on confirm are MG.8b ([13 §11.1](13-geolocation.md#111-how-mg8a-built-it)).
+
+**Status (2026-12-22), MG.7b:** done (GEO-011 for images, GEO-013, GEO-014). `ai_geolocate` (`adapters/heimdall-adapter-ai-geolocate`, Rust only) is the runtime's agent: triage with `geolocate_triage.v1`, later rounds with `geolocate_round.v1`, one model call each (13 §4.3). What a model answers outside the closed lists or against the state is dropped and named in the round's trail step. It hands finished `geo_overpass` searches to the solver. The live run is `live_rounds` in `heimdall-worker`'s `tests/geolocate.rs`. It still has to be run once by the owner: the Claude API refuses the key from the cloud build environment. Adapters Python never had are listed in `heimdall_adapters::WITHOUT_REFERENCE`, which the tests that compare the catalogue with Python's leave out. Left to others: leads and the challenge pass (MG.7c), the controls (MG.8b), videos (MG.9).
 
 **Status (2026-12-18), MG.13:** done (AI-011, migration `0011`). `ctx.llm` writes every provider call to `core.ai_usage` before it is made, with an estimate of the prompt, and settles the row with the provider's token counts after (`heimdall.ai.ledger`). Caps per case and per UTC day, in tokens or US dollars, count Claude API calls only; a call that would cross one fails as `SpendCapReached` before anything is sent. The caps and a price table (US dollars per million tokens, by model) are entered in Settings or come from `HEIMDALL_AI__CAP_*` and `HEIMDALL_AI__PRICES`. `GET /api/ai/usage` and `GET /api/cases/{id}/ai/usage` show used against cap; the case's Summary card and Settings show it. The investigation budget reads the same ledger: the agent runtime (MG.7a) adds the tokens of the ledger rows of an investigation's jobs to `used` each time it looks, and ignores a round's own token report when its calls are in the ledger. `LlmReply` also carries each call's token counts. Migration `0011` is applied after `0012`, which merged first.
 
@@ -302,6 +305,33 @@ Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vess
 Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
 Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010/011 (chronolocation and the Overpass helper moved to MG as GEO-015/016), EVD-006, GRAPH-008.
 
+## U — Upgrades, first block
+
+Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigator.md)): the geolocation agent gets one continuous session with the model beside its rounds, guard rails for text that comes from outside, and a map search that covers a whole country. One row is one thread and one pull request. **Reserved** works as in MG.
+
+| WP | Work | Reqs | Lands in | Depends | Model | Reserved |
+|----|------|------|----------|---------|-------|----------|
+| U0 ∥ | Claude provider fixes: cached input priced at its own rate in usage, ledger, caps and the investigation budget (the price table takes optional cache prices); pictures fitted to 2,576 px for models that take them, 1,568 px for the rest; the stop reason checked before the reply is parsed, and `schema_enforcement_failed` handled as its own error; default model `claude-opus-5-6`, example prices 4 and 20 | AI-006, AI-008, AI-011 | `heimdall-ai`, with the size limit in `heimdall-imaging` and the defaults in `heimdall-core` | — | Opus 5.6 medium | migration 0022 (if needed) |
+| U1a | A conversation in the provider beside the single call: tools with strict schemas, tool results with text and pictures, streaming, thinking blocks passed back unchanged, history only appended to, cache breakpoints that move with it, every stop reason handled; each turn passes the secret guard and the spend caps and is written to the ledger; a fake provider that plays scripted turns | AI-012 | `heimdall-ai` | U0 | Opus 5.6 high | — |
+| U1b | The session runtime: one stored conversation per investigation, tool calls as ordinary jobs, the session asleep while they run and resumed after a restart; looking tools (crop, zoom, view evidence of the case) answered inside the run; a budget in dollars and minutes; pause, cancel and a note to the running session; the outside-tool gate as it is; trail steps in the shapes the workspace already shows; a scripted agent for tests | AI-012 | `heimdall-agent` | U1a, MG.7c | Opus 5.6 high | migration 0023, ADR-0049 |
+| U2a | Guard rails: fetched pages, documents and result text reach the session only as quoted facts from a model call without tools; the input of every call that leaves the machine is compared with the case's names, addresses, numbers and notes, and held for the operator unless the value is what the tool was asked to look up; no tool changes approvals, budget or the auto-run list; a section in 06 | AI-013 | `heimdall-agent` | U1b | Opus 5.6 high | ADR-0050 |
+| U2b | Planted-instruction test set: instructions hidden in pages, OCR text, pictures, metadata and transcripts. In CI a scripted agent that obeys them all must still leak nothing and change no approval; a live run counts how often the real model obeys | AI-013 | `heimdall-ai-eval` | U2a, MG.11a | Opus 5.6 medium | — |
+| U1c | Geolocation on the session: skills, clues, candidates and the solver as tools, the challenge pass as a fresh call, a setting that picks rounds or session; both compared with `heimdall geoint-eval` on the same photos on the owner's machine, the result in the pull request. The session becomes the default only if it scores better; `local_only` keeps rounds | AI-012, GEO-011 | the `ai_geolocate` adapter crate | U1b, U2a, MG.11a | Opus 5.6 high | — |
+| U1d | Case investigations on the session: a goal or a post as the subject, a plan approved once, findings as graph proposals citing evidence, place questions through the geolocation tools | AI-009, GEO-026 | `heimdall-agent` | U1c | Opus 5.6 high | migration 0024 (if needed) |
+| U3 ∥ | `geo_overture`: features of one kind near others over a whole country or a large box ("rail bridges over 100 m that cross a river"), read by range request from the public Overture GeoParquet files through `ctx.http`, with a cap on bytes; hits with the data release as evidence and handed to the solver like `geo_overpass` hits; the source verified in 11 | GEO-029 | a new adapter crate | — | Opus 5.6 medium | ADR-0051 |
+
+**Live run, no pull request:** before U1c, the round agent and `heimdall ai-eval --update-baseline` run once on the owner's machine, where the Claude API accepts the key.
+
+**Cards that wait for this block.** Their rows below and above stay as written until then.
+
+| WP | Waits for | Why |
+|----|-----------|-----|
+| MG.9 | U1c | Smaller once the agent can look at frames as it works |
+| MG.12a | the first `geoint-eval` baseline | Built only if the eval shows the agent failing at that step |
+| W1.10 | U1d | An investigation that starts from text is part of U1d |
+| W2.1, W2.2, W2.3 | U1d | U1d brings the runtime; what is left is decided after it |
+| W2.5 | the owner's decision on the later upgrades | Translation may join a wider reading pass |
+
 ## Waves W1–W3 — after MG
 
 From 2026-12-18 the open work of M3–M6, plus the overhaul's new features, is built in three waves after MG, then monitoring last (ADR-0032). A requirement a wave card builds carries the wave as its milestone in [01](01-requirements.md); a wave is done when every **M** requirement assigned to it is `done`. Cards with the same start group (W1-A, W1-B, …) can run in parallel; "Depends" lists only cards not on `main`. The order of the waves is proposed and still the owner's to confirm (it reorders waves, not cards). Re-read each card against `main` when its wave opens, because MG will have moved the code under it. Cards whose Depends column reads — do not depend on MG and can fill spare threads while MG runs, once P0 has merged: first W1.4 to W1.8, W1.11 and the X cards.
@@ -312,10 +342,10 @@ Turn a confirmed location into something a reader can check.
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |
 |----|------|------|---------|-------|-------|----------|
-| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline; the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
+| W1.1 | Report export: chosen entities, evidence, notes, a graph snapshot and confirmed geolocations with their bundles as one self-contained HTML report (prints to PDF), plus a ZIP of evidence with a hash manifest; `scripts/verify_export.py` re-hashes it offline and checks trusted timestamps (05 §6, §7); the export is a job and itself evidence | CORE-011 | MG.8b | W1-A | Fable 5.2 medium | ADR-0036 |
 | W1.2 | AI-drafted report narrative: a report prompt on `case_kit` citing statements, evidence and geolocation trails; uncited sentences dropped; marked as AI and edited before export; the case's AI policy applies | AI-003 (extends) | W1.1 | W1-B | Fable 5.2 medium | — |
 | W1.3 | "When was this filmed" run: `geo_weather` (historical weather; proposed source the Open-Meteo archive, verified in 11) and a chronolocation run on a confirmed location combining the sun window, weather consistency, the earliest copy from fused reverse search and imagery dates, stored as a `time_range` finding with the geolocation (graph property in 03) | GEO-025 | MG.5b, MG.7b | W1-A | Fable 5.2 medium | — |
-| W1.4 | Verified-time timeline: every time claim per media item (EXIF, upload date, first seen, capture time, sun window, imagery date) with its evidence and a trust level; a Timeline tab | MV-018 | — | W1-A | Fable 5.2 medium | — |
+| W1.4 | Verified-time timeline: every time claim per media item (EXIF, upload date, first seen, capture time, sun window, imagery date) with its evidence and a trust level; a Timeline tab. **Done** (2026-12-22): crate `heimdall-timeline`, `GET /api/cases/{case_id}/timeline`, computed on read with no migration; the claim and trust rules are in 03 §7. The tab explains itself on a server that still runs Python | MV-018 | — | W1-A | Fable 5.2 medium | — |
 | W1.5 | Content Credentials reader `media_c2pa`: manifest, signer, claimed actions and validation status as derived evidence beside the metadata; a missing manifest proves nothing | MV-017 | — | W1-A | Opus 5.5 medium | — |
 | W1.6 | Fact-check lookup on the Google Fact Check Tools claim search API (key-gated); results as web results with publisher and rating; a pivot from text evidence | MV-010 | — | W1-A | Opus 5.5 medium | — |
 | W1.7 | Image forensics `media_forensics` (local): ELA, a noise map, clone detection, JPEG quantisation and ghost analysis as advisory derived overlays | MV-011 | — | W1-A | Fable 5.2 medium | — |
@@ -326,6 +356,8 @@ Turn a confirmed location into something a reader can check.
 | W1.12 | Incident view: several media items of one event (an FtM `Event`) with each confirmed geolocation and verified time on one map and timeline; no video time alignment | MV-019 | W1.4, MG.8a | W1-B | Fable 5.2 medium | — |
 
 **Status (2026-12-22), W1.6:** built, waiting for a key (MV-010). `fact_google` searches the Google Fact Check Tools API for a claim, a public image's address, or the first passages of a text evidence item (a new pivot kind, `Text`), and gives each published review as a run result and an `HdWebResult` with publisher and rating. It is the first adapter without a Python reference (`heimdall_adapters::WITHOUT_REFERENCE`) and the first that needs a key. No key was at hand: the answers it is tested on are written by hand after the API's discovery document. Open: the live canary, recorded answers and the quota (the crate's README lists them).
+
+**Status (2026-12-22), W1.5:** done (MV-017). `media_c2pa` reads the Content Credentials of an image or video with `heimdall-c2pa` (`tools/c2pa/`), offline: signer, claimed actions, failed checks, the manifests of the files it was made from, and a status with what it does and doesn't prove. The whole report is derived evidence; the job view shows the result beside the metadata. A signer counts as trusted on the C2PA trust list built into the program, or on the operator's own list (`trust_file`). Left out: fetching a manifest kept elsewhere, revocation lookups, and offering the tool to the geolocation agent.
 
 ### W2 — Who is behind it
 
@@ -367,9 +399,9 @@ The investigation agent, and the people and infrastructure lookups.
 
 | WP | Work | Reqs | Depends | Model | Reserved |
 |----|------|------|---------|-------|----------|
-| X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case | UI-004 | — | Opus 5.5 medium | — |
+| X.1 | Command palette on the shadcn/ui command component: search entities, run an adapter on the selection, jump to a case. **Done** (2026-12-22): `features/command-palette/`, on the existing API ([12 §2](12-ui-design.md#2-shell-and-navigation)). The selection is the entity open in the graph | UI-004 | — | Opus 5.5 medium | — |
 | X.2 | FtM import and export: a case's entities as FtM JSON lines; a stream imported as operator statements with the file as evidence | GRAPH-008 | R9 | Fable 5.2 medium (an import can carry any FtM schema, beyond the part `heimdall-ftm` ports first) | — |
-| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script | EVD-006 | — | Opus 5.5 medium | — |
+| X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script. **Built** (2026-12-22, 05 §6): capture manifests are stamped by the default worker once an authority is configured; left for W1.1: the check in `scripts/verify_export.py`, and stamping the export itself with `timestamp::stamp_item`; live run still to do | EVD-006 | — | Opus 5.5 medium | — |
 
 ### Deferred
 
@@ -383,6 +415,6 @@ Deepfake detection (MV-015) · 1:1 face comparison (INV-008) · commercial image
 
 ## Working agreement for agent tasks
 
-- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG and the waves from the gate their row in "Where the unbuilt cards land" names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
+- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG, [section U](#u--upgrades-first-block) and the waves from the gate their row in "Where the unbuilt cards land" or section U names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
 - One WP per PR. Each PR updates requirement statuses, its row's status note here and any doc it affects. Use the migration and ADR numbers reserved in the WP's row.
 - If a WP turns out bigger than one session, split it in this file first, then build.
