@@ -53,6 +53,9 @@ impl Picture {
         let icc = decoder.icc_profile().ok().flatten();
         let mut image = DynamicImage::from_decoder(decoder).map_err(unreadable)?;
         image.apply_orientation(orientation);
+        // The decoder turns CMYK into RGB, whose pixels the file's own profile no longer describes.
+        let space: &[u8] = if image.color().has_color() { b"RGB " } else { b"GRAY" };
+        let icc = icc.filter(|profile| profile.get(16..20) == Some(space));
         Ok(Self { image, icc })
     }
 
@@ -140,6 +143,28 @@ mod tests {
         assert_eq!(cut.dimensions(), (4, 2));
         assert_eq!(cut.get_pixel(0, 0).0, [60, 50, 7, 255]);
         assert_eq!(cut.get_pixel(3, 1).0, [120, 100, 7, 255]);
+    }
+
+    #[test]
+    fn a_profile_is_kept_only_when_it_fits_the_pixels() {
+        let kept = |space: &[u8; 4]| {
+            let mut profile = vec![0; 128];
+            profile[16..20].copy_from_slice(space);
+            let mut raw = Vec::new();
+            let mut encoder = PngEncoder::new(&mut raw);
+            encoder.set_icc_profile(profile.clone()).unwrap();
+            RgbImage::new(4, 4).write_with_encoder(encoder).unwrap();
+            let out = Picture::open(&raw).unwrap().png().unwrap();
+            let icc = ImageReader::with_format(Cursor::new(out), ImageFormat::Png)
+                .into_decoder()
+                .unwrap()
+                .icc_profile()
+                .unwrap();
+            icc == Some(profile)
+        };
+        assert!(kept(b"RGB "));
+        assert!(!kept(b"CMYK"));
+        assert!(!kept(b"GRAY"));
     }
 
     #[test]
