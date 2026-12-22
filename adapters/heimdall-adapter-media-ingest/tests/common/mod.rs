@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use heimdall_adapter_media_ingest::{MediaIngest, adapter};
 use heimdall_adapter_sdk::reqwest;
-use heimdall_adapter_sdk::testing::{self, FakeContext, ScriptedServer};
+use heimdall_adapter_sdk::testing::{self, FakeContext, ScriptedServer, fake_tool};
 use serde_json::{Map, Value, json};
 
 pub fn fixtures() -> PathBuf {
@@ -26,16 +26,10 @@ pub fn python() -> PathBuf {
 
 /// A `yt-dlp` executable in `dir` that runs `script` (a fixture) with this machine's Python.
 pub fn fake_bin_for(dir: &Path, script: &str) -> String {
-    use std::os::unix::fs::PermissionsExt;
     std::fs::create_dir_all(dir).unwrap();
     let bin = dir.join("yt-dlp");
-    let body = format!(
-        "#!/bin/sh\nexec \"{}\" \"{}\" \"$@\"\n",
-        python().display(),
-        fixtures().join(script).display()
-    );
-    std::fs::write(&bin, body).unwrap();
-    std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let body = format!("exec \"{}\" \"{}\" \"$@\"\n", python().display(), fixtures().join(script).display());
+    fake_tool(&bin, &body).unwrap();
     bin.to_string_lossy().into_owned()
 }
 

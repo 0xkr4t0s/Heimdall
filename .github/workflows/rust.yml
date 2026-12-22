@@ -20,6 +20,7 @@ on:
       - "deny.toml"
       - ".cargo/**"
       - "scripts/ci/**"
+      - "scripts/verify_export.py"
       # Read by the crates' tests: the frozen API document, the compose file, a doc.
       - "frontend/src/api/openapi.json"
       - "deploy/docker-compose.yml"
