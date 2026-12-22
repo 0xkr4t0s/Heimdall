@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest"
-import { cleanup } from "@testing-library/react"
+import { cleanup, configure } from "@testing-library/react"
 import { afterAll, afterEach, beforeAll, vi } from "vitest"
 
 import { setupApiClient } from "@/api/setup"
@@ -7,6 +7,10 @@ import { FakeEventSource } from "./event-source"
 import { server } from "./msw"
 
 setupApiClient()
+
+// A whole screen can take over a second to load and draw on a busy CI runner. Only a query that
+// never finds its element waits this long.
+configure({ asyncUtilTimeout: 4_000 })
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 afterEach(() => {
