@@ -18,7 +18,7 @@
 //! Two things the reference didn't have (TI-006, card W3.2). The start of a name, `acme%`, may stand in
 //! for the domain; crt.sh answers a very broad one with only a part of what it has. And a monitor's
 //! check ([`CrtShInput::watch`]) reads the listing alone: a [`CtListing`] per certificate, no download
-//! and nothing in the graph, so that asking every hour costs crt.sh two queries.
+//! and nothing in the graph, so that asking every hour costs crt.sh one query.
 
 pub mod parse;
 
@@ -40,7 +40,7 @@ use serde_json::{Map, Value, json};
 
 pub use parse::{
     CtCertificate, CtEntry, CtListing, CtSubdomain, ParseError, der_of, fingerprint, ftm_time, host_name,
-    is_precertificate, last_logged, newest, parse_entries, scoped_names, subdomains, word,
+    is_precertificate, newest, parse_entries, scoped_names, subdomains, word,
 };
 
 /// The manifest, a copy of the reference's `adapter.toml` (the catalogue's parity test checks it).
@@ -51,8 +51,8 @@ static META: LazyLock<AdapterMeta> = LazyLock::new(|| {
     AdapterMeta::from_toml(ADAPTER_TOML).expect("ti_crtsh's adapter.toml is valid")
 });
 
-/// The most certificates a monitor's check reports, the last logged first. Every check writes them
-/// again, and a new one is among the last.
+/// The most certificates a monitor's check reports, the newest first. Every check writes them again,
+/// and a new one is among the first.
 const MAX_LISTED: usize = 200;
 
 /// What the catalogue holds.
@@ -307,6 +307,7 @@ impl CrtSh {
         params: Vec<(String, String)>,
         timeout_s: f64,
     ) -> Result<(Vec<u8>, String), AdapterError> {
+        let is_download = params.iter().any(|(k, _)| k == "d");
         let max_bytes = config_int(ctx, "max_json_mb")?.saturating_mul(1024 * 1024);
         let url = config_str(ctx, "base_url")? + "/";
         let mut request = ctx.http()?.get(&url).query(params);
@@ -338,7 +339,10 @@ impl CrtSh {
         if status >= 500 {
             return Err(AdapterError::source_unavailable(format!("crt.sh: HTTP {status}")));
         }
-        if status == 404 {
+        // crt.sh gives a 404 now and then for what it serves a minute later. A question's is worth
+        // another try (a name without certificates is an empty list); a download's is skipped, as in
+        // the reference, and doesn't fail the run.
+        if status == 404 && is_download {
             return Err(AdapterError::invalid_input("crt.sh: not found"));
         }
         if status != 200 {
@@ -408,7 +412,7 @@ impl CrtSh {
         answers: usize,
     ) -> Result<RunSummary, AdapterError> {
         let base = config_str(ctx, "base_url")?;
-        let listed = last_logged(entries, MAX_LISTED);
+        let listed = newest(entries, MAX_LISTED);
         for entry in &listed {
             let listing = CtListing {
                 crtsh_id: entry.id,
@@ -426,7 +430,7 @@ impl CrtSh {
         }
         let mut message = format!("{} certificates listed", entries.len());
         if listed.len() < entries.len() {
-            message.push_str(&format!("; compared the {} logged last", listed.len()));
+            message.push_str(&format!("; compared the {} newest", listed.len()));
         }
         Ok(RunSummary {
             message,
@@ -477,6 +481,10 @@ impl Adapter for CrtSh {
         let root = input.domain.as_str();
         let queries = if root.ends_with('%') {
             vec![root.to_owned()]
+        } else if input.watch {
+            // Both questions had the same answer, the domain's own certificates in it, on the two
+            // domains compared on 2026-12-22. crt.sh fails so often that one is a better check than two.
+            vec![format!("%.{root}")]
         } else {
             vec![root.to_owned(), format!("%.{root}")]
         };

@@ -320,19 +320,11 @@ pub struct CtListing {
     pub not_before: Option<Naive>,
     #[serde(serialize_with = "ser_time")]
     pub not_after: Option<Naive>,
-    /// When a CT log took it.
+    /// When a CT log took it. crt.sh stopped giving it for `deduplicate=Y` (seen 2026-12-22).
     #[serde(serialize_with = "ser_time")]
     pub entry_timestamp: Option<Naive>,
     /// The answer that lists it.
     pub evidence_sha256: String,
-}
-
-/// The `limit` entries logged last (then by crt.sh ID).
-pub fn last_logged(entries: &[CtEntry], limit: usize) -> Vec<&CtEntry> {
-    let mut sorted: Vec<&CtEntry> = entries.iter().collect();
-    sorted.sort_by_key(|e| std::cmp::Reverse((or_min(e.entry_timestamp), e.id)));
-    sorted.truncate(limit);
-    sorted
 }
 
 /// crt.sh's JSON list, one entry per crt.sh ID (first wins). `ParseError` for anything else, e.g.

@@ -107,8 +107,9 @@ pub const WATCHES: &[Watch] = &[
         title: certificate,
         url: Some("url"),
         reports: NEW_ONLY,
-        // crt.sh leaves some out when there are many, and its monitor lists the last logged only.
-        dated: Some("entry_timestamp"),
+        // crt.sh leaves some out when there are many, and a check lists the newest only. It doesn't
+        // say when a certificate was logged; most are within minutes of their start.
+        dated: Some("not_before"),
         switches: &["watch"],
         unused: &["include_expired", "max_certificates", "max_subdomains"],
         ..PLAIN

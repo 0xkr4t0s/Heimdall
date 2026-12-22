@@ -43,9 +43,9 @@ fn result_of(adapter: &str) -> Value {
             serial: Some("0a".into()),
             subject: Some("example.com".into()),
             names: vec!["example.com".into(), "www.example.com".into()],
-            not_before: None,
+            not_before: Some(time::macros::datetime!(2026-09-20 8:31:22)),
             not_after: None,
-            entry_timestamp: Some(time::macros::datetime!(2026-09-20 8:31:22.5)),
+            entry_timestamp: None,
             evidence_sha256: "e".into(),
         }),
         "ti_dns" => serde_json::to_value(ti_dns::DnsRecordSet {

@@ -292,20 +292,20 @@ async fn ti006_a_new_certificate_is_news_and_an_old_one_that_turns_up_is_not() {
     assert_eq!(env.text("SELECT input ->> 'watch' FROM jobs.adapter_run").await, "true");
     assert_eq!(env.monitor(&id).await["input"], json!({"query": "Certificates"}));
     let t = now();
-    let certificate = |crtsh_id: i64, serial: &str, logged: time::OffsetDateTime| {
-        let logged = heimdall_core::timeutil::py_isoformat(logged).replace("+00:00", "");
+    let certificate = |crtsh_id: i64, serial: &str, from: time::OffsetDateTime| {
+        let from = heimdall_core::timeutil::py_isoformat(from).replace("+00:00", "");
         let listing = json!({"crtsh_id": crtsh_id, "url": format!("https://crt.sh/?id={crtsh_id}"),
             "issuer": "C=US, O=Let's Encrypt, CN=R11", "serial": serial, "names": ["a.example"],
-            "not_before": "2026-09-20T07:32:51", "entry_timestamp": logged, "evidence_sha256": "ab"});
+            "not_before": from, "evidence_sha256": "ab"});
         ("CtListing", listing)
     };
     env.end(&id, "succeeded", None, &[certificate(1, "0a", t - hours(1))]).await;
     env.tick(t).await;
     env.tick(t + hours(1)).await;
     let found = [
-        certificate(2, "0a", t + hours(1)), // the certificate of the precertificate seen before
+        certificate(2, "0a", t - hours(1)), // the certificate of the precertificate seen before
         certificate(3, "0b", t - hours(24 * 400)),
-        certificate(4, "0c", t - hours(24 * 3)), // logged before the last check, shown by crt.sh after it
+        certificate(4, "0c", t - hours(24 * 3)), // from before the last check, shown by crt.sh after it
     ];
     env.end(&id, "succeeded", None, &found).await;
     env.tick(t + hours(1)).await;

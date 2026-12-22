@@ -10,11 +10,9 @@ use std::time::Duration;
 
 use common::{Answer, CrtShMock, context, serve};
 use heimdall_adapter_sdk::testing::FakeContext;
-use heimdall_adapter_sdk::testing::loopback_client;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
 use heimdall_adapter_ti_crtsh::{
-    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, last_logged, parse_entries,
-    subdomains, word,
+    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, parse_entries, subdomains, word,
 };
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -38,6 +36,12 @@ fn pem() -> Vec<u8> {
 /// Carries the CT poison extension.
 fn precert() -> Vec<u8> {
     fixture("2026-10-12_precert_9002.pem")
+}
+
+/// The live tests' own client. It takes the proxy of the environment, which the loopback one doesn't.
+fn live_client() -> heimdall_adapter_sdk::reqwest::Client {
+    #[allow(clippy::disallowed_methods)]
+    heimdall_adapter_sdk::reqwest::Client::builder().build().unwrap()
 }
 
 /// `openssl x509 -fingerprint -sha256`.
@@ -160,16 +164,6 @@ fn ti006_a_word_is_in_scope_where_a_label_starts_with_it() {
     assert_eq!(names, ["acme-login.example", "acme.test", "www.acmepay.example"]);
 }
 
-#[test]
-fn ti006_the_last_logged_come_first() {
-    let entries = parse_entries(
-        br#"[{"id": 1, "entry_timestamp": "2026-01-01T00:00:00"}, {"id": 2},
-             {"id": 3, "entry_timestamp": "2026-02-01T00:00:00.123"}, {"id": 4, "entry_timestamp": "2026-02-01T00:00:00"}]"#,
-    )
-    .unwrap();
-    assert_eq!(last_logged(&entries, 3).iter().map(|e| e.id).collect::<Vec<_>>(), [3, 4, 1]);
-}
-
 #[tokio::test]
 async fn ti006_a_word_is_one_query_and_names_no_domain_of_its_own() {
     let mock = crtsh(&[("exam%", Answer::ok(&apex()))], &[]);
@@ -195,8 +189,8 @@ async fn ti006_a_monitors_check_lists_certificates_without_downloading_them() {
     let ctx = context(&server, None);
     let summary = adapter().run(&ctx, input(json!({"domain": "example.com", "watch": true}))).await.unwrap();
     let seen = mock.seen();
-    assert_eq!(seen.len(), 2);
-    assert!(seen.iter().all(|p| param(p, "q").is_some() && param(p, "exclude") == Some("expired")));
+    assert_eq!(seen.iter().map(|p| param(p, "q")).collect::<Vec<_>>(), [Some("%.example.com")]);
+    assert_eq!(param(&seen[0], "exclude"), Some("expired"));
     assert!(ctx.emits.lock().unwrap().is_empty());
     let results = ctx.results();
     assert_eq!(summary.results, i64::try_from(results.len()).unwrap());
@@ -205,6 +199,16 @@ async fn ti006_a_monitors_check_lists_certificates_without_downloading_them() {
     assert_eq!(first["names"], json!(["www.example.com", "example.com"]));
     assert_eq!(first["evidence_sha256"], json!(ctx.captures()[0].sha256));
     assert_eq!(first["not_before"], "2026-09-20T07:32:51");
+}
+
+/// Seen on the real crt.sh on 2026-12-22: 404 for a question that it answers before and after.
+#[tokio::test]
+async fn ti006_a_404_for_a_question_is_worth_another_try() {
+    let mock = crtsh(&[("example.com", Answer::status(404))], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    let err = adapter().run(&ctx, CrtShInput::new("example.com")).await.unwrap_err();
+    assert_eq!((err.class, err.message.as_str()), (ErrorClass::SourceUnavailable, "crt.sh: HTTP 404"));
 }
 
 // ---- contract ----
@@ -440,7 +444,7 @@ async fn ti001_timeouts_and_connection_errors() {
     let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
     let mut ctx = FakeContext::new(&adapter());
     ctx.config.insert("base_url".to_owned(), json!(format!("http://127.0.0.1:{port}")));
-    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    let ctx = ctx.with_http(live_client(), live_client());
     let error = adapter().run(&ctx, CrtShInput::new("example.com")).await.unwrap_err();
     assert_eq!(
         (error.class, error.message.as_str()),
@@ -480,7 +484,7 @@ async fn core005_cancelled_run_stops_cleanly() {
 async fn canary() {
     let mut ctx = FakeContext::new(&adapter());
     ctx.config.insert("query_timeout_s".to_owned(), json!(180));
-    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    let ctx = ctx.with_http(live_client(), live_client());
     let raw = json!({"domain": "example.com", "max_certificates": 1, "max_subdomains": 50});
     let summary = adapter().run(&ctx, input(raw)).await.unwrap();
     let results = ctx.results();
@@ -498,7 +502,7 @@ async fn canary() {
 async fn ti006_canary_live_start_of_a_name() {
     let mut ctx = FakeContext::new(&adapter());
     ctx.config.insert("query_timeout_s".to_owned(), json!(180));
-    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    let ctx = ctx.with_http(live_client(), live_client());
     adapter().run(&ctx, input(json!({"domain": "crt.sh%", "watch": true}))).await.unwrap();
     let results = ctx.results();
     assert!(!results.is_empty());
@@ -506,5 +510,5 @@ async fn ti006_canary_live_start_of_a_name() {
         r["names"].as_array().unwrap().iter().any(|n| n.as_str().unwrap().to_lowercase().contains("crt.sh"))
     };
     assert!(results.iter().all(named));
-    assert!(results.iter().all(|r| r["serial"].is_string() && r["entry_timestamp"].is_string()));
+    assert!(results.iter().all(|r| r["serial"].is_string() && r["not_before"].is_string()));
 }
