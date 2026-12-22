@@ -6,6 +6,7 @@ import { HandoffPage } from "@/features/jobs/handoff-page"
 export const Route = createFileRoute(
   "/_app/cases/$caseId/jobs_/$jobId_/handoff/$runId"
 )({
+  staticData: { title: "Live browser" },
   component: function Handoff() {
     const { caseId, jobId, runId } = Route.useParams()
     return <HandoffPage caseId={caseId} jobId={jobId} runId={runId} />

@@ -133,8 +133,12 @@ async fn run_op(deps: &Deps, state: &State, op: &str, args: &Value) -> Value {
         "state" if args.as_object().is_some_and(serde_json::Map::is_empty) => Value::Null,
         "state" => {
             let job = text(args, "job");
+            let mut row = state.json_text("job", Bind::Text(job.clone())).await;
+            // A column the recording is older than (migration 0016); these jobs are no recipes.
+            let recipe_state = row.as_object_mut().and_then(|r| r.remove("recipe_state"));
+            assert!(recipe_state.is_none_or(|v| v.is_null()));
             json!({
-                "job": state.json_text("job", Bind::Text(job.clone())).await,
+                "job": row,
                 "runs": state.json_text("runs", Bind::Text(job.clone())).await,
                 "results": state.json_text("results", Bind::Text(job)).await,
             })
@@ -240,6 +244,7 @@ async fn core003_core004_core005_routes_and_runner_act_as_the_python_code_did() 
         tiles: None,
         skills: None,
         agent: agent.clone(),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     let state = JobsState {
         db: test_db.runtime(),

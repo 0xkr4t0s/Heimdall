@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
 
-// MG.8a, MG.8b, V4a (UI-006, UI-008, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
+// MG.8a, MG.8b, V4a, V4b (UI-006, UI-008, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
 // Open it from Evidence, mark a clue on the picture, put a candidate on the map, confirm it against
 // a second picture, and find the location on the case Map tab and in the graph. Then the same tools by keyboard, in the dark theme.
 // 1280 px wide throughout: the three panes have to fit beside the sidebar.
@@ -177,11 +177,18 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await expect(page.getByRole("status")).toHaveText(
     "1 same, 0 different, 0 can't tell"
   )
+  // Confirm waits for the mark to be saved; after that a reload goes on where it was left.
+  const confirm = page.getByRole("button", { name: "Confirm Harbour gate" })
+  await expect(confirm).toBeEnabled()
+  await page.reload()
+  await expect(confirm).toBeEnabled()
+  await expect(page.getByTestId("check-reference-region")).toBeVisible()
   await page.getByLabel(/What convinces you/).fill("Same gate")
-  await page.getByRole("button", { name: "Confirm Harbour gate" }).click()
+  await confirm.click()
   await expect(page).toHaveURL(workspaceUrl)
+  await expect(trail.getByText("Note: Same gate")).toBeVisible()
   await expect(
-    trail.getByText("Same gate. Same: Blue street sign, white text.")
+    trail.getByText("Same: Blue street sign, white text")
   ).toBeVisible()
   await expect(trail.getByText("Verification bundle saved")).toBeVisible()
   await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()

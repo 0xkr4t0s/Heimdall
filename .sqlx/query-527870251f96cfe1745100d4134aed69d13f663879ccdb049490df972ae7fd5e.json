@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM geo.watch WHERE id = $1 RETURNING case_id, id_type, identifier",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "id_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "identifier",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "identifier"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "527870251f96cfe1745100d4134aed69d13f663879ccdb049490df972ae7fd5e"
+}

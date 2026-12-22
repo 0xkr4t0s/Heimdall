@@ -1,8 +1,10 @@
 //! The weekly integrity check of the default worker (EVD-005, 05 §3; `verify_integrity_task`): every
 //! blob a live evidence item refers to is hashed again, and the audit chain is verified (CORE-006).
+//! What fails raises a critical alert (CORE-009).
 
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::service::verify_all;
+use heimdall_monitors::integrity as alerts;
 use heimdall_store::Database;
 use heimdall_store::audit::verify_chain;
 
@@ -23,6 +25,8 @@ pub async fn verify_integrity(db: &Database, store: &FilesystemBlobStore) -> Res
     let mut tx = db.begin().await?;
     let outcomes = verify_all(&mut tx, store).await?;
     let chain = verify_chain(&mut tx).await?;
+    alerts::raise_for_blobs(&mut tx, &outcomes).await?;
+    alerts::raise_for_chain(&mut tx, &chain).await?;
     tx.commit().await?;
     let failed: Vec<String> = outcomes.iter().filter(|o| !o.ok).map(|o| o.sha256.clone()).collect();
     if !chain.ok {

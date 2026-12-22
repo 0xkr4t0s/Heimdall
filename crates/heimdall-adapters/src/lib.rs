@@ -63,6 +63,7 @@ catalogue! {
     geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
+    geo_opensky => heimdall_adapter_geo_opensky,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_overture => heimdall_adapter_geo_overture,
     geo_satellite_history => heimdall_adapter_geo_cdse::history,
@@ -100,6 +101,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_chronolocate",      // W1.3
     "geo_compare",           // W1.9
     "geo_embed",             // W1.11
+    "geo_opensky",           // W3.3
     "geo_overture",          // U3
     "geo_satellite_history", // W1.9
     "geo_streetlevel",       // MG.5c

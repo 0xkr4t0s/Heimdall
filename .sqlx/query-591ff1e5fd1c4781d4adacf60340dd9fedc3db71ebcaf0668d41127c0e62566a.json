@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT verdict, reference_sha256, marked_at FROM geoint.check_mark\n         WHERE candidate_id = $1 AND clue_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "verdict",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.check_mark",
+            "name": "verdict"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reference_sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.check_mark",
+            "name": "reference_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "marked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geoint.check_mark",
+            "name": "marked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "591ff1e5fd1c4781d4adacf60340dd9fedc3db71ebcaf0668d41127c0e62566a"
+}
