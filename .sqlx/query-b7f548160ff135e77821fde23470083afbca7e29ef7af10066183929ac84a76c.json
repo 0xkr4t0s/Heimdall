@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, schema, caption, merged_into FROM graph.entity WHERE case_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "caption",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "merged_into",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "merged_into"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "b7f548160ff135e77821fde23470083afbca7e29ef7af10066183929ac84a76c"
+}

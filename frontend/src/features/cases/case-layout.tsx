@@ -27,6 +27,7 @@ const TABS = [
   { to: "/cases/$caseId/evidence", label: "Evidence", exact: false },
   { to: "/cases/$caseId/jobs", label: "Jobs", exact: false },
   { to: "/cases/$caseId/notes", label: "Notes", exact: false },
+  { to: "/cases/$caseId/report", label: "Report", exact: false },
 ] as const
 
 export function CaseLayout({ caseId }: { caseId: string }) {

@@ -1,9 +1,9 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
-// checks, OCR, Content Credentials, extraction and username results get a readable view; other
-// kinds show their JSON. TI-001 / TI-002: passive DNS and host reports.
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / INV-009 / TI-001 / TI-002:
+// metadata, fact-check, forensic checks, OCR, Content Credentials, extraction, username, phone,
+// passive DNS and host results get a readable view; other kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -36,6 +36,8 @@ export function ResultView({
     return <OcrView data={result.payload as unknown as OcrText} />
   if (result.kind === "PassiveDnsHit")
     return <PassiveDnsView data={result.payload as unknown as PassiveDnsHit} />
+  if (result.kind === "PhoneNumber")
+    return <PhoneView data={result.payload as unknown as PhoneNumber} />
   return <>{JSON.stringify(result.payload)}</>
 }
 
@@ -130,6 +132,21 @@ type HostReport = {
     certificate_sha256: string | null
     scanned_at: string | null
   }[]
+}
+
+type PhoneNumber = {
+  searched: string
+  e164: string
+  calling_code: number
+  country: string | null
+  country_name: string | null
+  possible_countries: string[]
+  line_type: string | null
+  valid: boolean
+  problem: string | null
+  extension: string | null
+  variants: { style: string; text: string }[]
+  search_query: string
 }
 
 type OcrText = {
@@ -641,6 +658,76 @@ function AccountView({ data }: { data: AccountHit }) {
           )}
         </dl>
       ) : null}
+    </div>
+  )
+}
+
+const LINE_TYPE: Record<string, string> = {
+  fixed_line: "Fixed line",
+  mobile: "Mobile",
+  fixed_line_or_mobile:
+    "Fixed line or mobile (the plan doesn't tell them apart)",
+  toll_free: "Free to call",
+  premium_rate: "Premium rate",
+  shared_cost: "Shared cost",
+  voip: "Internet telephony (VoIP)",
+  personal_number: "Personal number (forwards to another line)",
+  pager: "Pager",
+  company_number: "Company-wide number",
+  voicemail: "Voicemail",
+}
+
+function PhoneView({ data }: { data: PhoneNumber }) {
+  const shared = data.possible_countries
+  return (
+    <div className="flex flex-col gap-2 font-sans break-normal">
+      <div className="font-medium">{data.e164}</div>
+      {data.valid ? null : (
+        <p className="rounded-md bg-secondary px-2 py-1 font-medium">
+          Not a valid number: {data.problem}
+        </p>
+      )}
+      <dl className="flex flex-col gap-1">
+        <Row label="Country">
+          {data.country_name
+            ? `${data.country_name} (${data.country})`
+            : shared.length
+              ? `Unclear. +${data.calling_code} is shared by ${shared.join(", ")}`
+              : "None: an international service number"}
+        </Row>
+        <Row label="Line type">
+          {data.line_type
+            ? (LINE_TYPE[data.line_type] ?? data.line_type)
+            : "Unknown"}
+        </Row>
+        {data.extension && <Row label="Extension">{data.extension}</Row>}
+        {data.searched !== data.e164 && (
+          <Row label="Looked up">{data.searched}</Row>
+        )}
+        <Row label="Web search">
+          <span className="font-mono select-all">{data.search_query}</span>
+        </Row>
+      </dl>
+      <details>
+        <summary className="cursor-pointer text-muted-foreground">
+          {data.variants.length} ways to write it
+        </summary>
+        <dl className="mt-1 flex flex-col gap-0.5">
+          {data.variants.map((v) => (
+            <div
+              key={v.text}
+              className="grid grid-cols-[minmax(10rem,1fr)_2fr] gap-2"
+            >
+              <dt className="text-muted-foreground">{v.style}</dt>
+              <dd className="font-mono break-all select-all">{v.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <p className="text-muted-foreground">
+        From the country&apos;s numbering plan. It doesn&apos;t show whether the
+        number is in use, who has it, or whether it moved to another carrier.
+      </p>
     </div>
   )
 }
