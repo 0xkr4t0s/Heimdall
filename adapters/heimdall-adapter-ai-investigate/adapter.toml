@@ -1,0 +1,34 @@
+# U1d (AI-009, GEO-026, AI-012; ADR-0064, 13 §4.8): one run of a case investigation. The agent runtime
+# starts it with {investigation_id, round} (HEIMDALL_GEOINT__CASE_AGENT_ADAPTER, default ai_investigate).
+name = "ai_investigate"
+version = "1.0.0"
+kind = "ai"
+title = "Case investigator (AI)"
+inputs = []
+outputs = ["CaseInvestigation"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+# A session takes no further turn with less than 300 s left; the next run does.
+run_s = 900
+
+[egress]
+# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE (ADR-0010). What the investigation wants
+# from outside it asks for as a tool call, which is a job of its own.
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+session_version = 0        # 0: the latest investigate_session.vN.md

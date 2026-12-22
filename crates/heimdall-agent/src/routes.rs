@@ -1,7 +1,8 @@
 //! The agent's control routes (GEO-011, GEO-014; 13 §4, §6), ported from the agent section of
 //! `api/routes/geoint.py`: run, next round, pause, resume, cancel, allow and withdraw outside tools,
 //! and the tools on offer. New in Rust: an investigation's session and its budget (AI-012), and the
-//! release of calls held for private details of the case (AI-013).
+//! release of calls held for private details of the case (AI-013), and case investigations with the
+//! decision on their plan (AI-009, GEO-026).
 //!
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer, security
 //! headers and fallbacks, beside `heimdall_geoint::router`. Each operation is one transaction of the
@@ -16,13 +17,13 @@ use axum::extract::{FromRef, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use heimdall_geoint::service::GeointError;
-use heimdall_geoint_types::MAX_CALLS_PER_ROUND;
+use heimdall_geoint::service::{GeointError, NewCaseInvestigation};
+use heimdall_geoint_types::{MAX_CALLS_PER_ROUND, Mode};
 use heimdall_graph::routes::output;
 use heimdall_http::{PathParams, Problem};
-use serde_json::Value;
+use serde_json::{Value, json};
 
-use crate::runtime::AgentRuntime;
+use crate::runtime::{AgentRuntime, PlanDecision};
 use crate::session::control::BudgetIn;
 
 /// What the routes need from the application state.
@@ -49,6 +50,9 @@ where
             post(withdraw_outside_tools),
         )
         .route("/geoint/investigations/{investigation_id}/held/release", post(release_held))
+        .route("/geoint/investigations/{investigation_id}/plan/approve", post(approve_plan))
+        .route("/geoint/investigations/{investigation_id}/plan/send-back", post(send_back_plan))
+        .route("/cases/{case_id}/investigations", get(list_investigations).post(open_investigation))
         .route("/geoint/investigations/{investigation_id}/tools", get(agent_tools))
         .route(
             "/geoint/investigations/{investigation_id}/session",
@@ -62,7 +66,8 @@ pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
-/// The part for the routes the Python API never had: the session, and the release of held calls.
+/// The part for the routes the Python API never had: the session, the release of held calls, and case
+/// investigations.
 pub fn openapi_added() -> Value {
     serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }
@@ -139,6 +144,111 @@ async fn release_held(State(st): State<AgentRoutes>, path: PathParams, body: Byt
         Ok(_) => Problem::new(422, format!("calls names 1 to {MAX_CALLS_PER_ROUND} calls")).into_response(),
         Err(why) => Problem::new(422, why.to_string()).into_response(),
     }
+}
+
+/// The most the operator writes in a goal or with a decision, in characters.
+const WORDS: usize = 4000;
+const TITLE: usize = 200;
+
+/// What an approval names.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlanApprovalIn {
+    plan: String,
+    #[serde(default)]
+    leave_out: Vec<usize>,
+    #[serde(default)]
+    note: String,
+}
+
+/// What a plan that is sent back comes with.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlanReturnIn {
+    plan: String,
+    note: String,
+}
+
+fn wrong(why: impl Into<String>) -> Response {
+    Problem::new(422, why).into_response()
+}
+
+fn too_long(name: &str, text: &str, most: usize) -> Option<Response> {
+    (text.chars().count() > most).then(|| wrong(format!("{name} has at most {most} characters")))
+}
+
+/// `POST .../plan/approve`: run the plan, without the steps left out.
+async fn approve_plan(State(st): State<AgentRoutes>, path: PathParams, body: Bytes) -> Response {
+    match serde_json::from_slice::<PlanApprovalIn>(&body) {
+        Ok(PlanApprovalIn { plan, leave_out, note }) => match too_long("note", &note, WORDS) {
+            Some(refused) => refused,
+            None => {
+                let decision = PlanDecision::Approve { plan, leave_out, note };
+                answer(st.runtime.decide_plan(&id(&path), decision).await)
+            }
+        },
+        Err(why) => wrong(why.to_string()),
+    }
+}
+
+/// `POST .../plan/send-back`: ask for another plan.
+async fn send_back_plan(State(st): State<AgentRoutes>, path: PathParams, body: Bytes) -> Response {
+    match serde_json::from_slice::<PlanReturnIn>(&body) {
+        Ok(PlanReturnIn { note, .. }) if note.trim().is_empty() => wrong("note says what to do differently"),
+        Ok(PlanReturnIn { plan, note }) => match too_long("note", &note, WORDS) {
+            Some(refused) => refused,
+            None => answer(st.runtime.decide_plan(&id(&path), PlanDecision::SendBack { plan, note }).await),
+        },
+        Err(why) => wrong(why.to_string()),
+    }
+}
+
+/// What a case investigation is opened with.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CaseInvestigationIn {
+    #[serde(default)]
+    goal: String,
+    #[serde(default)]
+    subject_sha256: Option<String>,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    mode: Option<String>,
+}
+
+/// `POST /cases/{case_id}/investigations`: an investigation of a goal or a text. Nothing runs yet.
+async fn open_investigation(State(st): State<AgentRoutes>, path: PathParams, body: Bytes) -> Response {
+    let given: CaseInvestigationIn = match serde_json::from_slice(&body) {
+        Ok(given) => given,
+        Err(why) => return wrong(why.to_string()),
+    };
+    if let Some(refused) =
+        too_long("goal", &given.goal, WORDS).or_else(|| too_long("title", &given.title, TITLE))
+    {
+        return refused;
+    }
+    let mode = given.mode.unwrap_or_else(|| "autopilot".to_owned());
+    if mode.parse::<Mode>().is_err() {
+        return wrong("mode is step or autopilot");
+    }
+    let new = NewCaseInvestigation {
+        goal: given.goal,
+        subject_sha256: given.subject_sha256,
+        title: given.title,
+        mode,
+    };
+    let case_id = path.get("case_id").unwrap_or_default();
+    match st.runtime.open_case_investigation(case_id, &new).await {
+        Ok(view) => output::json(StatusCode::CREATED, &view),
+        Err(why) => answer::<()>(Err(why)),
+    }
+}
+
+/// `GET /cases/{case_id}/investigations`: most recently changed first.
+async fn list_investigations(State(st): State<AgentRoutes>, path: PathParams) -> Response {
+    let items = st.runtime.case_investigations(path.get("case_id").unwrap_or_default()).await;
+    answer(items.map(|items| json!({ "items": items })))
 }
 
 /// `GET .../tools`: what the agent is offered now and what is left of the budget.

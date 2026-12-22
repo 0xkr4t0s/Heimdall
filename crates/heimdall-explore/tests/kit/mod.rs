@@ -122,9 +122,11 @@ impl Kit {
 
         let document = heimdall_explore::routes::openapi();
         let path = uri.split('?').next().unwrap();
-        let path = match path.strip_prefix("/api/sets/") {
-            Some(_) => "/api/sets/{set_id}",
-            None => path,
+        let path = match path.split('/').collect::<Vec<_>>().as_slice() {
+            ["", "api", "sets", _] => "/api/sets/{set_id}",
+            ["", "api", "same-as", _] => "/api/same-as/{word_id}",
+            ["", "api", "entities", _, "across"] => "/api/entities/{entity_id}/across",
+            _ => path,
         };
         let operation = &document["paths"][path][method.to_lowercase()];
         let documented = &operation["responses"][status.to_string()];

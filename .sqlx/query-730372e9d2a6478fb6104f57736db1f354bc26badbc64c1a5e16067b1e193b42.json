@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT goal AS \"text!\" FROM geoint.investigation WHERE id = $1 AND goal IS NOT NULL\n           UNION ALL SELECT payload->>'text' FROM geoint.step\n               WHERE investigation_id = $1 AND kind = 'operator'\n                 AND payload->>'action' IN ('feedback', 'plan.approve', 'plan.send_back')\n                 AND payload->>'text' IS NOT NULL\n           UNION ALL SELECT summary || ' ' || value::text FROM geoint.clue\n               WHERE investigation_id = $1 AND origin = 'operator'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "text!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "730372e9d2a6478fb6104f57736db1f354bc26badbc64c1a5e16067b1e193b42"
+}

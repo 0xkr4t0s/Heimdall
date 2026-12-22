@@ -23,7 +23,7 @@ use crate::models::{Entity, Statement};
 use crate::pytext::{repr_ints, strip};
 use crate::resolution::resolve_entity;
 use crate::service::{
-    Source, WriteOptions, cluster_of, entities_by_id, get_entity_row, obj, refresh_entity, roots_of,
+    Source, WriteOptions, cluster_of, entities_by_id, get_entity_row, now, obj, refresh_entity, roots_of,
     write_entity,
 };
 
@@ -178,9 +178,15 @@ async fn group(conn: &mut PgConnection, run_id: &str, entity_id: &str) -> Result
 
 async fn set_status(conn: &mut PgConnection, ids: &[i64], status: &str) -> Result<()> {
     if !ids.is_empty() {
-        sqlx::query!("UPDATE graph.statement SET ai_status = $2 WHERE id = ANY($1::bigint[])", ids, status)
-            .execute(&mut *conn)
-            .await?;
+        // `decided_at` lets the graph be read as it was before the operator decided (GRAPH-013).
+        sqlx::query!(
+            "UPDATE graph.statement SET ai_status = $2, decided_at = $3 WHERE id = ANY($1::bigint[])",
+            ids,
+            status,
+            now(),
+        )
+        .execute(&mut *conn)
+        .await?;
     }
     Ok(())
 }

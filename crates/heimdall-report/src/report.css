@@ -27,6 +27,8 @@ figcaption{color:var(--soft);font-size:13px;margin-top:4px}
 .ai{background:var(--ai-bg);border-radius:6px;padding:2px 14px 8px;margin:12px 0}
 .ai h4,.by-ai{color:var(--ai)}
 .ai ul{margin:4px 0;padding-left:18px}
+.told{white-space:pre-wrap;max-width:75ch}
+.cited{margin:4px 0;padding-left:28px;font-size:13px}
 .graph{display:block;width:100%;height:auto;background:var(--quiet);border-radius:8px}
 .graph line{stroke:#9aa5b3;stroke-width:1.2}
 .graph marker path{fill:#7b8796}

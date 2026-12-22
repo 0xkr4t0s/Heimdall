@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.monitor SET name = $2, every_s = $3, severity = $4, active = $5, next_run_at = $6, paused_by = CASE WHEN $5 THEN NULL ELSE coalesce(paused_by, 'operator') END, failures = CASE WHEN $7 THEN 0 ELSE failures END, error_class = CASE WHEN $7 THEN NULL ELSE error_class END, last_error = CASE WHEN $7 THEN NULL ELSE last_error END, media = $8, updated_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Int4",
+        "Varchar",
+        "Bool",
+        "Timestamptz",
+        "Bool",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b85925596313ef9b576d0193979f55774bdba9e3842403a0d183f13a605a60ee"
+}

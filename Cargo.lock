@@ -1534,6 +1534,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-investigate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-scene-change"
 version = "0.1.0"
 dependencies = [
@@ -1585,6 +1598,25 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "heimdall-adapter-capture-channel"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "encoding_rs",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "pretty_assertions",
+ "quick-xml",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
  "tokio",
  "url",
 ]
@@ -2311,6 +2343,7 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-core",
  "heimdall-ftm",
+ "heimdall-geoint-types",
  "hex",
  "pretty_assertions",
  "serde",
@@ -2422,10 +2455,12 @@ dependencies = [
  "futures",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-ai-geolocate",
+ "heimdall-adapter-ai-investigate",
  "heimdall-adapter-ai-scene-change",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
  "heimdall-adapter-browser-warmup",
+ "heimdall-adapter-capture-channel",
  "heimdall-adapter-capture-page",
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
@@ -2499,6 +2534,7 @@ dependencies = [
  "heimdall-contract",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-ftm",
  "heimdall-geoint",
  "heimdall-geoint-types",
  "heimdall-graph",
@@ -2767,6 +2803,7 @@ name = "heimdall-collector"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "futures",
  "heimdall-adapter-sdk",
  "heimdall-core",
  "heimdall-egress",
@@ -2830,6 +2867,7 @@ dependencies = [
 name = "heimdall-egress"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "heimdall-core",
  "pretty_assertions",
  "redis",
@@ -2838,6 +2876,7 @@ dependencies = [
  "serde_json",
  "thiserror",
  "tokio",
+ "tokio-tungstenite 0.29.0",
 ]
 
 [[package]]
@@ -3288,9 +3327,11 @@ dependencies = [
  "axum",
  "base64 0.23.1",
  "heimdall-adapter-sdk",
+ "heimdall-ai",
  "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-explore",
  "heimdall-ftm",
  "heimdall-geoint",
  "heimdall-geoint-types",
@@ -3298,13 +3339,17 @@ dependencies = [
  "heimdall-http",
  "heimdall-imaging",
  "heimdall-jobs",
+ "heimdall-solver",
  "heimdall-store",
+ "heimdall-timeline",
  "hex",
  "image",
  "pretty_assertions",
  "redis",
+ "regex",
  "serde",
  "serde_json",
+ "serde_path_to_error",
  "sha2",
  "sqlx",
  "tempfile",
@@ -4598,6 +4643,15 @@ name = "quick-error"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a993555f31e5a609f617c12db6250dedcac1b0a85076912c436e6fc9b2c8e6a3"
+
+[[package]]
+name = "quick-xml"
+version = "0.43.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2163a4eb88ec81db00536d33b0a98bc395555c95c6df9da1e5e12b9733b40d7"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "quinn"

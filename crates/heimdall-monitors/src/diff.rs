@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 use serde_json::{Map, Value};
+use time::OffsetDateTime;
 
 use crate::watch::{Found, Watch};
 
@@ -61,8 +62,14 @@ pub fn distinct(found: Vec<Found>) -> Vec<Found> {
     found.into_iter().filter(|f| seen.insert(f.key.clone())).collect()
 }
 
-/// Compares a check with what the monitor knows. `found` holds each key once ([`distinct`]).
-pub fn diff(watch: &Watch, known: &HashMap<String, Known>, found: &[Found]) -> Diff {
+/// Compares a check with what the monitor knows. `found` holds each key once ([`distinct`]). A result
+/// that no check had but that is from before `since` was missed until now, and is no news.
+pub fn diff(
+    watch: &Watch,
+    known: &HashMap<String, Known>,
+    found: &[Found],
+    since: Option<OffsetDateTime>,
+) -> Diff {
     let mut out = Diff::default();
     let mut changed = Vec::new();
     for item in found {
@@ -76,7 +83,8 @@ pub fn diff(watch: &Watch, known: &HashMap<String, Known>, found: &[Found]) -> D
         };
         match known.get(&item.key).filter(|k| !k.gone) {
             None => {
-                if watch.reports.new {
+                let old = item.dated.zip(since).is_some_and(|(dated, since)| dated < since);
+                if watch.reports.new && !old {
                     out.changes.push(change(ChangeKind::New, Vec::new()));
                 }
             }
@@ -157,6 +165,10 @@ mod tests {
         title: |r| r["name"].as_str().unwrap_or_default().to_owned(),
         url: None,
         reports: Reports { new: true, changed: true, gone: true },
+        dated: Some("at"),
+        switches: &[],
+        unused: &[],
+        media: None,
     };
 
     fn found(items: &[(&str, &str)]) -> Vec<Found> {
@@ -180,6 +192,7 @@ mod tests {
             &RECORDS,
             &known(&[("a", "1"), ("b", "1"), ("c", "1")]),
             &found(&[("b", "2"), ("d", "1"), ("a", "1")]),
+            None,
         );
         assert_eq!(kinds(&d), [(ChangeKind::New, "d"), (ChangeKind::Changed, "b"), (ChangeKind::Gone, "c")]);
         assert_eq!(
@@ -192,7 +205,7 @@ mod tests {
     #[test]
     fn core008_the_same_answer_again_is_no_news() {
         let same = [("a", "1"), ("b", "2")];
-        assert_eq!(diff(&RECORDS, &known(&same), &found(&same)), Diff::default());
+        assert_eq!(diff(&RECORDS, &known(&same), &found(&same), None), Diff::default());
     }
 
     #[test]
@@ -201,15 +214,26 @@ mod tests {
         for item in k.values_mut() {
             item.gone = true;
         }
-        assert_eq!(diff(&RECORDS, &k, &[]), Diff::default());
-        assert_eq!(kinds(&diff(&RECORDS, &k, &found(&[("a", "1")]))), [(ChangeKind::New, "a")]);
+        assert_eq!(diff(&RECORDS, &k, &[], None), Diff::default());
+        assert_eq!(kinds(&diff(&RECORDS, &k, &found(&[("a", "1")]), None)), [(ChangeKind::New, "a")]);
     }
 
     #[test]
     fn core008_a_source_with_partial_answers_never_reports_absence() {
         let partial = Watch { reports: Reports { new: true, changed: false, gone: false }, ..RECORDS };
-        let d = diff(&partial, &known(&[("a", "1"), ("b", "1")]), &found(&[("a", "2")]));
+        let d = diff(&partial, &known(&[("a", "1"), ("b", "1")]), &found(&[("a", "2")]), None);
         assert_eq!(d, Diff::default());
+    }
+
+    #[test]
+    fn ti006_what_a_source_left_out_before_is_no_news_when_it_is_old() {
+        let at = |name: &str, at: Value| RECORDS.read(&json!({"name": name, "at": at})).into_iter();
+        let mut found: Vec<Found> = at("old", json!("2026-01-01T00:00:00")).collect();
+        found.extend(at("new", json!("2026-03-01T00:00:00.5")));
+        found.extend(at("undated", Value::Null));
+        let since = Some(time::macros::datetime!(2026-02-01 0:00 UTC));
+        let d = diff(&RECORDS, &HashMap::new(), &found, since);
+        assert_eq!(kinds(&d), [(ChangeKind::New, "new"), (ChangeKind::New, "undated")]);
     }
 
     #[test]
@@ -218,7 +242,7 @@ mod tests {
         for item in k.values_mut() {
             item.watched.clear();
         }
-        assert_eq!(diff(&RECORDS, &k, &found(&[("a", "1")])), Diff::default());
+        assert_eq!(diff(&RECORDS, &k, &found(&[("a", "1")]), None), Diff::default());
     }
 
     #[test]

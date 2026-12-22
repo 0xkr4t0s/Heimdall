@@ -10,6 +10,7 @@
 //! - [`schedule`]: when the next check is due, and what a failed one means for it (pure).
 //! - [`store`]: the monitors: create, list, change, delete.
 //! - [`engine`]: the default worker's minute tick: settle the checks that ended, start the ones due.
+//! - [`media`]: the photos and videos of new posts, on their way to the `new_video` recipe (CORE-015).
 //! - [`alerts`]: raising, listing and marking them seen. Any crate above this one can raise one.
 //! - [`integrity`]: the integrity check's alerts (EVD-005, CORE-006).
 //! - [`push`]: the optional webhook.
@@ -20,6 +21,7 @@ pub mod alerts;
 pub mod diff;
 pub mod engine;
 pub mod integrity;
+pub mod media;
 pub mod push;
 pub mod routes;
 pub mod rules;
@@ -30,6 +32,7 @@ pub mod watch;
 pub use alerts::{Alert, NewAlert, raise};
 pub use engine::Engine;
 pub use heimdall_core::config::AlertSeverity;
+pub use media::{Media, MediaRecipe};
 pub use routes::router;
 
 /// What a call can fail with: a refusal the routes answer with, or a failure underneath.

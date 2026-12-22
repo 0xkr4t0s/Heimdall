@@ -99,8 +99,12 @@ pub struct StepView {
 pub struct InvestigationView {
     pub id: String,
     pub case_id: String,
+    /// Empty when the subject is a goal.
     pub subject_sha256: String,
     pub subject_kind: String,
+    /// What a case investigation should find out, in the operator's words (AI-009).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub goal: Option<String>,
     pub title: String,
     pub status: String,
     pub mode: String,

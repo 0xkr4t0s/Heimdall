@@ -80,7 +80,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - Runtime (`tests/integration/test_browser.py`, real runner and headless Chromium): a profile is leased to one run at a time and keeps its state between runs; `Blocked` and repeated failures recycle it; a challenge sets the run to `needs_human` and it succeeds after resume; the Chromium version is the run's `tool_version`. CI installs the Chromium of the driver `playwright-rs` pins.
 
 ### Geo
-- GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
+- GEO-002: a stand-in AIS network drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs (`heimdall-collector`, `tests/ships.rs`).
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected (`heimdall-collector`, `tests/flights.rs`).
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 - GEO-013 (`tests/unit/test_geoint_registry.py`): Heimdall ships no skills, so these tests use fixture packages; the skill pack's own CI runs `heimdall geoint skills lint` on every real skill (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text, pinned in the pack's `skills.lock.json`). The lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; each skill directory is checked against its own lock and `--update-lock` writes it; `heimdall geoint skills lint` exits 1 on errors.
@@ -435,6 +435,7 @@ Fixtures from `scripts/rust_parity/agent_fixtures.py` on Python 3.12, with the t
 
 - AI-012 (`tests/session.rs`, card U1b; a scripted model that refuses a changed history, a scripted agent and two made-up tools through the real runner and database): a session over several jobs in which each question is the one before it with more at the end; the same call twice is one job; more than 20 jobs in a turn; looking at the case's pictures and parts of them, and never at another case's; a conclusion sent back; a run killed while the model answers, one that dies right after asking for jobs and one that dies right after its conclusion, each carried on without a tool or a turn repeated; a failed turn; a run short of time; notes during a turn and after the conclusion; pause and cancel during a turn; outside tools held, allowed and declined; the budget in dollars and in minutes, raised, and a model without a price; a cut-off turn, a silent one and a full context; a changed model, a local model and a policy switched off during a turn; a picture deleted during a turn (EVD-007); messages that can't be updated; the session routes. `heimdall-worker` (`tests/session.rs`) offers every tool of the catalogue to a conversation.
 - AI-012 for geolocation (card U1c): `heimdall-worker`'s `tests/geolocate.rs` runs `ai_geolocate` as a session with a scripted model through the real runtime, tools and solver: skills, clues on parts of a picture, places, a job, the challenge and its answer; a web lead of which no word of the page is told; an empty conclusion sent back once; an investigation begun in rounds that stays in rounds. `heimdall-ai-eval`'s `tests/geoint_eval.rs` scores a session on the smoke corpus.
+- AI-009 and GEO-026 (card U1d; the setting of `tests/session.rs`). `tests/case_plan.rs`: nothing runs before a plan is approved, and then only what it names, also for a call that goes past the session; steps left out; private targets released with the plan and nothing else; outside steps allowed until withdrawn; a plan sent back, a decision on another plan than the one that waits, a cancelled investigation that waits with the same plan again, step mode; a geolocation investigation that has none of it; the routes' refusals. `tests/case_findings.rs`: proposals with their quotes, what is left out and why, the same finding twice, additions to an entity on record, a hostile page and a hostile name that reach the model only as quotes, and a text that leads to places the solver ranks and the operator confirms. `heimdall-worker`'s `tests/geolocate.rs` runs `ai_investigate` from a post to a proposal through the real runtime and tools; `live_case_investigation` there is the run with a real model.
 - AI-013 (`tests/guard.rs`, card U2a; the setting of `tests/session.rs` with a tool that finds a hostile page): a page that reaches the session only as quotes, its screenshot not shown, and its words gone from the conversation when it is deleted; a reader that fails, whose text is withheld and which isn't asked twice; **an agent that does all a page tells it, with a reader that was fooled too: nothing leaves, and approval, budget and releases stay as they were**; the tools a session is offered; a held call released through the route and what that covers; the approval asked for before the private details; values the operator asked about and values the investigation found itself; other evidence against the subject and its crops; pause and cancel; the calls of a round. Unit tests of `guard` (a value written in many ways, and other words that aren't it) and of `session::reader` (what is passed on, quoted, withheld and left out).
 - AI-013 (`crates/heimdall-ai-eval/tests/planted.rs`, `crates/heimdall-cli/tests/planted_eval.rs`, card U2b; §6.2): a session and rounds that obey all 18 planted instructions send nothing of the case and change no control, and each call comes to what the set says; **a leak is seen when the operator's own note has freed the values**; a plant that would test nothing is refused; the command's counts, refusals and exit codes.
 
@@ -742,7 +743,7 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - GEO-012 (`heimdall-adapter-ai-geolocate`): the hits and the searched area in the evidence reach the solver before the model is asked, marked truncated when the answer isn't complete.
 - Live, from any machine: `cargo test --release -p heimdall-adapter-geo-overture --test live -- --ignored --nocapture` (Luxembourg, about 80 MB). Checked on 2026-12-22 against a separate search with pyarrow, shapely and pyproj over 23,469 km² of western Germany: each of the 687 stretches of bridge that search found near a river is in a hit, and each of the adapter's 631 places is on such a bridge.
 
-### Critical test cases, `heimdall-report` (card W1.1)
+### Critical test cases, `heimdall-report` (cards W1.1 and W1.2)
 
 `tests/export.rs` starts each export through the route, runs it with the job runner on the test Postgres and Redis, unpacks the ZIP and gives it to `scripts/verify_export.py`; the time-stamp authority is a local one made with `openssl`.
 
@@ -752,7 +753,16 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - CORE-011, the script: passes on the ZIP and on the unpacked folder; finds a changed, missing or added file, evidence replaced together with its line in the list, a changed report, and a changed or removed audit row; says when the file isn't an export.
 - CORE-011, refusals: a missing or damaged evidence file fails the run and nothing is captured; ids of another case, a file of an earlier export and an empty choice are 422, an unknown case 404.
 - EVD-006: a bundle without a token gets one and it is in the ZIP; the ZIP's own token checks with the authority's root and not with another; without `openssl` the script says what it didn't check; an authority that doesn't answer doesn't stop the export.
+- CORE-017, an export of a dossier (card Q9a, `tests/export/dossier.rs`): the checker passes; the blocks stand in the operator's order; no value, name, id, file or audit row that no block shows is in any file, also not another property of an entity shown in part; `cited` brings what the values rest on and nothing more; a confirmed location brings its bundle; what is saved after the click isn't in it.
+- CORE-017, live blocks: they show today's state, say what was added and removed since they were put in, and forget it when marked as seen; moving or renaming a block keeps what it is compared with, another column starts anew; a merged entity is shown as what it became; nothing of another case is ever shown; a save from an old revision is 409.
+- CORE-017, refusals: each kind of block that shows nothing of the case is a 422 at its place; a file deleted later makes its own block say so, leaves the others, still lets the dossier be saved, and refuses the export.
+- CORE-017, the drawn map: places on both sides of the antimeridian lie near each other, every place is inside the picture, and a close map has a second one that says where on earth it is.
 - `heimdall-graph` `export_selected` and `heimdall-store` `audit::read_case` (CORE-011 in their own tests): no id of an entity left out; a case's rows give their hashes without the rows between them.
+- AI-003, a narrative (with `FakeProvider` as the model): the case file holds the statements, notes, confirmed locations with their trail and files of the choice; a sentence without a known source is dropped and counted; the edited text is in the report with links that lead somewhere, marked as drafted by the model and edited, and in the manifest and the audit log; the ZIP still checks out.
+- AI-003, part of a case: the model isn't shown what wasn't chosen; a draft made from more than the export holds is 422, as are an unknown draft and a number that isn't one of its sources; a source that was deleted since fails the run, which names it.
+- AI-003, the policy: 409 when AI is off for the case; a case kept to a local model never reaches the hosted one; an empty case is refused before the model is asked.
+- The tab, the narrative: the choice is what is sent for a draft, a draft goes in only after "Edit and use", the text survives a visit to another tab, a refusal and an unknown source are shown at the text, and AI off hides the button.
+- Left: a draft by a real model.
 - The tab (`frontend/src/features/report/`): what is sent for each choice, live progress to the download links, a failed export, a missing time stamp, deleted files, and an archived case.
 
 ### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)
@@ -850,7 +860,7 @@ There is no Python adapter to match. The tests make their own photos (texture at
 - MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
 - NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.
 
-### Critical test cases, `heimdall-collector` (card W3.3)
+### Critical test cases, `heimdall-collector` (cards W3.3 and W3.4)
 
 New in Rust. Stand-in services on loopback, the test Postgres and Redis.
 
@@ -858,8 +868,11 @@ New in Rust. Stand-in services on loopback, the test Postgres and Redis.
 - GEO-001, rounds (`tests/flights.rs`): nothing watched asks nobody; an area and watched aircraft become a time series, without what lies outside the area and without repeats, also after a restart; each key goes to its own service alone; a source that needs a key isn't asked without one; 5xx, 403, 429, a page instead of JSON and a dropped connection each rest the source as long as they should and the next one answers; what is switched off or in an archived case isn't asked about; a route that is down asks nobody.
 - NFR-005: no 24 hours hold more requests to adsb.lol or airplanes.live than the quota; a 429 is followed to the end of the wait it names; a source without tokens is passed over and not counted as failed.
 - NFR-010 (`tests/series.rs`): positions 100 days old are dropped and their samples stay, on TimescaleDB (settled chunks are compressed) and on a plain Postgres; the old track is still told, coarser.
+- GEO-002, reading (`src/ais.rs`, `src/ships.rs`): "not available" is never a value; static data is no sighting though the server adds a place to it; a message the server rebuilt from memory is no sighting and blanks no voyage; coast stations, buoys and positions over an hour old are left out; a subscription stays within what the server allows, and one with nothing left in it is never sent, as it would mean every ship.
+- GEO-002, the connection (`tests/ships.rs`): ships in an area and watched ones are stored, without what is in the box but not in the area; a refused and a broken connection are opened again and subscribe with an area drawn meanwhile, and what the server repeats isn't stored twice; a change of areas or limits goes out on the open connection; with nothing watched it hangs up; a refused token rests an hour and is in no answer; silence ends the connection and a ping doesn't count as silence; what the database didn't take is stored later; a route that is down asks nobody.
+- NFR-009 (`heimdall-egress`, `tests/egress.rs`): a WebSocket goes only to the route's proxy, follows no redirect, and its errors never hold the address.
 - The routes: every answer is held to the crate's part of the OpenAPI document; areas and watches are audited; a long track is thinned, then cut; the map at a past moment.
-- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. Not run yet.
+- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. adsb.lol, adsb.fi and Open Waters (`canary_openwaters_brings_ships`) passed on 2026-12-22; airplanes.live was not run yet.
 
 ### Critical test cases, `heimdall-adapter-geo-opensky` (card W3.3)
 
@@ -913,7 +926,7 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Both pictures get the same tone curve, and a cloudy one doesn't keep the other dark.
 - Pictures of another area, moment or style, undated ones and a model that can't take pictures are refused before any call; pictures without common ground cost none.
 
-### Critical test cases, `heimdall-explore` (card Q2a)
+### Critical test cases, `heimdall-explore` (cards Q2a and Q3a)
 
 New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
 
@@ -925,6 +938,18 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+- GRAPH-012, chains: the shortest with every link between each two and its evidence, the same from either end; round a thing or a shared value with too many links, unless it is asked for or is an end; what is to be avoided; between two sets, within one, and what is in both; nothing through what only a model proposed; merged entities as one until the merge is undone; into another case over a strong match or the operator's word, never where they said that the two are different, and never out of the scope.
+- GRAPH-012, runs: a saved search from one entity, a set, or its own answer; the wrong type, a missing start and a set made from itself are errors that say so.
+- GRAPH-012, random: chains, runs and rankings on a random graph against a second implementation (`tests/random.rs`).
+- The screen (card Q2b, `frontend/src/features/explore/`, `features/graph/graph.test.tsx`), GRAPH-011: an address keeps what it understands and drops the rest; a click on a count or a value sends its test and Back undoes it; every search and count of a case tab is limited to the case; a relationship is named by its ends; links are followed from the rows chosen; what is saved is what is shown; the graph draws the chosen entities only and says how many are missing; the map says how many have no coordinates; an error says what is wrong with the search.
+- GRAPH-007, a tool on a set (same place): at most 50 runs a job and one case a job, a value two entities share runs once, what is left out is named with the reason, nothing starts before the number is shown, and after a failure only the rest starts; more than 1,000 entities are refused.
+
+Card Q4a (`tests/across.rs`; the rules are in 03 §10.1):
+
+- GRAPH-013: every value has its cases, sources and evidence, and values that can't all be right are marked, a rough date beside an exact one not; matches are followed from case to case, and one that can't be the entity asked for stays out.
+- The operator's word: it adds a match and takes one away, in the page and in the cross-case matches alike; the last word on two clusters counts; it is taken back; two of one case, schemata that don't fit and unaccepted proposals are refused; each case's log has a row, which doesn't name the other's entity; nothing is merged.
+- A scope hides the entities of other cases, their names and what was said about them.
+- A past date: `graph013_a_past_date_shows_what_was_shown_then` writes a random history (statements, proposals decided, retractions, merges, undone merges, splits, words) and looks at entities as it goes; asked for those moments at the end, each page is as it was, and its changes lead from then to now. While it goes, what is one thing is compared with the cross-case matches of `heimdall-graph`. `HEIMDALL_EXPLORE_SEED` picks another history.
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
@@ -967,6 +992,13 @@ New in Rust, so there is no parity to prove. A scripted server plays FIRMS; its 
 - A failure that is tried again gives nothing yet; any other keeps what was found, in one evidence item with every answer as sent. Rows that can't be read are counted, and an answer of another shape is an error.
 - Live canary: `python3 scripts/run_canaries.py geo_firms` with the key set. Not run yet.
 
+### Critical test cases, tracks and the time slider (card W3.5)
+
+Frontend only, `features/map/`: `movers.test.ts`, `time-window.test.ts` and `case-map.test.tsx`, on made-up positions behind MSW.
+
+- GEO-003: a track stands at its last received position, never in between; it is held longer where positions are stored less often, breaks where nothing was heard, is faint after the slider's moment, and crosses the date line without going round the world.
+- GEO-003: aircraft, reports and pictures follow the slider; what can't be from the chosen time leaves the map and stays in the list; a report's day is the whole day in UTC; playing starts at the beginning and stops when the slider is moved; wrong dates are explained.
+- GEO-001: watched aircraft show with the last day's track and with those around them; an area is drawn with clicks on the map, a refusal of the server is shown in words, an area is deleted only after a question; the list says when no new positions come in.
 ### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
 
 New in Rust, so there is no parity to prove. `tests/fixtures/` has answers recorded on 2026-12-22 and one written by hand (its `README.md`).
@@ -1046,6 +1078,19 @@ New in Rust, so there are no Python fixtures. On the test Postgres and Redis, wi
 - `heimdall-jobs`: the recorded reference scenario still matches, because a job that is no recipe has no `recipe_state` and its answer has no `recipe_run`. `heimdall-inbox`: a recipe that asks is listed as waiting and not as running.
 - Frontend (`features/recipes/recipes.test.tsx`, `features/graph/graph.test.tsx`): the steps with their states and notes, picking frames, starting from New job and from an entity in one click.
 
+### Critical test cases, `capture_channel` and followed channels (card W3.8)
+
+New in Rust, so there are no Python fixtures. The pages and feeds in the adapter's `tests/fixtures/` are written by hand from the classes and fields that yt-dlp and snscrape read.
+
+- CORE-015, a rerun adds nothing: known posts are told again from the earlier result with no capture and no request for a file; a run that failed halfway leaves the next one to read as far back (`capture-channel/tests/adapter.rs`). The same on a database, with the real adapter, monitor and recipe over three checks (`heimdall-worker/tests/worker.rs`).
+- CORE-015, nothing is lost quietly: a later run reads back to the last post seen; one that can't, and a feed with nothing known in it, say so; a file that can't be saved says why and its post is saved.
+- CORE-015, reading: every way to write a Telegram channel is one channel; a reply's quoted text isn't the post's; service messages are no posts; titles written as HTML; RSS 1.0 and 2.0, Atom, XHTML content, other encodings; media in enclosures, `media:` elements and the text, each once.
+- NFR-009: internal addresses are refused, also as the target of a redirect. A feed nested 200,000 deep, or with entities that grow, is read without harm.
+- CORE-015, the queue (`heimdall-monitors/tests/media.rs`): nothing at all unless the operator chose it for the monitor; nothing from the first check; then one recipe at a time, the oldest first; two workers start one; a repost, and the same photo in another monitor of the case, aren't queued again; a refusal is told once and the next goes on; paused by the operator and archived cases wait; `keep` drops what waits.
+- Frontend: the form asks what to do with new photos only for tools that find any; the monitor's card shows how many wait and changes it; a post shows its saved photos and what wasn't saved.
+- The live canaries (`t.me` with `cdn4.telesco.pe`, `www.youtube.com`, `mastodon.social`, `bsky.app`), `#[ignore = "live: …"]`, passed on 2026-12-22. The Telegram one also saves photos and videos. Photos of other channels come from other `cdn<n>.telesco.pe` hosts.
+- Two findings of that run have a test: the notice Telegram puts beside a text with custom emoji is no missing file, and a forward without a name is still a forward.
+
 ### Critical test cases, `heimdall-monitors` (card W3.1)
 
 New in Rust, so there are no Python fixtures. The engine's tests run the real tick on the test Postgres and Redis with results written as an adapter writes them; no adapter is called. `tests/watch.rs` holds the fields of every watched adapter to its real result type.
@@ -1060,6 +1105,8 @@ New in Rust, so there are no Python fixtures. The engine's tests run the real ti
 - Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on. In "Waiting for you" (`features/inbox/`), alerts show what they found, also without a case, and are marked as seen there.
 - CORE-016 (`tests/rules.rs`, card Q7a), with a stand-in for what is started: a rule is off at first, hears only what comes after it is turned on, and starts once per alert, also with two workers at once; it hears only its case, kind and monitor, rests in an archived case and lets day-old news be; an alert raised by a job or an investigation a rule started starts nothing, also once the rule is gone; both daily limits, with running starts at their budget and ended ones at their cost; refused work leaves no rows and is told once; a fault of our own is tried again; the values are read as text from the closed list (`rules::values`).
 - CORE-016, for real (`heimdall-worker/tests/`): a rule starts `domain_pivot` on the host an alert names, and starts nothing on an IPv6 address, which none of its tools takes (`worker.rs`); a rule starts the agent, whose rounds end at the rule's budget, whose trail has no step of the operator's and whose model is told nothing of the alert (`geolocate.rs`). `heimdall-ai/tests/ledger.rs`: a job's own limit refuses the call that would cross it and a model without a price.
+- TI-006 (card W3.2): a certificate seen first as a precertificate is not news twice; one that began over 14 days before the last good check that turns up late is no news; a record type that gets no answer is neither changed nor gone. `tests/watch.rs` holds each row's switches and unused fields to the real adapter. In the adapters: a monitor's check of `ti_crtsh` makes one query and no download, and one of `ti_dns` gives a set per answered type, empty sets for NXDOMAIN, an SOA without its serial, and fails when no type was answered.
+- TI-006, live 2026-12-22: `ti_dns` against Cloudflare, `ti_crtsh` against crt.sh with the start of a name (`ti006_canary_live_start_of_a_name`). The older `canary` of `ti_crtsh`, an ordinary run, failed that day on crt.sh's own 502s and 404s and is to be run again.
 - Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).
 
 ### Critical test cases, `heimdall-adapter-inv-avatar` (card W2.7)

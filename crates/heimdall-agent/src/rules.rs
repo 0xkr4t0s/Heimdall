@@ -6,7 +6,7 @@ use std::collections::HashSet;
 
 use heimdall_core::canonical::{canonical_json, py_float_repr};
 use heimdall_geoint_types::ToolRequest;
-use heimdall_geoint_types::vocab::TOOLS;
+use heimdall_geoint_types::vocab::{CASE_TOOLS, TOOLS};
 use serde_json::{Map, Value, json};
 
 /// Results of one call the next round gets.
@@ -32,6 +32,12 @@ pub fn matches<S: AsRef<str>>(name: &str, patterns: &[S]) -> bool {
 /// Whether an adapter is in the closed tool list (13 §6): only those are ever offered to the agent.
 pub fn is_tool(adapter: &str) -> bool {
     matches(adapter, &TOOLS)
+}
+
+/// Whether an investigation can be offered the adapter: one of a case (AI-009) also has the lookups of
+/// people, companies, addresses and pages, all of them only within its approved plan.
+pub fn is_offered(adapter: &str, case: bool) -> bool {
+    is_tool(adapter) || (case && matches(adapter, &CASE_TOOLS))
 }
 
 /// Whether the tool runs without asking (`HEIMDALL_GEOINT__AUTO_TOOLS`); the rest are outside tools.

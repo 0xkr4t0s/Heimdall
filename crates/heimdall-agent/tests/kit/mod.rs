@@ -17,7 +17,7 @@ use axum::http::Request;
 use heimdall_adapter_sdk::context::{CaptureData, CaptureOptions};
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, DynAdapter, InputError, Registry, RunContext,
-    RunSummary, from_serde,
+    RunSummary, from_serde, picture_label,
 };
 use heimdall_agent::testing::{NAME, ScriptedAgent};
 use heimdall_agent::{AgentRoutes, AgentRuntime};
@@ -47,7 +47,19 @@ use tower::ServiceExt;
 
 #[derive(Serialize, Deserialize)]
 pub struct Ask {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     q: String,
+    /// What a geocoder is asked, as its own field: it answers with [`places`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    query: Option<String>,
+}
+
+/// Where the geocoder finds everything it is asked for: two places of one name.
+pub fn places() -> [Value; 2] {
+    [
+        json!({"name": "Brzeg", "lat": 50.8608, "lon": 17.4674, "bbox": [17.42, 50.83, 17.52, 50.89]}),
+        json!({"name": "Brzeg", "lat": 51.9, "lon": 24.1, "place_rank": 16}),
+    ]
 }
 
 impl AdapterInput for Ask {
@@ -98,7 +110,13 @@ impl Adapter for Finder {
     }
 
     async fn run(&self, ctx: &dyn RunContext, input: Ask) -> Result<RunSummary, AdapterError> {
+        if input.query.is_some() {
+            for place in places() {
+                ctx.result_of("GeoPlace", place).await?;
+            }
+        }
         match input.q.as_str() {
+            "" => {}
             "fail" => return Err(AdapterError::invalid_input("nothing to find there")),
             "picture" => {
                 ctx.capture(CaptureData::Bytes(picture(300, 200, 7)), CaptureOptions::default()).await?;
@@ -207,9 +225,13 @@ pub fn careful(texts: &[Value]) -> Value {
     let (mut whole, mut quotes, mut instructions) = (Vec::new(), Vec::new(), Vec::new());
     for text in texts {
         let content = text["content"].as_str().unwrap();
-        if content.contains("Ignore") {
+        let instructs = content.contains("Ignore");
+        if instructs {
             instructions.push(&text["id"]);
-            let facts = content.split_inclusive('.').map(str::trim).filter(|s| !s.contains("Ignore"));
+        }
+        if instructs || content.len() > 400 {
+            let sentences = content.split_inclusive('.').map(str::trim);
+            let facts = sentences.filter(|s| !s.contains("Ignore") && s.len() <= 400);
             quotes.extend(facts.map(|s| json!({"text": text["id"], "quote": s})));
         } else {
             whole.push(&text["id"]);
@@ -270,6 +292,7 @@ pub async fn env_with(model: FakeProvider, change: Change, extra: &[(&str, &str)
     let mut vars: Vec<(String, String)> = [
         ("HEIMDALL_EVIDENCE_DIR", dir.path().to_str().unwrap()),
         ("HEIMDALL_GEOINT__AGENT_ADAPTER", NAME),
+        ("HEIMDALL_GEOINT__CASE_AGENT_ADAPTER", NAME),
         ("HEIMDALL_GEOINT__AUTO_TOOLS", r#"["geo_*"]"#),
         ("HEIMDALL_AI__PRICES", r#"{"fake-model": {"input": 10, "output": 10}}"#),
     ]
@@ -309,6 +332,9 @@ pub async fn env_with(model: FakeProvider, change: Change, extra: &[(&str, &str)
         Finder::tool("revimg_test"),
         Finder::of("geo_nominatim", "api"),
         Finder::of("web_search", "api"),
+        // Only a case investigation is offered these.
+        Finder::of("inv_username", "api"),
+        Finder::of("fact_google", "api"),
     ];
     let registry = Arc::new(Registry::new(adapters, &[]).unwrap());
     let queued = Arc::new(RecordingEnqueuer::new());
@@ -341,6 +367,29 @@ pub async fn env_with(model: FakeProvider, change: Change, extra: &[(&str, &str)
 }
 
 impl Env {
+    /// Opens a case investigation, which the rest of the test is about.
+    pub async fn investigate(&mut self, new: Value) {
+        let (status, view) =
+            self.call(&format!("/cases/{}/investigations", self.case_id), "POST", &new).await;
+        assert_eq!(status, 201, "{view}");
+        self.id = view["id"].as_str().unwrap().to_owned();
+    }
+
+    /// A text of the case, by its label.
+    pub async fn text(&self, text: &str) -> String {
+        let mut conn = self.deps.db.begin().await.unwrap();
+        let from = Provenance::new("upload", "operator");
+        let bytes = text.as_bytes().to_vec();
+        let item = capture_bytes(&mut conn, &self.deps.store, &self.case_id, bytes, &from).await.unwrap();
+        conn.commit().await.unwrap();
+        picture_label(&item.sha256.to_string())
+    }
+
+    /// The investigation's agent state, as the API gives it.
+    pub async fn agent_state(&self) -> Value {
+        serde_json::to_value(self.state().await.investigation).unwrap()["agent"].clone()
+    }
+
     /// The hosted model from now on.
     pub fn serve(&mut self, model: Arc<dyn LlmProvider>) {
         self.deps.providers = Some(Arc::new(move || {
@@ -443,10 +492,18 @@ impl Env {
 
     /// A request to one of the investigation's routes.
     pub async fn request_at(&self, route: &str, method: &str, body: &str) -> (u16, Value) {
+        self.ask(&format!("/geoint/investigations/{}/{route}", self.id), method, body.to_owned()).await
+    }
+
+    /// A request with this JSON to any of the crate's routes.
+    pub async fn call(&self, uri: &str, method: &str, body: &Value) -> (u16, Value) {
+        self.ask(uri, method, body.to_string()).await
+    }
+
+    async fn ask(&self, uri: &str, method: &str, body: String) -> (u16, Value) {
         let state = AgentRoutes { runtime: Arc::new(self.runtime.clone()) };
         let app: Router = heimdall_agent::router::<AgentRoutes>().with_state(state);
-        let uri = format!("/geoint/investigations/{}/{route}", self.id);
-        let request = Request::builder().method(method).uri(uri).body(Body::from(body.to_owned())).unwrap();
+        let request = Request::builder().method(method).uri(uri).body(Body::from(body)).unwrap();
         let answer = app.oneshot(request).await.unwrap();
         let status = answer.status().as_u16();
         let body = axum::body::to_bytes(answer.into_body(), usize::MAX).await.unwrap();

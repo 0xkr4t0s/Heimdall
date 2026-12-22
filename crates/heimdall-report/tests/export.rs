@@ -14,6 +14,7 @@ use axum::Router;
 use axum::body::{Body, Bytes};
 use axum::http::Request;
 use heimdall_adapter_sdk::Registry;
+use heimdall_ai::testing::{FakeProvider, fixed_providers};
 use heimdall_core::Settings;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::service::{Provenance, capture_bytes, tombstone_delete};
@@ -26,12 +27,15 @@ use heimdall_graph::service::{Source, WriteOptions, write_entity};
 use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::runner::execute_run;
 use heimdall_jobs::{Deps, RecordingEnqueuer};
-use heimdall_report::{ExportCase, ReportState, openapi, router};
+use heimdall_report::{DraftNarrative, ExportCase, ReportState, openapi, router};
 use heimdall_store::audit::{self, Entry};
 use heimdall_store::testing::TestDatabase;
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
 use tower::ServiceExt;
+
+#[path = "export/dossier.rs"]
+mod dossier;
 
 const HOSTILE: &str = "Ada <script>alert(1)</script> & \"Co\"";
 
@@ -40,6 +44,8 @@ struct Env {
     deps: Deps,
     queued: RecordingEnqueuer,
     app: Router,
+    /// The case's hosted model.
+    model: Arc<FakeProvider>,
     case_id: String,
     dir: tempfile::TempDir,
 }
@@ -70,15 +76,21 @@ async fn env(authority: Option<(&str, &Path)>) -> Option<Env> {
     let store = FilesystemBlobStore::new(&settings.evidence_dir).unwrap();
     let queued = RecordingEnqueuer::new();
     let export = ExportCase::new(db.runtime(), store.clone(), settings.clone());
+    let draft = DraftNarrative::new(db.runtime(), store.clone());
+    let model = Arc::new(FakeProvider::new(Vec::<String>::new()));
+    let hosted = model.clone();
     let deps = Deps {
         db: db.runtime(),
         redis: redis.clone(),
         store: store.clone(),
-        registry: Arc::new(Registry::new(vec![Arc::new(export)], &[]).unwrap()),
+        registry: Arc::new(Registry::new(vec![Arc::new(export), Arc::new(draft)], &[]).unwrap()),
         settings: settings.clone(),
         enqueuer: Arc::new(queued.clone()),
         browsers: None,
-        providers: None,
+        providers: Some(Arc::new(move || {
+            let providers = fixed_providers(Some(hosted.clone()), None);
+            Box::pin(async move { Ok(providers) })
+        })),
         tiles: None,
         skills: None,
         agent: Arc::new(NoAgent),
@@ -97,7 +109,7 @@ async fn env(authority: Option<(&str, &Path)>) -> Option<Env> {
     .await
     .unwrap();
     tx.commit().await.unwrap();
-    Some(Env { db, deps, queued, app, case_id: case.id, dir })
+    Some(Env { db, deps, queued, app, model, case_id: case.id, dir })
 }
 
 impl Env {
@@ -242,6 +254,29 @@ impl Env {
         assert_eq!(status, 200, "{list}");
         assert_eq!(list[0]["job_id"], answer["job_id"]);
         (ended, list[0].clone())
+    }
+
+    /// Has a narrative drafted with this answer from the model. Returns the run's status and what
+    /// the route shows then.
+    async fn draft(&self, choice: Value, answer: &Value) -> (String, Value) {
+        self.model.push_replies([answer.to_string()]);
+        let path = format!("{}/export/narrative", self.case_id);
+        let (status, started) = self.send("POST", &path, &choice).await;
+        assert_eq!(status, 202, "{started}");
+        let (_, waiting) = self.send("GET", &path, &json!({})).await;
+        assert_eq!(waiting["pending_job_id"], started["job_id"]);
+        let runs = self.queued.take();
+        assert_eq!((runs.len(), runs[0].queue.as_str()), (1, "ai"));
+        let ended = execute_run(&self.deps, &runs[0].run_id).await.unwrap();
+        let (status, shown) = self.send("GET", &path, &json!({})).await;
+        assert_eq!((status, &shown["pending_job_id"]), (200, &Value::Null), "{shown}");
+        check_schema(&json!({"$ref": "#/components/schemas/LatestNarrative"}), &shown, "narrative");
+        (ended, shown)
+    }
+
+    /// The case file the model was given last.
+    fn case_file(&self) -> String {
+        self.model.prompts().last().unwrap().user.clone()
     }
 
     async fn exported(&self, body: Value) -> Exported {
@@ -672,6 +707,224 @@ async fn core011_an_export_that_cant_be_made_is_refused_before_it_starts() {
     env.db.drop().await;
 }
 
+// ---------- the drafted narrative ----------
+
+fn sentences(sentences: &[(&str, &[&str])]) -> Value {
+    let sentences: Vec<Value> =
+        sentences.iter().map(|(text, facts)| json!({"text": text, "facts": facts})).collect();
+    json!({"sections": [{"title": "What happened", "paragraphs": [{"sentences": sentences}]}]})
+}
+
+/// The reference of the line of a case file that holds `text`.
+fn reference(file: &str, text: &str) -> String {
+    let line = file.lines().find(|line| line.contains(text)).unwrap_or_else(|| panic!("{text}\n{file}"));
+    line.split_whitespace().next().unwrap().to_owned()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ai003_a_narrative_is_drafted_edited_and_goes_into_the_report() {
+    let Some(env) = env(None).await else { return };
+    let w = world(&env).await;
+    let checked = env.locate_checked(&w.photo, &w.reference, &w.reference).await;
+
+    // What the model reads: the report's own contents, and nothing it leaves out.
+    let (status, shown) = env.draft(json!({"focus": "the quay"}), &json!({"sections": []})).await;
+    assert_eq!((status.as_str(), &shown["latest"]["text"]), ("succeeded", &json!("")));
+    let file = env.case_file();
+    for text in
+        ["Accepted Role", "Case note second <line>", "The kerb differs", "the quay", "quay.png: image/png"]
+    {
+        assert!(file.contains(text), "{text}\n{file}");
+    }
+    for text in ["Proposed Role", "private brief", "private-tag", "verification.json"] {
+        assert!(!file.contains(text), "{text}");
+    }
+    let of = |text: &str| reference(&file, text);
+    let refs = [
+        of("Company: Quay Holdings"),
+        of("Accepted Role"),
+        of("Case note"),
+        of("The operator's reason: Same <i>railing</i>"),
+        of("The operator compared: Blue <b>kiosk</b> sign: same (compared with a picture)"),
+        of("quay.png: image/png"),
+    ];
+    assert_eq!(refs[0].chars().next(), Some('E'), "an entity's own line has no fact");
+
+    // Sentences without a source go, and the rest is text the operator can edit.
+    let answer = sentences(&[
+        ("Ada <b>held</b> a role.", &[&refs[1]]),
+        ("Everyone knew.", &[]),
+        ("The railing matches.", &[&refs[3], &refs[4]]),
+        ("The entity did it.", &[&refs[0]]),
+        ("A note and a photo exist.", &[&refs[2], &refs[5]]),
+    ]);
+    let (_, shown) = env.draft(json!({}), &answer).await;
+    let draft = &shown["latest"];
+    assert_eq!(
+        draft["text"],
+        "## What happened\n\nAda <b>held</b> a role [1]. The railing matches [2][3]. A note and a photo exist [4][5]."
+    );
+    assert_eq!((&draft["sentences"], &draft["uncited"]), (&json!(3), &json!(2)));
+    assert_eq!(draft["model"], "fake-model");
+    assert_eq!(draft["prompt"], "report_narrative.v1");
+    assert_eq!(draft["sources"][1]["entity_id"], json!(w.location));
+
+    // Untouched, it says so. Every link of it leads somewhere, and the ZIP still checks out.
+    let mut text = draft["text"].as_str().unwrap().to_owned();
+    let run_id = draft["run_id"].as_str().unwrap().to_owned();
+    let export = env.exported(json!({"narrative": {"run_id": run_id, "text": text}})).await;
+    let part = |html: &str| {
+        let from = html.find("<section id=\"narrative\"").unwrap();
+        html[from..from + html[from..].find("</section>").unwrap()].to_owned()
+    };
+    let told = part(&export.html);
+    assert!(told.contains("Drafted by an AI model (fake-model)") && told.contains("without a change"));
+    for text in [
+        "Ada &lt;b&gt;held&lt;/b&gt; a role <a href=\"#s1\">[1]</a>.",
+        "Accepted Role",
+        "AI (claude-test), accepted by the operator",
+        "Same &lt;i&gt;railing&lt;/i&gt; and kiosk",
+        "Blue &lt;b&gt;kiosk&lt;/b&gt; sign: same",
+        "The operator's note of",
+        "quay.png",
+    ] {
+        assert!(told.contains(text), "{text}\n{told}");
+    }
+    for link in export.html.split("href=\"#").skip(1).map(|t| t.split('"').next().unwrap()) {
+        assert!(export.html.contains(&format!("id=\"{link}\"")), "{link} leads nowhere");
+    }
+    assert_eq!(verify(&export.zip, &[]).0, 0);
+    assert_eq!(
+        export.manifest["narrative"],
+        json!({
+            "drafted_by": {"provider": "anthropic", "model": "fake-model", "prompt": "report_narrative.v1"},
+            "run_id": run_id, "edited": false,
+        })
+    );
+
+    // Edited, the sources it still cites are numbered again.
+    text = text.replace("Ada <b>held</b> a role [1]. ", "I <saw> it myself. ");
+    let export = env.exported(json!({"narrative": {"run_id": run_id, "text": text}})).await;
+    let told = part(&export.html);
+    assert!(told.contains("changed by the operator") && told.contains("I &lt;saw&gt; it myself."), "{told}");
+    assert!(told.contains("matches <a href=\"#s1\">[1]</a><a href=\"#s2\">[2]</a>"), "{told}");
+    assert_eq!(told.matches("<li id=\"s").count(), 4);
+    assert_eq!(export.manifest["narrative"]["edited"], true);
+    let logged: Value = sqlx::query_scalar(
+        "SELECT details FROM core.audit_log WHERE action = 'case.export' ORDER BY id DESC LIMIT 1",
+    )
+    .fetch_one(env.deps.db.pool())
+    .await
+    .unwrap();
+    assert_eq!((&logged["narrative_run_id"], &logged["narrative_edited"]), (&json!(run_id), &json!(true)));
+
+    // A report without one is as it was.
+    let plain = env.exported(json!({})).await;
+    assert!(!plain.html.contains("Narrative") && plain.manifest["narrative"].is_null());
+    assert_ne!(checked, w.location);
+    env.db.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ai003_a_narrative_cant_bring_in_what_the_report_leaves_out() {
+    let Some(env) = env(None).await else { return };
+    let w = world(&env).await;
+    let export = format!("{}/export", env.case_id);
+
+    // The model never reads about what wasn't chosen.
+    let part = json!({"entities": [w.ada, w.company], "notes": [w.note]});
+    env.draft(part.clone(), &json!({"sections": []})).await;
+    let file = env.case_file();
+    for text in
+        ["Private Informant", &w.secret, "About the informant", "Quay 4", "unrelated.txt", "deleted.txt"]
+    {
+        assert!(!file.contains(text), "{text}\n{file}");
+    }
+    let company = reference(&file, "name: Quay Holdings");
+    let note = reference(&file, "Case note");
+    let answer = sentences(&[("The company is named.", &[&company]), ("The note says so.", &[&note])]);
+    let (_, small) = env.draft(part.clone(), &answer).await;
+    let (_, whole) = env.draft(json!({}), &answer).await;
+    let used = |shown: &Value| json!({"run_id": shown["latest"]["run_id"], "text": shown["latest"]["text"]});
+    let with = |choice: &Value, narrative: Value| {
+        let mut body = choice.clone();
+        body["narrative"] = narrative;
+        body
+    };
+
+    // One drafted from the whole case could name anything in it, so a smaller report refuses it. The
+    // other way round is fine.
+    let (status, problem) = env.send("POST", &export, &with(&part, used(&whole))).await;
+    assert_eq!((status, &problem["errors"][0]["loc"]), (422, &json!(["body", "narrative"])), "{problem}");
+    assert!(problem["errors"][0]["msg"].as_str().unwrap().contains("more than this report holds"));
+    env.exported(with(&json!({}), used(&small))).await;
+    env.exported(with(&part, used(&small))).await;
+
+    // A source the draft doesn't have, and a draft of nowhere.
+    let run_id = &small["latest"]["run_id"];
+    for (narrative, message) in [
+        (json!({"run_id": run_id, "text": "It burned [7]."}), "cites [7]"),
+        (json!({"run_id": run_id, "text": "It burned [0]."}), "cites [0]"),
+        (json!({"run_id": "nothing", "text": "It burned."}), "not one of this case"),
+    ] {
+        let (status, problem) = env.send("POST", &export, &with(&part, narrative)).await;
+        let found = problem["errors"][0]["msg"].as_str().unwrap();
+        assert!(status == 422 && found.contains(message), "{message}: {problem}");
+    }
+    assert!(env.queued.take().is_empty());
+
+    // What it cites is gone since: the report says which, and nothing is kept.
+    let mut tx = env.deps.db.begin().await.unwrap();
+    heimdall_cases::service::delete_note(&mut tx, &w.note).await.unwrap();
+    tx.commit().await.unwrap();
+    let (status, listed) = env.export(with(&json!({"entities": [w.ada, w.company]}), Value::Null)).await;
+    assert_eq!(status, "succeeded", "{listed}");
+    let (status, listed) = env.export(with(&json!({}), used(&small))).await;
+    assert_eq!(status, "failed");
+    let error = listed["error"].as_str().unwrap();
+    assert!(error.contains("cites [2]") && error.contains("no longer holds"), "{error}");
+    env.db.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn ai003_the_cases_ai_policy_decides_whether_a_narrative_is_drafted() {
+    let Some(env) = env(None).await else { return };
+    let path = format!("{}/export/narrative", env.case_id);
+    assert_eq!(env.send("GET", "nowhere/export/narrative", &json!({})).await.0, 404);
+    assert_eq!(env.send("POST", "nowhere/export/narrative", &json!({})).await.0, 404);
+    let empty = json!({"latest": null, "pending_job_id": null, "error": null});
+    assert_eq!(env.send("GET", &path, &json!({})).await, (200, empty));
+    for (body, at) in [
+        (json!({"entities": ["nobody"]}), json!(["body", "entities"])),
+        (json!({"focus": "x".repeat(501)}), json!(["body", "focus"])),
+    ] {
+        let (status, problem) = env.send("POST", &path, &body).await;
+        assert_eq!((status, &problem["errors"][0]["loc"]), (422, &at), "{problem}");
+    }
+    // An empty case is refused before the model is asked.
+    let (status, shown) = env.draft(json!({}), &json!({"sections": []})).await;
+    assert_eq!(
+        (status.as_str(), &shown["error"]),
+        ("failed", &json!("the report would hold nothing to write about"))
+    );
+    assert!(env.model.prompts().is_empty());
+
+    let policy = |to: &'static str| {
+        sqlx::query("UPDATE core.\"case\" SET llm_policy = $1").bind(to).execute(env.deps.db.pool())
+    };
+    world(&env).await;
+    // No local model is set up, and nothing is sent to the hosted one instead.
+    policy("local_only").await.unwrap();
+    let (status, shown) = env.draft(json!({}), &json!({"sections": []})).await;
+    assert_eq!(status, "failed", "{shown}");
+    assert!(env.model.prompts().is_empty());
+    policy("disabled").await.unwrap();
+    let (status, problem) = env.send("POST", &path, &json!({})).await;
+    assert_eq!(status, 409, "{problem}");
+    assert!(env.queued.take().is_empty());
+    env.db.drop().await;
+}
+
 // ---------- trusted time stamps ----------
 
 #[allow(clippy::disallowed_methods)] // the test's own authority
@@ -795,11 +1048,21 @@ async fn evd006_an_authority_that_doesnt_answer_doesnt_stop_an_export() {
 fn check_schema(schema: &Value, value: &Value, at: &str) {
     if let Some(name) = schema["$ref"].as_str() {
         let name = name.rsplit('/').next().unwrap();
+        // Another crate's part.
+        if name == "CaseCitation" {
+            return;
+        }
         return check_schema(&openapi()["components"]["schemas"][name], value, at);
     }
     if let Some(any) = schema["anyOf"].as_array() {
         let wanted = any.iter().find(|s| (s["type"] == "null") == value.is_null());
         return check_schema(wanted.unwrap_or_else(|| panic!("{at}: {value}")), value, at);
+    }
+    if let Some(items) = schema.get("items").filter(|_| value.is_array()) {
+        for (i, item) in value.as_array().unwrap().iter().enumerate() {
+            check_schema(items, item, &format!("{at}[{i}]"));
+        }
+        return;
     }
     if let Some(values) = schema["enum"].as_array() {
         assert!(values.contains(value), "{at}: {value}");

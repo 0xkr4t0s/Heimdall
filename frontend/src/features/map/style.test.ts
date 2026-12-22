@@ -128,10 +128,18 @@ describe("buildStyle", () => {
       tokens,
       { imagery: null, origin: ORIGIN }
     )
-    // The state marks are images, so they stay.
+    // The state marks and what moves are images, so they stay, without names beside them.
     expect(
       noFonts.layers.filter((l) => l.type === "symbol").map((l) => l.id)
-    ).toEqual(["overlay-marks"])
+    ).toEqual(["overlay-movers", "overlay-marks"])
+    const names = ({ layers }: typeof noFonts) => {
+      const movers = layers.find((l) => l.id === "overlay-movers")
+      return movers?.type === "symbol" && "text-field" in movers.layout!
+    }
+    expect(names(noFonts)).toBe(false)
+    expect(
+      names(buildStyle(config, tokens, { imagery: null, origin: ORIGIN }))
+    ).toBe(true)
     expect(noFonts.glyphs).toBeUndefined()
 
     const imageryOnly = buildStyle(
@@ -151,6 +159,7 @@ describe("buildStyle", () => {
       "overlay-lines",
       "overlay-lines-dashed",
       "overlay-points",
+      "overlay-movers",
       "overlay-marks",
     ])
   })

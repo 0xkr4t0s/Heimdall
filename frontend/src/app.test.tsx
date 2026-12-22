@@ -32,6 +32,7 @@ describe("app shell (UI-001)", () => {
     ).toEqual([
       "Overview",
       "Graph",
+      "Explorer",
       "Proposals",
       "Map",
       "Timeline",

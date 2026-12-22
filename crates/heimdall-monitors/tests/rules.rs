@@ -365,10 +365,8 @@ async fn core016_the_routes_answer_as_documented() {
     assert_eq!((&r["run_usd"], &r["input"], &r["active"]), (&json!(0.25), &json!({}), &json!(true)));
     let (_, kinds) = env.call("GET", "/api/rule-kinds", None).await;
     documented("RuleKindsOut", &kinds);
-    assert_eq!(
-        (&kinds["alert_kinds"], &kinds["values"][3]["fields"]),
-        (&json!(["changes"]), &json!(["canonical_url"]))
-    );
+    let search = kinds["values"].as_array().unwrap().iter().find(|v| v["adapter"] == "web_search").unwrap();
+    assert_eq!((&kinds["alert_kinds"], &search["fields"]), (&json!(["changes"]), &json!(["canonical_url"])));
     for i in 0..3 {
         news(&env, &[&format!("n{i}")]).await;
     }

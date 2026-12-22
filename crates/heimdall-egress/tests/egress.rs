@@ -6,13 +6,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
+use futures::StreamExt;
 use heimdall_core::config::BrowserSettings;
-use heimdall_core::{ErrorClass, Settings};
+use heimdall_core::{AdapterError, ErrorClass, Settings};
 use heimdall_egress::{
     BROWSER_ARGS, BrowserProxy, DEFAULT_USER_AGENT, HttpClientOptions, ROUTE_CHECK_TIMEOUT, ResolvedRoute,
-    browser_launch_options, build_http_client, build_sdk_http_client, check_public_url, ensure_route_up,
-    route_for,
+    browser_launch_options, build_http_client, build_sdk_http_client, check_public_url, connect_websocket,
+    ensure_route_up, route_for,
 };
+use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
@@ -352,5 +354,87 @@ fn check_public_url_answers_for_the_address_an_ipv4_mapped_one_holds() {
     ] {
         let err = check_public_url(url).unwrap_err();
         assert!(err.message.starts_with("refusing non-public address ::ffff:"), "{}", err.message);
+    }
+}
+
+/// Answers one opening request with `answer`, `{accept}` in it replaced by the key's proof, and sends a
+/// text frame after it. Returns the port and the request's head.
+async fn websocket_origin(answer: &'static str) -> (u16, tokio::task::JoinHandle<String>) {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let served = tokio::spawn(async move {
+        let (mut stream, _) = listener.accept().await.unwrap();
+        let head = read_head(&mut stream).await;
+        let key = head.lines().find_map(|l| l.strip_prefix("sec-websocket-key: ")).unwrap();
+        let accept = heimdall_egress::tungstenite::handshake::derive_accept_key(key.as_bytes());
+        stream.write_all(answer.replace("{accept}", &accept).as_bytes()).await.unwrap();
+        let _ = stream.write_all(b"\x81\x05hello").await;
+        // Until the client hangs up.
+        let _ = stream.read(&mut [0u8; 64]).await;
+        head
+    });
+    (port, served)
+}
+
+const SWITCHING: &str = "HTTP/1.1 101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: websocket\r\nsec-websocket-accept: {accept}\r\n\r\n";
+
+async fn open_websocket(
+    route: &ResolvedRoute,
+    port: u16,
+) -> Result<heimdall_egress::WebSocket, AdapterError> {
+    let headers = HeaderMap::from_iter([(AUTHORIZATION, HeaderValue::from_static("Bearer k-1"))]);
+    let url = format!("ws://127.0.0.1:{port}/stream?key=k-2");
+    connect_websocket(route, &url, headers, Duration::from_secs(5), 1024).await
+}
+
+#[tokio::test]
+async fn a_websocket_opens_with_the_headers_given() {
+    let (port, served) = websocket_origin(SWITCHING).await;
+    let mut socket = open_websocket(&ResolvedRoute::new("direct", None), port).await.unwrap();
+    assert_eq!(socket.next().await.unwrap().unwrap().to_text().unwrap(), "hello");
+    drop(socket);
+    let head = served.await.unwrap();
+    assert!(head.starts_with("GET /stream?key=k-2 HTTP/1.1\r\n"), "{head}");
+    assert!(head.contains("authorization: Bearer k-1\r\n"), "{head}");
+}
+
+#[tokio::test]
+async fn a_websocket_that_is_refused_says_why_without_the_address() {
+    for (answer, class) in [
+        ("HTTP/1.1 429 Too Many\r\nretry-after: 7\r\ncontent-length: 0\r\n\r\n", ErrorClass::RateLimited),
+        ("HTTP/1.1 403 Forbidden\r\ncontent-length: 0\r\n\r\n", ErrorClass::Blocked),
+        ("HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n", ErrorClass::SourceUnavailable),
+        // Not followed: the headers would go along.
+        ("HTTP/1.1 302 Found\r\nlocation: /end\r\ncontent-length: 0\r\n\r\n", ErrorClass::SourceUnavailable),
+        (
+            "HTTP/1.1 101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: websocket\r\nsec-websocket-accept: x\r\n\r\n",
+            ErrorClass::SourceUnavailable,
+        ),
+    ] {
+        let (port, _served) = websocket_origin(answer).await;
+        let error = open_websocket(&ResolvedRoute::new("direct", None), port).await.unwrap_err();
+        assert_eq!(error.class, class, "{answer}: {error}");
+        assert!(!error.to_string().contains("k-2") && !error.to_string().contains("127.0.0.1"), "{error}");
+        if class == ErrorClass::RateLimited {
+            assert_eq!(error.retry_after, Some(Duration::from_secs(7)));
+        }
+    }
+    let route = ResolvedRoute::new("direct", None);
+    let error = connect_websocket(&route, "https://x/", HeaderMap::new(), Duration::from_secs(1), 1).await;
+    assert_eq!(error.unwrap_err().class, ErrorClass::NotConfigured);
+}
+
+#[tokio::test]
+async fn nfr009_a_websocket_goes_only_to_the_route_proxy() {
+    for scheme in ["socks5", "http"] {
+        let (proxy_port, proxy_connections) = counting_listener().await;
+        let (origin_port, origin_connections) = counting_listener().await;
+        for (port, reached) in [(proxy_port, 1), (closed_port().await, 0)] {
+            let before = proxy_connections.load(Ordering::SeqCst);
+            let route = ResolvedRoute::new("vpn", Some(&format!("{scheme}://127.0.0.1:{port}")));
+            assert!(open_websocket(&route, origin_port).await.is_err());
+            assert!(proxy_connections.load(Ordering::SeqCst) >= before + reached, "{scheme}");
+        }
+        assert_eq!(origin_connections.load(Ordering::SeqCst), 0, "{scheme}: connected around the proxy");
     }
 }

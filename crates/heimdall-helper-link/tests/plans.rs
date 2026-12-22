@@ -46,7 +46,7 @@ async fn asked(line: &mut Line, wanted: &str) -> (u64, Value) {
 }
 
 async fn connected(env: &Env, plan: PlanId) -> bool {
-    signed_in(&mut *env.test_db.runtime().acquire().await.unwrap(), plan).await.unwrap()
+    signed_in(&mut env.test_db.runtime().acquire().await.unwrap(), plan).await.unwrap()
 }
 
 #[tokio::test]
@@ -60,7 +60,7 @@ async fn ai014_the_operator_signs_in_and_out() {
     // The provider's words come first.
     let (status, body) = env.send("POST", path, Some(json!({}))).await;
     assert_eq!(status, 422);
-    assert!(body["detail"].as_str().unwrap().contains("Anthropic says"), "{body}");
+    assert!(body["detail"].as_str().unwrap().contains("Anthropic lets you"), "{body}");
     for other in ["glm", "chatgpt", "nope"] {
         let path = format!("/api/helper/plans/{other}/sign-in");
         assert_eq!(env.send("POST", &path, Some(json!({"accept_risk": true}))).await.0, 404);

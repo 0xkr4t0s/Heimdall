@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT q.id, q.monitor_id\n               FROM monitors.media q JOIN monitors.monitor m ON m.id = q.monitor_id\n                 JOIN core.\"case\" c ON c.id = m.case_id\n               WHERE q.started_at IS NULL AND q.error IS NULL AND m.media <> 'keep' AND c.status = 'open'\n                 AND (m.active OR m.paused_by = 'system')\n                 AND NOT EXISTS (SELECT 1 FROM monitors.media r JOIN jobs.job j ON j.id = r.job_id\n                                 WHERE j.status IN ('queued', 'running'))\n               ORDER BY q.found_at, q.id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.media",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "monitor_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.media",
+            "name": "monitor_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "bc96e2c2ca5b99f93da88ca07bc14c2ca83fe27459e9a153152c149122059a53"
+}

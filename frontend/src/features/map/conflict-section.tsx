@@ -56,6 +56,11 @@ export function ConflictSection({
         them. Kind and place are often wrong, so read the article. A dot marks
         the town, not the spot.
       </p>
+      {places.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No reports from this time.
+        </p>
+      ) : null}
       <ul className="flex flex-col gap-1.5">
         {listed.map((p) => {
           const key = conflictKey(p)

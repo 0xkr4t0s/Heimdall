@@ -14,6 +14,7 @@ use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
+use crate::dossier::freeze;
 use crate::gather::{Contents, Item};
 use crate::html::Heading;
 use crate::input::{EvidencePick, ExportInput, Pick};
@@ -165,6 +166,10 @@ pub fn audit_lines(rows: &[AuditRow]) -> Vec<u8> {
 }
 
 fn selection(input: &ExportInput) -> Value {
+    if let Some(dossier) = &input.dossier {
+        let evidence = if dossier.cited { "cited" } else { "shown" };
+        return json!({"entities": "shown", "evidence": evidence, "notes": "none"});
+    }
     let pick = |pick: &Pick| match pick {
         Pick::All => "all",
         Pick::Some(ids) if ids.is_empty() => "none",
@@ -223,7 +228,7 @@ pub fn manifest(heading: Heading<'_>, input: &ExportInput, contents: &Contents, 
         })
         .collect();
     let audit = &contents.audit;
-    json!({
+    let mut out = json!({
         "type": MANIFEST_TYPE,
         "version": MANIFEST_VERSION,
         "generator": heading.generator,
@@ -231,6 +236,14 @@ pub fn manifest(heading: Heading<'_>, input: &ExportInput, contents: &Contents, 
         "title": heading.title,
         "case": {"id": contents.case_id, "title": contents.case_title},
         "selection": selection(input),
+        // Null when it has none. What it cites is in the report.
+        "narrative": contents.narrative.as_ref().map(|told| {
+            json!({
+                "drafted_by": {"provider": told.provider, "model": told.model, "prompt": told.prompt},
+                "run_id": told.run_id,
+                "edited": told.edited,
+            })
+        }),
         "report": {"file": "report.html", "sha256": report.sha256, "size": report.size},
         "evidence": evidence,
         "bundles": bundles,
@@ -251,5 +264,9 @@ pub fn manifest(heading: Heading<'_>, input: &ExportInput, contents: &Contents, 
             .iter()
             .map(|item| json!({"sha256": item.sha256, "why": item.why}))
             .collect::<Vec<_>>(),
-    })
+    });
+    if let Some(dossier) = &contents.dossier {
+        out["dossier"] = freeze::manifest(dossier);
+    }
+    out
 }

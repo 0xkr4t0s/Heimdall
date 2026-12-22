@@ -66,6 +66,732 @@
         "title": "AccountLinkOut",
         "type": "object"
       },
+      "Across": {
+        "description": "One thing in every case that knows it (GRAPH-013).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The moment it is shown as of; null for now",
+            "title": "At"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossChanges"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the date shown until now; null without one",
+            "title": "Changes"
+          },
+          "entities": {
+            "description": "It and what it is the same as in other cases, by when they became known",
+            "items": {
+              "$ref": "#/components/schemas/AcrossPart"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity asked for, or what it was merged into",
+            "title": "Entity"
+          },
+          "known": {
+            "description": "Whether anything was said about the entity by then. If not, the lists are empty",
+            "title": "Known",
+            "type": "boolean"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossLink"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "properties": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossProperty"
+            },
+            "title": "Properties",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "There is more than is listed",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "words": {
+            "description": "The last one first",
+            "items": {
+              "$ref": "#/components/schemas/AcrossWord"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "at",
+          "known",
+          "entity",
+          "entities",
+          "links",
+          "words",
+          "properties",
+          "linked",
+          "notes",
+          "changes",
+          "truncated"
+        ],
+        "title": "Across",
+        "type": "object"
+      },
+      "AcrossCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AcrossCase",
+        "type": "object"
+      },
+      "AcrossChange": {
+        "description": "A value with statements that came or went since.",
+        "properties": {
+          "came": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Came",
+            "type": "array"
+          },
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "is": {
+            "description": "Someone says it now",
+            "title": "Is",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "property": {
+            "title": "Property",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "was": {
+            "description": "Someone said it on the date shown",
+            "title": "Was",
+            "type": "boolean"
+          },
+          "went": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Went",
+            "type": "array"
+          }
+        },
+        "required": [
+          "property",
+          "label",
+          "value",
+          "cut",
+          "entity",
+          "was",
+          "is",
+          "came",
+          "went"
+        ],
+        "title": "AcrossChange",
+        "type": "object"
+      },
+      "AcrossChanges": {
+        "description": "What is different now from the date shown. What came and went in between isn't in it.",
+        "properties": {
+          "joined": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Joined",
+            "type": "array"
+          },
+          "left": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossMoved"
+            },
+            "title": "Left",
+            "type": "array"
+          },
+          "linked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Linked",
+            "type": "array"
+          },
+          "notes": {
+            "description": "Written or edited since, as they are now",
+            "items": {
+              "$ref": "#/components/schemas/AcrossNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "unlinked": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossEdge"
+            },
+            "title": "Unlinked",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/AcrossChange"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "joined",
+          "left",
+          "values",
+          "linked",
+          "unlinked",
+          "notes"
+        ],
+        "title": "AcrossChanges",
+        "type": "object"
+      },
+      "AcrossEdge": {
+        "description": "A line of the graph with this thing at one end.",
+        "properties": {
+          "directed": {
+            "title": "Directed",
+            "type": "boolean"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "prop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prop"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship it stands for; null when `prop` of `source` names `target`",
+            "title": "Relation"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "schema",
+          "prop",
+          "directed",
+          "sources",
+          "evidence"
+        ],
+        "title": "AcrossEdge",
+        "type": "object"
+      },
+      "AcrossEntity": {
+        "description": "An entity as it was called on the date shown.",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption"
+        ],
+        "title": "AcrossEntity",
+        "type": "object"
+      },
+      "AcrossLink": {
+        "description": "Why two of the entities are one thing.",
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "why": {
+            "description": "The operator said so, they have the same strong identifier, or (people and organisations) the same email",
+            "enum": [
+              "stated",
+              "identifier",
+              "email"
+            ],
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "why"
+        ],
+        "title": "AcrossLink",
+        "type": "object"
+      },
+      "AcrossMoved": {
+        "description": "An entity that became part of the thing or left it, and the one that shows it.",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity"
+        ],
+        "title": "AcrossMoved",
+        "type": "object"
+      },
+      "AcrossNote": {
+        "properties": {
+          "body_md": {
+            "title": "Body Md",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_since": {
+            "description": "It was edited after the date shown, and this is its text now",
+            "title": "Edited Since",
+            "type": "boolean"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "body_md",
+          "created_at",
+          "updated_at",
+          "edited_since"
+        ],
+        "title": "AcrossNote",
+        "type": "object"
+      },
+      "AcrossPart": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/AcrossCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "known_since": {
+            "description": "When the first value of it that is shown came into the graph",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "merged": {
+            "description": "What was merged into it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Merged",
+            "type": "array"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption",
+          "merged",
+          "known_since"
+        ],
+        "title": "AcrossPart",
+        "type": "object"
+      },
+      "AcrossProperty": {
+        "properties": {
+          "disagree": {
+            "description": "The property has one true value, and those said can't all be right",
+            "title": "Disagree",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "total": {
+            "description": "How many different values it has",
+            "title": "Total",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "values": {
+            "description": "The first 200 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "type",
+          "disagree",
+          "total",
+          "values"
+        ],
+        "title": "AcrossProperty",
+        "type": "object"
+      },
+      "AcrossStatement": {
+        "description": "Who says a value, and where.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "entity_id": {
+            "description": "The one of `entities` that shows it",
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "known_since": {
+            "description": "When it was first said, or when a model's word was accepted",
+            "format": "date-time",
+            "title": "Known Since",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last said; null when that was after the date shown",
+            "title": "Last Seen"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "retracted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was taken back, if that was after the date shown",
+            "title": "Retracted At"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "The tool, or `operator`",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_id",
+          "case_id",
+          "source",
+          "origin",
+          "run_id",
+          "evidence_sha256",
+          "confidence",
+          "known_since",
+          "last_seen",
+          "retracted_at"
+        ],
+        "title": "AcrossStatement",
+        "type": "object"
+      },
+      "AcrossValue": {
+        "properties": {
+          "cut": {
+            "title": "Cut",
+            "type": "boolean"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcrossEntity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it names, when it is another entity",
+            "title": "Entity"
+          },
+          "said": {
+            "description": "The first 50 of them",
+            "items": {
+              "$ref": "#/components/schemas/AcrossStatement"
+            },
+            "title": "Said",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many statements say it",
+            "title": "Total",
+            "type": "integer"
+          },
+          "value": {
+            "description": "The value as first said, up to 1,000 characters",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "cut",
+          "entity",
+          "total",
+          "said"
+        ],
+        "title": "AcrossValue",
+        "type": "object"
+      },
+      "AcrossWord": {
+        "description": "What the operator said about two entities.",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "b": {
+            "$ref": "#/components/schemas/AcrossEntity"
+          },
+          "contradicted": {
+            "description": "The two were said not to be the same, and both are part of this thing by way of others",
+            "title": "Contradicted",
+            "type": "boolean"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "description": "For DELETE /api/same-as/{word_id}",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at",
+          "contradicted"
+        ],
+        "title": "AcrossWord",
+        "type": "object"
+      },
       "AdapterMetrics": {
         "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
         "properties": {
@@ -2376,6 +3102,119 @@
         "title": "CaseInput",
         "type": "object"
       },
+      "CaseInvestigationIn": {
+        "additionalProperties": false,
+        "description": "A case investigation to open: a goal, a text of the case, or both.",
+        "properties": {
+          "goal": {
+            "default": "",
+            "description": "What to find out. Empty with a subject: where and when what it tells of happened.",
+            "maxLength": 4000,
+            "title": "Goal",
+            "type": "string"
+          },
+          "mode": {
+            "default": "autopilot",
+            "description": "`step` waits after each round.",
+            "enum": [
+              "step",
+              "autopilot"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A post, page or other text of the case to start from.",
+            "title": "Subject Sha256"
+          },
+          "title": {
+            "default": "",
+            "description": "The first line of the goal unless given.",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "CaseInvestigationIn",
+        "type": "object"
+      },
+      "CaseInvestigationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaseInvestigationView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CaseInvestigationList",
+        "type": "object"
+      },
+      "CaseInvestigationView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/InvestigationView"
+          },
+          {
+            "properties": {
+              "agent": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/AgentState"
+                  },
+                  {
+                    "properties": {
+                      "plan": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/InvestigationPlan"
+                          }
+                        ],
+                        "description": "The approved plan; absent before that."
+                      },
+                      "proposed_plan": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/InvestigationPlan"
+                          }
+                        ],
+                        "description": "The plan that waits for the operator (`wait.reason` is `plan`)."
+                      }
+                    },
+                    "type": "object"
+                  }
+                ]
+              },
+              "goal": {
+                "description": "What it should find out.",
+                "title": "Goal",
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "agent"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "An investigation of a goal or a text. `subject_kind` is `goal` or `text`, and `subject_sha256` is empty for a goal.",
+        "title": "CaseInvestigationView"
+      },
       "CaseOut": {
         "properties": {
           "created_at": {
@@ -3732,13 +4571,14 @@
         "type": "object"
       },
       "CollectorOut": {
-        "description": "How the collector is doing (GEO-001, NFR-010).",
+        "description": "How the collector is doing (GEO-001, GEO-002, NFR-010).",
         "properties": {
           "active_areas": {
             "title": "Active Areas",
             "type": "integer"
           },
           "active_watches": {
+            "description": "Aircraft; vessels are counted in `ships`.",
             "title": "Active Watches",
             "type": "integer"
           },
@@ -3774,6 +4614,9 @@
           "settings": {
             "$ref": "#/components/schemas/CollectorSettingsOut"
           },
+          "ships": {
+            "$ref": "#/components/schemas/ShipsOut"
+          },
           "sources": {
             "description": "Empty before the first round.",
             "items": {
@@ -3783,7 +4626,7 @@
             "type": "array"
           },
           "stale": {
-            "description": "Something is watched and no source has answered for five minutes.",
+            "description": "Something is watched and no ADS-B service has answered for five minutes.",
             "title": "Stale",
             "type": "boolean"
           },
@@ -3799,6 +4642,7 @@
           "stale",
           "last_answer",
           "sources",
+          "ships",
           "settings",
           "storage"
         ],
@@ -3850,11 +4694,21 @@
           "samples_bytes": {
             "title": "Samples Bytes",
             "type": "integer"
+          },
+          "vessel_positions_bytes": {
+            "title": "Vessel Positions Bytes",
+            "type": "integer"
+          },
+          "vessel_samples_bytes": {
+            "title": "Vessel Samples Bytes",
+            "type": "integer"
           }
         },
         "required": [
           "positions_bytes",
-          "samples_bytes"
+          "samples_bytes",
+          "vessel_positions_bytes",
+          "vessel_samples_bytes"
         ],
         "title": "CollectorStorage",
         "type": "object"
@@ -4365,6 +5219,1633 @@
         "title": "CrossCaseList",
         "type": "object"
       },
+      "DossierBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/DossierText"
+          },
+          {
+            "$ref": "#/components/schemas/DossierEntity"
+          },
+          {
+            "$ref": "#/components/schemas/DossierSet"
+          },
+          {
+            "$ref": "#/components/schemas/DossierMap"
+          },
+          {
+            "$ref": "#/components/schemas/DossierEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DossierTimeline"
+          }
+        ],
+        "description": "What a block shows, not what that is today",
+        "discriminator": {
+          "mapping": {
+            "entity": "#/components/schemas/DossierEntity",
+            "evidence": "#/components/schemas/DossierEvidence",
+            "map": "#/components/schemas/DossierMap",
+            "set": "#/components/schemas/DossierSet",
+            "text": "#/components/schemas/DossierText",
+            "timeline": "#/components/schemas/DossierTimeline"
+          },
+          "propertyName": "kind"
+        },
+        "title": "DossierBlock"
+      },
+      "DossierBundle": {
+        "description": "A verification bundle, as its manifest says",
+        "properties": {
+          "challenge": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Role and reason",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "manifest_sha256": {
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/DossierMark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "parts": {
+            "description": "Role and hash",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "subject_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Sha256"
+          }
+        },
+        "required": [
+          "manifest_sha256",
+          "subject_sha256",
+          "label",
+          "note",
+          "marks",
+          "challenge",
+          "parts",
+          "left_out"
+        ],
+        "title": "DossierBundle",
+        "type": "object"
+      },
+      "DossierChange": {
+        "description": "One difference since the block was put in or marked as seen",
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "more": {
+            "description": "Something else is different that is too long to be told",
+            "title": "More",
+            "type": "boolean"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Removed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "added",
+          "removed",
+          "more"
+        ],
+        "title": "DossierChange",
+        "type": "object"
+      },
+      "DossierColumn": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "The property",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "DossierColumn",
+        "type": "object"
+      },
+      "DossierEntity": {
+        "description": "One entity with its values. A confirmed location shown whole brings its verification bundle",
+        "properties": {
+          "entity": {
+            "title": "Entity",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "entity"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "props": {
+            "anyOf": [
+              {
+                "description": "Only these properties; all of them when left out",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Props"
+          }
+        },
+        "required": [
+          "kind",
+          "entity"
+        ],
+        "title": "DossierEntity",
+        "type": "object"
+      },
+      "DossierEntityNow": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The type as people read it",
+            "title": "Kind",
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "props": {
+            "items": {
+              "$ref": "#/components/schemas/DossierProp"
+            },
+            "title": "Props",
+            "type": "array"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "whole": {
+            "description": "Every property is shown, not a choice of them",
+            "title": "Whole",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind",
+          "whole",
+          "props",
+          "location"
+        ],
+        "title": "DossierEntityNow",
+        "type": "object"
+      },
+      "DossierEvidence": {
+        "description": "One evidence item",
+        "properties": {
+          "caption": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "evidence"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256"
+        ],
+        "title": "DossierEvidence",
+        "type": "object"
+      },
+      "DossierEvidenceNow": {
+        "properties": {
+          "archive_urls": {
+            "additionalProperties": true,
+            "title": "Archive Urls",
+            "type": "object"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "caption",
+          "sha256",
+          "name",
+          "mime",
+          "size",
+          "captured_at",
+          "source_url",
+          "archive_urls"
+        ],
+        "title": "DossierEvidenceNow",
+        "type": "object"
+      },
+      "DossierExportIn": {
+        "properties": {
+          "evidence": {
+            "default": "shown",
+            "description": "`shown`: the files of evidence blocks and of the bundles of confirmed locations. `cited`: also the files that what is shown rests on, and what they were made from",
+            "enum": [
+              "shown",
+              "cited"
+            ],
+            "title": "Evidence",
+            "type": "string"
+          }
+        },
+        "title": "DossierExportIn",
+        "type": "object"
+      },
+      "DossierListed": {
+        "properties": {
+          "blocks": {
+            "description": "How many",
+            "title": "Blocks",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "exported_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The start of its last finished export",
+            "title": "Exported At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "blocks",
+          "created_at",
+          "updated_at",
+          "exported_at"
+        ],
+        "title": "DossierListed",
+        "type": "object"
+      },
+      "DossierLive": {
+        "properties": {
+          "blocks": {
+            "description": "In their order, without the text blocks",
+            "items": {
+              "$ref": "#/components/schemas/DossierLiveBlock"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "computed_at",
+          "blocks"
+        ],
+        "title": "DossierLive",
+        "type": "object"
+      },
+      "DossierLiveBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/DossierLiveEntity"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveSet"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveMap"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveTimeline"
+          }
+        ],
+        "description": "What a live block shows now, and what changed",
+        "discriminator": {
+          "mapping": {
+            "entity": "#/components/schemas/DossierLiveEntity",
+            "evidence": "#/components/schemas/DossierLiveEvidence",
+            "map": "#/components/schemas/DossierLiveMap",
+            "set": "#/components/schemas/DossierLiveSet",
+            "timeline": "#/components/schemas/DossierLiveTimeline"
+          },
+          "propertyName": "kind"
+        },
+        "title": "DossierLiveBlock"
+      },
+      "DossierLiveEntity": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "entity"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierEntityNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveEntity",
+        "type": "object"
+      },
+      "DossierLiveEvidence": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "evidence"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierEvidenceNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveEvidence",
+        "type": "object"
+      },
+      "DossierLiveMap": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "map"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierMapNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveMap",
+        "type": "object"
+      },
+      "DossierLiveSet": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "set"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierSetNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveSet",
+        "type": "object"
+      },
+      "DossierLiveTimeline": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "timeline"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierTimelineNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveTimeline",
+        "type": "object"
+      },
+      "DossierLocation": {
+        "description": "A confirmed location",
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "bundles": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/DossierBundle"
+            },
+            "title": "Bundles",
+            "type": "array"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "string"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "string"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity of the located media",
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "method",
+          "confirmed_at",
+          "investigation",
+          "subject",
+          "bundles"
+        ],
+        "title": "DossierLocation",
+        "type": "object"
+      },
+      "DossierMap": {
+        "description": "The entities of a set that have coordinates, on a map",
+        "properties": {
+          "heading": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Heading",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "map"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "description": "West, south, east, north; around the places when left out. West is over east across the antimeridian. What lies outside isn't shown",
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View"
+          }
+        },
+        "required": [
+          "kind",
+          "set"
+        ],
+        "title": "DossierMap",
+        "type": "object"
+      },
+      "DossierMapNow": {
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "places": {
+            "description": "At most 500",
+            "items": {
+              "$ref": "#/components/schemas/DossierPlace"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "total": {
+            "description": "Entities of the set with coordinates, shown or not",
+            "title": "Total",
+            "type": "integer"
+          },
+          "view": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View"
+          }
+        },
+        "required": [
+          "heading",
+          "places",
+          "total",
+          "view"
+        ],
+        "title": "DossierMapNow",
+        "type": "object"
+      },
+      "DossierMark": {
+        "description": "What the operator marked for one clue",
+        "properties": {
+          "against": {
+            "description": "The clue speaks against the place",
+            "title": "Against",
+            "type": "boolean"
+          },
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Sha256"
+          },
+          "subject_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Sha256"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "against",
+          "verdict",
+          "subject_sha256",
+          "reference_sha256"
+        ],
+        "title": "DossierMark",
+        "type": "object"
+      },
+      "DossierNamed": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ],
+        "title": "DossierNamed",
+        "type": "object"
+      },
+      "DossierNew": {
+        "properties": {
+          "blocks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            },
+            "maxItems": 300,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "DossierNew",
+        "type": "object"
+      },
+      "DossierOut": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Goes up with every change",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "title",
+          "revision",
+          "created_at",
+          "updated_at",
+          "blocks"
+        ],
+        "title": "DossierOut",
+        "type": "object"
+      },
+      "DossierPlace": {
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The type as people read it",
+            "title": "Kind",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "sources"
+        ],
+        "title": "DossierPlace",
+        "type": "object"
+      },
+      "DossierProp": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "The property",
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/DossierValue"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "values"
+        ],
+        "title": "DossierProp",
+        "type": "object"
+      },
+      "DossierSave": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            },
+            "maxItems": 300,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "revision": {
+            "description": "The one this was made from",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "title",
+          "blocks"
+        ],
+        "title": "DossierSave",
+        "type": "object"
+      },
+      "DossierSet": {
+        "description": "A table of the entities of a set",
+        "properties": {
+          "columns": {
+            "description": "Properties, beside the name and type",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Columns",
+            "type": "array"
+          },
+          "heading": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Heading",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "set"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Rows",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "sort": {
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            },
+            "title": "Sort",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "set"
+        ],
+        "title": "DossierSet",
+        "type": "object"
+      },
+      "DossierSetNow": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/DossierColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DossierEntityNow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total": {
+            "description": "All of the set, listed or not",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "heading",
+          "columns",
+          "rows",
+          "total"
+        ],
+        "title": "DossierSetNow",
+        "type": "object"
+      },
+      "DossierSource": {
+        "description": "Who says a value, and from what",
+        "properties": {
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model, for a value an AI proposed and the operator accepted",
+            "title": "Model"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_sha256",
+          "origin",
+          "adapter",
+          "model",
+          "first_seen"
+        ],
+        "title": "DossierSource",
+        "type": "object"
+      },
+      "DossierText": {
+        "description": "The operator's own words. `# `, `## ` and `### ` open a heading, `- ` a line of a list, an empty line a paragraph, and `**` stands around bold text. Everything else is itself",
+        "properties": {
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 50000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "DossierText",
+        "type": "object"
+      },
+      "DossierTimeline": {
+        "description": "When images and videos of the case were made (MV-018)",
+        "properties": {
+          "heading": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Heading",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "timeline"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "description": "These files; every one of the case when left out",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "DossierTimeline",
+        "type": "object"
+      },
+      "DossierTimelineNow": {
+        "properties": {
+          "gone": {
+            "description": "Of the files named, those the timeline doesn't have any more",
+            "items": {
+              "type": "string"
+            },
+            "title": "Gone",
+            "type": "array"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "items": {
+            "description": "At most 200",
+            "items": {
+              "$ref": "#/components/schemas/MediaTimeline"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "heading",
+          "items",
+          "total",
+          "gone"
+        ],
+        "title": "DossierTimelineNow",
+        "type": "object"
+      },
+      "DossierValue": {
+        "properties": {
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierNamed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "description": "Of a value that names an entity, that entity's id",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "entity",
+          "sources"
+        ],
+        "title": "DossierValue",
+        "type": "object"
+      },
       "DrivingSide": {
         "additionalProperties": false,
         "properties": {
@@ -4843,6 +7324,21 @@
             "title": "Sort",
             "type": "array"
           },
+          "starts_from": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The types its open start can be, empty for any; null when it has no open start. A set with one is read with `run`.",
+            "title": "Starts From"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -4859,6 +7355,7 @@
           "columns",
           "sort",
           "size",
+          "starts_from",
           "created_at",
           "updated_at"
         ],
@@ -5163,6 +7660,281 @@
         "title": "ExploreCell",
         "type": "object"
       },
+      "ExploreChain": {
+        "properties": {
+          "length": {
+            "description": "Links in it.",
+            "title": "Length",
+            "type": "integer"
+          },
+          "links": {
+            "description": "Everything that links each entity to the next; one shorter than `things`.",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/ExploreLink"
+              },
+              "type": "array"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "things": {
+            "description": "From one end to the other.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreThing"
+            },
+            "title": "Things",
+            "type": "array"
+          }
+        },
+        "required": [
+          "length",
+          "things",
+          "links"
+        ],
+        "title": "ExploreChain",
+        "type": "object"
+      },
+      "ExploreChains": {
+        "properties": {
+          "both": {
+            "description": "Entities in both sets; 0 when there is one set.",
+            "title": "Both",
+            "type": "integer"
+          },
+          "chains": {
+            "description": "The shortest first; of one length, those through the least connected things first.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreChain"
+            },
+            "title": "Chains",
+            "type": "array"
+          },
+          "from": {
+            "description": "Entities at that end.",
+            "title": "From",
+            "type": "integer"
+          },
+          "hubs": {
+            "description": "What chains went round, the most connected first; at most 20.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreHub"
+            },
+            "title": "Hubs",
+            "type": "array"
+          },
+          "hubs_total": {
+            "description": "How many there were.",
+            "title": "Hubs Total",
+            "type": "integer"
+          },
+          "in_both": {
+            "description": "At most 20 of those.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreThing"
+            },
+            "title": "In Both",
+            "type": "array"
+          },
+          "more": {
+            "description": "There can be more of these lengths than were counted.",
+            "title": "More",
+            "type": "boolean"
+          },
+          "searched": {
+            "description": "Every chain of up to this many links was looked at.",
+            "title": "Searched",
+            "type": "integer"
+          },
+          "stopped": {
+            "anyOf": [
+              {
+                "enum": [
+                  "size",
+                  "time"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it wasn't more: too much lies between the two, or it took too long. Null when the search was finished.",
+            "title": "Stopped"
+          },
+          "to": {
+            "description": "Entities at the other end.",
+            "title": "To",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Chains found, listed or not.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chains",
+          "total",
+          "more",
+          "from",
+          "to",
+          "both",
+          "in_both",
+          "searched",
+          "stopped",
+          "hubs",
+          "hubs_total"
+        ],
+        "title": "ExploreChains",
+        "type": "object"
+      },
+      "ExploreChainsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "across": {
+            "default": true,
+            "description": "Go on in another case where an entity of it is the same thing.",
+            "title": "Across",
+            "type": "boolean"
+          },
+          "avoid": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "Never go through these."
+          },
+          "by": {
+            "description": "Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).",
+            "items": {
+              "type": "string"
+            },
+            "title": "By",
+            "type": "array"
+          },
+          "from": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "hub": {
+            "default": 100,
+            "description": "A thing with more links than this, or a value more entities share, connects everything and says nothing: chains go round it. From 1 to 100,000.",
+            "title": "Hub",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Chains to list. From 1 to 100.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "longer": {
+            "default": 0,
+            "description": "Also the chains up to this many links longer than the shortest. From 0 to 2.",
+            "title": "Longer",
+            "type": "integer"
+          },
+          "max_links": {
+            "default": 5,
+            "description": "Links in a chain, at most. From 1 to 8.",
+            "title": "Max Links",
+            "type": "integer"
+          },
+          "shared": {
+            "description": "Two entities of a case that hold the same value in one of these properties count as linked. Left out: contact details, addresses, accounts and identifiers, or none when `by` names links.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared",
+            "type": "array"
+          },
+          "through": {
+            "description": "Go through these however many links they have.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Through",
+            "type": "array"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "The other end; `from` itself when left out: how its entities are connected with each other. Each end holds at most 10,000 entities."
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "title": "ExploreChainsIn",
+        "type": "object"
+      },
+      "ExploreConnected": {
+        "properties": {
+          "items": {
+            "description": "The most connected first.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreDegree"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "linked": {
+            "description": "Those with a link that counts.",
+            "title": "Linked",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Entities in the set.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "linked",
+          "items"
+        ],
+        "title": "ExploreConnected",
+        "type": "object"
+      },
+      "ExploreConnectedIn": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "description": "Only links by one of these, named as in a `linked` test: a relationship (`Ownership`), or a property that names an entity (`owner`).",
+            "items": {
+              "type": "string"
+            },
+            "title": "By",
+            "type": "array"
+          },
+          "direction": {
+            "default": "either",
+            "description": "Which way the links run, seen from the entities of the set.",
+            "enum": [
+              "either",
+              "out",
+              "in"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "From 1 to 200.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "Only links to something in this set count."
+          }
+        },
+        "required": [
+          "set"
+        ],
+        "title": "ExploreConnectedIn",
+        "type": "object"
+      },
       "ExploreCount": {
         "additionalProperties": false,
         "description": "One way to count a set.",
@@ -5313,6 +8085,39 @@
         "title": "ExploreCountsIn",
         "type": "object"
       },
+      "ExploreDegree": {
+        "properties": {
+          "by": {
+            "description": "The links by what they are, the commonest first.",
+            "items": {
+              "$ref": "#/components/schemas/ExploreLinkCount"
+            },
+            "title": "By",
+            "type": "array"
+          },
+          "entity": {
+            "$ref": "#/components/schemas/ExploreThing"
+          },
+          "links": {
+            "description": "Links to them; a thing can be linked in several ways.",
+            "title": "Links",
+            "type": "integer"
+          },
+          "things": {
+            "description": "Different things it is linked to.",
+            "title": "Things",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entity",
+          "things",
+          "links",
+          "by"
+        ],
+        "title": "ExploreDegree",
+        "type": "object"
+      },
       "ExploreEnds": {
         "properties": {
           "directed": {
@@ -5360,6 +8165,69 @@
           }
         },
         "title": "ExploreFind",
+        "type": "object"
+      },
+      "ExploreHub": {
+        "description": "What chains went round: a thing, or a value many hold.",
+        "properties": {
+          "n": {
+            "description": "Links the thing has, or entities that hold the value.",
+            "title": "N",
+            "type": "integer"
+          },
+          "thing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreThing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thing"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExploreHubValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "thing",
+          "value",
+          "n"
+        ],
+        "title": "ExploreHub",
+        "type": "object"
+      },
+      "ExploreHubValue": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The kind of value (`phone`).",
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "kind",
+          "value"
+        ],
+        "title": "ExploreHubValue",
         "type": "object"
       },
       "ExploreIn": {
@@ -5479,6 +8347,159 @@
           "values"
         ],
         "title": "ExploreItem",
+        "type": "object"
+      },
+      "ExploreLink": {
+        "description": "What links an entity of a chain to the next.",
+        "properties": {
+          "evidence": {
+            "description": "Evidence it cites (SHA-256).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seen"
+          },
+          "forward": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It runs from the earlier entity to the later: that one is the owner, or names the other. Null when it has no direction.",
+            "title": "Forward"
+          },
+          "kind": {
+            "description": "`relation`: an entity of its own says so (an `Ownership`). `property`: one names the other. `value`: both hold the same value. `same`: they are the same thing in two cases.",
+            "enum": [
+              "relation",
+              "property",
+              "value",
+              "same"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "In words, as the link runs: `owns`, `Owner`, `same email`.",
+            "title": "Label",
+            "type": "string"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for `same`, which is worked out and not stated.",
+            "title": "Last Seen"
+          },
+          "name": {
+            "description": "The relationship or the property; empty for `same`.",
+            "title": "Name",
+            "type": "string"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship's own entity.",
+            "title": "Relation"
+          },
+          "sources": {
+            "description": "Who says so: tools, `operator`, `ai`.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value they share.",
+            "title": "Value"
+          },
+          "values": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "What the relationship says of itself (`percentage`, `startDate`), by property.",
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label",
+          "forward",
+          "relation",
+          "value",
+          "values",
+          "sources",
+          "evidence",
+          "first_seen",
+          "last_seen"
+        ],
+        "title": "ExploreLink",
+        "type": "object"
+      },
+      "ExploreLinkCount": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "links": {
+            "title": "Links",
+            "type": "integer"
+          },
+          "name": {
+            "description": "The relationship or the property, as `by` names it.",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "links"
+        ],
+        "title": "ExploreLinkCount",
         "type": "object"
       },
       "ExploreLinkTest": {
@@ -5638,6 +8659,26 @@
         "title": "ExploreProperty",
         "type": "object"
       },
+      "ExploreRun": {
+        "additionalProperties": false,
+        "description": "A set whose open start is this.",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "What it starts from."
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet",
+            "description": "A set with an open start, usually a saved one."
+          }
+        },
+        "required": [
+          "set",
+          "from"
+        ],
+        "title": "ExploreRun",
+        "type": "object"
+      },
       "ExploreSet": {
         "description": "Which entities. An object with one key.",
         "oneOf": [
@@ -5683,6 +8724,32 @@
               "saved"
             ],
             "title": "ExploreSetSaved",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "$ref": "#/components/schemas/ExploreStart"
+              }
+            },
+            "required": [
+              "start"
+            ],
+            "title": "ExploreSetStart",
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "run": {
+                "$ref": "#/components/schemas/ExploreRun"
+              }
+            },
+            "required": [
+              "run"
+            ],
+            "title": "ExploreSetRun",
             "type": "object"
           }
         ],
@@ -5762,6 +8829,22 @@
           }
         },
         "title": "ExploreSpan",
+        "type": "object"
+      },
+      "ExploreStart": {
+        "additionalProperties": false,
+        "description": "The place a search starts from, left open; `run` says what it is. A saved search of several steps has it at the far end of its links.",
+        "properties": {
+          "is": {
+            "description": "What it can be: types, with the kinds of them; anything when empty. Running the search from something else is an error.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Is",
+            "type": "array"
+          }
+        },
+        "title": "ExploreStart",
         "type": "object"
       },
       "ExploreTest": {
@@ -5902,6 +8985,34 @@
           }
         ],
         "title": "ExploreTest"
+      },
+      "ExploreThing": {
+        "description": "An entity.",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/ExploreCase"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "schema",
+          "caption"
+        ],
+        "title": "ExploreThing",
+        "type": "object"
       },
       "ExploreType": {
         "properties": {
@@ -6216,6 +9327,17 @@
             "description": "`cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle",
             "title": "Evidence"
           },
+          "narrative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NarrativeText"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drafted narrative as the operator left it. 422 when it was drafted from more than this choice holds, or cites a source its draft doesn't have"
+          },
           "notes": {
             "anyOf": [
               {
@@ -6334,6 +9456,11 @@
       },
       "ExportResult": {
         "properties": {
+          "dossier_id": {
+            "description": "The dossier it is of; left out for an export of chosen things",
+            "title": "Dossier Id",
+            "type": "string"
+          },
           "entities": {
             "title": "Entities",
             "type": "integer"
@@ -9597,6 +12724,127 @@
         "title": "InvestigationPatch",
         "type": "object"
       },
+      "InvestigationPlan": {
+        "description": "The plan of a case investigation (AI-009).",
+        "properties": {
+          "id": {
+            "description": "Names this plan when it is approved or sent back.",
+            "title": "Id",
+            "type": "string"
+          },
+          "since": {
+            "description": "When it was proposed, or approved once it is.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationPlanStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "description": "The approach in a few sentences.",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "summary",
+          "steps",
+          "since"
+        ],
+        "title": "InvestigationPlan",
+        "type": "object"
+      },
+      "InvestigationPlanStep": {
+        "description": "One step of a case investigation's plan.",
+        "properties": {
+          "leaves": {
+            "default": false,
+            "description": "Its input leaves the machine.",
+            "title": "Leaves",
+            "type": "boolean"
+          },
+          "outside": {
+            "default": false,
+            "description": "It leaves a trace outside; approving the plan allows it.",
+            "title": "Outside",
+            "type": "boolean"
+          },
+          "private": {
+            "description": "What of the case is in the targets; approving the plan lets the tool send it. Absent when there is nothing.",
+            "items": {
+              "properties": {
+                "field": {
+                  "title": "Field",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "name",
+                    "address",
+                    "contact",
+                    "number",
+                    "note",
+                    "evidence"
+                  ],
+                  "title": "Kind",
+                  "type": "string"
+                },
+                "value": {
+                  "title": "Value",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "value",
+                "field"
+              ],
+              "type": "object"
+            },
+            "title": "Private",
+            "type": "array"
+          },
+          "purpose": {
+            "description": "What the step should find out.",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "targets": {
+            "description": "What it is about to be asked, as far as that is known.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "title": {
+            "description": "The adapter's title.",
+            "title": "Title",
+            "type": "string"
+          },
+          "tool": {
+            "description": "The adapter.",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "title",
+          "purpose",
+          "targets",
+          "leaves",
+          "outside"
+        ],
+        "title": "InvestigationPlanStep",
+        "type": "object"
+      },
       "InvestigationView": {
         "properties": {
           "agent": {
@@ -9925,6 +13173,50 @@
           "value"
         ],
         "title": "LatBand",
+        "type": "object"
+      },
+      "LatestNarrative": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the newest attempt failed",
+            "title": "Error"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NarrativeDraftOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Job Id"
+          }
+        },
+        "required": [
+          "latest",
+          "pending_job_id",
+          "error"
+        ],
+        "title": "LatestNarrative",
         "type": "object"
       },
       "LatestSuggestions": {
@@ -10563,6 +13855,23 @@
             "title": "Input",
             "type": "object"
           },
+          "media": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation. Null: `geolocate` where the tool finds photos and videos, else `keep`.",
+            "title": "Media"
+          },
           "name": {
             "maxLength": 200,
             "minLength": 1,
@@ -10607,6 +13916,11 @@
             "title": "Gone",
             "type": "boolean"
           },
+          "media": {
+            "description": "Its results have photos and videos, so `media` can be other than `keep`.",
+            "title": "Media",
+            "type": "boolean"
+          },
           "new": {
             "description": "Reports results no earlier check had.",
             "title": "New",
@@ -10620,6 +13934,14 @@
           "nouns": {
             "title": "Nouns",
             "type": "string"
+          },
+          "unused": {
+            "description": "Fields of the tool's input that a check doesn't use.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unused",
+            "type": "array"
           },
           "watched": {
             "items": {
@@ -10636,7 +13958,9 @@
           "new",
           "changed",
           "gone",
-          "watched"
+          "watched",
+          "unused",
+          "media"
         ],
         "title": "MonitorKind",
         "type": "object"
@@ -10783,6 +14107,21 @@
             ],
             "title": "Last Run At"
           },
+          "media": {
+            "description": "What happens to the photos and videos of new results: only kept as evidence, searched on the reverse image engines, or searched and opened as a geolocation.",
+            "enum": [
+              "keep",
+              "search",
+              "geolocate"
+            ],
+            "title": "Media",
+            "type": "string"
+          },
+          "media_waiting": {
+            "description": "Photos and videos that are still to be searched.",
+            "title": "Media Waiting",
+            "type": "integer"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -10831,6 +14170,8 @@
           "input",
           "every_s",
           "severity",
+          "media",
+          "media_waiting",
           "active",
           "paused_by",
           "next_run_at",
@@ -10873,6 +14214,23 @@
               }
             ],
             "title": "Every S"
+          },
+          "media": {
+            "anyOf": [
+              {
+                "enum": [
+                  "keep",
+                  "search",
+                  "geolocate"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`keep` also drops what is still waiting.",
+            "title": "Media"
           },
           "name": {
             "anyOf": [
@@ -10958,6 +14316,230 @@
           "coordinates"
         ],
         "title": "MultiPolygon",
+        "type": "object"
+      },
+      "NarrativeDraftOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dropped": {
+            "description": "What was left out, and why",
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "entities": {
+            "description": "Entities the model read",
+            "title": "Entities",
+            "type": "integer"
+          },
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "focus": {
+            "title": "Focus",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "locations": {
+            "title": "Locations",
+            "type": "integer"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "integer"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "sentences": {
+            "title": "Sentences",
+            "type": "integer"
+          },
+          "sources": {
+            "description": "What `[1]`, `[2]`\u2026 stand for",
+            "items": {
+              "$ref": "#/components/schemas/CaseCitation"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "description": "As `NarrativeText.text`",
+            "title": "Text",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "The report holds more than the model read",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "uncited": {
+            "description": "Sentences left out because they cited nothing the report holds",
+            "title": "Uncited",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id",
+          "run_id",
+          "created_at",
+          "provider",
+          "model",
+          "prompt",
+          "focus",
+          "text",
+          "sources",
+          "sentences",
+          "uncited",
+          "dropped",
+          "entities",
+          "notes",
+          "locations",
+          "files",
+          "truncated"
+        ],
+        "title": "NarrativeDraftOut",
+        "type": "object"
+      },
+      "NarrativeIn": {
+        "description": "The choice, as for an export",
+        "properties": {
+          "entities": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "description": "Entity ids; relationships between them come along",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "type": "array"
+              }
+            ],
+            "default": "all",
+            "title": "Entities"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all",
+                  "cited"
+                ],
+                "type": "string"
+              },
+              {
+                "description": "Evidence hashes",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "type": "array"
+              }
+            ],
+            "default": "cited",
+            "description": "`cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle",
+            "title": "Evidence"
+          },
+          "focus": {
+            "default": "",
+            "description": "What the narrative should concentrate on",
+            "maxLength": 500,
+            "title": "Focus",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "enum": [
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "description": "Note ids",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "type": "array"
+              }
+            ],
+            "default": "all",
+            "title": "Notes"
+          }
+        },
+        "title": "NarrativeIn",
+        "type": "object"
+      },
+      "NarrativeText": {
+        "properties": {
+          "run_id": {
+            "description": "The run that drafted it",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "text": {
+            "description": "Plain text: `## ` opens a heading, an empty line a paragraph, `[1]` cites the draft's first source",
+            "maxLength": 60000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "text"
+        ],
+        "title": "NarrativeText",
         "type": "object"
       },
       "NearDuplicateMatch": {
@@ -11458,6 +15040,63 @@
           "noisy"
         ],
         "title": "PivotOut",
+        "type": "object"
+      },
+      "PlanApprovalIn": {
+        "additionalProperties": false,
+        "description": "Which plan the operator approves, and without which of its steps.",
+        "properties": {
+          "leave_out": {
+            "default": [],
+            "description": "The numbers of steps to leave out; the first step is 1.",
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "title": "Leave Out",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "description": "What the agent should know.",
+            "maxLength": 4000,
+            "title": "Note",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The plan's `id`.",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "PlanApprovalIn",
+        "type": "object"
+      },
+      "PlanReturnIn": {
+        "additionalProperties": false,
+        "description": "Which plan the operator sends back, and why.",
+        "properties": {
+          "note": {
+            "description": "What to do differently.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "plan": {
+            "description": "The plan's `id`.",
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "note"
+        ],
+        "title": "PlanReturnIn",
         "type": "object"
       },
       "PlanSignInCodeIn": {
@@ -13237,6 +16876,75 @@
         "title": "RunOut",
         "type": "object"
       },
+      "SameAsIn": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 10000,
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "description": "True: they are the same thing. False: they aren't, whatever the rules of matching say",
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "same"
+        ],
+        "title": "SameAsIn",
+        "type": "object"
+      },
+      "SameAsOut": {
+        "properties": {
+          "a": {
+            "title": "A",
+            "type": "string"
+          },
+          "b": {
+            "title": "B",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "same": {
+            "title": "Same",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "a",
+          "b",
+          "same",
+          "note",
+          "decided_at"
+        ],
+        "title": "SameAsOut",
+        "type": "object"
+      },
       "SanctionsAdjustment": {
         "description": "Something beside the name that moved the score.",
         "properties": {
@@ -14053,6 +17761,157 @@
           "budget"
         ],
         "title": "SessionView",
+        "type": "object"
+      },
+      "ShipSource": {
+        "description": "How the connection to the AIS network is doing.",
+        "properties": {
+          "areas_left_out": {
+            "description": "Ids of the active areas that are more than the network allows this connection.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Areas Left Out",
+            "type": "array"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last failure, until a connection stands.",
+            "title": "Error"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "last_message": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last ship was heard.",
+            "title": "Last Message"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resting_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It is not tried before this.",
+            "title": "Resting Until"
+          },
+          "url": {
+            "description": "Its home page, to credit it with.",
+            "title": "Url",
+            "type": "string"
+          },
+          "vessels_left_out": {
+            "description": "MMSIs of the watched vessels that are.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Vessels Left Out",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "connected",
+          "last_message",
+          "error_class",
+          "error",
+          "resting_until",
+          "areas_left_out",
+          "vessels_left_out"
+        ],
+        "title": "ShipSource",
+        "type": "object"
+      },
+      "ShipsOut": {
+        "description": "How ship tracking is doing (GEO-002).",
+        "properties": {
+          "active_watches": {
+            "description": "Watched vessels.",
+            "title": "Active Watches",
+            "type": "integer"
+          },
+          "connected": {
+            "description": "The collector runs and its connection stands.",
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "credits": {
+            "description": "The credits to show with the vessels' positions.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Credits",
+            "type": "array"
+          },
+          "enabled": {
+            "description": "A server is set.",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShipSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` before the first try.",
+            "title": "Source"
+          },
+          "stale": {
+            "description": "Something is watched and the connection does not stand.",
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "connected",
+          "stale",
+          "active_watches",
+          "source",
+          "credits"
+        ],
+        "title": "ShipsOut",
         "type": "object"
       },
       "SnippetPart": {
@@ -15884,6 +19743,469 @@
         "title": "VerifyOut",
         "type": "object"
       },
+      "Vessel": {
+        "description": "What a vessel last said it is. The crew types it in, so any of it can be missing or wrong.",
+        "properties": {
+          "beam_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beam M"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "draught_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draught M"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it expects to arrive, `MM-DD HH:MM` in UTC.",
+            "title": "Eta"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "imo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imo"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "mmsi": {
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "ship_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 30 fishing, 60 to 69 passengers, 70 to 79 cargo, 80 to 89 tanker, ...",
+            "title": "Ship Type"
+          }
+        },
+        "required": [
+          "mmsi",
+          "name",
+          "callsign",
+          "imo",
+          "ship_type",
+          "length_m",
+          "beam_m",
+          "draught_m",
+          "destination",
+          "eta",
+          "first_seen",
+          "last_seen"
+        ],
+        "title": "Vessel",
+        "type": "object"
+      },
+      "VesselPoint": {
+        "description": "Where a vessel was at one moment.",
+        "properties": {
+          "cog_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Cog Deg"
+          },
+          "heading_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the bow points, degrees from true north.",
+            "title": "Heading Deg"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "method": {
+            "description": "The kind of report.",
+            "enum": [
+              "class_a",
+              "class_b",
+              "long_range"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "nav_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...",
+            "title": "Nav Status"
+          },
+          "sog_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speed over the ground in knots.",
+            "title": "Sog Kt"
+          },
+          "source": {
+            "description": "The receiver or feed that heard it.",
+            "title": "Source",
+            "type": "string"
+          },
+          "ts": {
+            "description": "When the position was heard.",
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "lat",
+          "lon",
+          "sog_kt",
+          "cog_deg",
+          "heading_deg",
+          "nav_status",
+          "method",
+          "source"
+        ],
+        "title": "VesselPoint",
+        "type": "object"
+      },
+      "VesselPosition": {
+        "description": "The last position of a vessel before a moment.",
+        "properties": {
+          "cog_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Cog Deg"
+          },
+          "heading_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the bow points, degrees from true north.",
+            "title": "Heading Deg"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "method": {
+            "description": "The kind of report.",
+            "enum": [
+              "class_a",
+              "class_b",
+              "long_range"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "mmsi": {
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "nav_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The AIS code: 0 under way, 1 at anchor, 5 moored, 7 fishing, ...",
+            "title": "Nav Status"
+          },
+          "ship_type": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship Type"
+          },
+          "sog_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Speed over the ground in knots.",
+            "title": "Sog Kt"
+          },
+          "source": {
+            "description": "The receiver or feed that heard it.",
+            "title": "Source",
+            "type": "string"
+          },
+          "ts": {
+            "description": "When the position was heard.",
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mmsi",
+          "name",
+          "ship_type",
+          "length_m",
+          "ts",
+          "lat",
+          "lon",
+          "sog_kt",
+          "cog_deg",
+          "heading_deg",
+          "nav_status",
+          "method",
+          "source"
+        ],
+        "title": "VesselPosition",
+        "type": "object"
+      },
+      "VesselPositionsOut": {
+        "description": "The vessels in a box at one moment (GEO-002).",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VesselPosition"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sampled": {
+            "description": "Taken from the samples, because the positions of that time are gone.",
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "items",
+          "sampled",
+          "truncated"
+        ],
+        "title": "VesselPositionsOut",
+        "type": "object"
+      },
+      "VesselTrackOut": {
+        "description": "A vessel's track, oldest point first (GEO-002).",
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "mmsi": {
+            "description": "Nine digits, the first 2 to 9.",
+            "title": "Mmsi",
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/VesselPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "sampled": {
+            "description": "The window holds more positions than one answer, so there is one per sampling interval.",
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "It holds more than that, too; the newest are here.",
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vessel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` when it was never heard.",
+            "title": "Vessel"
+          }
+        },
+        "required": [
+          "mmsi",
+          "from",
+          "to",
+          "vessel",
+          "points",
+          "sampled",
+          "truncated"
+        ],
+        "title": "VesselTrackOut",
+        "type": "object"
+      },
       "Viewpoint": {
         "additionalProperties": false,
         "properties": {
@@ -15991,7 +20313,7 @@
         "type": "object"
       },
       "WatchIn": {
-        "description": "An aircraft to watch, by ICAO address, registration or callsign.",
+        "description": "An aircraft to watch, by ICAO address, registration or callsign, or a vessel, by MMSI.",
         "properties": {
           "active": {
             "default": true,
@@ -16013,7 +20335,8 @@
             "enum": [
               "icao24",
               "registration",
-              "callsign"
+              "callsign",
+              "mmsi"
             ],
             "title": "Id Type",
             "type": "string"
@@ -16037,7 +20360,7 @@
         "type": "object"
       },
       "WatchOut": {
-        "description": "A watched aircraft (GEO-001).",
+        "description": "A watched aircraft or vessel (GEO-001, GEO-002).",
         "properties": {
           "active": {
             "title": "Active",
@@ -16079,7 +20402,8 @@
             "enum": [
               "icao24",
               "registration",
-              "callsign"
+              "callsign",
+              "mmsi"
             ],
             "title": "Id Type",
             "type": "string"
@@ -16090,7 +20414,8 @@
           },
           "kind": {
             "enum": [
-              "aircraft"
+              "aircraft",
+              "vessel"
             ],
             "title": "Kind",
             "type": "string"
@@ -16103,6 +20428,18 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "vessel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vessel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The vessel with this MMSI, once it was heard.",
+            "title": "Vessel"
           }
         },
         "required": [
@@ -16115,7 +20452,8 @@
           "active",
           "created_at",
           "updated_at",
-          "aircraft"
+          "aircraft",
+          "vessel"
         ],
         "title": "WatchOut",
         "type": "object"
@@ -16152,7 +20490,7 @@
         "type": "object"
       },
       "WatchesOut": {
-        "description": "Watched aircraft, oldest first.",
+        "description": "Watched aircraft and vessels, oldest first.",
         "properties": {
           "items": {
             "items": {
@@ -18049,6 +22387,110 @@
         ]
       }
     },
+    "/api/cases/{case_id}/dossiers": {
+      "get": {
+        "description": "The case's dossiers, last changed first (CORE-017).",
+        "operationId": "list_dossiers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DossierListed"
+                  },
+                  "title": "Response List Dossiers",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Dossiers",
+        "tags": [
+          "report"
+        ]
+      },
+      "post": {
+        "description": "A new dossier. A block that shows nothing of the case is refused where it stands.",
+        "operationId": "create_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierNew"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Dossier",
+        "tags": [
+          "report"
+        ]
+      }
+    },
     "/api/cases/{case_id}/entities": {
       "get": {
         "operationId": "list_entities",
@@ -18349,6 +22791,80 @@
           }
         },
         "summary": "Start Export",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/export/narrative": {
+      "get": {
+        "description": "The case's newest draft, a draft still being written, and why the newest attempt failed.",
+        "operationId": "latest_narrative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LatestNarrative"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Latest Narrative",
+        "tags": [
+          "report"
+        ]
+      },
+      "post": {
+        "description": "Has the case's LLM draft a narrative of what an export of this choice would hold, as a job (AI-003). Every sentence cites what it rests on (AI-002); one that cites nothing is left out. The draft goes into an export only when `POST /cases/{case_id}/export` is given its text. 409 when the case's LLM policy is `disabled`.",
+        "operationId": "draft_narrative",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrativeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Draft Narrative",
         "tags": [
           "report"
         ]
@@ -19075,6 +23591,100 @@
         "summary": "Remove Incident Media",
         "tags": [
           "incidents"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/investigations": {
+      "get": {
+        "description": "The case's investigations of a goal or a text, most recently changed first. Those that locate a picture are under `geoint/investigations`.",
+        "operationId": "list_case_investigations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Case Investigations",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "post": {
+        "description": "Opens an investigation on a goal, such as who runs an account (AI-009), or on a post or another text of the case (GEO-026). `run` starts its agent, which proposes a plan first. 422 without a goal and without a text.",
+        "operationId": "create_case_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseInvestigationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Case Investigation",
+        "tags": [
+          "geoint"
         ]
       }
     },
@@ -19834,6 +24444,319 @@
         ]
       }
     },
+    "/api/dossiers/{dossier_id}": {
+      "delete": {
+        "description": "Deletes the dossier. Its exports stay evidence of the case.",
+        "operationId": "delete_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Dossier",
+        "tags": [
+          "report"
+        ]
+      },
+      "get": {
+        "description": "The dossier as it was written: what its blocks show, not what that is today.",
+        "operationId": "get_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Dossier",
+        "tags": [
+          "report"
+        ]
+      },
+      "put": {
+        "description": "Saves the title and all the blocks. A block that keeps its id and still shows the same thing keeps what it is compared with; a new or changed one is looked at now.",
+        "operationId": "save_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "409": {
+            "description": "It was changed since that revision."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Dossier",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/dossiers/{dossier_id}/blocks/{block_id}/seen": {
+      "post": {
+        "description": "Compares the block from now on with what it shows now, which is the answer.",
+        "operationId": "see_dossier_block",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierLiveBlock"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier, or no such live block in it."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "See Dossier Block",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/dossiers/{dossier_id}/export": {
+      "post": {
+        "description": "Freezes what every block shows now and starts the export (CORE-017, CORE-011): the report and ZIP of `POST /cases/{case_id}/export`, with only what the dossier shows. A block that can't be shown refuses it, at `blocks.<n>`.",
+        "operationId": "export_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierExportIn"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "409": {
+            "description": "The case is archived."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Dossier",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/dossiers/{dossier_id}/live": {
+      "get": {
+        "description": "What the live blocks show today, and what changed since each was put in.",
+        "operationId": "live_dossier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only these blocks, by id",
+            "in": "query",
+            "name": "block",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Block",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierLive"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Dossier",
+        "tags": [
+          "report"
+        ]
+      }
+    },
     "/api/entities/merge": {
       "post": {
         "description": "Merge entities into `keep` (GRAPH-004). All statements stay; each merge is logged and can be\nundone. The schemata must be compatible (a Company can join a LegalEntity, not a Person).",
@@ -19966,6 +24889,77 @@
         "summary": "Update Entity",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/across": {
+      "get": {
+        "description": "One thing in every case that knows it: the entity with what it is the same as in other cases, every value with who says it and where, what disagrees, its links and notes. With a date, as Heimdall knew it then, and what changed since (GRAPH-013).",
+        "operationId": "entity_across",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A time in the past, or a day, which stands for its end in UTC.",
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Across"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "It took too long."
+          }
+        },
+        "summary": "Entity Across",
+        "tags": [
+          "explore"
         ]
       }
     },
@@ -20498,6 +25492,96 @@
         ]
       }
     },
+    "/api/explore/chains": {
+      "post": {
+        "description": "How two things or two sets are connected: the shortest chains of links between them, with the evidence of each link (GRAPH-012). Changes nothing.",
+        "operationId": "explore_chains",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreChainsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreChains"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore Chains",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/explore/connected": {
+      "post": {
+        "description": "Which entities of a set have links to the most different things (GRAPH-012). Changes nothing.",
+        "operationId": "explore_connected",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExploreConnectedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreConnected"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The search took too long; narrow it."
+          }
+        },
+        "summary": "Explore Connected",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
     "/api/explore/counts": {
       "post": {
         "description": "How many entities of a set have each value of a property, a type, a source or a date (GRAPH-011). Each value comes with the test that keeps exactly its entities. Changes nothing.",
@@ -20810,6 +25894,125 @@
           }
         },
         "summary": "Get Track",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/vessel-positions": {
+      "get": {
+        "description": "The vessels in a box at one moment, now unless told otherwise.",
+        "operationId": "get_vessel_positions",
+        "parameters": [
+          {
+            "description": "`west,south,east,north` in degrees.",
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "schema": {
+              "title": "Bbox",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselPositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Vessel Positions",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/vessel-tracks": {
+      "get": {
+        "description": "Where a vessel was, oldest point first. The last 24 hours unless told otherwise.",
+        "operationId": "get_vessel_track",
+        "parameters": [
+          {
+            "description": "Nine digits, the first 2 to 9.",
+            "in": "query",
+            "name": "mmsi",
+            "required": true,
+            "schema": {
+              "title": "Mmsi",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VesselTrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Vessel Track",
         "tags": [
           "geo"
         ]
@@ -21708,6 +26911,112 @@
           }
         },
         "summary": "Pause Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/plan/approve": {
+      "post": {
+        "description": "Approves the plan a case investigation waits with (AI-009), without the steps in `leave_out`, and carries on. From then on the tools it names run without asking again, with the private details of the case and the outside traces the plan shows for each step. 409 when no plan waits, or another than `plan`.",
+        "operationId": "approve_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Plan",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/plan/send-back": {
+      "post": {
+        "description": "Sends the plan a case investigation waits with back to the agent, which proposes another one with the note in mind (AI-009). 409 when no plan waits, or another than `plan`.",
+        "operationId": "send_back_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReturnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseInvestigationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Back Plan",
         "tags": [
           "geoint"
         ]
@@ -24007,6 +29316,100 @@
         "summary": "Resume Run",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/same-as": {
+      "post": {
+        "description": "Say that two entities of different cases are the same thing, or aren't. It takes the place of what was said about them before. Nothing is merged. Audited in both cases (GRAPH-013).",
+        "operationId": "state_same_as",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SameAsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "That was said already."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameAsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such entity."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "State Same As",
+        "tags": [
+          "explore"
+        ]
+      }
+    },
+    "/api/same-as/{word_id}": {
+      "delete": {
+        "description": "Take back what was said about two entities; the rules of matching decide again. Audited.",
+        "operationId": "withdraw_same_as",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "word_id",
+            "required": true,
+            "schema": {
+              "title": "Word Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Nothing is said under this id, or it was taken back."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Withdraw Same As",
+        "tags": [
+          "explore"
         ]
       }
     },

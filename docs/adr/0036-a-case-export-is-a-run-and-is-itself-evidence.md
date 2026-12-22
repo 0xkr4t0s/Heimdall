@@ -32,5 +32,5 @@ Making an export takes minutes for a case with videos, reads the database, the e
 - The ZIP doubles the space of the evidence it holds. Deleting an export from the evidence gives the space back.
 - Part of an audit log can't show that no row is missing between two of its rows. `manifest.json` states the state of the whole chain when the export was made and how many rows were left out.
 - An export that was made up from nothing agrees with itself. Only the time stamp, checked against the authority's published root, ties it to a date.
-- W1.2 adds the drafted narrative to the report; it goes in through `opening`, or a section of its own next to it.
+- W1.2 added the drafted narrative as a section of its own next to `opening`, because the report has to say which words a model drafted. It is a second run of the same kind (`report_narrative`), reads the same resolved choice as the export, and an export takes only a draft made from no more than it holds (05 §7).
 - `manifest.json` has a `version`. A change that the script has to know about raises it.

@@ -6,8 +6,9 @@
 //! stored AI outputs name the version that produced them (AI-002).
 //!
 //! The shipped prompts are compiled in ([`Prompts::shipped`]). Those the Python backend also has are
-//! copies of its files, checked equal while it exists; later ones (`geolocate_*`, `quote_outside`, `planted_probe`) exist only here. [`Prompts::dir`] reads another
-//! directory, as the Python functions' `directory` argument does.
+//! copies of its files, checked equal while it exists; later ones (`geolocate_*`, `investigate_session`,
+//! `quote_outside`, `planted_probe`) exist only here. [`Prompts::dir`] reads another directory, as the Python functions'
+//! `directory` argument does.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -19,7 +20,7 @@ use regex::Regex;
 use crate::pystr::{py_repr, py_strip};
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 14] = [
+pub const SHIPPED: [(&str, &str); 16] = [
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
     ("extract_entities.v1.md", include_str!("../prompts/extract_entities.v1.md")),
     ("geolocate_challenge.v1.md", include_str!("../prompts/geolocate_challenge.v1.md")),
@@ -29,9 +30,11 @@ pub const SHIPPED: [(&str, &str); 14] = [
     ("geolocate_round.v3.md", include_str!("../prompts/geolocate_round.v3.md")),
     ("geolocate_session.v1.md", include_str!("../prompts/geolocate_session.v1.md")),
     ("geolocate_triage.v1.md", include_str!("../prompts/geolocate_triage.v1.md")),
+    ("investigate_session.v1.md", include_str!("../prompts/investigate_session.v1.md")),
     ("ping.v1.md", include_str!("../prompts/ping.v1.md")),
     ("planted_probe.v1.md", include_str!("../prompts/planted_probe.v1.md")),
     ("quote_outside.v1.md", include_str!("../prompts/quote_outside.v1.md")),
+    ("report_narrative.v1.md", include_str!("../prompts/report_narrative.v1.md")),
     ("scene_change.v1.md", include_str!("../prompts/scene_change.v1.md")),
     ("suggest_pivots.v1.md", include_str!("../prompts/suggest_pivots.v1.md")),
 ];
