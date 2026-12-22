@@ -424,7 +424,9 @@ function Palette({
   })
   // Asking costs money, so Enter does it only for what is written as a question; anything else has
   // to be moved to, after the search for its words.
-  const isQuestion = query.endsWith("?")
+  // Nor may it ask every case, which goes to a hosted model, when the open case isn't for one.
+  const askable = !caseId || kase.data?.llm_policy === "hosted"
+  const asksFirst = askable && query.endsWith("?")
   const asks: Group = {
     heading: "Ask",
     items: [
@@ -438,7 +440,7 @@ function Palette({
                 kase.data && kase.data.llm_policy !== "hosted"
                   ? "Off: its AI choice"
                   : undefined,
-              disabled: kase.data?.llm_policy !== "hosted",
+              disabled: !askable,
               run: () => void ask(caseId),
             },
           ]
@@ -451,7 +453,7 @@ function Palette({
       },
     ],
   }
-  if (isQuestion) groups.unshift(asks)
+  if (asksFirst) groups.unshift(asks)
   if (query)
     groups.push({
       heading: "Search",
@@ -465,7 +467,7 @@ function Palette({
       ],
     })
 
-  if (!isQuestion && /\s/.test(query)) groups.push(asks)
+  if (!asksFirst && /\s/.test(query)) groups.push(asks)
 
   const enabled = groups.flatMap((g) => g.items).filter((i) => !i.disabled)
   const highlighted =

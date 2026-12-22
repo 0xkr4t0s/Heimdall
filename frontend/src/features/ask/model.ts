@@ -465,6 +465,10 @@ export function foundText(
     case "nearby": {
       const n = more(result.hits)
       const met = more(result.meetings)
+      const unread = rowsOf(result.sources).some((s) =>
+        ["failed", "incomplete"].includes(textOf(s.state))
+      )
+      if (!n && unread) return "None found, but not every source was read"
       return `${n.toLocaleString("en")} found${met ? `, ${count(met, "meeting", "meetings")}` : ""}`
     }
     case "list_cases":

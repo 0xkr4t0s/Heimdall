@@ -434,4 +434,33 @@ describe("command palette (UI-004)", () => {
     )
     expect(asked).toEqual([{ question: "who owns it?", case_ids: [CASE] }])
   })
+
+  it("doesn't ask every case with Enter in a case no hosted model may see (AI-015)", async () => {
+    mockCases()
+    mockSearch([])
+    const asked: unknown[] = []
+    server.use(
+      http.get(api(`/cases/${CASE}`), () =>
+        HttpResponse.json(makeCase({ llm_policy: "local_only" }))
+      ),
+      http.post(api("/questions"), async ({ request }) => {
+        asked.push(await request.json())
+        return HttpResponse.json({ id: "Q1" }, { status: 201 })
+      })
+    )
+    const { router } = await renderApp(`/cases/${CASE}`)
+    const user = userEvent.setup()
+    const dialog = await openPalette(user)
+    await user.keyboard("who owns it?")
+    const here = await within(dialog).findByRole("option", {
+      name: /^Ask this case.*Off: its AI choice/,
+    })
+    expect(here).toHaveAttribute("aria-disabled", "true")
+    expect(
+      within(dialog).getByRole("option", { name: /^Ask every case/ })
+    ).toHaveAttribute("aria-selected", "false")
+    await user.keyboard("{Enter}")
+    await waitFor(() => expect(router.state.location.pathname).toBe("/search"))
+    expect(asked).toEqual([])
+  })
 })

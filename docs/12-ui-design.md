@@ -26,7 +26,7 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 - The command palette (`command`, ⌘K or Ctrl+K, or its button on the rail) is available everywhere after sign-in (UI-004), except over an open dialog. Top to bottom it offers:
   - **Run on …**: the pivots of the entity open in the graph. A tool that can't run says why. Tools match on their own name, never on the entity's value, so typing a name can't leave Enter on an outside lookup.
   - **See … across cases**, for the same entity.
-  - **Ask this case …** and **Ask every case …** (AI-015). They come first only when the text ends in a question mark; otherwise they stand after the search, and only for more than one word, because asking costs money. Asking opens the question's page (§8).
+  - **Ask this case …** and **Ask every case …** (AI-015). They come first only when the text ends in a question mark and the open case, if there is one, may be asked; otherwise they stand after the search, and only for more than one word, because asking costs money. Asking opens the question's page (§8).
   - **Cases** by title or tag, open ones first; archived ones only when searched for.
   - **Entities** from two letters on: in the open case by any part of the name, in other cases by whole words (the global search). One of the open case opens its network in the graph, any other its page across cases (§8).
   - The open case's tabs, its enabled tools (which open the New job form with the tool picked), the app's pages, and **Search everything for …**.

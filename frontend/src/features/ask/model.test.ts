@@ -275,6 +275,13 @@ describe("a step in words", () => {
     expect(found("read_evidence", { not_read: "x" })).toBe(
       "Its text couldn't be read"
     )
+    const sources = (state: string) => [{ title: "Ships", state }]
+    expect(found("nearby", { hits: [], sources: sources("empty") })).toBe(
+      "0 found"
+    )
+    expect(found("nearby", { hits: [], sources: sources("failed") })).toBe(
+      "None found, but not every source was read"
+    )
     expect(foundText(makeStep({ result: null, error: "no" }))).toBe(
       "Didn't work"
     )
