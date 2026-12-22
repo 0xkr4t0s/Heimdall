@@ -15,14 +15,15 @@ pub mod snapshot;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Range;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
 
 use archive::{Archive, Tar};
 use async_trait::async_trait;
 use futures::{StreamExt, TryStreamExt};
 use heimdall_adapter_sdk::{
-    Adapter, AdapterError, AdapterInput, AdapterMeta, CaptureOptions, RunContext, RunSummary, cancelled,
-    emit_result,
+    Adapter, AdapterError, AdapterInput, AdapterMeta, CaptureOptions, ErrorClass, RunContext, RunSummary,
+    cancelled, emit_result,
 };
 use heimdall_core::evidence::EvidenceRef;
 use serde::Serialize;
@@ -33,13 +34,11 @@ use time::{Date, Duration, OffsetDateTime};
 
 pub use input::AdsbArchiveInput;
 use input::Place;
-use snapshot::{By, Found, Position, Seen};
+use snapshot::{By, Found, MAX_POSITIONS, Position, Seen};
 
 pub const ADAPTER_TOML: &str = include_str!("../adapter.toml");
 /// Snapshots read at once.
 const AT_ONCE: usize = 3;
-/// The most positions in the place a run keeps, and so the most its evidence holds.
-const MAX_POSITIONS: usize = 300_000;
 /// The most positions a result lists; the evidence has them all.
 const MAX_POINTS: usize = 200;
 const HALF_HOUR_MS: i64 = 30 * 60 * 1000;
@@ -170,21 +169,34 @@ struct Job {
     bytes: Range<u64>,
 }
 
-/// Reads one snapshot: what it says about the place, and what the evidence says of it.
+/// Reads one snapshot: what it says about the place, and what the evidence says of it. `kept` counts the
+/// positions of the whole run, which ends as soon as there are too many: a day of a wide area would
+/// not fit in memory.
 async fn read(
     archive: &Archive<'_>,
     job: Job,
     place: Arc<Place>,
     window: (i64, i64),
+    kept: &AtomicUsize,
 ) -> Result<(HalfHour, Found, Value), AdapterError> {
     let data = archive.bytes(&job.tar, job.bytes.clone()).await?;
     let start = job.half_hour.start_ms;
     let (found, sha256) = tokio::task::spawn_blocking(move || {
-        let found = snapshot::read(&snapshot::unpack(&data)?, start, &place, window)?;
+        let found = snapshot::read(&snapshot::unpack(&data)?, start, &place, window, MAX_POSITIONS)?;
         Ok::<_, AdapterError>((found, hex::encode(Sha256::digest(&data))))
     })
     .await
-    .map_err(|e| AdapterError::parse_error(format!("adsb.lol snapshot: {e}")))??;
+    .map_err(|e| AdapterError::parse_error(format!("adsb.lol snapshot: {e}")))?
+    .map_err(|mut e| {
+        if e.class == ErrorClass::ParseError {
+            // So that the rest of the day can still be searched.
+            e.message = format!("{} (the half hour from {})", e.message, iso(start));
+        }
+        e
+    })?;
+    if kept.fetch_add(found.positions(), Ordering::Relaxed) + found.positions() > MAX_POSITIONS {
+        return Err(snapshot::too_many());
+    }
     let entry = json!({
         "from": iso(start),
         "release": job.release,
@@ -205,6 +217,7 @@ async fn read_day(
     wanted: Vec<HalfHour>,
     place: &Arc<Place>,
     window: (i64, i64),
+    kept: &AtomicUsize,
     out: &mut BTreeMap<HalfHour, (Found, Value)>,
 ) -> Result<Vec<HalfHour>, AdapterError> {
     let mut left: BTreeMap<u8, HalfHour> = wanted.into_iter().map(|h| (h.number, h)).collect();
@@ -226,7 +239,7 @@ async fn read_day(
                 Some(Job { half_hour, tar: tar.clone(), release: release.name.clone(), bytes })
             })
             .collect();
-        let reads = jobs.into_iter().map(|job| read(archive, job, place.clone(), window));
+        let reads = jobs.into_iter().map(|job| read(archive, job, place.clone(), window, kept));
         let read: Vec<_> = futures::stream::iter(reads).buffer_unordered(AT_ONCE).try_collect().await?;
         for (half_hour, found, entry) in read {
             // A snapshot without a single position was written while the server heard nobody.
@@ -369,13 +382,14 @@ async fn search(
         days.entry(half_hour.day).or_default().push(half_hour);
     }
     let mut read = BTreeMap::new();
+    let kept = AtomicUsize::new(0);
     let mut missing = Vec::new();
     #[allow(clippy::cast_precision_loss)] // one or two
     let share = 90.0 / days.len() as f64;
     let mut done = 1.0;
     for (day, wanted) in days {
         ctx.progress(done, &format!("reading {} half hours of {day}", wanted.len())).await?;
-        missing.extend(read_day(&archive, wanted, &place, window, &mut read).await?);
+        missing.extend(read_day(&archive, wanted, &place, window, &kept, &mut read).await?);
         done += share;
     }
     let mut found = Found::default();
@@ -391,13 +405,6 @@ async fn search(
             first.make_ascii_uppercase();
         }
         return Ok(RunSummary { message, ..RunSummary::default() });
-    }
-    let positions = found.positions();
-    if positions > MAX_POSITIONS {
-        return Err(AdapterError::invalid_input(format!(
-            "{positions} positions match, more than the {MAX_POSITIONS} a run keeps; search a smaller area or a \
-             shorter time"
-        )));
     }
 
     let body = evidence(&input, &found, &snapshots, &missing).to_string();

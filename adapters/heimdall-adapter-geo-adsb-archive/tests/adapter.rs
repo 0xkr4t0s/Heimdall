@@ -498,9 +498,69 @@ async fn geo030_a_file_that_is_no_snapshot_ends_the_run_without_results() {
     let files = [b"not gzip".to_vec(), gzip(&other), gzip(&[0; 160]), moved(datetime!(2026-12-20 23:00 UTC))];
     for file in files {
         let (ctx, result) = run(GitHub::one(tar(Order::First, &[(47, file)].into(), &[])), json!({})).await;
-        assert_eq!(result.unwrap_err().class, ErrorClass::ParseError);
+        let error = result.unwrap_err();
+        assert_eq!(error.class, ErrorClass::ParseError);
+        // The one to leave out of the next window.
+        assert!(error.message.contains("from 2026-12-20T23:30:00Z"), "{error}");
         assert!(ctx.results().is_empty() && ctx.captures().is_empty());
     }
+}
+
+#[test]
+fn geo030_a_damaged_snapshot_is_an_error_or_an_answer_and_never_a_crash() {
+    let start = ms(REAL_START);
+    let place = Place::Bbox([-180.0, -90.0, 180.0, 90.0]);
+    let all = (start, start + HALF_HOUR_MS);
+    let good = snapshot::unpack(REAL).unwrap();
+    let mut seed = 7_u64;
+    let mut random = |below: usize| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        usize::try_from(seed >> 33).unwrap() % below
+    };
+    for _ in 0..200 {
+        let mut raw = good.clone();
+        for _ in 0..20 {
+            let at = random(raw.len());
+            raw[at] = u8::try_from(random(256)).unwrap();
+        }
+        let _ = snapshot::read(&raw, start, &place, all, 1000);
+        let mut packed = REAL.to_vec();
+        packed.truncate(random(packed.len()));
+        assert!(snapshot::unpack(&packed).is_err());
+    }
+    // A slice with the latest time there is.
+    let mut raw = good.clone();
+    let marker = 0x0e7f_7c9d_u32.to_le_bytes();
+    let last = raw.chunks_exact_mut(16).filter(|r| r[..4] == marker).last().unwrap();
+    last[4..12].copy_from_slice(&[0xff, 0xff, 0xff, 0x7f, 0xff, 0xff, 0xff, 0xff]);
+    assert!(snapshot::read(&raw, start, &place, all, 1000).unwrap().positions() < 776);
+    assert_eq!(snapshot::read(&good, start, &place, all, 775).unwrap_err().class, ErrorClass::InvalidInput);
+}
+
+/// A half hour in which one aircraft over London has this many positions.
+fn crowded(from: OffsetDateTime, positions: usize) -> Vec<u8> {
+    let raw = snapshot::unpack(&moved(from)).unwrap();
+    let marker = raw.chunks_exact(16).find(|r| r[..4] == 0x0e7f_7c9d_u32.to_le_bytes()).unwrap();
+    let mut one = [0_u8; 16];
+    one[..4].copy_from_slice(&0x40_5bfb_u32.to_le_bytes());
+    one[4..8].copy_from_slice(&51_470_000_i32.to_le_bytes());
+    one[8..12].copy_from_slice(&(-454_000_i32).to_le_bytes());
+    gzip(&[marker, &one.repeat(positions)].concat())
+}
+
+#[tokio::test]
+async fn geo030_a_search_with_too_many_positions_ends_and_says_so() {
+    // Neither half hour is too much alone.
+    let real = [
+        (46, crowded(datetime!(2026-12-20 23:00 UTC), 200_000)),
+        (47, crowded(datetime!(2026-12-20 23:30 UTC), 200_000)),
+    ];
+    let window = json!({"from": "2026-12-20T23:00:00Z", "to": "2026-12-21T00:00:00Z"});
+    let (ctx, result) = run(GitHub::one(tar(Order::First, &real.into(), &[])), window).await;
+    let error = result.unwrap_err();
+    assert_eq!(error.class, ErrorClass::InvalidInput);
+    assert!(error.message.contains("search a smaller area"), "{error}");
+    assert!(ctx.results().is_empty() && ctx.captures().is_empty());
 }
 
 #[tokio::test]
@@ -516,10 +576,10 @@ fn geo030_a_window_takes_the_slices_that_may_hold_a_position_of_it() {
     let start = ms(REAL_START);
     let place = Place::Bbox([-180.0, -90.0, 180.0, 90.0]);
     let raw = snapshot::unpack(REAL).unwrap();
-    let found = snapshot::read(&raw, start, &place, (start, start + HALF_HOUR_MS)).unwrap();
+    let found = snapshot::read(&raw, start, &place, (start, start + HALF_HOUR_MS), 776).unwrap();
     assert_eq!((found.positions(), found.in_file, found.aircraft.len()), (776, 776, 7));
     // Only slices that may hold a position of the window: one that began up to 10 seconds before it.
-    let found = snapshot::read(&raw, start, &place, (start + 15_000, start + 20_001)).unwrap();
+    let found = snapshot::read(&raw, start, &place, (start + 15_000, start + 20_001), 776).unwrap();
     let times: Vec<i64> =
         found.aircraft.values().flat_map(|a| &a.positions).map(|p| p.ts_ms - start).collect();
     assert!(times.iter().all(|t| [10_000, 20_000].contains(t)) && times.contains(&10_000));

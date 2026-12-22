@@ -27,6 +27,8 @@ const ON_GROUND: i16 = -123;
 const NO_ALTITUDE: i16 = -124;
 /// The most an unpacked snapshot may take: ten times what one takes today.
 const MAX_UNPACKED: u64 = 320 << 20;
+/// The most positions in the place a run keeps, and so the most its evidence holds.
+pub const MAX_POSITIONS: usize = 300_000;
 /// How often readsb repeats an aircraft's callsign and squawk at the least.
 const IDENT_EVERY_MS: i64 = 60_000;
 
@@ -105,6 +107,13 @@ fn bad(what: impl std::fmt::Display) -> AdapterError {
     AdapterError::parse_error(format!("adsb.lol snapshot: {what}"))
 }
 
+/// The search is too wide for one run.
+pub fn too_many() -> AdapterError {
+    AdapterError::invalid_input(format!(
+        "more than {MAX_POSITIONS} positions match; search a smaller area or a shorter time"
+    ))
+}
+
 pub fn unpack(data: &[u8]) -> Result<Vec<u8>, AdapterError> {
     let mut raw = Vec::new();
     MultiGzDecoder::new(data).take(MAX_UNPACKED + 1).read_to_end(&mut raw).map_err(bad)?;
@@ -171,12 +180,14 @@ fn add(list: &mut Vec<String>, value: Option<String>) {
 }
 
 /// Reads the unpacked snapshot that starts at `start_ms`: every position in `place` that may have been
-/// received from `from_ms` on and before `to_ms`.
+/// received from `from_ms` on and before `to_ms`. More than `most` of them are an error: a snapshot
+/// holds some two million, and a run reads up to 49.
 pub fn read(
     raw: &[u8],
     start_ms: i64,
     place: &Place,
     (from_ms, to_ms): (i64, i64),
+    most: usize,
 ) -> Result<Found, AdapterError> {
     if !raw.len().is_multiple_of(RECORD) {
         return Err(bad("cut short"));
@@ -194,16 +205,21 @@ pub fn read(
     let mut found = Found { every_s: every as f64 / 1000.0, ..Found::default() };
 
     let mut now = start_ms;
+    let mut kept = 0;
     for r in records() {
         if r.first == MARKER {
             now = time(&r);
         } else if r.a & IDENT == 0 || r.a < 0 {
             found.in_file += 1;
-            if now + every > from_ms
+            if now.saturating_add(every) > from_ms
                 && now < to_ms
                 && let Some(p) = position(&r, now)
                 && place.contains(p.lat, p.lon)
             {
+                kept += 1;
+                if kept > most {
+                    return Err(too_many());
+                }
                 found.aircraft.entry(r.first & ADDRESS).or_default().positions.push(p);
             }
         }
@@ -217,8 +233,8 @@ pub fn read(
             && r.a >= 0
             && let Some(seen) = found.aircraft.get_mut(&(r.first & ADDRESS))
         {
-            let near = seen.positions.partition_point(|p| p.ts_ms < now - IDENT_EVERY_MS);
-            if seen.positions.get(near).is_some_and(|p| p.ts_ms <= now + IDENT_EVERY_MS) {
+            let near = seen.positions.partition_point(|p| p.ts_ms < now.saturating_sub(IDENT_EVERY_MS));
+            if seen.positions.get(near).is_some_and(|p| p.ts_ms <= now.saturating_add(IDENT_EVERY_MS)) {
                 add(&mut seen.callsigns, callsign(r.text));
                 add(&mut seen.squawks, squawk(r.a));
             }
