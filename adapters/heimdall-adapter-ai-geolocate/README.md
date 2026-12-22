@@ -22,7 +22,7 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/pages.rs` | The web pages searches found, each once, and whether a quote is on one |
 | `src/leads.rs` | Web leads: checked against their page, looked up, and added as candidates a round later |
 | `src/challenge.rs` | The challenge pass and what a contradiction weighs |
-| `src/facts.rs` | A finished `geo_overpass` search as facts for the solver |
+| `src/facts.rs` | A finished `geo_overpass` or `geo_overture` search as facts for the solver |
 | `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
 | `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
 

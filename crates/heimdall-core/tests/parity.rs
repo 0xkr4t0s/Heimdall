@@ -25,7 +25,7 @@ fn text(value: &Value) -> &str {
 }
 
 /// Tools in `geoint.auto_tools` that Python never had.
-const TOOLS_WITHOUT_REFERENCE: [&str; 1] = ["geo_weather"];
+const TOOLS_WITHOUT_REFERENCE: [&str; 2] = ["geo_overture", "geo_weather"];
 
 /// The settings as the Python side dumps them, and their secrets as the Python side read them.
 /// A database URL is compared as the driver takes it: the Python default names its driver.

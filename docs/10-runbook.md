@@ -33,6 +33,8 @@ Browser profile warm-up: for each search engine adapter, start a **Browser profi
 
 Street-level photos ([13 §6.4](13-geolocation.md)): register an application on Mapillary's [developer dashboard](https://www.mapillary.com/dashboard/developers) with a free account, put its client token in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_STREETLEVEL__ACCESS_TOKEN`, and restart the stack. Until then `geo_streetlevel` shows as missing configuration and is not offered to the agent.
 
+Feature search over a country ([13 §6.8](13-geolocation.md)): `geo_overture` needs no account and is on. One search can read up to 12 GB of map files; on a slow or metered line set `HEIMDALL_ADAPTER__GEO_OVERTURE__MAX_READ_MB` lower. Its cache (`HEIMDALL_ADAPTER__GEO_OVERTURE__CACHE_MB`, 2,048; 0 turns it off) lies in `cache/geo_overture` on the evidence volume, isn't in the backup and can be deleted at any time.
+
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python scripts/run_canaries.py geo_streetview`): it keeps its screenshots in the test's temporary directory. If it fails, or interface is left in a picture, fix the `sources.google` section of `backend/heimdall/adapters/geo_streetview/selectors.yaml` as in §5 (bump `version`, `heimdall selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
 ## 3. Daily operation

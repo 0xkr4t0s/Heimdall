@@ -1562,6 +1562,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-overture"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-geoint-types",
+ "hex",
+ "parquet",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-streetlevel"
 version = "0.1.0"
 dependencies = [
@@ -2002,6 +2021,7 @@ dependencies = [
  "heimdall-adapter-geo-embed",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-overpass",
+ "heimdall-adapter-geo-overture",
  "heimdall-adapter-geo-streetlevel",
  "heimdall-adapter-geo-streetview",
  "heimdall-adapter-geo-suncalc",
