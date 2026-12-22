@@ -80,6 +80,7 @@ heimdall-adapter-revimg-google-lens = { path = "adapters/heimdall-adapter-revimg
 heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
+heimdall-adapter-ti-ip-enrich = { path = "adapters/heimdall-adapter-ti-ip-enrich" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
 heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }
 
