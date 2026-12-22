@@ -132,7 +132,7 @@ pub fn manifest(name: &str, pivot: &str) -> String {
 }
 
 pub const USERNAME: &str = include_str!("../../../../adapters/heimdall-adapter-inv-username/adapter.toml");
-pub const THUMBS: &str = include_str!("../../../../adapters/heimdall-adapter-media-thumbs/adapter.toml");
+pub const AVATARS: &str = include_str!("../../../../adapters/heimdall-adapter-inv-avatar/adapter.toml");
 pub const INGEST: &str = include_str!("../../../../adapters/heimdall-adapter-media-ingest/adapter.toml");
 pub const KEYFRAMES: &str =
     include_str!("../../../../adapters/heimdall-adapter-media-keyframes/adapter.toml");

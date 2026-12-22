@@ -1,6 +1,7 @@
 //! `domain_pivot` end to end with the real adapters (CORE-013): one job, one start, and the case
 //! holds the domain, its certificates, its subdomains and their addresses. A server on loopback
-//! plays the DNS resolver, crt.sh and the registry, reached as the egress route's proxy.
+//! plays the DNS resolvers, crt.sh, the registry and the address lookup, reached as the egress route's
+//! proxy.
 #![allow(clippy::unwrap_used)]
 
 mod common;
@@ -12,6 +13,9 @@ use heimdall_adapter_sdk::testing::{Reply, ScriptedServer, SeenRequest};
 use heimdall_store::sqlx;
 use serde_json::json;
 
+/// The one public address behind the domain: the others are documentation addresses, which the lookup
+/// refuses.
+const PUBLIC: &str = "216.90.108.31";
 const CERTIFICATES: &str = "../../../adapters/heimdall-adapter-ti-crtsh/tests/fixtures";
 
 /// The name and type a DNS message asks for, and where its question ends.
@@ -31,7 +35,7 @@ fn resolve(query: &[u8]) -> Vec<u8> {
     let address = match (name.as_str(), rrtype) {
         ("example.com", 1) => Some([192, 0, 2, 1]),
         ("www.example.com", 1) => Some([192, 0, 2, 2]),
-        ("cdn.example.com", 1) => Some([198, 51, 100, 7]),
+        ("cdn.example.com", 1) => Some([216, 90, 108, 31]),
         _ => None,
     };
     let mut out = query[..end].to_vec();
@@ -50,6 +54,19 @@ fn web(request: &SeenRequest) -> Reply {
     let get = |key: &str| request.query_pairs().into_iter().find(|(k, _)| k == key).map(|(_, v)| v);
     if request.target.starts_with("http://resolver.test/") {
         return Reply::ok(resolve(&request.body)).header("content-type", "application/dns-message");
+    }
+    if request.target.starts_with("http://names.test/") {
+        // `ti_ip_enrich` asks for JSON; only the reverse name is known.
+        let known = get("name").as_deref() == Some("31.108.90.216.in-addr.arpa");
+        let answer = json!([{"name": "x", "type": 12, "TTL": 300, "data": "cdn.example.com."}]);
+        return Reply::ok(
+            if known { json!({"Status": 0, "Answer": answer}) } else { json!({"Status": 3}) }.to_string(),
+        );
+    }
+    if request.target.starts_with("http://owner.test/") {
+        return Reply::ok(fixture(
+            "../../../heimdall-adapter-ti-ip-enrich/tests/fixtures/owner_with_key.json",
+        ));
     }
     if request.target.starts_with("http://crt.test/") {
         return match (get("q").as_deref(), get("d").as_deref()) {
@@ -82,6 +99,8 @@ async fn with_the_web() -> Option<(Env, ScriptedServer)> {
     let environ = [
         ("HEIMDALL_ADAPTER__TI_DNS__RESOLVER_URL", "http://resolver.test/dns-query"),
         ("HEIMDALL_ADAPTER__TI_CRTSH__BASE_URL", "http://crt.test"),
+        ("HEIMDALL_ADAPTER__TI_IP_ENRICH__RESOLVER_URL", "http://names.test/dns-query"),
+        ("HEIMDALL_ADAPTER__TI_IP_ENRICH__OWNER_URL", "http://owner.test/"),
         ("HEIMDALL_ADAPTER__TI_RDAP__BOOTSTRAP_URL", "http://iana.test/dns.json"),
     ]
     .map(|(k, v)| (k.to_owned(), v.to_owned()));
@@ -110,9 +129,12 @@ async fn core013_domain_pivot_finds_certificates_subdomains_and_addresses_in_one
     let runs = env.runs(&job).await;
     assert_eq!(status, "succeeded", "{runs:#?} {state:#}");
     assert_eq!(state["phase"], "done");
-    // No address tool is built yet (W2.14), and the step says so.
-    assert_eq!(statuses(&state), ["done", "done", "skipped"]);
-    assert_eq!(state["steps"][2]["notes"], json!(["no IP address lookup tool is installed"]));
+    // The addresses are looked up by whichever tool is on, and what it refuses is named (W2.14).
+    assert_eq!(statuses(&state), ["done", "done", "done"]);
+    let notes = state["steps"][2]["notes"].to_string();
+    assert!(notes.contains("192.0.2.1") && notes.contains("192.0.2.2") && !notes.contains(PUBLIC), "{notes}");
+    let (lookups, runs): (Vec<_>, Vec<_>) = runs.into_iter().partition(|(name, ..)| name == "ti_ip_enrich");
+    assert_eq!(lookups.iter().map(|(_, input, _)| &input["ip"]).collect::<Vec<_>>(), [PUBLIC]);
 
     let made: Vec<String> = runs
         .iter()
@@ -133,10 +155,7 @@ async fn core013_domain_pivot_finds_certificates_subdomains_and_addresses_in_one
     }
     assert!(!captions(&env, "HdCertificate").await.is_empty());
     let addresses = captions(&env, "HdIpAddress").await;
-    assert_eq!(
-        addresses.iter().map(String::as_str).collect::<Vec<_>>(),
-        ["192.0.2.1", "192.0.2.2", "198.51.100.7"]
-    );
+    assert_eq!(addresses.iter().map(String::as_str).collect::<Vec<_>>(), ["192.0.2.1", "192.0.2.2", PUBLIC]);
     // Every address hangs on its domain.
     let links: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM graph.entity WHERE case_id = $1 AND schema = 'HdResolvesTo'",
@@ -149,7 +168,7 @@ async fn core013_domain_pivot_finds_certificates_subdomains_and_addresses_in_one
     // One job, and the audit log names each step that followed the first.
     let actions = env.column("SELECT action FROM core.audit_log WHERE case_id = $1 ORDER BY id", CASE).await;
     let of = |action: &str| actions.iter().filter(|a| *a == action).count();
-    assert_eq!((of("job.create"), of("recipe.step"), of("job.finish")), (1, 1, 1), "{actions:?}");
+    assert_eq!((of("job.create"), of("recipe.step"), of("job.finish")), (1, 2, 1), "{actions:?}");
     env.db.drop().await;
 }
 

@@ -1,0 +1,100 @@
+{
+  "kind": "officer-list",
+  "active_count": 3,
+  "resigned_count": 1,
+  "items_per_page": 100,
+  "start_index": 0,
+  "total_results": 4,
+  "items": [
+    {
+      "name": "EXAMPLE, Jane Mary, Dr",
+      "officer_role": "director",
+      "appointed_on": "2010-04-01",
+      "date_of_birth": {
+        "month": 7,
+        "year": 1971
+      },
+      "nationality": "British",
+      "country_of_residence": "England",
+      "occupation": "Engineer",
+      "address": {
+        "premises": "1",
+        "address_line_1": "Harbour Road",
+        "locality": "Exampleton",
+        "postal_code": "EX1 1AA",
+        "country": "England"
+      },
+      "links": {
+        "self": "/company/01234567/appointments/apptJane1",
+        "officer": {
+          "appointments": "/officers/offJane/appointments"
+        }
+      }
+    },
+    {
+      "name": "EXAMPLE, Jane Mary, Dr",
+      "officer_role": "secretary",
+      "appointed_on": "2012-01-01",
+      "occupation": "None",
+      "address": {
+        "premises": "1",
+        "address_line_1": "Harbour Road",
+        "locality": "Exampleton",
+        "postal_code": "EX1 1AA",
+        "country": "England"
+      },
+      "links": {
+        "self": "/company/01234567/appointments/apptJane2",
+        "officer": {
+          "appointments": "/officers/offJane/appointments"
+        }
+      }
+    },
+    {
+      "name": "SAMPLE NOMINEES LTD",
+      "officer_role": "corporate-secretary",
+      "appointed_on": "1999-02-03",
+      "address": {
+        "premises": "Sample House",
+        "address_line_1": "9 Side Street",
+        "locality": "Exampleton",
+        "postal_code": "EX2 2BB"
+      },
+      "identification": {
+        "identification_type": "uk-limited-company",
+        "registration_number": "445790",
+        "place_registered": "Companies House"
+      },
+      "links": {
+        "self": "/company/01234567/appointments/apptNom",
+        "officer": {
+          "appointments": "/officers/offNom/appointments"
+        }
+      }
+    },
+    {
+      "name": "PLACEHOLDER, Sam",
+      "officer_role": "director",
+      "appointed_on": "1999-02-03",
+      "resigned_on": "2010-04-01",
+      "date_of_birth": {
+        "month": 1,
+        "year": 1950
+      },
+      "nationality": "Martian",
+      "address": {
+        "premises": "1",
+        "address_line_1": "Harbour Road",
+        "locality": "Exampleton",
+        "postal_code": "EX1 1AA",
+        "country": "England"
+      },
+      "links": {
+        "self": "/company/01234567/appointments/apptSam",
+        "officer": {
+          "appointments": "/officers/offSam/appointments"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+ "results": [
+  {
+   "submitter": {},
+   "task": {
+    "visibility": "public",
+    "method": "manual",
+    "domain": "example.com",
+    "apexDomain": "example.com",
+    "time": "2026-11-20T08:00:00.000Z",
+    "uuid": "0195a000-0000-7000-8000-000000000005",
+    "url": "http://example.com/"
+   },
+   "stats": {
+    "uniqIPs": 2,
+    "uniqCountries": 1,
+    "dataLength": 1256,
+    "encodedDataLength": 900,
+    "requests": 2
+   },
+   "page": {
+    "url": "https://www.example.com/",
+    "domain": "www.example.com",
+    "apexDomain": "example.com",
+    "ip": "93.184.215.14",
+    "asn": "AS15133",
+    "asnname": "EDGECAST, US",
+    "country": "US",
+    "server": "ECAcc (nyd/D11A)",
+    "status": "200",
+    "mimeType": "text/html",
+    "title": "Example Domain",
+    "tlsIssuer": "Example CA",
+    "tlsValidDays": 365,
+    "umbrellaRank": 4821,
+    "redirected": "sub-domain"
+   },
+   "_id": "0195a000-0000-7000-8000-000000000005",
+   "_score": null,
+   "sort": [
+    1700000000005,
+    "0195a000-0000-7000-8000-000000000005"
+   ],
+   "result": "https://urlscan.io/api/v1/result/0195a000-0000-7000-8000-000000000005/",
+   "screenshot": "https://urlscan.io/screenshots/0195a000-0000-7000-8000-000000000005.png"
+  },
+  {
+   "submitter": {},
+   "task": {
+    "visibility": "public",
+    "method": "api",
+    "domain": "shop.example.com",
+    "apexDomain": "example.com",
+    "time": "2026-10-02T10:30:00.000Z",
+    "uuid": "0195a000-0000-7000-8000-000000000004",
+    "url": "https://shop.example.com/login?next=%2F",
+    "source": "phishtank",
+    "tags": [
+     "phishing",
+     "kit"
+    ]
+   },
+   "stats": {
+    "uniqIPs": 2,
+    "uniqCountries": 1,
+    "dataLength": 1256,
+    "encodedDataLength": 900,
+    "requests": 2
+   },
+   "page": {
+    "url": "https://shop.example.com/login?next=%2F",
+    "domain": "shop.example.com",
+    "apexDomain": "example.com",
+    "ip": "2606:2800:21f:cb07:6820:80da:af6b:8b2c",
+    "asn": "AS15133",
+    "asnname": "EDGECAST, US",
+    "country": "US",
+    "server": "ECAcc (nyd/D11A)",
+    "status": "200",
+    "mimeType": "text/html",
+    "title": "Sign in",
+    "tlsIssuer": "Example CA",
+    "tlsValidDays": 365,
+    "umbrellaRank": 4821
+   },
+   "_id": "0195a000-0000-7000-8000-000000000004",
+   "_score": null,
+   "sort": [
+    1700000000004,
+    "0195a000-0000-7000-8000-000000000004"
+   ],
+   "result": "https://urlscan.io/api/v1/result/0195a000-0000-7000-8000-000000000004/",
+   "screenshot": "https://urlscan.io/screenshots/0195a000-0000-7000-8000-000000000004.png"
+  },
+  {
+   "submitter": {},
+   "task": {
+    "visibility": "public",
+    "method": "manual",
+    "domain": "example.com",
+    "apexDomain": "example.com",
+    "time": "2025-06-01T00:00:00.000Z",
+    "uuid": "0195a000-0000-7000-8000-000000000003",
+    "url": "http://example.com/"
+   },
+   "stats": {
+    "uniqIPs": 2,
+    "uniqCountries": 1,
+    "dataLength": 1256,
+    "encodedDataLength": 900,
+    "requests": 2
+   },
+   "page": {
+    "url": "https://www.example.com/",
+    "domain": "www.example.com",
+    "apexDomain": "example.com",
+    "ip": "93.184.216.34",
+    "asn": "AS15133",
+    "asnname": "EDGECAST, US",
+    "country": "US",
+    "server": "ECAcc (nyd/D11A)",
+    "status": "200",
+    "mimeType": "text/html",
+    "title": "Example Domain (old)",
+    "tlsIssuer": "Example CA",
+    "tlsValidDays": 365,
+    "umbrellaRank": 4821
+   },
+   "_id": "0195a000-0000-7000-8000-000000000003",
+   "_score": null,
+   "sort": [
+    1700000000003,
+    "0195a000-0000-7000-8000-000000000003"
+   ],
+   "result": "https://urlscan.io/api/v1/result/0195a000-0000-7000-8000-000000000003/",
+   "screenshot": "https://urlscan.io/screenshots/0195a000-0000-7000-8000-000000000003.png"
+  }
+ ],
+ "total": 5,
+ "took": 12,
+ "has_more": false
+}

@@ -248,11 +248,12 @@ async fn state(
 ) -> Result<Option<Stated>> {
     let opts = WriteOptions {
         entity_id: entity_id.map(str::to_owned),
+        unkeyed_id: unkeyed_id.map(str::to_owned),
         on_invalid: Some(&mut report),
         resolve: false,
         ..WriteOptions::default()
     };
-    match write_entity_as(conn, case_id, schema, props, source, opts, unkeyed_id, audit).await {
+    match write_entity_as(conn, case_id, schema, props, source, opts, audit).await {
         Ok((w, id)) => Ok(Some(Stated { id, created: w.created, statements: w.new_statements })),
         Err(GraphError::Refused { detail, .. }) => {
             report(detail);

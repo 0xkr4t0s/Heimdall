@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "date": 1760000000,
+        "host_name": "harbour.example.com",
+        "host_name_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "ip_address": "93.184.216.34",
+        "ip_address_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "resolver": "VirusTotal"
+      },
+      "id": "93.184.216.34harbour.example.com",
+      "links": {
+        "self": "https://www.virustotal.com/api/v3/resolutions/93.184.216.34harbour.example.com"
+      },
+      "type": "resolution"
+    },
+    {
+      "attributes": {
+        "date": 1599471348,
+        "host_name": "harbour.example.com",
+        "host_name_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "ip_address": "8.8.4.4",
+        "ip_address_last_analysis_stats": {
+          "harmless": 0,
+          "malicious": 0,
+          "suspicious": 0,
+          "undetected": 0,
+          "timeout": 0
+        },
+        "resolver": "VirusTotal"
+      },
+      "id": "8.8.4.4harbour.example.com",
+      "links": {
+        "self": "https://www.virustotal.com/api/v3/resolutions/8.8.4.4harbour.example.com"
+      },
+      "type": "resolution"
+    }
+  ],
+  "links": {
+    "self": "https://www.virustotal.com/api/v3/domains/harbour.example.com/resolutions?cursor=CAoQ&limit=40"
+  },
+  "meta": {
+    "count": 4
+  }
+}

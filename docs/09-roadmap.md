@@ -211,7 +211,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W3.1, W3.2, W3.7, W3.8 | a new crate, `heimdall-monitors` | G3; W3.2 and W3.8 after W3.1; W3.7 after W3.1 and W3.4 |
 | W3.3, W3.4 | a new crate, `heimdall-collector` (W3.3 also `heimdall-adapter-geo-opensky`) | G3; W3.4 after W3.3 |
 | W3.5 | frontend | W3.3 |
-| W3.6 | a new adapter crate | G3 |
+| W3.6 | `heimdall-adapter-geo-gdelt`, plus its layer in the frontend | G3 |
 | X.1 | frontend | now |
 | X.2 | `heimdall-graph` | R9 |
 | X.3 | `heimdall-evidence` | R8 |
@@ -289,10 +289,10 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 
 ## M3 — Investigations
 
-`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_holehe` + Gravatar · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
+`inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_email` (holehe + Gravatar) · `inv_phone` · `inv_company` (Companies House, GLEIF and, key-gated, OpenCorporates) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
 Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
 
-**Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Not in scope: avatar capture and same-avatar links (INV-003) and the `username_sweep` recipe.
+**Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Avatar capture and same-avatar links (INV-003) came with W2.7; the `username_sweep` recipe is W2.4.
 
 ## M4 — Threat intel
 
@@ -474,15 +474,23 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.5 | Translation `ai_translate`: OCR text, transcripts, page text and fields translated through `ctx.llm` as derived text evidence, searchable beside the original | AI-010 | — | W2-A | Opus 5.5 medium | — |
 | W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
 | W2.7 | Avatar capture and perceptual hashing; merge suggestions for accounts sharing an avatar | INV-003 | — | W2-A | Opus 5.5 medium | — |
-| W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar | INV-004 | — | W2-A | Opus 5.5 medium | — |
+| W2.8 | Email pivot `inv_email`: holehe in its own locked environment (as ADR-0027) plus Gravatar. **Built** (2026-12-22, Rust; live run still to do): hits are tested with an address nobody has, and any email value in the graph is a pivot | INV-004 | — | W2-A | Opus 5.5 medium | — |
 | W2.9 | Phone pivot (local, libphonenumber). **Done** (2026-12-22): `inv_phone` on `heimdall_ftm::phone`, a new pivot kind `Phone`, and a readable result in the job view; no network, nothing written to the graph | INV-009 | — | W2-A | Opus 5.5 medium | — |
 | W2.10 | Company lookup: Companies House, GLEIF, OpenCorporates when a key is set; FtM companies, officers and ownership | INV-005 | — | W2-A | Fable 5.2 medium | — |
 | W2.11 | Sanctions and PEP screening: bulk loader and local matcher for OpenSanctions (sanctions and PEP collections only; size on disk in the PR), scheduled refresh, scored matches | INV-006 | — | W2-A | Fable 5.2 medium | migration 0014 |
 | W2.12 | Social profile capture `capture_social_profile` with per-platform extractors by selector file (two platforms first) | INV-007 | — | W2-A | Fable 5.2 medium | — |
 | W2.13 | First-uploader finder: copies ranked by earliest verified date from fused results and platform metadata; the earliest account as a `UserAccount` linked to the media; feeds the timeline. **Done** (2026-12-22): `heimdall_fusion::copies` and two routes, claims on the timeline, and a list in the Timeline tab; X, TikTok and Instagram posts are dated by their number without a request; no migration ([03 §9](03-data-model.md#9-copies-and-who-posted-them-first)) | INV-010 | — | W2-A | Fable 5.2 medium | — |
-| W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
-| W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
+| W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups. **Built** (2026-12-22): `ti_ip_enrich`, crate `heimdall-adapter-ti-ip-enrich`, a pivot from an IP address in the graph; its canary passed without a key, an answer with one isn't checked. Passive DNS and the host lookups: the status below | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
+| W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission). `ti_hibp` is **built** (2026-12-22, Rust; needs the owner's key, live check still to do) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
+
+**Status (2026-12-22), W2.7:** done (INV-003). The new adapter `inv_avatar` captures the avatars a username search found, with their pHash, in a run the job runner adds to the search's job (in the `username_sweep` recipe it is the second step). When it ends, accounts whose avatars match, in this search or an earlier one of the case, get an `HdSameAvatar` link and a merge suggestion "same avatar". Stand-in pictures and one- or two-colour avatars are kept but not compared. The job view shows each avatar from the case's copy.
+
+**Status (2026-12-22), W2.10:** built, waiting for two keys (INV-005). `inv_company` takes a name, a register number or an LEI, asks GLEIF, Companies House and OpenCorporates (the last two once their keys are set), and writes the company, officers, owners, subsidiaries and addresses to the graph; other companies of a similar name are only listed. It is one adapter and not one per register, because what one says leads to the next. It needed three additions outside its crate: record ids for entities without a strong identifier (`EmitOptions::record`), an automatic merge of a company known by LEI with the same one known by register number, and the pivot kind `CompanyId`. GLEIF was checked live on 2026-12-22. Companies House and OpenCorporates are tested on answers written by hand after their documentation; the crate's README lists what to check once their keys are set.
+
+**Status (2026-12-22), W2.15:** the `ti_urlscan` half is done (TI-005). It searches urlscan.io for past scans of a domain (with the names under it) or of one address, and never submits one. It needs no key: urlscan.io then searches only the last 30 days, and the run says so. The live canary passed without a key. Open: whether a free account's key reaches further back. The `ti_hibp` half (TI-003) is a crate and thread of its own.
+
+**Status (2026-12-22), W2.14, passive DNS and host lookups:** built, waiting for keys (TI-001, TI-002). `ti_pdns_virustotal` gives the addresses a domain has had and the domains an address has had; `ti_censys` gives the services, programs and network of an address. Both are pivots in the graph view and off until their key is set; a free account is enough for each. No key was at hand: the answers they are tested on are written by hand. Open: the two live canaries and recorded answers (each crate's README lists what to check).
 
 ### W3 — Watch over time
 
@@ -493,7 +501,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated. **Built** (2026-12-22: `heimdall-collector`, `geo_opensky`, ADR-0053; to be checked against the real services, and OpenSky with the operator's account) | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
 | W3.4 | Ship tracking: a persistent aisstream connection with reconnect and backoff, positions and static data | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 (if needed) |
 | W3.5 | Tracks and time slider on the shared map | GEO-003 (rest) | W3.3 | W3-B | Fable 5.2 medium | — |
-| W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
+| W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows). **Built** (Rust, checked live; without ACLED, whose API needs an institution's account) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
 | W3.7 | Area alerts (enter, leave, dark, loiter) over the position series; whether Skylight's free vessel detections fit, recorded in 11 | GEO-007 | W3.1, W3.4 | W3-C | Fable 5.2 medium | — |
 | W3.8 | Channel archiving: a monitor that captures a followed public channel's new posts as evidence and queues new media for the `new_video` recipe | CORE-015 | W3.1 | W3-B | Fable 5.2 medium | migration 0019 (if needed), ADR-0042 |
 
