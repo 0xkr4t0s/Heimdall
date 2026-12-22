@@ -23,10 +23,13 @@ import { SchemaForm, defaultsOf, type FormValues } from "./schema-form"
 // CORE-003: start a job with one adapter. Recipes (several adapters, operator steps) arrive with M1.
 export function NewJobDialog({
   caseId,
+  adapter = "",
   open,
   onOpenChange,
 }: {
   caseId: string
+  /** The tool picked when the dialog first shows; the first enabled one otherwise. */
+  adapter?: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -34,7 +37,7 @@ export function NewJobDialog({
   const navigate = useNavigate()
   const adapters = useQuery({ ...listAdaptersOptions(), enabled: open })
   const enabled = (adapters.data ?? []).filter((a) => a.enabled)
-  const [name, setName] = React.useState<string>("")
+  const [name, setName] = React.useState<string>(adapter)
   // Form values per adapter, starting from each adapter's schema defaults.
   const [edited, setEdited] = React.useState<Record<string, FormValues>>({})
   const selected = enabled.find((a) => a.name === name) ?? enabled[0]

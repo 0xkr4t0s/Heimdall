@@ -41,3 +41,14 @@ document.elementFromPoint = vi.fn(() => null)
 
 // jsdom does not implement scrolling; the router's scroll restoration calls it.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+
+// jsdom has no layout, so cmdk's size observer and scroll-into-view have nothing to do.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+)
+Element.prototype.scrollIntoView = vi.fn()
