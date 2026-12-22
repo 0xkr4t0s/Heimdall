@@ -11,7 +11,10 @@
 //! the `HdWebResult` of the requested URL, whose `proof` is that document; both cite the manifest. A
 //! page captured from a reverse-search result therefore joins that result's entity (same canonical
 //! URL).
+//!
+//! [`onion`] is the same capture for pages on onion services, over Tor only (W2.16).
 
+pub mod onion;
 pub mod parse;
 pub mod pyurl;
 pub mod warc;
@@ -438,13 +441,26 @@ impl Adapter for CapturePage {
     }
 
     async fn run(&self, ctx: &dyn RunContext, input: CaptureInput) -> Result<RunSummary, AdapterError> {
-        let url = input.url.as_str();
+        self.capture_url(ctx, &META, &input.url, input.archive).await
+    }
+}
+
+impl CapturePage {
+    /// A run for `url`, as the adapter `meta` describes: the bundle, its result and entities, and
+    /// with `archive` the submissions.
+    async fn capture_url(
+        &self,
+        ctx: &dyn RunContext,
+        meta: &AdapterMeta,
+        url: &str,
+        archive: bool,
+    ) -> Result<RunSummary, AdapterError> {
         let page = ctx.browser()?.page();
         let max_bytes = raised(config_float(ctx, "warc_max_mb").and_then(|mb| py_int(mb * 1024.0 * 1024.0)));
         let recorder =
             Arc::new(Recorder { max_bytes, clock: Arc::clone(&self.clock), state: Mutex::default() });
         let cdp = page.devtools().await?;
-        let captured = self.capture(ctx, page, cdp.as_ref(), &recorder, url).await;
+        let captured = self.capture(ctx, meta, page, cdp.as_ref(), &recorder, url).await;
         let _ = cdp.detach().await;
         // An uncaught exception of the reference ends the run here, after its `finally` blocks.
         let bundle = match captured {
@@ -487,8 +503,8 @@ impl Adapter for CapturePage {
             (
                 "adapter",
                 dict([
-                    ("name", PyJson::str(META.name.as_str())),
-                    ("version", PyJson::str(META.version.as_str())),
+                    ("name", PyJson::str(meta.name.as_str())),
+                    ("version", PyJson::str(meta.version.as_str())),
                 ]),
             ),
             ("run_id", PyJson::str(ctx.run_id())),
@@ -518,7 +534,7 @@ impl Adapter for CapturePage {
         emit(ctx, url, final_url, title, bundle.captured_at, &bundle.dom, &manifest_ref).await?;
         let evidence = i64::try_from(files.len() + 1).unwrap_or(i64::MAX);
         let mut message = format!("Captured {final_url} ({evidence} files)");
-        if !input.archive {
+        if !archive {
             ctx.progress(100.0, &message).await?;
             return Ok(RunSummary { message, results: 1, evidence, tool_version: None });
         }
@@ -575,14 +591,13 @@ impl Adapter for CapturePage {
         ctx.progress(100.0, &message).await?;
         Ok(RunSummary { message, results: 3, evidence, tool_version: None })
     }
-}
 
-impl CapturePage {
     /// The part of a run the DevTools session stays open for: the page load, the screenshot and
     /// the bundle's files but the manifest.
     async fn capture(
         &self,
         ctx: &dyn RunContext,
+        meta: &AdapterMeta,
         page: &dyn BrowserPage,
         cdp: &dyn DevTools,
         recorder: &Arc<Recorder>,
@@ -627,7 +642,7 @@ impl CapturePage {
             ("user_agent", opt_str(user_agent.as_deref())),
         ]);
         let (archive_name, archive_ref, stats) =
-            self.archive_file(ctx, cdp, exchanges, &final_url, version.as_deref()).await?;
+            self.archive_file(ctx, meta, cdp, exchanges, &final_url, version.as_deref()).await?;
         files.push((archive_name.clone(), archive_ref));
         let headers_ref = ctx
             .capture(to_json(&headers_doc).into(), options("application/json", &final_url, "headers.json"))
@@ -689,6 +704,7 @@ impl CapturePage {
     async fn archive_file(
         &self,
         ctx: &dyn RunContext,
+        meta: &AdapterMeta,
         cdp: &dyn DevTools,
         exchanges: Vec<Exchange>,
         final_url: &str,
@@ -697,7 +713,7 @@ impl CapturePage {
         let written = if exchanges.iter().any(|e| e.body.is_some()) {
             let path = ctx.scratch_dir()?.join("capture.warc.gz");
             let info = [
-                ("software", format!("heimdall capture_page {}", META.version)),
+                ("software", format!("heimdall {} {}", meta.name, meta.version)),
                 ("browser", browser_version.filter(|v| !v.is_empty()).unwrap_or("chromium").to_owned()),
                 ("format", "WARC File Format 1.1".to_owned()),
                 ("isPartOf", ctx.run_id().to_owned()),
@@ -884,7 +900,7 @@ async fn emit(
     result.set("domain", raised(domain_of(requested_url).map_err(Uncaught::from)));
     result.set("proof", [page_id]);
     ctx.emit_entity("HdWebResult", &result, cite()).await?;
-    Ok(())
+    onion::emit_service(ctx, requested_url, title, cite()).await
 }
 
 /// Navigate; a challenge page (Cloudflare, CAPTCHA) goes to the operator once (UI-003).

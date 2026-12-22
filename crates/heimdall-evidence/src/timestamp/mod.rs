@@ -281,7 +281,8 @@ pub async fn sweep_with(
     }
     let pending = sqlx::query!(
         "SELECT i.sha256, i.case_id FROM evidence.item i \
-         WHERE i.origin = 'capture' AND i.adapter = 'capture_page' AND i.original_name = 'capture.json' \
+         WHERE i.origin = 'capture' AND i.adapter IN ('capture_page', 'capture_onion') \
+         AND i.original_name = 'capture.json' \
          AND i.deleted_at IS NULL \
          AND NOT EXISTS (SELECT 1 FROM evidence.item t WHERE t.case_id = i.case_id \
          AND t.derived_from_sha256 = i.sha256 AND t.transform->>'tool' = $1) \

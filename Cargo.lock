@@ -2373,6 +2373,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-ahmia"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-censys"
 version = "0.1.0"
 dependencies = [
@@ -2570,6 +2585,7 @@ dependencies = [
  "heimdall-adapter-revimg-google-lens",
  "heimdall-adapter-revimg-yandex",
  "heimdall-adapter-sdk",
+ "heimdall-adapter-ti-ahmia",
  "heimdall-adapter-ti-censys",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
@@ -2580,6 +2596,7 @@ dependencies = [
  "heimdall-adapter-ti-urlscan",
  "heimdall-adapter-web-search",
  "heimdall-browser",
+ "heimdall-core",
  "hex",
  "image",
  "playwright-rs",

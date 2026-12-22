@@ -24,6 +24,17 @@ pub const BROWSER_ARGS: [&str; 10] = [
     "--metrics-recording-only",
 ];
 
+/// Over Tor Chromium's own resolver answers for no name but the proxy's, so nothing it would look up
+/// itself (a DNS prefetch hint in a hostile page, say) can leave outside the route. Names go to the
+/// SOCKS proxy, which resolves them at the exit; that doesn't pass this resolver.
+fn tor_resolver_rules(route: &ResolvedRoute) -> Result<Option<String>, AdapterError> {
+    if !route.is_tor() {
+        return Ok(None);
+    }
+    let host = route.proxy_endpoint()?.map(|(host, _)| host).unwrap_or_default();
+    Ok(Some(format!("--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE {host}")))
+}
+
 /// The arguments of Playwright's `launch_persistent_context` on a route. Serialises to the keyword
 /// arguments the Python reference passes, under the same names.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -69,17 +80,19 @@ pub fn browser_launch_options(
     let or = |value: &Option<String>, fallback: &str| {
         value.as_deref().filter(|value| !value.is_empty()).unwrap_or(fallback).to_owned()
     };
+    let proxy = route.proxy.as_deref().map(|proxy| playwright_proxy(&route.label, proxy)).transpose()?;
+    let args = BROWSER_ARGS.iter().map(|arg| (*arg).to_owned()).chain(tor_resolver_rules(route)?).collect();
     Ok(BrowserLaunchOptions {
         headless: browser.headless,
         chromium_sandbox: browser.sandbox,
-        args: BROWSER_ARGS.iter().map(|arg| (*arg).to_owned()).collect(),
+        args,
         locale: or(&route.locale, &browser.locale),
         timezone_id: or(&route.timezone, &browser.timezone),
         viewport: Viewport { width: browser.viewport_width, height: browser.viewport_height },
         accept_downloads: false,
         timeout: 30_000,
         service_workers: "block".to_owned(),
-        proxy: route.proxy.as_deref().map(|proxy| playwright_proxy(&route.label, proxy)).transpose()?,
+        proxy,
     })
 }
 
