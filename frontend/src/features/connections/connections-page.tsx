@@ -13,6 +13,7 @@ import type {
 } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { relationsOf, setText } from "@/features/explore/model"
 import { Choice } from "@/features/explore/parts"
 import { errorText, namesOptions } from "@/features/explore/queries"
@@ -133,6 +134,7 @@ export function ConnectionsPage({
       ),
     [found]
   )
+  const elsewhere = [...things.values()].some((t) => t.case.id !== caseId)
   const openCase = useQuery({
     ...getCaseOptions({ path: { case_id: now.open?.case.id ?? "" } }),
     enabled: now.open !== undefined,
@@ -284,20 +286,34 @@ export function ConnectionsPage({
             aria-label="Chains"
             className="min-w-0 flex-[2_1_380px] overflow-hidden rounded-xl border bg-card"
           >
-            <p
-              role="status"
-              className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold"
-            >
-              {answer.isPending ? (
-                <>
-                  <Spinner /> Looking for chains…
-                </>
-              ) : answer.isError ? (
-                "This can't be looked up"
-              ) : (
-                resultText(answer.data)
-              )}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
+              <p
+                role="status"
+                className="flex flex-1 items-center gap-2 text-sm font-semibold"
+              >
+                {answer.isPending ? (
+                  <>
+                    <Spinner /> Looking for chains…
+                  </>
+                ) : answer.isError ? (
+                  "This can't be looked up"
+                ) : (
+                  resultText(answer.data)
+                )}
+              </p>
+              {caseId ? (
+                <AddToDossier
+                  caseId={caseId}
+                  disabled={!answer.isSuccess}
+                  block={{ kind: "chain", chains: { ...body, across: false } }}
+                  note={
+                    elsewhere
+                      ? "A dossier stays in its case: chains that go through another case won't be in it."
+                      : undefined
+                  }
+                />
+              ) : null}
+            </div>
             {answer.isError ? (
               <p className="p-4 text-destructive">{errorText(answer.error)}</p>
             ) : found ? (

@@ -103,6 +103,19 @@ export function askOf(
   }
 }
 
+/** The page's address for a question that was asked, or null when an address can't say it. */
+export function searchOf(chains: ExploreChainsIn): ConnectionsSearch | null {
+  const { avoid, shared } = chains
+  if (shared || (avoid && !("ids" in avoid))) return null
+  return readConnections({
+    ...chains,
+    max: chains.max_links === DEFAULT_LINKS ? undefined : chains.max_links,
+    hub: chains.hub === DEFAULT_HUB ? undefined : chains.hub,
+    avoid: avoid?.ids,
+    within: chains.across === false,
+  })
+}
+
 // --- in words ---------------------------------------------------------------------------------
 
 export const nameOfThing = (thing: ExploreThing) =>

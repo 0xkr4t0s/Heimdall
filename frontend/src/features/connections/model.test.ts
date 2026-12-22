@@ -12,6 +12,7 @@ import {
   partsOf,
   readConnections,
   resultText,
+  searchOf,
   sentenceOf,
   sentenceText,
 } from "./model"
@@ -24,6 +25,24 @@ const say = (link: Partial<ExploreLink>, a = jane, b: ExploreThing = quay) =>
   sentenceText(sentenceOf(makeLink(link), a, b))
 
 describe("the address of a question (GRAPH-012)", () => {
+  it("is found again from what was asked, unless it can't hold it (CORE-017)", () => {
+    const search = {
+      from: { ids: ["a"] },
+      to: { ids: ["b"] },
+      by: ["Ownership"],
+      max: 3,
+      longer: 1,
+      hub: 50,
+      through: ["t"],
+      avoid: ["x"],
+      within: true as const,
+    }
+    const asked = askOf(search, 10)!
+    expect(searchOf(asked)).toEqual(search)
+    expect(searchOf({ ...asked, shared: ["email"] })).toBeNull()
+    expect(searchOf({ ...asked, avoid: { saved: "s" } })).toBeNull()
+  })
+
   it("keeps what can be understood", () => {
     expect(
       readConnections({

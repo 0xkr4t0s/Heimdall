@@ -15,6 +15,7 @@ import type { DossierLiveBlock } from "@/api/gen/types.gen"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { searchOf } from "@/features/connections/model"
 import { cn } from "@/lib/utils"
 import { AddMenu } from "./add-menu"
 import { Changes } from "./changes"
@@ -349,6 +350,22 @@ function Elsewhere({ caseId, block }: { caseId: string; block: Block }) {
           <ExternalLinkIcon />
         </Link>
       )
+    case "chain": {
+      // In this case alone, as the block looks.
+      const search = searchOf({ ...block.chains, across: false })
+      return search ? (
+        <Link
+          to="/cases/$caseId/graph/connections"
+          params={params}
+          search={search}
+          className={className}
+          aria-label="Open in Connections"
+          title="Open in Connections"
+        >
+          <ExternalLinkIcon />
+        </Link>
+      ) : null
+    }
     case "timeline":
       return (
         <Link
