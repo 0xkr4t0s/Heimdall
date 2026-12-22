@@ -59,6 +59,7 @@ catalogue! {
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
@@ -82,8 +83,9 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_geolocate", // MG.7b
-    "geo_embed",    // W1.11
+    "ai_geolocate",    // MG.7b
+    "geo_embed",       // W1.11
+    "geo_streetlevel", // MG.5c
 ];
 
 /// An adapter as the registry, API and runner hold it.

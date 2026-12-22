@@ -1,0 +1,26 @@
+[package]
+name = "heimdall-adapter-geo-streetlevel"
+description = "Adapter geo_streetlevel (card MG.5c, GEO-017): street-level photos near a point from Mapillary, the nearest captured as evidence."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-geoint-types.workspace = true
+async-trait.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+
+[lints]
+workspace = true
