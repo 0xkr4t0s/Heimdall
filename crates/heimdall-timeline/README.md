@@ -13,7 +13,7 @@ Both are new in Rust; the Python backend never had them.
 | `claim` | One function per source that turns what is stored into a `Claim`: `capture`, `upload`, `first_seen`, `file_metadata`, `sun_window`, `scene_clues`, `imagery`. Pure |
 | `span` | `Span`, a closed range of time with open ends, and the set operations on sorted lists of them. Pure |
 | `estimate` | `resolve`: which claims fit together, which conflict, and the `best` and `firm` estimates. Pure |
-| `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate |
+| `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate; `media_timeline(conn, case_id, sha256)` gives the one of an image, video or frame |
 | `incident` | `case_incidents` and `incident` read the case's events and one of them; `create_incident`, `add_media` and `remove_media` write the event and its `proof` statements through `heimdall-graph`, in the caller's transaction |
 | `routes` | `router()`: `/cases/{case_id}/timeline` and `/cases/{case_id}/incidents…`, mounted by `heimdall-api`; `openapi()`, their part of the document (`data/openapi.json`) |
 

@@ -1,0 +1,79 @@
+{
+  "paths": {
+    "/api/geoint/investigations/{investigation_id}/chronolocate": {
+      "post": {
+        "description": "Works out when the media of a confirmed location was taken (GEO-025): starts a job of one `geo_chronolocate` run (recipe `chronolocate`), which puts together the media's time claims, the shadows and weather of the clues the operator accepted, and the weather of the past, and writes the time range to the location's `HdGeolocation`. `seen` is the weather in the picture; without it, accepted `weather_season` clues give it. 409 before a location is confirmed.",
+        "operationId": "chronolocate_investigation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": { "title": "Investigation Id", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [{ "$ref": "#/components/schemas/ChronolocateIn" }, { "type": "null" }],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChronolocationStarted" } }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Chronolocate Investigation",
+        "tags": ["geoint"]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChronolocateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "seen": {
+            "anyOf": [{ "$ref": "#/components/schemas/SeenWeather" }, { "type": "null" }]
+          }
+        },
+        "title": "ChronolocateIn",
+        "type": "object"
+      },
+      "ChronolocationStarted": {
+        "properties": { "job_id": { "title": "Job Id", "type": "string" } },
+        "required": ["job_id"],
+        "title": "ChronolocationStarted",
+        "type": "object"
+      },
+      "SeenWeather": {
+        "additionalProperties": false,
+        "description": "The weather a picture shows; what it doesn't show is left out.",
+        "properties": {
+          "sky": {
+            "anyOf": [{ "enum": ["clear", "partly_cloudy", "overcast"], "type": "string" }, { "type": "null" }],
+            "title": "Sky"
+          },
+          "precipitation": {
+            "anyOf": [{ "enum": ["none", "rain", "snow"], "type": "string" }, { "type": "null" }],
+            "title": "Precipitation"
+          },
+          "ground": {
+            "anyOf": [{ "enum": ["dry", "wet", "snow"], "type": "string" }, { "type": "null" }],
+            "title": "Ground"
+          },
+          "sun_out": { "default": false, "title": "Sun Out", "type": "boolean" }
+        },
+        "title": "SeenWeather",
+        "type": "object"
+      }
+    }
+  }
+}

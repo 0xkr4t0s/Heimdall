@@ -706,6 +706,15 @@ New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 - MV-019, the case (`tests/incidents.rs`, Postgres): a location confirmed on a keyframe counts for its video; a position confirmed again replaces the old one whole, never one new coordinate with one old; the pairs and the set that share no moment, with and without low-trust dates; each link cites its item and is made once; an item that can't be added leaves nothing written; removing retracts and erases nothing; events other sources wrote are incidents, AI proposals aren't; a merged event answers under both ids; another case's event is a 404; the answers fit `data/openapi.json`.
 - MV-019, the tab (`frontend/src/features/incidents/`): markers and rows tied by number both ways, markers that would hide each other grouped, the sentences on places and times, create, add and remove, an unknown `?event=`, and a server without the route explained.
 
+### Critical test cases, `heimdall-adapter-geo-weather` (card W1.3)
+
+New in Rust, so there are no Python fixtures; the rules are 13 §6.7. The archive is a scripted server with made-up weather, and with three answers recorded from the real one on 2026-12-22 (the Valencia flood of 29 October 2024, a refused date, the daily limit).
+
+- GEO-025, the weather (`tests/adapter.rs`): which hours each word for the sky, the precipitation and the ground allows, high cloud passing for a clear sky; an hour's sum belongs to the hour before its time stamp; hours without data are kept and counted; the request holds the place rounded to a hundredth of a degree; an answer that isn't the archive's shape is a parse error.
+- GEO-025, the run (`tests/adapter.rs`): claims, shadows and weather narrow the time together; what would leave no time is set aside and named; what lies before the part that was searched stays possible; the file's own date is only compared; the confidence follows the least trusted thing that narrowed the time; evidence of another case is refused; a failed lookup writes nothing.
+- GEO-025, from the request to the graph (`crates/heimdall-api/tests/chronolocation.rs`, Postgres and Redis): 409 before a place is confirmed; proposed and rejected clues have no say; the finding lands on the confirmed `HdGeolocation`, cites the report and leaves the operator's values alone; the weather in the request goes before the clues'; bad bodies are 422 and start nothing.
+- GEO-025, the button (`frontend/src/features/geolocate/geolocate.test.tsx`): shown on a confirmed candidate, starts the run and opens its job.
+
 ### Critical test cases, `heimdall-c2pa` and `heimdall-adapter-media-c2pa` (card W1.5)
 
 New in Rust, so there is no parity to prove. The media in the adapter's `tests/media/` is signed by `tools/c2pa/examples/make_fixtures.sh` with a certificate authority made for it, whose keys are thrown away; the certificates last 100 years.

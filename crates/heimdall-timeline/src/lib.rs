@@ -28,4 +28,4 @@ pub use estimate::{Estimate, resolve};
 pub use incident::{Incident, IncidentList, case_incidents, incident};
 pub use routes::router;
 pub use span::Span;
-pub use store::{MediaKind, MediaTimeline, case_timeline};
+pub use store::{MediaKind, MediaTimeline, case_timeline, media_timeline};

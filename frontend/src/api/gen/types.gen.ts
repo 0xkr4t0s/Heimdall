@@ -4659,6 +4659,47 @@ export type IncidentMediaIn = {
     media: Array<string>;
 };
 
+/**
+ * ChronolocateIn
+ */
+export type ChronolocateIn = {
+    seen?: SeenWeather | null;
+};
+
+/**
+ * ChronolocationStarted
+ */
+export type ChronolocationStarted = {
+    /**
+     * Job Id
+     */
+    job_id: string;
+};
+
+/**
+ * SeenWeather
+ *
+ * The weather a picture shows; what it doesn't show is left out.
+ */
+export type SeenWeather = {
+    /**
+     * Sky
+     */
+    sky?: 'clear' | 'partly_cloudy' | 'overcast' | null;
+    /**
+     * Precipitation
+     */
+    precipitation?: 'none' | 'rain' | 'snow' | null;
+    /**
+     * Ground
+     */
+    ground?: 'dry' | 'wet' | 'snow' | null;
+    /**
+     * Sun Out
+     */
+    sun_out?: boolean;
+};
+
 export type ListAdaptersData = {
     body?: never;
     path?: never;
@@ -7621,3 +7662,27 @@ export type RemoveIncidentMediaResponses = {
 };
 
 export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
+
+export type ChronolocateInvestigationData = {
+    /**
+     * Body
+     */
+    body?: ChronolocateIn | null;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/chronolocate';
+};
+
+export type ChronolocateInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    202: ChronolocationStarted;
+};
+
+export type ChronolocateInvestigationResponse = ChronolocateInvestigationResponses[keyof ChronolocateInvestigationResponses];
