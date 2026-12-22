@@ -856,6 +856,19 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, `heimdall-explore` (card Q2a)
+
+New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
+
+- GRAPH-011, tests: a type covers its kinds; a value is compared as entities are matched, and `%` and `_` are only text; a date known by its year is in a month only with `maybe`; one value test is about one statement; links by relationship, property, direction, what the link says and how many; the four marks; unknown names are errors that suggest the right one.
+- AI-001: an entity known only from a proposal, a rejected value or retracted statements is not found, and a proposed value finds nothing.
+- GRAPH-004: a merged entity is one row under any of its ids, and two again after undo, in a search, a link, a count and a fixed list.
+- Pages: with ties and missing keys, seven orders give every entity once and in the same order as one long page; a cursor of another order is refused.
+- Counts: the test that comes with each bucket finds exactly as many as the bucket says.
+- Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
+- A scope keeps a search out of the other cases whatever it says.
+- `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
 New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).
@@ -905,6 +918,19 @@ There is no Python adapter to match, but the reading and formatting are held to 
 - A run gives one result, captures nothing and emits nothing. Text that can't be read as a number is refused when the job is made.
 - GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
 - Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.
+
+### Critical test cases, the local helper (card K1)
+
+New in Rust, so there is no parity to prove. Both ends use `heimdall-helper-protocol`, and each is tested against a stand-in made of it, so a test can also be a wrong one.
+
+- `heimdall-helper-protocol` (`tests/channel.rs`): NFR-013 pairing works with the right code only; a connection works with the kept keys only, on both sides; a recorded handshake doesn't open a second time; a changed, repeated, left-out or shortened message doesn't open; a changed opening breaks the handshake; a message of 32 MiB passes and a larger one doesn't.
+- `heimdall-helper-link` (`tests/link.rs`, Postgres and Redis): NFR-013 pairing needs a fresh TOTP code and a second helper is refused; a used, expired or taken-back code is refused; a helper with a wrong key, an unknown one and a replayed connection are refused and never count as connected; a request with an `Origin` is refused; an action's parts, answer and failures arrive; dropping a call cancels it; a newer connection replaces the older; both ways of disconnecting forget the keys; each action is in the audit log before and after, without its input.
+- `heimdall-auth` (`tests/service.rs`): NFR-013 a confirming code is fresh and used up, and wrong ones count with failed sign-ins.
+- `tools/helper` (`tests/link.rs`): NFR-013 a program that doesn't know the code, one posing as Heimdall and a recorded answer get nothing after the handshake; an unknown action and an input with anything extra are refused; a cancel, a stop and a lost connection each remove the container; the program reconnects, keeps its pairing when it is only refused, and forgets it when told to over the sealed connection.
+- `tools/helper` (`tests/containers.rs`, with `tests/fake-docker.sh` for `docker`): NFR-013 every container gets every restriction and only the proxy is on the outer network; whatever fails, all that was made is removed; the limit on containers holds; what a killed helper left is removed; a Docker older than 28 is refused; a test that ends early isn't a pass.
+- `tools/helper` (`tests/proxy.rs`, the proxy's own source): NFR-013 a listed host is reached; another host, port, method or spelling isn't; a listed name that leads to a private address isn't.
+- `heimdall-helper test` with real Docker (`.github/workflows/helper.yml`, on Linux): NFR-013 the container is sealed. The macOS job builds and tests the helper without Docker.
+- Settings (`frontend/src/features/settings/local-helper.test.tsx`): NFR-013 pairing with a wrong and a right code, an expired code, the two actions, disconnecting, a helper that isn't connected, and a missing secrets key.
 
 ### Critical test cases, `heimdall-recipes` (card W2.4)
 
