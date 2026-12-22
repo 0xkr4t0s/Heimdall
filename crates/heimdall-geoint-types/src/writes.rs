@@ -44,7 +44,7 @@ fn de_skill<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error>
     }
 }
 
-fn de_unit<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+pub(crate) fn de_unit<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
     let v = lax::de_f64(d)?;
     if (0.0..=1.0).contains(&v) { Ok(v) } else { Err(D::Error::custom("Input should be between 0 and 1")) }
 }

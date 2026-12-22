@@ -71,7 +71,8 @@ pub async fn of(ctx: &dyn RunContext, result: &ToolResult) -> Result<Option<Solv
     let found = i64::try_from(points.len()).unwrap_or(i64::MAX);
     let truncated = found != result.results_total || points.len() > MAX_POINTS;
     points.truncate(MAX_POINTS);
-    Ok(Some(SolverFacts { near_feature: vec![FeatureHits { value, searched, points, truncated }] }))
+    let near_feature = vec![FeatureHits { value, searched, points, truncated }];
+    Ok(Some(SolverFacts { near_feature, ..SolverFacts::default() }))
 }
 
 /// The payload of the step that carries `facts`: still a `ToolResult` of the same call, without the

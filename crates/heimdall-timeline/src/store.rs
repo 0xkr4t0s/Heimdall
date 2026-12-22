@@ -1,7 +1,7 @@
 //! What the case holds about each media item's time, read from evidence, run results and geolocation
 //! investigations, and put together. Reads only, on the caller's connection.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heimdall_fusion::THUMBS_ADAPTER;
 use heimdall_fusion::hits::{HIT_KIND, RevImgHit};
@@ -41,9 +41,9 @@ pub struct MediaTimeline {
 
 /// An image or video of the case, deleted ones included: a crop's original can be gone while the
 /// crop is still there.
-struct Item {
-    mime: String,
-    name: Option<String>,
+pub(crate) struct Item {
+    pub(crate) mime: String,
+    pub(crate) name: Option<String>,
     captured_at: OffsetDateTime,
     source_url: Option<String>,
     origin: String,
@@ -52,7 +52,12 @@ struct Item {
     deleted: bool,
 }
 
-type Items = HashMap<String, Item>;
+pub(crate) type Items = HashMap<String, Item>;
+
+/// The original of `sha256` when the case still has it.
+pub(crate) fn live_original<'a>(items: &'a Items, sha256: &'a str) -> Option<&'a str> {
+    original(items, sha256).filter(|o| items.get(*o).is_some_and(|i| !i.deleted))
+}
 
 /// The original a frame, crop or still was taken from, itself if it is one.
 fn original<'a>(items: &'a Items, sha256: &'a str) -> Option<&'a str> {
@@ -77,14 +82,28 @@ pub async fn case_timeline(
     conn: &mut PgConnection,
     case_id: &str,
 ) -> Result<Option<Vec<MediaTimeline>>, sqlx::Error> {
-    if sqlx::query_scalar!(r#"SELECT 1 AS "one!" FROM core."case" WHERE id = $1"#, case_id)
-        .fetch_optional(&mut *conn)
-        .await?
-        .is_none()
-    {
+    if !case_exists(conn, case_id).await? {
         return Ok(None);
     }
     let items = media(conn, case_id).await?;
+    timelines(conn, case_id, &items, &BTreeSet::new()).await.map(Some)
+}
+
+pub(crate) async fn case_exists(conn: &mut PgConnection, case_id: &str) -> Result<bool, sqlx::Error> {
+    let found = sqlx::query_scalar!(r#"SELECT 1 AS "one!" FROM core."case" WHERE id = $1"#, case_id)
+        .fetch_optional(&mut *conn)
+        .await?;
+    Ok(found.is_some())
+}
+
+/// [`case_timeline`] over the case's `items`, with the originals in `also` counted as media items
+/// whatever they are.
+pub(crate) async fn timelines(
+    conn: &mut PgConnection,
+    case_id: &str,
+    items: &Items,
+    also: &BTreeSet<String>,
+) -> Result<Vec<MediaTimeline>, sqlx::Error> {
     let mut claims: BTreeMap<String, Vec<Claim>> = items
         .iter()
         .filter(|(_, i)| {
@@ -92,16 +111,18 @@ pub async fn case_timeline(
                 && matches!(i.origin.as_str(), "upload" | "download")
                 && i.from.adapter.as_deref() != Some(THUMBS_ADAPTER)
         })
-        .map(|(sha, _)| (sha.clone(), Vec::new()))
+        .map(|(sha, _)| sha)
+        .chain(also)
+        .map(|sha| (sha.clone(), Vec::new()))
         .collect();
 
-    let platforms = uploads(conn, case_id, &items, &mut claims).await?;
-    metadata(conn, case_id, &items, &platforms, &mut claims).await?;
-    first_seen(conn, case_id, &items, &mut claims).await?;
-    investigations(conn, case_id, &items, &mut claims).await?;
-    sun_checks(conn, case_id, &items, &mut claims).await?;
-    clues(conn, case_id, &items, &mut claims).await?;
-    street_views(conn, case_id, &items, &mut claims).await?;
+    let platforms = uploads(conn, case_id, items, &mut claims).await?;
+    metadata(conn, case_id, items, &platforms, &mut claims).await?;
+    first_seen(conn, case_id, items, &mut claims).await?;
+    investigations(conn, case_id, items, &mut claims).await?;
+    sun_checks(conn, case_id, items, &mut claims).await?;
+    clues(conn, case_id, items, &mut claims).await?;
+    street_views(conn, case_id, items, &mut claims).await?;
 
     claims.retain(|sha, _| items.get(sha).is_some_and(|i| !i.deleted));
     drop_deleted_evidence(conn, case_id, &mut claims).await?;
@@ -129,7 +150,19 @@ pub async fn case_timeline(
     out.sort_by(|a, b| {
         (a.best.latest, a.best.earliest, &a.sha256).cmp(&(b.best.latest, b.best.earliest, &b.sha256))
     });
-    Ok(Some(out))
+    Ok(out)
+}
+
+/// The media item that the image or video `sha256` is or was taken from, with its claims.
+pub async fn media_timeline(
+    conn: &mut PgConnection,
+    case_id: &str,
+    sha256: &str,
+) -> Result<Option<MediaTimeline>, sqlx::Error> {
+    let Some(all) = case_timeline(conn, case_id).await? else { return Ok(None) };
+    let items = media(conn, case_id).await?;
+    let original = original(&items, sha256);
+    Ok(all.into_iter().find(|t| Some(t.sha256.as_str()) == original))
 }
 
 /// The list of the original of `sha256`, which makes it a media item if it wasn't one yet.
@@ -141,7 +174,7 @@ fn of<'a>(
     original(items, sha256).map(|o| claims.entry(o.to_owned()).or_default())
 }
 
-async fn media(conn: &mut PgConnection, case_id: &str) -> Result<Items, sqlx::Error> {
+pub(crate) async fn media(conn: &mut PgConnection, case_id: &str) -> Result<Items, sqlx::Error> {
     let rows = sqlx::query!(
         "SELECT e.sha256, e.mime, e.original_name, e.captured_at, e.source_url, e.origin, e.adapter, \
                 e.run_id, a.job_id AS \"job_id?\", e.derived_from_sha256, e.deleted_at \

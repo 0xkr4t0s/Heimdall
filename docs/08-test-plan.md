@@ -659,7 +659,7 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 - Contract tests on Chromium (`heimdall-adapters/tests/web_search.rs`): every run is noisy and the adapter is a browser adapter; GEO-023 search, capture and results; a page that says no results is zero results; UI-003 a challenge is handed to the operator; an outright refusal is blocked, not zero results; read mode keeps the visible text of result pages as text evidence; internal addresses are never opened; pages that can't be read are reported and skipped. The canary is `#[ignore = "live: …"]`.
 - GEO-023 parity (`tests/parity.rs`): the input schema and raw inputs as pydantic judges them; results pages parse into the hits Python finds; result links (DuckDuckGo redirects, Python's `urlsplit` and `parse_qsl`) lead where Python says; search URLs; the text kept from read pages; internal addresses refused as Python refuses them.
 
-### Critical test cases, `heimdall-adapter-ai-geolocate` (card MG.7b)
+### Critical test cases, `heimdall-adapter-ai-geolocate` (cards MG.7b, MG.7c)
 
 No reference adapter, so no parity fixtures. The skills in the tests are made up. `tests/adapter.rs` runs rounds on the SDK's test kit with a scripted model; `heimdall-worker`'s `tests/geolocate.rs` runs them through the real runtime.
 
@@ -667,8 +667,10 @@ No reference adapter, so no parity fixtures. The skills in the tests are made up
 - GEO-013: skills asked for come first, then by scene; region-bound ones that no longer fit stay out; a clue records `skill@version` only of a loaded skill; an empty pack works; reference files load in the round after.
 - GEO-014: only offered tools are described and asked for, none when no call could be used; labels become hashes and crops the picture's own pixels; a call that already succeeded isn't repeated.
 - GEO-012, GEO-015: a finished feature search reaches the solver once, with every hit of the stored answer, marked truncated when hits are missing.
+- GEO-023: a page several searches found is listed once and ahead of pages one search found; a lead holds only when its quote is on the captured page or results page (whole words, any case), else it is dropped with a reason; each place is looked up once; the next round turns a place found into one candidate with the page's capture as evidence, before the model is asked and only once; an ambiguous name shares its confidence; a place not found, a failed lookup and a rejected lead add nothing and say so; the subject is reverse searched once, only after outside tools are allowed; with the switch off nothing searches the web.
+- GEO-024: the round that ends the investigation challenges the best open candidate after its own step; weights come from the closed list; a contradiction that rests on nothing is weak; the same basis isn't asked twice, a new decision on a clue reopens it; a round that goes on, and the switch, make no call; a failed challenge is kept as an error and the round ends; a run lost before its challenge makes it up. In the solver (`heimdall-solver`): the newest challenge counts, one that rests on rejected or already counted clues doesn't, the part is capped and never eliminates.
 - Text in tool results and clues can't close a block of the prompt or pose as an operator note.
-- End to end (`heimdall-worker`): from `start` to waiting with a shortlist through triage, a crop job and a second round, with the budget counted from the spend ledger, the skill recorded, and no outside tool described while the case has noisy actions off. The live run on the operator's photos is ignored in CI.
+- End to end (`heimdall-worker`): from `start` to waiting with a shortlist through triage, a crop job and a second round, with the challenge's part in the winner's score, the budget counted from the spend ledger, the skill recorded, and no outside tool described while the case has noisy actions off. A second run adds a lead's candidate and evidence through the real services from searches already on the trail. The live run on the operator's photos is ignored in CI.
 
 ### Critical test cases, `heimdall-adapter-geo-streetlevel` (card MG.5c)
 
@@ -681,13 +683,24 @@ There is no Python adapter to match; a scripted server plays the API and its pic
 - Search boxes hold their circle, stay under Mapillary's area limit up to 85° and split at the antimeridian.
 - Left: the live canary (`cargo test -p heimdall-adapter-geo-streetlevel -- --ignored canary`), once a token is set.
 
-### Critical test cases, `heimdall-timeline` (card W1.4)
+### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)
 
-New in Rust, so there are no Python fixtures; the rules are 03 §7.
+New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 
 - MV-018, the rules (`tests/claims.rs`): what each source is read as, with its relation, trust and windows; a time without an offset covers every time zone; a clock that was never set, a container date in a platform's copy and a cut-off sun check set no limit they shouldn't; a sun check speaks only for the dates it searched; a less trusted claim never overrules a more trusted one, and both name the conflict; the estimate's basis leaves out claims a tighter one made redundant.
 - MV-018, the case (`tests/timeline.rs`, Postgres): claims found through a keyframe count for the video; thumbnails, crops and deleted originals are no items; repeated downloads and pages count once; only exact, dated matches count; a claim outlives its deleted evidence and says so; the answer fits the crate's `data/openapi.json`; an unknown case is a 404 problem.
 - MV-018, the tab (`frontend/src/features/timeline/`): the server's order, each claim with its evidence link, trust and conflicts, clock readings without a time zone never shifted, the axis at every scale from minutes to decades, and a server without the route explained.
+- MV-019, the case (`tests/incidents.rs`, Postgres): a location confirmed on a keyframe counts for its video; a position confirmed again replaces the old one whole, never one new coordinate with one old; the pairs and the set that share no moment, with and without low-trust dates; each link cites its item and is made once; an item that can't be added leaves nothing written; removing retracts and erases nothing; events other sources wrote are incidents, AI proposals aren't; a merged event answers under both ids; another case's event is a 404; the answers fit `data/openapi.json`.
+- MV-019, the tab (`frontend/src/features/incidents/`): markers and rows tied by number both ways, markers that would hide each other grouped, the sentences on places and times, create, add and remove, an unknown `?event=`, and a server without the route explained.
+
+### Critical test cases, `heimdall-adapter-geo-weather` (card W1.3)
+
+New in Rust, so there are no Python fixtures; the rules are 13 §6.7. The archive is a scripted server with made-up weather, and with three answers recorded from the real one on 2026-12-22 (the Valencia flood of 29 October 2024, a refused date, the daily limit).
+
+- GEO-025, the weather (`tests/adapter.rs`): which hours each word for the sky, the precipitation and the ground allows, high cloud passing for a clear sky; an hour's sum belongs to the hour before its time stamp; hours without data are kept and counted; the request holds the place rounded to a hundredth of a degree; an answer that isn't the archive's shape is a parse error.
+- GEO-025, the run (`tests/adapter.rs`): claims, shadows and weather narrow the time together; what would leave no time is set aside and named; what lies before the part that was searched stays possible; the file's own date is only compared; the confidence follows the least trusted thing that narrowed the time; evidence of another case is refused; a failed lookup writes nothing.
+- GEO-025, from the request to the graph (`crates/heimdall-api/tests/chronolocation.rs`, Postgres and Redis): 409 before a place is confirmed; proposed and rejected clues have no say; the finding lands on the confirmed `HdGeolocation`, cites the report and leaves the operator's values alone; the weather in the request goes before the clues'; bad bodies are 422 and start nothing.
+- GEO-025, the button (`frontend/src/features/geolocate/geolocate.test.tsx`): shown on a confirmed candidate, starts the run and opens its job.
 
 ### Critical test cases, `heimdall-c2pa` and `heimdall-adapter-media-c2pa` (card W1.5)
 

@@ -6,9 +6,9 @@ use crate::layers::{Layers, Tier};
 use crate::{Options, SolverError, py};
 use geos::{Geom, Geometry};
 use heimdall_geoint_types::{
-    CandidateScore, CandidateView, ClueView, ConflictWhat, Constraint, ConstraintRole, NearFeatureValue,
-    PyDateTime, Side, SolverConflict, SolverConstraint, SolverElimination, SolverFacts, SolverSpace,
-    SolverTime,
+    CandidateScore, CandidateView, Challenge, ClueView, ConflictWhat, Constraint, ConstraintRole,
+    Contradiction, NearFeatureValue, PyDateTime, Side, SolverConflict, SolverConstraint, SolverElimination,
+    SolverFacts, SolverSpace, SolverTime,
 };
 use heimdall_imaging::solar;
 use serde_json::Value;
@@ -884,9 +884,30 @@ impl Run {
         }
     }
 
+    /// What a candidate's newest challenge takes off its score (GEO-024). A contradiction that rests
+    /// on clues counts while one of them is neither rejected nor already held against the candidate
+    /// (`counted`).
+    fn challenged(&self, id: &str, challenges: &[Challenge], counted: &BTreeSet<&str>) -> f64 {
+        let Some(challenge) = challenges.iter().rev().find(|c| c.candidate_id == id) else { return 0.0 };
+        let stands = |c: &&Contradiction| {
+            let open = |id: &String| {
+                self.clues.get(id.as_str()).is_some_and(|(status, _)| status != "rejected")
+                    && !counted.contains(id.as_str())
+            };
+            c.clue_ids.is_empty() || c.clue_ids.iter().any(open)
+        };
+        let sum: f64 = challenge.contradictions.iter().filter(stands).map(|c| c.weight).sum();
+        sum.min(self.opt.max_challenge)
+    }
+
     /// Scores for every candidate, the eliminations, the countries at each candidate, and how many
     /// candidates are in play (not rejected or confirmed by the operator).
-    pub fn judge(&self, candidates: &[CandidateView], prior: &HashMap<String, f64>) -> GResult<Judged> {
+    pub fn judge(
+        &self,
+        candidates: &[CandidateView],
+        prior: &HashMap<String, f64>,
+        challenges: &[Challenge],
+    ) -> GResult<Judged> {
         let opt = &self.opt;
         let mut sorted: Vec<&CandidateView> = candidates.iter().collect();
         sorted.sort_by(|a, b| a.id.cmp(&b.id));
@@ -930,17 +951,25 @@ impl Run {
             for c in &v.contradicts {
                 broken.remove(c.as_str());
             }
+            let counted: BTreeSet<&str> =
+                broken.iter().copied().chain(v.contradicts.iter().map(String::as_str)).collect();
+            let challenge = self.challenged(&v.id, challenges, &counted);
             let support = sum_py(unique(&v.supports).iter().map(|c| self.weight(c)));
             let contradict = sum_py(unique(&v.contradicts).iter().map(|c| self.weight(c)));
             let soft_sum = sum_py(broken.iter().map(|c| self.weight(c)));
-            let parts = [
+            let mut parts = vec![
                 ("support", opt.w_support * support),
                 ("contradict", -opt.w_contradict * contradict),
                 ("soft_constraints", -opt.w_soft * soft_sum),
                 ("confidence", opt.w_confidence * v.confidence),
                 ("prior", opt.w_prior * prior.get(&v.id).copied().unwrap_or(0.0)),
-            ]
-            .map(|(k, x)| (k, py::round(x, 6) + 0.0));
+            ];
+            if challenge > 0.0 {
+                parts.push(("challenge", -challenge)); // only where there is one: the reference had none
+            }
+            for (_, x) in &mut parts {
+                *x = py::round(*x, 6) + 0.0;
+            }
             let score = py::round(sum_py(parts.iter().map(|(_, x)| *x)), 6) + 0.0;
             let eliminated_by = by.map(|it| format!("{}:{}", it.reference, it.kind));
             if let Some(it) = by {

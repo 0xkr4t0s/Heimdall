@@ -16,7 +16,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 ## 2. Capture rules
 
-1. **Hash at capture.** Compute SHA-256 over the exact bytes *before* writing them to storage. Write to a temporary file, fsync, check the hash, then atomically rename to `sha256/<aa>/<bb>/<hash>`. If the target already exists, compare hashes and skip the write (dedup).
+1. **Hash at capture.** Compute SHA-256 over the exact bytes *before* writing them to storage. Write to a temporary file, fsync, check the hash, then atomically rename to `sha256/<aa>/<bb>/<hash>`. If the target already exists, compare hashes and skip the write (dedup). The `evidence.item` row follows the same rule per case: when two captures save the same bytes at the same moment, the first to commit makes the row and the audit record, and the other returns that item.
 2. **Never alter originals.** Transformations (resize, transcode, crop, strip metadata) always make a new derived item.
 3. **Record the context** (EVD-002) in `evidence.item`: `captured_at` (UTC, from the worker clock, which is NTP-synced), `source_url`, `origin`, `adapter`, `adapter_version`, `run_id`, `case_id`, `mime` (sniffed with libmagic, not from the extension), `size`.
 4. **Write the audit record in the same transaction** as the `evidence.item` row (`action = "evidence.capture"`).
