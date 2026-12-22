@@ -1,0 +1,36 @@
+# Q5c (GEO-030, GEO-008, 11 "Flights"): which aircraft were in an area on a past date, from the archive
+# adsb.lol puts out each night. A day is one tar file of 3 to 4 GB; a run reads only the half-hour
+# snapshots it needs out of it. They hold the whole world, so the source learns the time asked about and
+# never the place.
+name = "geo_adsb_archive"
+version = "1.0.0"
+kind = "api"
+title = "Aircraft in an area on a past date (adsb.lol)"
+inputs = []
+outputs = ["AircraftSeen"]
+source_key = "adsb_archive"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: release files on GitHub, no published limit for downloads. Finding the snapshots of a
+# day takes about 60 small requests, most of them one after the other.
+rate = 20
+per_seconds = 1
+burst = 40
+concurrency = 1
+
+[timeouts]
+run_s = 1800
+
+[egress]
+default_route = "direct"  # bulk, target-neutral source (06 §2)
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+lists = "https://raw.githubusercontent.com/adsblol"   # /globe_history_<year>/main/RELEASES.md
+files = "https://github.com/adsblol"                  # /globe_history_<year>/releases/download/…
+max_snapshot_mb = 80      # a bigger snapshot is refused (06 §8); half an hour is 10 to 25 MB

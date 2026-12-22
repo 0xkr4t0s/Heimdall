@@ -1490,6 +1490,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-adsb-archive"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "flate2",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "hex",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "sha2",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-cdse"
 version = "0.1.0"
 dependencies = [
@@ -2209,6 +2228,7 @@ dependencies = [
  "heimdall-adapter-demo-echo",
  "heimdall-adapter-demo-geolocate",
  "heimdall-adapter-fact-google",
+ "heimdall-adapter-geo-adsb-archive",
  "heimdall-adapter-geo-cdse",
  "heimdall-adapter-geo-compare",
  "heimdall-adapter-geo-embed",

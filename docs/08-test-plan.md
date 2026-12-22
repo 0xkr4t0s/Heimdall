@@ -832,6 +832,16 @@ A scripted server plays OpenSky after its REST documentation; no recording yet, 
 - Spent credits keep what was found and aren't retried; a short wait is retried and gives nothing yet, so nothing is listed twice.
 - Live canary: `python3 scripts/run_canaries.py geo_opensky` with the account set. Not run yet.
 
+### Critical test cases, `heimdall-adapter-geo-adsb-archive` (card Q5c)
+
+New in Rust. A scripted server plays GitHub with a tar laid out as adsb.lol's; the snapshot in it is cut from the real one of 2026-12-20 23:30 UTC (`tests/fixtures/`), and the expected values come from a separate decoder in Python.
+
+- GEO-030: the aircraft around a point with callsign, squawk, times, nearest position and how each position is known; the evidence holds every position in the place and each snapshot's address, bytes and hash; an aircraft that changes its callsign has both.
+- GEO-030: only the snapshots of the window are read, whether they lie at the start, the end or the middle of the tar, in one file or in parts; a window over midnight reads both days; the last day of a year is found under the next.
+- GEO-030: a half hour the archive lacks is taken from the other server's release, else named; a day that isn't out yet is told from one there is none of; nobody there is an answer with evidence. A gap never reads as "no aircraft".
+- A download address that has run out is asked for again; a passing failure is retried; a file that isn't the snapshot its name says ends the run with a parse error and no results.
+- Live canary: `cargo test -p heimdall-adapter-geo-adsb-archive -- --ignored canary` (passed 2026-12-22, five days from 2023 to 2026).
+
 ### Critical test cases, `heimdall-adapter-geo-cdse` (card W1.8)
 
 There is no Python adapter to match; a scripted server plays the catalogue, the token endpoint and Sentinel Hub. The catalogue's answers are recordings of 2026-12-22 (the two single scenes without their file list); the token and 429 answers follow the documentation.
