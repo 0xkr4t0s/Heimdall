@@ -5,7 +5,7 @@ import type {
   InvestigationView,
   ToolCall,
 } from "@/api/gen/types.gen"
-import { formatLatLon, label } from "./model"
+import { type WaitReason, formatLatLon, label } from "./model"
 
 export const FINAL_STATUS = new Set(["confirmed", "closed"])
 
@@ -82,7 +82,7 @@ export function agentLine(
   const wait = agent.wait
   if (wait) {
     const detail = wait.detail?.trim()
-    switch (wait.reason) {
+    switch (wait.reason as WaitReason) {
       case "done":
         return {
           tone: "neutral",
@@ -107,6 +107,12 @@ export function agentLine(
           tone: "warning",
           budget: true,
           text: `Out of budget${detail ? `: ${detail}` : ""}. Raise it to go on.`,
+        }
+      case "budget.usd":
+      case "budget.minutes":
+        return {
+          tone: "warning",
+          text: `Stopped by the session's budget${detail ? `: ${detail}` : ""}.`,
         }
       case "round_failed":
         return {

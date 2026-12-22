@@ -32,6 +32,10 @@ str_enum! {
         BudgetToolCalls = "budget.tool_calls",
         /// The input-token budget is used up.
         BudgetInputTokens = "budget.input_tokens",
+        /// A session's budget in dollars is used up (AI-012).
+        BudgetUsd = "budget.usd",
+        /// A session's budget in minutes is used up (AI-012).
+        BudgetMinutes = "budget.minutes",
         /// The round's run failed.
         RoundFailed = "round_failed",
     }

@@ -36,6 +36,8 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-browser", heimdall_browser::routes::openapi()),
         // Confirming with a verification bundle (GEO-012), beside the crate's older routes.
         ("heimdall-geoint", heimdall_geoint::routes::openapi_added()),
+        // An investigation's session (AI-012), beside the runtime's older routes.
+        ("heimdall-agent", heimdall_agent::routes::openapi_added()),
         // The entity streams (GRAPH-008); the rest of the crate's routes are in this crate's part.
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         // The first-uploader finder (INV-010); the rest of the crate's routes are in this crate's part.

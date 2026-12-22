@@ -15,7 +15,7 @@
 
 pub mod bundle;
 pub mod input;
-mod picture;
+pub mod picture;
 pub mod pyval;
 pub mod registry;
 pub mod routes;

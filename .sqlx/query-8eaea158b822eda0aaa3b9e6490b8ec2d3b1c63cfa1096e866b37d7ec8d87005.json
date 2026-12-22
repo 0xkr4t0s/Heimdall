@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs.adapter_run r SET status = 'queued', claimed_by = NULL, claimed_at = NULL\n           FROM geoint.session s JOIN geoint.investigation i ON i.id = s.investigation_id\n           WHERE s.ended_at IS NULL AND s.seen_at < now() - make_interval(secs => $1)\n             AND i.agent->>'phase' = 'round' AND r.job_id = i.agent->>'round_job_id'\n             AND r.status = 'running' AND r.started_at < now() - make_interval(secs => $1)\n           RETURNING r.id, r.queue, r.attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "queue",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "queue"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "attempts"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8eaea158b822eda0aaa3b9e6490b8ec2d3b1c63cfa1096e866b37d7ec8d87005"
+}
