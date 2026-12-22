@@ -57,10 +57,12 @@ impl SessionStore<Op> for Anyone {
     }
 }
 
-/// The settings `scripts/rust_parity/contract_api.py` gives the recorded application.
+/// The settings `scripts/rust_parity/contract_api.py` gives the recorded application, with the model
+/// that was the default when the API was recorded.
 fn recording_settings() -> Settings {
     let key = base64::engine::general_purpose::STANDARD.encode((7u8..39).collect::<Vec<u8>>());
-    Settings::from_vars([("HEIMDALL_SECRETS_KEY", key)]).unwrap()
+    Settings::from_vars([("HEIMDALL_SECRETS_KEY", key), ("HEIMDALL_AI__MODEL", "claude-opus-5-5".to_owned())])
+        .unwrap()
 }
 
 fn fill(template: &str, vars: &Vars) -> String {

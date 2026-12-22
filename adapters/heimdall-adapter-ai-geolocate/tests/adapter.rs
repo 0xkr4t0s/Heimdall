@@ -14,6 +14,7 @@ use heimdall_adapter_sdk::{
 };
 use heimdall_geoint_types::vocab::SCENE_TAGS;
 use heimdall_geoint_types::{CLUE_TYPES, CONSTRAINT_KINDS, GeointState, SolverFacts, ToolBox, tool_results};
+use heimdall_imaging::ImageLimits;
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
 
@@ -613,6 +614,27 @@ async fn geo011_a_crop_is_shown_and_its_clue_lands_on_the_subject() {
         (&json!([0.25, 0.25, 0.5, 0.5]), &json!(sha))
     );
     assert_eq!((&clues[1]["bbox"], &clues[1]["evidence_sha256"]), (&Value::Null, &json!(sha)));
+}
+
+#[tokio::test]
+async fn ai008_pixels_follow_the_size_the_model_takes() {
+    let mut case = Case::new().triaged();
+    case.offer("media_crop", "auto");
+    let corner = json!({"image_sha256": "subject", "x": 1204, "y": 768, "width": 602, "height": 384});
+    let mut sharp = FakeLlm::new([round_reply(json!({
+        "clues": [clue(json!({"box": [1204, 768, 2408, 1536]}))], "tool_calls": [call("media_crop", &corner)],
+    }))
+    .to_string()]);
+    sharp.image_limits = ImageLimits::CLAUDE_HIGH_RESOLUTION;
+    let ctx = case.context_with(sharp);
+    run(&ctx, 2).await.unwrap();
+    assert!(ctx.llm_calls()[0].values["investigation"].contains("2408 x 1536 pixels as shown"));
+    assert_eq!(calls(&ctx, "add_clues")[0]["clues"][0]["bbox"], json!([0.5, 0.5, 1.0, 1.0]));
+    let input = &calls(&ctx, "finish_round")[0]["tool_calls"][0]["input"];
+    assert_eq!(
+        *input,
+        json!({"image_sha256": case.subject, "x": 1568, "y": 1000, "width": 784, "height": 500})
+    );
 }
 
 #[tokio::test]

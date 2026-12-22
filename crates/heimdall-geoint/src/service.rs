@@ -1352,7 +1352,10 @@ pub async fn score_candidates(
 
 /// Latitude, longitude and accuracy of a candidate: the point and its radius, or an area's centroid
 /// and the distance from it to the area's farthest point (metres, on the spheroid).
-async fn point_and_radius(conn: &mut PgConnection, cand: &CandidateView) -> Result<(f64, f64, Option<f64>)> {
+pub(crate) async fn point_and_radius(
+    conn: &mut PgConnection,
+    cand: &CandidateView,
+) -> Result<(f64, f64, Option<f64>)> {
     let row = sqlx::query!(
         r#"SELECT ST_Y(c) AS "lat!", ST_X(c) AS "lon!",
                   CASE WHEN GeometryType(g) = 'POINT' THEN NULL
@@ -1408,24 +1411,45 @@ pub struct Confirmation {
     pub evidence_sha256: Option<String>,
     pub accuracy_m: Option<f64>,
     pub label: Option<String>,
+    /// Why, in the operator's words; kept in the trail when there is one.
+    pub note: String,
+    /// The parts of the verification bundle `evidence_sha256` is the manifest of, as
+    /// `{role, sha256, mime}` ([`crate::bundle`]); kept in the trail when there are any.
+    pub bundle: Vec<Value>,
+}
+
+/// The candidate and its investigation, if the operator can confirm the candidate now. `lock` holds
+/// the investigation as [`locked`] does, so the answer stays true until the transaction ends.
+pub(crate) async fn confirmable(
+    conn: &mut PgConnection,
+    candidate_id: &str,
+    lock: bool,
+) -> Result<(Investigation, CandidateView)> {
+    let missing = || GeointError::new(404, "candidate not found");
+    let cand = fetch_candidate(conn, candidate_id).await?.ok_or_else(missing)?;
+    let inv = if lock {
+        locked(conn, &cand.investigation_id).await?
+    } else {
+        get_investigation(conn, &cand.investigation_id).await?
+    };
+    writable(&inv, &Writer::operator())?;
+    // Read again under the lock: another request may have decided it meanwhile.
+    let cand = fetch_candidate(conn, candidate_id).await?.ok_or_else(missing)?;
+    if cand.status == "confirmed" {
+        return Err(GeointError::new(409, "the candidate is already confirmed"));
+    }
+    Ok((inv, cand))
 }
 
 /// The operator confirms a location: it enters the graph as an operator `HdGeolocation` (subject →
-/// the media entity) citing `evidence_sha256` (the verification bundle, MG.8) or the subject
-/// itself, and the investigation becomes `confirmed` (13 §7, GEO-012).
+/// the media entity) citing `evidence_sha256` (the verification bundle, [`crate::bundle`]) or the
+/// subject itself, and the investigation becomes `confirmed` (13 §7, GEO-012).
 pub async fn confirm_candidate(
     conn: &mut PgConnection,
     candidate_id: &str,
     how: &Confirmation,
 ) -> Result<CandidateView> {
-    let Some(mut cand) = fetch_candidate(conn, candidate_id).await? else {
-        return Err(GeointError::new(404, "candidate not found"));
-    };
-    let mut inv = locked(conn, &cand.investigation_id).await?;
-    writable(&inv, &Writer::operator())?;
-    if cand.status == "confirmed" {
-        return Err(GeointError::new(409, "the candidate is already confirmed"));
-    }
+    let (mut inv, mut cand) = confirmable(conn, candidate_id, true).await?;
     let subject = evidence(conn, &inv.case_id, &inv.subject_sha256.clone(), "subject").await?;
     let cited = match how.evidence_sha256.as_deref().filter(|s| !s.is_empty()) {
         Some(sha) => Some(evidence(conn, &inv.case_id, sha, "evidence").await?.sha256),
@@ -1491,7 +1515,7 @@ pub async fn confirm_candidate(
         ],
     )
     .await?;
-    let payload = object(json!({
+    let mut payload = object(json!({
         "action": "candidate.confirm",
         "candidate_id": cand.id,
         "entity_id": entity_id,
@@ -1500,6 +1524,12 @@ pub async fn confirm_candidate(
         "accuracy_m": opt_float_value(accuracy),
         "evidence_sha256": evidence_sha256,
     }));
+    if !how.note.is_empty() {
+        payload.insert("note".to_owned(), json!(how.note));
+    }
+    if !how.bundle.is_empty() {
+        payload.insert("bundle".to_owned(), json!(how.bundle));
+    }
     add_step(conn, &mut inv, "operator", payload, None, None, &Live::default()).await?;
     fetch_candidate(conn, candidate_id).await?.ok_or_else(|| GeointError::new(404, "candidate not found"))
 }

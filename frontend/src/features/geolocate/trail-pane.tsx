@@ -1,20 +1,34 @@
 import * as React from "react"
+import { Link } from "@tanstack/react-router"
 
 import { addFeedbackMutation } from "@/api/gen/@tanstack/react-query.gen"
 import type {
   CandidateView,
+  CaseOut,
   ClueView,
   InvestigationView,
   StepView,
+  ToolOffer,
 } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { candidateName, clueName, describeStep } from "./model"
+import { describeInput, toolName } from "./agent"
+import {
+  candidateName,
+  clueName,
+  describeStep,
+  evidenceUrl,
+  stepEvidence,
+  stepRound,
+  type TrailNames,
+} from "./model"
+import { OutsideTools } from "./outside-tools"
 import { inputClass, PaneHeader, useGeointMutation } from "./parts"
 
-// The trail pane (13 §11): every step of the investigation, oldest first, and a box for a note
-// that the agent reads at its next round. Worked by hand, the trail is the operator's own record.
+// The trail pane (13 §11): the one-time question about outside tools, every step of the
+// investigation, oldest first and headed by round, and a box for a note that the agent reads at
+// its next round. Worked by hand, the trail is the operator's own record.
 
 export function TrailPane({
   investigation,
@@ -23,6 +37,9 @@ export function TrailPane({
   clues,
   candidates,
   readOnly,
+  kase,
+  offers,
+  toolTitles,
 }: {
   investigation: InvestigationView
   steps: StepView[]
@@ -30,6 +47,9 @@ export function TrailPane({
   clues: ClueView[]
   candidates: CandidateView[]
   readOnly: boolean
+  kase: CaseOut | undefined
+  offers: ToolOffer[]
+  toolTitles: Record<string, string>
 }) {
   // Newest at the bottom, and in view when it arrives.
   const list = React.useRef<HTMLOListElement>(null)
@@ -38,7 +58,7 @@ export function TrailPane({
     const el = list.current
     if (el) el.scrollTop = el.scrollHeight
   }, [last])
-  const names = {
+  const names: TrailNames = {
     clue: (id: string) => {
       const clue = clues.find((c) => c.id === id)
       return clue ? clueName(clue) : "a clue"
@@ -47,6 +67,7 @@ export function TrailPane({
       const c = candidates.find((x) => x.id === id)
       return c ? candidateName(c) : "a candidate"
     },
+    tool: (id: string) => toolName(id, toolTitles),
   }
   const earlier = stepsTotal - steps.length
 
@@ -57,6 +78,12 @@ export function TrailPane({
           {stepsTotal} {stepsTotal === 1 ? "step" : "steps"}
         </span>
       </PaneHeader>
+      <OutsideTools
+        investigation={investigation}
+        kase={kase}
+        offers={offers}
+        toolTitles={toolTitles}
+      />
       <ol
         ref={list}
         aria-label="Steps"
@@ -68,38 +95,139 @@ export function TrailPane({
             shown.
           </li>
         ) : null}
-        {steps.map((step) => {
-          const entry = describeStep(step, names)
-          return (
-            <li
-              key={step.seq}
-              className="flex flex-col gap-0.5 rounded-lg border bg-card px-2.5 py-2"
-            >
-              <div className="flex items-baseline gap-2 text-xs text-muted-foreground">
-                <span
-                  className={cn(
-                    "font-semibold",
-                    step.kind === "operator" ? "text-foreground" : "text-ai"
-                  )}
-                >
-                  {entry.actor}
-                </span>
-                <span className="font-mono tabular-nums">#{step.seq}</span>
-                <span className="flex-1" />
-                <Time value={step.ts} />
-              </div>
-              <span className="text-[13.5px]">{entry.title}</span>
-              {entry.detail ? (
-                <span className="text-[13px] break-words text-text-secondary">
-                  {entry.detail}
-                </span>
-              ) : null}
-            </li>
-          )
-        })}
+        {steps.map((step, i) => (
+          <React.Fragment key={step.id}>
+            {startsRound(steps, i) ? (
+              <li className="pt-1 text-xs font-semibold text-muted-foreground">
+                <h3>Round {stepRound(step)}</h3>
+              </li>
+            ) : null}
+            <TrailStep
+              step={step}
+              names={names}
+              caseId={investigation.case_id}
+            />
+          </React.Fragment>
+        ))}
       </ol>
       <FeedbackBox investigationId={investigation.id} readOnly={readOnly} />
     </section>
+  )
+}
+
+/** The first step that names a round higher than any before it. */
+function startsRound(steps: StepView[], i: number): boolean {
+  const round = stepRound(steps[i])
+  if (!round) return false
+  return !steps.slice(0, i).some((s) => (stepRound(s) ?? 0) >= round)
+}
+
+const MAX_SHOWN = 6
+
+function TrailStep({
+  step,
+  names,
+  caseId,
+}: {
+  step: StepView
+  names: TrailNames
+  caseId: string
+}) {
+  const entry = describeStep(step, names)
+  const evidence = stepEvidence(step)
+  const pictures = evidence.filter((e) => e.mime.startsWith("image/"))
+  const files = evidence.filter((e) => !e.mime.startsWith("image/"))
+  const more =
+    Math.max(0, pictures.length - MAX_SHOWN) +
+    Math.max(0, files.length - MAX_SHOWN)
+  const input =
+    step.kind === "tool_call" && step.payload.input
+      ? describeInput(step.payload.input as Record<string, unknown>)
+      : []
+  return (
+    <li className="flex flex-col gap-0.5 rounded-lg border bg-card px-2.5 py-2">
+      <div className="flex items-baseline gap-2 text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "font-semibold",
+            step.kind === "operator" ? "text-foreground" : "text-ai"
+          )}
+        >
+          {entry.actor}
+        </span>
+        <span className="font-mono tabular-nums">#{step.seq}</span>
+        <span className="flex-1" />
+        <Time value={step.ts} />
+      </div>
+      <span className={cn("text-[13.5px]", entry.failed && "text-destructive")}>
+        {entry.title}
+      </span>
+      {entry.detail ? (
+        <span className="text-[13px] break-words whitespace-pre-line text-text-secondary">
+          {entry.detail}
+        </span>
+      ) : null}
+      {input.length ? (
+        <span className="text-xs break-words text-muted-foreground">
+          {input.join(" · ")}
+        </span>
+      ) : null}
+      {entry.notes?.length ? (
+        <ul className="flex flex-col gap-0.5 text-[13px] text-text-secondary">
+          {entry.notes.map((note, i) => (
+            <li key={i} className="break-words">
+              {note}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {evidence.length ? (
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          {pictures.slice(0, MAX_SHOWN).map((e) => (
+            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+              <img
+                src={evidenceUrl(e.sha256, caseId)}
+                alt={e.name ?? `Evidence ${e.sha256.slice(0, 8)}`}
+                loading="lazy"
+                className="size-14 rounded-md border bg-media object-cover"
+              />
+            </EvidenceLink>
+          ))}
+          {files.slice(0, MAX_SHOWN).map((e) => (
+            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+              {e.name ?? e.sha256.slice(0, 8)}
+            </EvidenceLink>
+          ))}
+          {more > 0 ? (
+            <span className="text-xs text-muted-foreground">
+              and {more} more
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function EvidenceLink({
+  caseId,
+  sha256,
+  children,
+}: {
+  caseId: string
+  sha256: string
+  children: React.ReactNode
+}) {
+  return (
+    <Link
+      to="/cases/$caseId/evidence"
+      params={{ caseId }}
+      search={{ sha: sha256 }}
+      title={`Evidence ${sha256}`}
+      className="rounded-sm font-mono text-xs text-accent-foreground hover:underline"
+    >
+      {children}
+    </Link>
   )
 }
 

@@ -18,6 +18,7 @@ use heimdall_evidence::service::{Provenance, capture_bytes};
 use heimdall_geoint::registry;
 use heimdall_geoint::service::{self, NewInvestigation};
 use heimdall_geoint_types::{Budget, GeointState};
+use heimdall_imaging::ImageLimits;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_store::testing::TestDatabase;
 use heimdall_worker::queues::spec;
@@ -152,7 +153,7 @@ async fn settled(env: &Env, id: &str, within: Duration) -> GeointState {
 }
 
 fn photo() -> Vec<u8> {
-    let img = image::RgbImage::from_fn(1200, 800, |x, y| image::Rgb([(x % 251) as u8, (y % 241) as u8, 90]));
+    let img = image::RgbImage::from_fn(2400, 1600, |x, y| image::Rgb([(x % 251) as u8, (y % 241) as u8, 90]));
     let mut out = Cursor::new(Vec::new());
     img.write_to(&mut out, image::ImageFormat::Png).unwrap();
     out.into_inner()
@@ -199,9 +200,11 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     let challenge = json!({"assessment": "One thing doesn't fit.", "contradictions": [
         {"text": "No such hill there.", "clues": [], "picture": "subject", "weight": "strong"}]});
     let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
-    let model = Arc::new(
-        FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage),
-    );
+    // The model takes pictures half the photo's size, so its pixels are not the photo's.
+    let mut model =
+        FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage);
+    model.image_limits = ImageLimits::edge(1200);
+    let model = Arc::new(model);
     let hosted: Arc<dyn LlmProvider> = model.clone();
     env.deps.providers = Some(Arc::new(move || {
         let hosted = hosted.clone();
@@ -225,6 +228,8 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
     assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v2", "geolocate_challenge.v1"]);
     assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
+    let sizes: Vec<_> = asked[1].images.iter().map(|i| (i.width(), i.height())).collect();
+    assert_eq!(sizes, [(1200, 800), (600, 400)]);
     assert!(asked[1].user.contains("MADE-UP BODY") && !asked[0].user.contains("MADE-UP BODY"));
     assert!(asked[0].user.contains("test-poles@1.2.0"));
     // Outside tools stay out until the case allows noisy actions.

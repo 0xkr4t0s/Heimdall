@@ -990,6 +990,27 @@ pub fn candidate_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     );
 }
 
+/// `BundleConfirm`: confirming with a verification bundle ([`crate::bundle`]).
+pub fn bundle_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    model(
+        v,
+        loc,
+        value,
+        &[
+            opt("accuracy_m", |v, l, t| opt_float(v, l, t, gt_le(0, 5_000_000))),
+            opt("label", |v, l, t| {
+                if *t != Tree::Null {
+                    str_max(v, l, t, 300);
+                }
+            }),
+            opt("subject_box", bbox_checked),
+            opt("reference_sha256", opt_sha256),
+            opt("reference_box", bbox_checked),
+            opt("note", |v, l, t| str_max(v, l, t, 2000)),
+        ],
+    );
+}
+
 /// `CandidateReject`.
 pub fn candidate_reject(v: &mut Validator, loc: &[LocPart], value: &Tree) {
     model(v, loc, value, &[opt("reason", |v, l, t| str_max(v, l, t, 2000))]);
