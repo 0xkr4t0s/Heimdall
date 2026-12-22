@@ -274,15 +274,25 @@ async fn ti002_an_address_gets_names_network_hosting_and_location() {
 
 #[tokio::test]
 async fn ti002_without_a_key_the_run_says_hosting_is_not_known() {
-    let server = Sources::new().owner(Reply::ok(fixture("owner_without_key.json"))).serve().await;
+    let server = Sources::new().owner(Reply::ok(fixture("2026-12-22_owner_without_key.json"))).serve().await;
     let ctx = context(&server, None);
     let summary = run(&ctx).await.unwrap();
-    assert!(summary.message.contains("held by VPS ACE; probably in Buffalo"), "{}", summary.message);
+    assert!(
+        summary.message.contains("held by CenturyLink Communications, LLC; probably in Washington"),
+        "{}",
+        summary.message
+    );
     assert!(summary.message.ends_with(&format!("is only told with {API_KEY}")), "{}", summary.message);
     assert!(server.requests().iter().all(|r| r.header("x-api-key").is_none()));
     assert!(stated(&ctx, "hostingProvider").is_empty());
     assert_eq!(stated(&ctx, "country").len(), 1); // FtM reads the country's name
     assert_eq!(ctx.results()[0]["is_hosting"], Value::Null);
+    let network =
+        parse::owner(&fixture("2026-12-22_owner_without_key.json"), ip(IP)).unwrap().network.unwrap();
+    assert_eq!(
+        (network.asn.as_str(), network.name.as_deref()),
+        ("AS3561", Some("CenturyLink Communications, LLC"))
+    );
 }
 
 #[tokio::test]

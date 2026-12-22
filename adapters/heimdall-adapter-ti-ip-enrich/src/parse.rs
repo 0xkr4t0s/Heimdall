@@ -285,7 +285,11 @@ pub fn owner(raw: &[u8], ip: IpAddr) -> Result<Owner, String> {
         }),
         other => other.and_then(asn_of).map(|asn| Network {
             asn,
-            name: None,
+            // `AS36352 HostPapa`
+            name: other
+                .and_then(Value::as_str)
+                .and_then(|s| s.trim().split_once(char::is_whitespace))
+                .map(|(_, name)| name.trim().to_owned()),
             prefix: None,
             registry: None,
             registry_country: None,

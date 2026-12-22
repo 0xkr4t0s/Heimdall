@@ -32,11 +32,12 @@ capture.
 | `src/parse.rs` | Questions and answers (pure) |
 | `src/lib.rs` | The input and the run |
 | `tests/adapter.rs` | Parsing and runs against scripted sources; the canary `#[ignore = "live: …"]` |
-| `tests/fixtures/` | See its `README.md`: written by hand |
+| `tests/fixtures/` | See its `README.md`: the answer without a key is recorded, the one with a key written by hand |
 
-## Not checked live
+## Checked live
 
-The build sandbox reached none of the sources. Run
-`cargo test -p heimdall-adapter-ti-ip-enrich -- --ignored --nocapture` once without and once with a key:
-it prints every answer. Record them over the hand-written fixtures and check above all the shape of the
-answer without a key (`company` and `asn` as text or as objects).
+The canary passed on 2026-12-22 without a key (`8.8.8.8`; `1.1.1.1` and an IPv6 origin were looked at by
+hand). Not checked: an answer with a key, so the hosting provider and the flags follow the
+documentation. With one, run
+`HEIMDALL_ADAPTER__TI_IP_ENRICH__API_KEY=… cargo test -p heimdall-adapter-ti-ip-enrich -- --ignored --nocapture`,
+which prints every answer, and record it over `owner_with_key.json`.
