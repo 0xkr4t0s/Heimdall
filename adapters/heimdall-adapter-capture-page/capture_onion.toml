@@ -1,0 +1,36 @@
+# W2.16 (TI-004, EVD-003): the capture of `capture_page` for pages on onion services, over Tor only.
+name = "capture_onion"
+version = "1.0.0"
+kind = "browser"
+title = "Page capture over Tor"
+inputs = ["Url"]
+outputs = ["HyperText", "HdWebResult", "HdOnionService"]
+source_key = "capture_tor"  # its own browser profiles: nothing is shared with pages opened over another route
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: one page load per token.
+rate = 1
+per_seconds = 10
+burst = 2
+concurrency = 1
+
+[timeouts]
+run_s = 900  # onion services answer slowly
+
+[egress]
+default_route = "tor"  # enforced: the adapter refuses every other route (06 §2)
+
+[retry]
+max_attempts = 3
+on = ["SourceUnavailable", "Timeout"]
+
+[config]
+load_timeout_s = 120    # as capture_page's settings of the same names
+settle_s = 20
+max_scrolls = 20
+warc_max_mb = 200
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Url = "url"
