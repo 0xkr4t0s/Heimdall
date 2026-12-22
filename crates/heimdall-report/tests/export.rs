@@ -19,8 +19,9 @@ use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::service::{Provenance, capture_bytes, tombstone_delete};
 use heimdall_ftm::Props;
 use heimdall_geoint::bundle::{BundleRequest, confirm_with_bundle};
+use heimdall_geoint::check::{MarkIn, save_mark};
 use heimdall_geoint::service::{self as geoint, NewInvestigation, Writer};
-use heimdall_geoint_types::{Budget, CandidateIn};
+use heimdall_geoint_types::{Budget, CandidateIn, ClueIn};
 use heimdall_graph::service::{Source, WriteOptions, write_entity};
 use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::runner::execute_run;
@@ -167,6 +168,50 @@ impl Env {
             note: note.to_owned(),
             ..BundleRequest::default()
         };
+        let (view, _) =
+            confirm_with_bundle(&self.deps.db, &self.deps.store, &candidates[0].id, &request).await.unwrap();
+        view.entity_id.unwrap()
+    }
+
+    /// The same after a check with two clues: one the same as in `other`, one judged without a picture.
+    async fn locate_checked(&self, subject: &str, reference: &str, other: &str) -> String {
+        let mut tx = self.deps.db.begin().await.unwrap();
+        let new = NewInvestigation {
+            subject_sha256: subject.to_owned(),
+            subject_kind: None,
+            title: String::new(),
+            mode: "autopilot".to_owned(),
+            budget: None,
+        };
+        let budget = Budget { max_rounds: 8, max_tool_calls: 30, max_input_tokens: 400_000 };
+        let inv = geoint::create_investigation(&mut tx, &self.case_id, &new, &budget).await.unwrap();
+        let clues: Vec<ClueIn> = serde_json::from_value(json!([
+            {"type": "street_sign", "summary": "Blue <b>kiosk</b> sign"},
+            {"type": "street_sign", "summary": "A crane"},
+        ]))
+        .unwrap();
+        let clues = geoint::add_clues(&mut tx, &inv.id, &clues, &Writer::operator(), None).await.unwrap();
+        let candidate: CandidateIn = serde_json::from_value(json!({
+            "geom": {"type": "Point", "coordinates": [2.2945, 48.8584]}, "radius_m": 250, "label": "Quay 4",
+            "supports": [clues[0].id], "contradicts": [clues[1].id],
+        }))
+        .unwrap();
+        let candidates =
+            geoint::add_candidates(&mut tx, &inv.id, &[candidate], &Writer::operator(), None, None)
+                .await
+                .unwrap();
+        let same = MarkIn {
+            verdict: Some("same".to_owned()),
+            reference_sha256: Some(other.to_owned()),
+            ..MarkIn::default()
+        };
+        let unsure = MarkIn { verdict: Some("cant_tell".to_owned()), ..MarkIn::default() };
+        for (clue, mark) in clues.iter().zip([same, unsure]) {
+            save_mark(&mut tx, &candidates[0].id, &clue.id, &mark).await.unwrap();
+        }
+        tx.commit().await.unwrap();
+        let request =
+            BundleRequest { reference_sha256: Some(reference.to_owned()), ..BundleRequest::default() };
         let (view, _) =
             confirm_with_bundle(&self.deps.db, &self.deps.store, &candidates[0].id, &request).await.unwrap();
         view.entity_id.unwrap()
@@ -462,6 +507,31 @@ async fn core011_what_was_not_chosen_is_not_in_the_export() {
     assert_eq!(bare.evidence().len(), 2 + 4);
     assert_eq!(bare.manifest["left_out"], json!([{"sha256": w.page, "why": "not chosen for this export"}]));
     assert_eq!(verify(&bare.zip, &[]).0, 0);
+    env.db.drop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn core011_the_report_shows_what_the_operator_compared() {
+    let Some(env) = env(None).await else { return };
+    let photo = env.upload(png(400, 300, [200, 40, 20]), "quay.png").await;
+    let reference = env.upload(png(500, 300, [20, 40, 200]), "view.png").await;
+    let other = env.upload(png(300, 300, [20, 200, 40]), "from the street.png").await;
+    let location = env.locate_checked(&photo, &reference, &other).await;
+    let export = env.exported(json!({"entities": [location], "evidence": [], "notes": []})).await;
+    let (code, text) = verify(&export.zip, &[]);
+    assert_eq!(code, 0, "{text}");
+
+    assert!(export.html.contains("What the operator compared"));
+    for mark in [
+        "<b>Same</b>: <span dir=\"auto\">Blue &lt;b&gt;kiosk&lt;/b&gt; sign</span> <span class=\"hint\">(compared with ",
+        "<b>Can&#39;t tell</b>: <span dir=\"auto\">A crane</span> \
+         <span class=\"hint\">(speaks against the place, judged without a picture)</span>",
+    ] {
+        assert!(export.html.contains(mark), "{mark}");
+    }
+    // The picture a clue was compared with comes along, though it isn't the bundle's reference.
+    assert!(export.evidence().contains(&other.as_str()));
+    assert_eq!(export.manifest["left_out"], json!([]));
     env.db.drop().await;
 }
 

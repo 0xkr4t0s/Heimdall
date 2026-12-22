@@ -1080,6 +1080,96 @@ export type CasePatch = {
 };
 
 /**
+ * CheckMarkIn
+ */
+export type CheckMarkIn = {
+    /**
+     * Reference Sha256
+     *
+     * The picture the clue was compared with; null beside a verdict: judged without one
+     */
+    reference_sha256?: string | null;
+    /**
+     * Regions
+     *
+     * Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture
+     */
+    regions?: {
+        [key: string]: [
+            number,
+            number,
+            number,
+            number
+        ];
+    };
+    /**
+     * Verdict
+     *
+     * Whether the clue looks the same in the reference; null: not judged
+     */
+    verdict?: 'same' | 'different' | 'cant_tell' | null;
+};
+
+/**
+ * CheckMarkView
+ */
+export type CheckMarkView = {
+    /**
+     * Candidate Id
+     */
+    candidate_id: string;
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Marked At
+     *
+     * When the verdict was given
+     */
+    marked_at: string | null;
+    /**
+     * Reference Sha256
+     *
+     * The picture the clue was compared with; null beside a verdict: judged without one
+     */
+    reference_sha256: string | null;
+    /**
+     * Regions
+     *
+     * Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture
+     */
+    regions: {
+        [key: string]: [
+            number,
+            number,
+            number,
+            number
+        ];
+    };
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Verdict
+     *
+     * Whether the clue looks the same in the reference; null: not judged
+     */
+    verdict: 'same' | 'different' | 'cant_tell' | null;
+};
+
+/**
+ * CheckMarks
+ */
+export type CheckMarks = {
+    /**
+     * Items
+     */
+    items: Array<CheckMarkView>;
+};
+
+/**
  * ChronolocateIn
  */
 export type ChronolocateIn = {
@@ -8703,6 +8793,70 @@ export type ConfirmWithBundleResponses = {
 };
 
 export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
+
+export type ListMarksData = {
+    body?: never;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/marks';
+};
+
+export type ListMarksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMarksError = ListMarksErrors[keyof ListMarksErrors];
+
+export type ListMarksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CheckMarks;
+};
+
+export type ListMarksResponse = ListMarksResponses[keyof ListMarksResponses];
+
+export type SaveMarkData = {
+    body: CheckMarkIn;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+        /**
+         * Clue Id
+         */
+        clue_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/marks/{clue_id}';
+};
+
+export type SaveMarkErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveMarkError = SaveMarkErrors[keyof SaveMarkErrors];
+
+export type SaveMarkResponses = {
+    /**
+     * Successful Response
+     */
+    200: CheckMarkView;
+};
+
+export type SaveMarkResponse = SaveMarkResponses[keyof SaveMarkResponses];
 
 export type RejectCandidateData = {
     body: CandidateReject;
