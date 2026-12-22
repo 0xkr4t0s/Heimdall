@@ -533,7 +533,7 @@ Route `/cases/:id/geolocate/:investigationId`, opened from an image or keyframe 
 2. **Map** (centre): §8 layers. Click a candidate to see its supporting and contradicting clues; Confirm, Reject. Draw an area to add a `within`/`not_within` constraint.
 3. **Trail** (right): the investigation's steps, newest at the bottom: rounds with the skills used and the model's short reasoning, clues to accept or reject, the one-time "Allow outside tools for this investigation" prompt (and Withdraw), tool results with their evidence, solver updates ("eliminated 41 of 52 candidates: country_not_in from clue C7"). A feedback box sends a sentence to the next round. Header: mode switch (Autopilot, the default / Step), Next round, Pause, budget used, the case's AI policy.
 
-Confirming opens a dialog that builds the verification bundle (picks the reference image, writes the side-by-side) and saves it as evidence.
+Confirming a place that has clues happens on the check screen (§11.3), where each clue is compared. A place without clues opens a dialog instead. Both build the verification bundle (the reference image, the side-by-side) and save it as evidence.
 
 ### 11.1 How MG.8a built it
 
@@ -555,7 +555,20 @@ MG.8a is the workspace worked by hand, on the API of MG.2 alone. MG.8b added wha
 - **Trail**: steps are headed by round. A tool result shows its summary and its evidence as thumbnails and links; a solver step names what it ruled out, by which clue, what came back and which clues exclude each other; the leads and the challenge of MG.7c are read from their `runtime` steps.
 - **Layers** (`layers.ts`, `use-map-layers.ts`): the candidate space (`GET …/space`, read again after a solver pass that changed something) and the results of `geo_overpass`, `geo_suncalc`, `geo_streetview` and `geo_streetlevel`. The trail keeps an extract of long results; those are read whole from their job (the newest twelve). Each layer with something to show has a switch that is also its legend, remembered per browser. A click on a hit or a view shows what it is, its picture and its source.
 - **Shortlist**: proposed and confirmed candidates by rank with their score, apart from those ruled out or rejected. The score has no fixed top (§4.1), so its bar is drawn against what a place would score if every clue that stands spoke for it and its proposer were certain: the clue weights plus 1. The scale is the same for every candidate and doesn't follow the best one, so a weak best candidate looks weak. A candidate opens to its score parts, the clue and constraint that ruled it out, its clues, and for a web lead the page it came from.
-- **Confirm dialog** (`confirm-location.tsx`): the subject and the reference side by side, a region on each by drag or as numbers, accuracy and a note, then the route of §7.1. The reference can't be the subject, a file made from it (a crop, a crop of a crop), or the picture the subject was cut from; other frames of the subject's video stay on offer.
+- **Confirm dialog** (`confirm-location.tsx`), for a place without clues since V4a (§11.3): the subject and the reference side by side, a region on each by drag or as numbers, accuracy and a note, then the route of §7.1. The reference can't be the subject, a file made from it (a crop, a crop of a crop), or the picture the subject was cut from; other frames of the subject's video stay on offer.
+
+### 11.3 The check screen (V4a)
+
+`/cases/:id/geolocate/:investigationId/check?candidate=` (UI-008, [ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md); `check-page.tsx`, `check.ts`). **Check side by side** above the shortlist opens it on the best open place, and **Confirm location** on a place that has clues opens it on that one. Back and Esc return to where it was opened from.
+
+- **Which clues.** Every clue the place rests on and every clue that speaks against it, except those the operator rejected. They keep the investigation's order, so which side a clue is on doesn't show before the reasoning is opened.
+- **Marks.** Same, Different or Can't tell, per clue and place. **Confirm** works once every clue has one, whichever it is. A mark doesn't accept or reject the clue and doesn't change the score.
+- **Regions.** A clue has its own box on the subject; dragging on either picture, or typing percentages, sets where the selected clue is there. The close-ups show that region with a quarter more around it, and the whole picture until there is a region. A clue read from a video's frame is compared on that frame.
+- **The reference.** The same pictures as in the confirm dialog (§11.2). A street-level view with a position says how far from the place it was taken: views within 1 km, or within the place's own radius, come first, and views of other places come last and are never chosen by themselves. **None of these** compares with nothing.
+- **The reasoning** stays closed until **Show the agent's reasoning**: why the agent proposed the place, which clues it counts for and against it, the challenge (§4.5) and the score's parts. Opening it isn't recorded.
+- **What is sent.** The route of §7.1. The note holds the operator's words and then the marks, such as "Same: Banded lighthouse. Can't tell: Two cranes.", with the picture a clue was compared with when it isn't the bundle's reference. It never leaves out a mark: with many clues their names get shorter, and at last each is its number on the screen. The two regions are around the clues marked on both pictures, or around all clues of the subject when none was marked on the reference.
+- **Not this place** rejects the candidate with the same note as the reason and goes on to the next one.
+- **Leaving.** Marks stay while the app is open in the tab, and are lost on reload or sign-out until V4b keeps them on the server.
 
 ## 12. Open questions for the owner
 
