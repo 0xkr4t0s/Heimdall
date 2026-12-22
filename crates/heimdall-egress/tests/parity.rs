@@ -137,7 +137,13 @@ fn nfr009_browser_launch_options_equal_the_reference() {
             browser_launch_options(&route, &browser).map(|options| serde_json::to_value(options).unwrap()),
         );
         let unsupported = format!("egress route {}: unsupported proxy for browsers", route.label);
-        let want = expected(&case["options"], (ErrorClass::NotConfigured, &unsupported));
+        let mut want = expected(&case["options"], (ErrorClass::NotConfigured, &unsupported));
+        // Since W2.16 the Tor route has one flag the reference never set.
+        if route.is_tor()
+            && let Some(args) = want.pointer_mut("/ok/args").and_then(Value::as_array_mut)
+        {
+            args.push(json!("--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE tor"));
+        }
         assert_eq!(got, want, "route {:?}", case["route"]);
     }
 }
