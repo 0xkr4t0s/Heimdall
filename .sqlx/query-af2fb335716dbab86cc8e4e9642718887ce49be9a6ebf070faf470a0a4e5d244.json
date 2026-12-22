@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT DISTINCT ON (i.id, a.input)\n                  r.id, r.payload -> 'windows' AS \"windows!\", r.payload -> 'windows_total' AS total,\n                  a.input, r.run_id, a.adapter, a.job_id, i.id AS investigation_id, i.subject_sha256,\n                  EXISTS (\n                    SELECT 1 FROM geoint.candidate c\n                    WHERE c.investigation_id = i.id AND c.status = 'confirmed'\n                      AND ST_DWithin(\n                        c.geom::geography,\n                        ST_SetSRID(ST_MakePoint((a.input ->> 'longitude')::float8,\n                                                (a.input ->> 'latitude')::float8), 4326)::geography,\n                        $2)\n                  ) AS \"confirmed!\"\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN geoint.investigation i ON i.id = j.investigation_id\n           WHERE j.case_id = $1 AND r.kind = 'SunResult' AND r.payload ->> 'mode' = 'times'\n             AND r.payload -> 'windows' IS NOT NULL\n           ORDER BY i.id, a.input, r.id DESC",
+  "query": "SELECT DISTINCT ON (i.id, a.input)\n                  r.id, r.payload -> 'windows' AS \"windows!\", r.payload -> 'windows_total' AS total,\n                  a.input, r.run_id, a.adapter, a.job_id, i.id AS investigation_id,\n                  i.subject_sha256 AS \"subject_sha256!\",\n                  EXISTS (\n                    SELECT 1 FROM geoint.candidate c\n                    WHERE c.investigation_id = i.id AND c.status = 'confirmed'\n                      AND ST_DWithin(\n                        c.geom::geography,\n                        ST_SetSRID(ST_MakePoint((a.input ->> 'longitude')::float8,\n                                                (a.input ->> 'latitude')::float8), 4326)::geography,\n                        $2)\n                  ) AS \"confirmed!\"\n           FROM jobs.run_result r\n           JOIN jobs.adapter_run a ON a.id = r.run_id\n           JOIN jobs.job j ON j.id = a.job_id\n           JOIN geoint.investigation i ON i.id = j.investigation_id AND i.goal IS NULL\n           WHERE j.case_id = $1 AND r.kind = 'SunResult' AND r.payload ->> 'mode' = 'times'\n             AND r.payload -> 'windows' IS NOT NULL\n           ORDER BY i.id, a.input, r.id DESC",
   "describe": {
     "columns": [
       {
@@ -83,7 +83,7 @@
       },
       {
         "ordinal": 8,
-        "name": "subject_sha256",
+        "name": "subject_sha256!",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -114,9 +114,9 @@
       false,
       false,
       false,
-      false,
+      true,
       null
     ]
   },
-  "hash": "f316f6b4a41980086741f1ac3f4a4af7b5cb7810c53816710c1f30a3b7952192"
+  "hash": "af2fb335716dbab86cc8e4e9642718887ce49be9a6ebf070faf470a0a4e5d244"
 }

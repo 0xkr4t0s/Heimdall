@@ -1534,6 +1534,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-investigate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-scene-change"
 version = "0.1.0"
 dependencies = [
@@ -2442,6 +2455,7 @@ dependencies = [
  "futures",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-ai-geolocate",
+ "heimdall-adapter-ai-investigate",
  "heimdall-adapter-ai-scene-change",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
@@ -2520,6 +2534,7 @@ dependencies = [
  "heimdall-contract",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-ftm",
  "heimdall-geoint",
  "heimdall-geoint-types",
  "heimdall-graph",

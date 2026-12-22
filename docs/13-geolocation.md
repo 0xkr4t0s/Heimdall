@@ -25,7 +25,7 @@ The agent's knowledge of *how to read clues* comes from **geolocation skills**: 
 
 | Term | Meaning |
 |------|---------|
-| **Investigation** | One geolocation effort on one subject: an image evidence item, a keyframe, or a video (with its keyframes). Has a status, a mode, a budget and a trail. |
+| **Investigation** | One effort on one subject: an image evidence item, a keyframe, or a video (with its keyframes), or, for a case investigation, a goal or a text (§4.8). Has a status, a mode, a budget and a trail. |
 | **Subject** | The media being located. A video investigation has several frames as sub-subjects; clues carry the frame they came from. |
 | **Clue** | One observation in the picture: a type (§5.3), a structured value, the region of the image it's in (normalised bbox), the frame, the skill that read it, a confidence, and the constraints it implies. Origin `ai` or `operator`; status `proposed`, `accepted`, `rejected`. |
 | **Constraint** | What a clue implies about location, in a closed vocabulary code can combine (§5.4): country in/not in a set, inside/outside a geometry, near an OSM feature, biome, latitude band, driving side, sun azimuth at a time. |
@@ -225,6 +225,28 @@ With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as
 - **Text from outside** (AI-013). The opening, the answers of these tools and the challenge hold only the operator's words, the model's own from this conversation, and numbers. A lead is told by the place's name, never the page's title or words. The runtime's quotes are the only way a page's text gets in.
 - **In the workspace** the agent bar shows dollars and minutes in place of rounds, tool calls and tokens, *Raise the budget* sets them, and *End conversation* makes the next run open a new one from what is on record.
 
+### 4.8 Case investigations (AI-009, GEO-026, U1d)
+
+An investigation can start from what the operator wants to know, or from a post, in place of a picture ([ADR-0064](adr/0064-a-case-investigation-runs-within-one-approved-plan.md)). It is a session (§4.6) of the agent `ai_investigate` (`HEIMDALL_GEOINT__CASE_AGENT_ADAPTER`) on the same runtime, budget, trail and controls. It needs a hosted model. There is no screen for it yet (W2.3): it is opened and decided on through the API ([07](07-api-spec.md)), its findings show in the Proposals tab, and the inbox leaves it out.
+
+- **The plan.** The agent first looks at what the case has, which needs no approval, and then calls `propose_plan`: a summary, and up to 12 steps with a tool, what it is for, and what it will be asked about. The investigation waits (`plan`). For each step the runtime adds whether the input leaves the machine, whether it leaves a trace outside, and which targets are private in the case. The operator approves, leaves steps out, or sends the plan back with a note.
+- **Within the plan.** Only the tools it names run, tools on this machine included; any other call is refused with a word to propose a new plan. The approval stands in for the outside-tool approval (§6) for the steps that showed a trace, and releases the private targets they showed. Anything else that is private is held as in §6. The case's noisy-actions switch applies: with it off, `web_search` and the other outside tools aren't on offer.
+- **Its tools as jobs** are those of §6 and `inv_*`, `ti_*`, `capture_page`, `fact_google`, `geo_gdelt`, `media_c2pa` and `media_ingest`, as far as they are installed and on. Of these only `fact_google` counts as an outside tool, besides calls an adapter itself calls noisy.
+- **Its tools inside the run**, next to the looking tools:
+
+| Tool | What it does |
+|------|--------------|
+| `evidence_read` | Reads an item's text with a question in mind, 40,000 characters a part; the answer is quotes, through the reader. JSON and XML files are read too |
+| `case_search` | Entities on record by a part of their name or an exact value, with what is known of each; also through the reader. Proposals are among them once accepted |
+| `propose_findings` | Entities and relationships for the graph, see below |
+| `add_clues` | Hints on place and time, each with its quote and constraints of §5.4 that need no picture |
+| `add_places` | A result of an earlier `geo_nominatim` call as a candidate, with the text that names it |
+| `investigation_state` | The plan, clues, places as the solver ranks them, and what the operator decided |
+
+- **Findings.** Each property and link of an entity names an item of evidence and quotes the words in it. Code looks the words up in the item (space and invisible characters aside), checks that the value is in them, and writes statements with origin `ai` and status `proposed` through the graph service. `ai_meta` holds the model, the prompt, the quote and, for an item with text, its place. Names, addresses, accounts, e-mail and web addresses have to be in the quote; for a phone number its last digits, for a date the year. A country, a language, a topic and a description are the model's reading of the quote, for the operator to compare. An entity is named by a label (`E-1a2b3c4d5e`) that is a hash, because ids can hold names. The same finding again states nothing new.
+- **Places.** The model never gives coordinates. A candidate's point and radius are the geocoder's (the box it answered with), and its first clue is the text that names it. Confirming one of a `text` locates that text; one of a `goal` locates the evidence that names it, and needs some. There is no verification bundle, because there is no picture to compare.
+- **What the model is told.** The opening holds the goal, the operator's notes and labels, and the tools' answers hold labels, numbers and the model's own words. What evidence or the graph says comes as quotes (§4.6, [06 §10](06-security-opsec.md)).
+
 ## 5. Skills
 
 ### 5.1 Package format
@@ -319,7 +341,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Overhead imagery history | `geo_satellite_history` | exists (W1.9, GEO-005, §6.9) | yes | Dated overhead imagery at a point (Sentinel-2 through the source of `geo_cdse`), off until its account is set, for `time_range` and `change_over_time`. `geo_tiles` serves only the current basemap. |
 | Learned location prior | `geo_prior` | **deferred** (GEO-018, MG.10) | — | A local GeoCLIP-family model. Deferred on 2026-12-18 (ADR-0032): it adds about 1 GB to the image and ranked below frontier models in a published test. Several skills in the private pack name it; MG.7a offers the agent only installed tools, and MG.14 cleans the pack. |
 
-Only tools whose adapter is installed are described to the model; a tool call for anything else is dropped and logged in the trail (§4.3). The tool names come from the closed list in `heimdall.geoint.vocab`.
+Only tools whose adapter is installed are described to the model; a tool call for anything else is dropped and logged in the trail (§4.3). The tool names come from the closed list in `heimdall.geoint.vocab`. A case investigation has a longer one, and runs only what its plan names (§4.8).
 
 The "runs without asking" set is a config list (`HEIMDALL_GEOINT__AUTO_TOOLS`); anything sending case media to a third party is outside it by default. **Outside tools are approved once per investigation** (owner decision 2026-12-18): the first time the agent asks for one, the investigation waits for the operator to allow outside tools for this investigation, listing which tools and what they send. Once allowed, the agent calls them freely for the rest of that investigation, each call still a job with its evidence and the noisy badge. The approval is an `operator` step in the trail and is recorded on the investigation (`agent.outside_tools_allowed_at`); the operator can withdraw it at any time, and a new investigation asks again. Until it is given, only local tools run. The case's noisy-actions switch applies as it does elsewhere: with it off, outside tools aren't offered at all.
 
@@ -496,7 +518,7 @@ The case's vision model compares two pictures that `geo_cdse` or `geo_satellite_
 New schema `geoint` (migration `0010`, renumbered if another PR takes it first). Full columns in [03 §4](03-data-model.md#geoint-geolocation-workbench).
 
 ```
-investigation(id, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'], title, status
+investigation(id, case_id, subject_sha256, subject_kind ['image'|'frame'|'video'|'goal'|'text'], goal null, title, status
               ['open'|'running'|'waiting'|'confirmed'|'closed'], mode ['step'|'autopilot'],
               budget jsonb, used jsonb, skills jsonb, agent jsonb, created_at, updated_at)
 clue(id, investigation_id, frame_sha256 null, type, value jsonb, bbox real[4] null, origin ['ai'|'operator'],

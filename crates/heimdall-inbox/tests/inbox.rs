@@ -335,6 +335,13 @@ async fn ui007_an_investigation_waits_with_its_reason_and_its_best_open_place() 
     seed.investigation("odd", "c1", &photo, "waiting", &json!({"wait": {"reason": "new one"}})).await;
     seed.investigation("put-away", "old", &photo, "waiting", &done).await;
     seed.investigation("confirmed", "c1", &photo, "confirmed", &json!({})).await;
+    // Those of a goal or a text have no screen to open yet (AI-009, card W2.3).
+    seed.investigation("goal", "c1", &photo, "waiting", &wait("plan", "2026-12-02T10:00:00Z", json!([])))
+        .await;
+    seed.investigation("post", "c1", &photo, "running", &json!({"round": 1, "phase": "round"})).await;
+    let of_a_text =
+        "UPDATE geoint.investigation SET subject_kind = 'text', goal = 'Who?' WHERE id IN ($1, $2)";
+    seed.sql(of_a_text, &["goal", "post"]).await;
 
     // Two at work, one of them held up by a page only a person can pass.
     let at_work = json!({"round": 2, "phase": "tools"});
