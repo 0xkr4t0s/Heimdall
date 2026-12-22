@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT title AS \"text!\" FROM core.\"case\" WHERE id = $1\n           UNION ALL SELECT description FROM core.\"case\" WHERE id = $1 AND description IS NOT NULL\n           UNION ALL SELECT body_md FROM core.note WHERE case_id = $1\n           UNION ALL SELECT value FROM graph.statement\n               WHERE case_id = $1 AND retracted_at IS NULL AND origin = 'operator' AND prop_type = 'text'\n           UNION ALL SELECT s.payload->>'text'\n               FROM geoint.step s JOIN geoint.investigation i ON i.id = s.investigation_id\n               WHERE i.case_id = $1 AND i.id <> $2 AND s.kind = 'operator' AND s.payload->>'text' IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "text!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a0daf51b50e44062a633c14213c7fce7161540a22cbadc7946530c0a4d183845"
+}

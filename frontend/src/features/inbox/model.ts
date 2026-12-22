@@ -168,6 +168,11 @@ function describeInvestigation(
         title: `Decide: may the agent use outside tools on ${subject}?`,
         detail: `${listed(inv.tools.map(sourceTitle)) || "An outside tool"}, ${count(inv.held_calls, "call")}. It waits for your answer`,
       }
+    case "private_values":
+      return {
+        title: `Decide: may the agent send private details of the case for ${subject}?`,
+        detail: `${listed(inv.tools.map(sourceTitle)) || "A tool"}, ${count(inv.held_calls, "call")}. It waits for your answer`,
+      }
     case "round_failed":
       return {
         title: `Look at a failed round on ${subject}`,

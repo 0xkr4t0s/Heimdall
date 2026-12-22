@@ -21,8 +21,9 @@ pub mod vocab;
 pub mod writes;
 
 pub use agent::{
-    AgentState, CallState, MAX_CALLS_PER_ROUND, OutsideTools, Phase, ToolApproval, ToolBox, ToolCall,
-    ToolEvidence, ToolOffer, ToolRequest, ToolResult, ToolStatus, Wait, WaitReason, tool_results,
+    AgentState, CallState, MAX_CALLS_PER_ROUND, OutsideTools, Phase, PrivateKind, PrivateValue,
+    ReleasedValue, ToolApproval, ToolBox, ToolCall, ToolEvidence, ToolOffer, ToolRequest, ToolResult,
+    ToolStatus, Wait, WaitReason, tool_results,
 };
 pub use constraint::{
     Biomes, Constraint, CountryCodes, FeatureFilter, LatBand, NearFeatureValue, Side, SunValue,

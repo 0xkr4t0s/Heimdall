@@ -3505,7 +3505,7 @@ export type InboxInvestigation = {
      *
      * Null only when the stored state can't be read.
      */
-    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'budget.usd' | 'budget.minutes' | 'round_failed' | null;
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'private_values' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'budget.usd' | 'budget.minutes' | 'round_failed' | null;
     /**
      * Since
      */
@@ -3518,7 +3518,7 @@ export type InboxInvestigation = {
     /**
      * Tools
      *
-     * `outside_tools`: the tools the held calls would run.
+     * `outside_tools` and `private_values`: the tools the held calls would run.
      */
     tools: Array<string>;
 };
@@ -5629,6 +5629,20 @@ export type RejectOut = {
      * Rejected
      */
     rejected: number;
+};
+
+/**
+ * ReleaseIn
+ *
+ * The held calls to release.
+ */
+export type ReleaseIn = {
+    /**
+     * Calls
+     *
+     * Their ids, as in the investigation's `agent.calls`.
+     */
+    calls: Array<string>;
 };
 
 /**
@@ -9883,6 +9897,36 @@ export type AddFeedbackResponses = {
 };
 
 export type AddFeedbackResponse = AddFeedbackResponses[keyof AddFeedbackResponses];
+
+export type ReleaseHeldCallsData = {
+    body: ReleaseIn;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/held/release';
+};
+
+export type ReleaseHeldCallsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReleaseHeldCallsError = ReleaseHeldCallsErrors[keyof ReleaseHeldCallsErrors];
+
+export type ReleaseHeldCallsResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvestigationView;
+};
+
+export type ReleaseHeldCallsResponse = ReleaseHeldCallsResponses[keyof ReleaseHeldCallsResponses];
 
 export type NextRoundData = {
     body?: never;

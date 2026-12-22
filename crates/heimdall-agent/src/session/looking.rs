@@ -129,6 +129,35 @@ pub async fn resolve(
     })
 }
 
+/// Whether a picture shows a page from outside: words anybody can have written, which the model gets only
+/// as quotes (AI-013). The files of the operator, photos and maps the `geo_*` and `media_*` tools fetched,
+/// the investigation's subject, and what was cut from any of them, are pictures to look at.
+pub async fn is_page(
+    conn: &mut PgConnection,
+    case_id: &str,
+    investigation_id: &str,
+    sha256: &str,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"WITH RECURSIVE line AS (
+               SELECT sha256, derived_from_sha256, adapter FROM evidence.item
+               WHERE case_id = $1 AND sha256 = $3
+               UNION
+               SELECT i.sha256, i.derived_from_sha256, i.adapter
+               FROM line l JOIN evidence.item i ON i.case_id = $1 AND i.sha256 = l.derived_from_sha256)
+           SELECT coalesce(bool_or(adapter IS NOT NULL AND NOT starts_with(adapter, 'geo_')
+                                   AND NOT starts_with(adapter, 'media_')), false)
+                  AND NOT coalesce(bool_or(sha256 = (
+                      SELECT subject_sha256 FROM geoint.investigation WHERE id = $2)), false) AS "page!"
+           FROM line"#,
+        case_id,
+        investigation_id,
+        sha256
+    )
+    .fetch_one(conn)
+    .await
+}
+
 /// The items of the case, for [`LIST`].
 pub async fn list(conn: &mut PgConnection, case_id: &str) -> Result<String, sqlx::Error> {
     let total = sqlx::query_scalar!(
