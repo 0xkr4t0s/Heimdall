@@ -93,10 +93,15 @@ function jobTitle(job: JobOut): string {
         : ""
     return `${RECIPE_TITLE[job.recipe]}${step}`
   }
+  if (isExportJob(job)) return "Case report"
   const message =
     typeof job.input.message === "string" ? `: ${job.input.message}` : ""
   return `${job.recipe ?? tools}${message}`
 }
+
+/** Started from the Report tab only (CORE-011), so it can't be retried here. */
+const isExportJob = (job: JobOut) =>
+  job.runs.some((r) => r.adapter === "case_export")
 
 const RETRYABLE = new Set(["failed", "partial", "cancelled"])
 
@@ -187,7 +192,7 @@ export function JobCard({
               Cancel
             </Button>
           ) : null}
-          {RETRYABLE.has(status) ? (
+          {RETRYABLE.has(status) && !isExportJob(job) ? (
             <Button
               variant="outline"
               size="sm"

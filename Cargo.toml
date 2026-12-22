@@ -39,6 +39,7 @@ heimdall-browser = { path = "crates/heimdall-browser" }
 heimdall-jobs = { path = "crates/heimdall-jobs" }
 heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-agent = { path = "crates/heimdall-agent" }
+heimdall-report = { path = "crates/heimdall-report" }
 heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }
 heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
@@ -196,6 +197,10 @@ zlib-rs = "0.6.10"
 # files' tiles are zstd (geo_embed). Without the arrow layer.
 parquet = { version = "60.2", default-features = false, features = ["snap", "zstd"] }
 zstd = "0.14.5"
+
+# heimdall-report: the case export's ZIP. Without a compressor: most evidence is compressed already, and
+# a stored file can be taken out by any tool.
+zip = { version = "9.10.0", default-features = false }
 
 # Logging
 tracing = "0.1.45"

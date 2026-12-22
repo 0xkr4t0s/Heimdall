@@ -26,6 +26,7 @@ import { Route as AppCasesCaseIdJobsRouteImport } from './routes/_app/cases/$cas
 import { Route as AppCasesCaseIdMapRouteImport } from './routes/_app/cases/$caseId/map'
 import { Route as AppCasesCaseIdNotesRouteImport } from './routes/_app/cases/$caseId/notes'
 import { Route as AppCasesCaseIdProposalsRouteImport } from './routes/_app/cases/$caseId/proposals'
+import { Route as AppCasesCaseIdReportRouteImport } from './routes/_app/cases/$caseId/report'
 import { Route as AppCasesCaseIdReverseSearchRouteImport } from './routes/_app/cases/$caseId/reverse-search'
 import { Route as AppCasesCaseIdTimelineRouteImport } from './routes/_app/cases/$caseId/timeline'
 import { Route as AppCasesCaseIdJobsJobIdRouteImport } from './routes/_app/cases/$caseId/jobs_.$jobId'
@@ -116,6 +117,11 @@ const AppCasesCaseIdProposalsRoute = AppCasesCaseIdProposalsRouteImport.update({
   path: '/proposals',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
+const AppCasesCaseIdReportRoute = AppCasesCaseIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => AppCasesCaseIdRoute,
+} as any)
 const AppCasesCaseIdReverseSearchRoute =
   AppCasesCaseIdReverseSearchRouteImport.update({
     id: '/reverse-search',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/cases/$caseId/proposals': typeof AppCasesCaseIdProposalsRoute
+  '/cases/$caseId/report': typeof AppCasesCaseIdReportRoute
   '/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/cases/$caseId/proposals': typeof AppCasesCaseIdProposalsRoute
+  '/cases/$caseId/report': typeof AppCasesCaseIdReportRoute
   '/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/cases/$caseId': typeof AppCasesCaseIdIndexRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId/map': typeof AppCasesCaseIdMapRoute
   '/_app/cases/$caseId/notes': typeof AppCasesCaseIdNotesRoute
   '/_app/cases/$caseId/proposals': typeof AppCasesCaseIdProposalsRoute
+  '/_app/cases/$caseId/report': typeof AppCasesCaseIdReportRoute
   '/_app/cases/$caseId/reverse-search': typeof AppCasesCaseIdReverseSearchRoute
   '/_app/cases/$caseId/timeline': typeof AppCasesCaseIdTimelineRoute
   '/_app/cases/$caseId/': typeof AppCasesCaseIdIndexRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
     | '/cases/$caseId/proposals'
+    | '/cases/$caseId/report'
     | '/cases/$caseId/reverse-search'
     | '/cases/$caseId/timeline'
     | '/cases/$caseId/'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId/map'
     | '/cases/$caseId/notes'
     | '/cases/$caseId/proposals'
+    | '/cases/$caseId/report'
     | '/cases/$caseId/reverse-search'
     | '/cases/$caseId/timeline'
     | '/cases/$caseId'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId/map'
     | '/_app/cases/$caseId/notes'
     | '/_app/cases/$caseId/proposals'
+    | '/_app/cases/$caseId/report'
     | '/_app/cases/$caseId/reverse-search'
     | '/_app/cases/$caseId/timeline'
     | '/_app/cases/$caseId/'
@@ -413,6 +425,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCasesCaseIdProposalsRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
+    '/_app/cases/$caseId/report': {
+      id: '/_app/cases/$caseId/report'
+      path: '/report'
+      fullPath: '/cases/$caseId/report'
+      preLoaderRoute: typeof AppCasesCaseIdReportRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
     '/_app/cases/$caseId/reverse-search': {
       id: '/_app/cases/$caseId/reverse-search'
       path: '/reverse-search'
@@ -459,6 +478,7 @@ interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdMapRoute: typeof AppCasesCaseIdMapRoute
   AppCasesCaseIdNotesRoute: typeof AppCasesCaseIdNotesRoute
   AppCasesCaseIdProposalsRoute: typeof AppCasesCaseIdProposalsRoute
+  AppCasesCaseIdReportRoute: typeof AppCasesCaseIdReportRoute
   AppCasesCaseIdReverseSearchRoute: typeof AppCasesCaseIdReverseSearchRoute
   AppCasesCaseIdTimelineRoute: typeof AppCasesCaseIdTimelineRoute
   AppCasesCaseIdIndexRoute: typeof AppCasesCaseIdIndexRoute
@@ -474,6 +494,7 @@ const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdMapRoute: AppCasesCaseIdMapRoute,
   AppCasesCaseIdNotesRoute: AppCasesCaseIdNotesRoute,
   AppCasesCaseIdProposalsRoute: AppCasesCaseIdProposalsRoute,
+  AppCasesCaseIdReportRoute: AppCasesCaseIdReportRoute,
   AppCasesCaseIdReverseSearchRoute: AppCasesCaseIdReverseSearchRoute,
   AppCasesCaseIdTimelineRoute: AppCasesCaseIdTimelineRoute,
   AppCasesCaseIdIndexRoute: AppCasesCaseIdIndexRoute,

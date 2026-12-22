@@ -684,6 +684,18 @@ There is no Python adapter to match; a scripted server plays the API and its pic
 - Search boxes hold their circle, stay under Mapillary's area limit up to 85° and split at the antimeridian.
 - Left: the live canary (`cargo test -p heimdall-adapter-geo-streetlevel -- --ignored canary`), once a token is set.
 
+### Critical test cases, `heimdall-report` (card W1.1)
+
+There is no Python version to match. `tests/export.rs` starts each export through the route, runs it with the job runner on the test Postgres and Redis, unpacks the ZIP and gives it to `scripts/verify_export.py`; the time-stamp authority is a local one made with `openssl`.
+
+- CORE-011, a whole case: every live item under its hash, the deleted one named with the reason, the bundle with its pictures; text with markup in names, notes and addresses stays text; the page has no script and loads nothing, and every link in it leads somewhere; an AI proposal that wasn't accepted is absent and an accepted one is marked; both files are evidence and the export is in the audit log; the next export doesn't contain it.
+- CORE-011, part of a case: nothing about an entity that wasn't chosen (name, id, note, file, audit row) is anywhere in the ZIP; relationships between chosen entities and the location's bundle come along; what is cited but not chosen is named by its hash only.
+- CORE-011, the script: passes on the ZIP and on the unpacked folder; finds a changed, missing or added file, evidence replaced together with its line in the list, a changed report, and a changed or removed audit row; says when the file isn't an export.
+- CORE-011, refusals: a missing or damaged evidence file fails the run and nothing is captured; ids of another case, a file of an earlier export and an empty choice are 422, an unknown case 404.
+- EVD-006: a bundle without a token gets one and it is in the ZIP; the ZIP's own token checks with the authority's root and not with another; without `openssl` the script says what it didn't check; an authority that doesn't answer doesn't stop the export.
+- `heimdall-graph` `export_selected` and `heimdall-store` `audit::read_case` (CORE-011 in their own tests): no id of an entity left out; a case's rows give their hashes without the rows between them.
+- The tab (`frontend/src/features/report/`): what is sent for each choice, live progress to the download links, a failed export, a missing time stamp, deleted files, an archived case, and a server without the routes.
+
 ### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)
 
 New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.

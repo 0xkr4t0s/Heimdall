@@ -20,6 +20,7 @@ on:
       - "deny.toml"
       - ".cargo/**"
       - "scripts/ci/**"
+      - "scripts/verify_export.py"
       - ".github/workflows/rust.yml"
 
 permissions:

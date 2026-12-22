@@ -4660,6 +4660,178 @@ export type IncidentMediaIn = {
 };
 
 /**
+ * ExportIn
+ */
+export type ExportIn = {
+    /**
+     * Title
+     *
+     * The report's title; empty for the case's
+     */
+    title?: string;
+    /**
+     * Opening
+     *
+     * The operator's own words at the top of the report
+     */
+    opening?: string;
+    /**
+     * Entities
+     */
+    entities?: 'all' | Array<string>;
+    /**
+     * Evidence
+     *
+     * `cited`: what the chosen entities rest on. A confirmed location always brings its verification bundle
+     */
+    evidence?: 'all' | 'cited' | Array<string>;
+    /**
+     * Notes
+     */
+    notes?: 'all' | Array<string>;
+};
+
+/**
+ * ExportStarted
+ */
+export type ExportStarted = {
+    /**
+     * Job Id
+     */
+    job_id: string;
+};
+
+/**
+ * ExportStamp
+ *
+ * The trusted time stamp over the ZIP
+ */
+export type ExportStamp = {
+    /**
+     * State
+     *
+     * `off`: no authority is configured
+     */
+    state: 'off' | 'stamped' | 'failed';
+    /**
+     * Sha256
+     *
+     * The token's evidence item, when stamped
+     */
+    sha256?: string;
+    /**
+     * At
+     *
+     * The token's time, when stamped
+     */
+    at?: string | null;
+    /**
+     * Detail
+     *
+     * Why there is none, when it failed
+     */
+    detail?: string;
+};
+
+/**
+ * ExportResult
+ */
+export type ExportResult = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Report Sha256
+     */
+    report_sha256: string;
+    /**
+     * Report Size
+     */
+    report_size: number;
+    /**
+     * Zip Sha256
+     */
+    zip_sha256: string;
+    /**
+     * Zip Size
+     */
+    zip_size: number;
+    /**
+     * Manifest Sha256
+     */
+    manifest_sha256: string;
+    /**
+     * Entities
+     */
+    entities: number;
+    /**
+     * Evidence
+     */
+    evidence: number;
+    /**
+     * Notes
+     */
+    notes: number;
+    /**
+     * Locations
+     */
+    locations: number;
+    /**
+     * Left Out
+     *
+     * Evidence the report mentions and the ZIP doesn't hold
+     */
+    left_out: number;
+    timestamp: ExportStamp;
+};
+
+/**
+ * ExportOut
+ */
+export type ExportOut = {
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Finished At
+     */
+    finished_at: string | null;
+    /**
+     * Error
+     *
+     * Why it failed
+     */
+    error: string | null;
+    result: ExportResult | null;
+    /**
+     * Report Available
+     *
+     * The report is still evidence of the case
+     */
+    report_available: boolean;
+    /**
+     * Zip Available
+     *
+     * The ZIP is still evidence of the case
+     */
+    zip_available: boolean;
+};
+
+/**
  * ChronolocateIn
  */
 export type ChronolocateIn = {
@@ -7662,6 +7834,50 @@ export type RemoveIncidentMediaResponses = {
 };
 
 export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
+
+export type StartExportData = {
+    body: ExportIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/export';
+};
+
+export type StartExportResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportStarted;
+};
+
+export type StartExportResponse = StartExportResponses[keyof StartExportResponses];
+
+export type ListExportsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/exports';
+};
+
+export type ListExportsResponses = {
+    /**
+     * Response List Exports
+     *
+     * Successful Response
+     */
+    200: Array<ExportOut>;
+};
+
+export type ListExportsResponse = ListExportsResponses[keyof ListExportsResponses];
 
 export type ChronolocateInvestigationData = {
     /**

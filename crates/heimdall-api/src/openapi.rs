@@ -58,6 +58,7 @@ pub fn added() -> Vec<(&'static str, Value)> {
         ("heimdall-geoint", heimdall_geoint::routes::openapi_added()),
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+        ("heimdall-report", heimdall_report::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
     ]
 }
