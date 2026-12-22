@@ -71,9 +71,9 @@ export function VideoWorkspace({
             className="flex flex-col gap-3 rounded-xl border bg-card px-5 py-4"
           >
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-base font-semibold">Frames</h2>
+              <h2 className="text-lg font-semibold">Frames</h2>
               <StatusBadge status={status} />
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {liveRun?.message && status === "running"
                   ? liveRun.message
                   : countLabel(keyframes.length, crops.length)}
@@ -103,7 +103,7 @@ export function VideoWorkspace({
               />
             ) : null}
             {status === "failed" ? (
-              <p className="text-sm">
+              <p className="text-base">
                 <span className="font-semibold text-destructive">
                   {liveRun?.errorClass ?? run?.error_class ?? "Failed"}
                 </span>
@@ -118,7 +118,7 @@ export function VideoWorkspace({
             {results.isPending ? (
               <Skeleton className="h-28 w-full" />
             ) : frames.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 {TERMINAL_JOB.has(live.status ?? job.status)
                   ? "No frames were saved."
                   : "Frames appear here as they are saved."}
@@ -140,7 +140,7 @@ export function VideoWorkspace({
                 busy={status === "running"}
               />
             )}
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Select frames to search. Crop a frame to search for one part of
               it.
             </p>

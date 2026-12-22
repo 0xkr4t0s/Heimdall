@@ -129,7 +129,7 @@ export function AgentBar({
       <p
         role="status"
         className={cn(
-          "min-w-40 flex-1 text-[13px]",
+          "min-w-40 flex-1 text-sm",
           LINE_TONE[line?.tone ?? "neutral"]
         )}
       >
@@ -326,7 +326,7 @@ function BudgetDialog({
           {values.map((v) => (
             <label
               key={v.key}
-              className="flex flex-col gap-1 text-sm font-medium"
+              className="flex flex-col gap-1 text-base font-medium"
             >
               {v.name}
               <input
@@ -344,7 +344,7 @@ function BudgetDialog({
             </label>
           ))}
           {bad.length ? (
-            <p role="alert" className="text-sm text-destructive">
+            <p role="alert" className="text-base text-destructive">
               {bad
                 .map(
                   (v) =>

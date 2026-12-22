@@ -192,13 +192,13 @@ export function GlobalSearchPage({
 function HitCard({ hit }: { hit: SearchHit }) {
   return (
     <article className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
         <Badge variant="secondary">{hitLabel(hit)}</Badge>
         <HitLink hit={hit} />
         <span>in {hit.case_title}</span>
         <Time value={hit.ts} className="ml-auto" />
       </div>
-      <p className="text-sm leading-relaxed text-text-secondary">
+      <p className="text-base leading-relaxed text-text-secondary">
         {hit.snippet.map((part, i) =>
           part.match ? (
             <mark

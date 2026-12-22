@@ -446,7 +446,7 @@ function Palette({
                 </CommandItem>
               ))}
               {g.note ? (
-                <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                <p className="px-2 py-1.5 text-base text-muted-foreground">
                   {g.note}
                 </p>
               ) : null}

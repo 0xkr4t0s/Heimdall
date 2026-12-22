@@ -124,7 +124,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await clueForm.getByRole("button", { name: "Add clue" }).click()
   await expect(
     media.getByRole("button", {
-      name: "Clue: Blue street sign, white text, Accepted",
+      name: "Clue: Blue street sign, white text, Checked by you",
     })
   ).toBeVisible()
   await expect(trail.getByText("Added a clue")).toBeVisible()
@@ -149,7 +149,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await candidateForm.getByLabel("Blue street sign, white text").check()
   await candidateForm.getByRole("button", { name: "Save candidate" }).click()
   const candidates = mapPane.getByRole("list", { name: "Candidates" })
-  await expect(candidates.getByText("Proposed")).toBeVisible()
+  await expect(candidates.getByText("Not checked")).toBeVisible()
   await expect(
     candidates.getByRole("button", { name: "Blue street sign, white text" })
   ).toBeVisible() // its supporting clue
@@ -170,10 +170,12 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   if (await plain.isVisible()) await plain.click()
   else
     await expect(trail.getByRole("img", { name: "Side by side" })).toBeVisible()
-  await expect(candidates.getByText("Confirmed", { exact: true })).toBeVisible()
+  await expect(
+    candidates.getByText("Checked by you", { exact: true })
+  ).toBeVisible()
   await expect(trail.getByText("Confirmed the location")).toBeVisible()
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Confirmed"
+    "Checked by you"
   )
 
   // The case Map tab shows it.
@@ -217,7 +219,9 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await page.keyboard.type("30")
   await page.keyboard.press("Enter")
   await expect(
-    media.getByRole("button", { name: "Clue: Left-hand traffic, Accepted" })
+    media.getByRole("button", {
+      name: "Clue: Left-hand traffic, Checked by you",
+    })
   ).toBeVisible()
 
   await mapPane.getByRole("button", { name: "Draw area" }).focus()
@@ -253,7 +257,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await expect(
     mapPane
       .getByRole("list", { name: "Ruled out candidates" })
-      .getByText("Rejected")
+      .getByText("Ruled out", { exact: true })
   ).toBeVisible()
 
   // The pane dividers move with the arrow keys.

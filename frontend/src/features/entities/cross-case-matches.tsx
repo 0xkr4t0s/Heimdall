@@ -57,19 +57,17 @@ export function EntityCrossCaseLinks({ entityId }: { entityId: string }) {
   if (!items.length) return null
   return (
     <section className="flex flex-col gap-2" aria-label="In other cases">
-      <h3 className="text-sm font-semibold">In other cases</h3>
-      <ul className="flex flex-col gap-1 text-sm">
+      <h3 className="text-base font-semibold">In other cases</h3>
+      <ul className="flex flex-col gap-1 text-base">
         {items.map((link) => (
           <li key={link.entity.id}>
             <CaseLink link={link} />{" "}
-            <span className="text-[12px] text-muted-foreground">
-              {link.reason}
-            </span>
+            <span className="text-xs text-muted-foreground">{link.reason}</span>
           </li>
         ))}
       </ul>
       {matches.data?.truncated ? (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Only the first matches are listed.
         </p>
       ) : null}

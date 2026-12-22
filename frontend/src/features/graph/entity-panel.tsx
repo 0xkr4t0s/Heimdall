@@ -8,8 +8,8 @@ import {
   listPivotsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { PivotOut, StatementOut } from "@/api/gen/types.gen"
+import { StateMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -77,7 +77,7 @@ export function EntityPanel({
               <h2 className="text-lg font-semibold break-words">
                 {entity.data.caption || schemaLabel(entity.data.schema)}
               </h2>
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {schemaLabel(entity.data.schema)}
               </p>
             </>
@@ -165,7 +165,7 @@ function Properties({
   const entries = Object.entries(properties)
   if (entries.length === 0) return null
   return (
-    <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1.5 text-sm">
+    <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-1.5 text-base">
       {entries.map(([prop, values]) => (
         <div key={prop} className="contents">
           <dt className="text-muted-foreground">{propLabel(prop)}</dt>
@@ -227,13 +227,13 @@ function Pivots({
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">Pivots</h3>
+      <h3 className="text-base font-semibold">Pivots</h3>
       {loading ? (
         <Skeleton className="h-16 w-full" />
       ) : error ? (
-        <p className="text-sm text-destructive">{error}</p>
+        <p className="text-base text-destructive">{error}</p>
       ) : !pivots?.length ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-muted-foreground">
           No tool takes this entity as input yet.
         </p>
       ) : (
@@ -251,15 +251,15 @@ function Pivots({
                 className="flex items-center gap-3 rounded-lg border px-3 py-2"
               >
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium">{p.title}</span>
+                  <span className="text-base font-medium">{p.title}</span>
                   <span
-                    className="truncate font-mono text-[12px] text-muted-foreground"
+                    className="truncate font-mono text-xs text-muted-foreground"
                     title={p.value}
                   >
                     {pivotValue(p)}
                   </span>
                   {blocked ? (
-                    <span className="text-[12px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       Off: {blocked}
                     </span>
                   ) : null}
@@ -298,7 +298,7 @@ function Statements({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">
+      <h3 className="text-base font-semibold">
         Statements{" "}
         <span className="font-normal text-muted-foreground">
           {statements.length}
@@ -312,8 +312,8 @@ function Statements({
             <li
               key={st.id}
               className={cn(
-                "flex flex-col gap-1 px-3 py-2 text-sm",
-                (proposal || rejected) && "bg-ai-muted/50"
+                "flex flex-col gap-1 px-3 py-2 text-base",
+                proposal && "bg-ai-muted/50"
               )}
             >
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -323,7 +323,7 @@ function Statements({
                 <span
                   className={cn(
                     "min-w-0 break-words",
-                    rejected && "line-through"
+                    rejected && "text-muted-foreground line-through"
                   )}
                 >
                   {st.prop_type === "entity" ? (
@@ -337,15 +337,22 @@ function Statements({
                   )}
                 </span>
                 {st.ai_status ? (
-                  <Badge variant="outline" className="border-ai/40 text-ai">
-                    {st.ai_status === "proposed"
-                      ? "AI proposal"
-                      : `AI, ${st.ai_status}`}
-                  </Badge>
+                  <StateMark
+                    state={
+                      proposal
+                        ? "not_checked"
+                        : rejected
+                          ? "ruled_out"
+                          : "checked"
+                    }
+                  />
                 ) : null}
               </div>
-              <div className="flex flex-wrap gap-x-3 text-[12px] text-muted-foreground">
-                <span>{sourceTitle(st.adapter ?? st.origin)}</span>
+              <div className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+                <span>
+                  {st.ai_status ? "AI, " : null}
+                  {sourceTitle(st.adapter ?? st.origin)}
+                </span>
                 <span>confidence {Math.round(st.confidence * 100)}%</span>
                 <span>
                   seen <Time value={st.last_seen} />

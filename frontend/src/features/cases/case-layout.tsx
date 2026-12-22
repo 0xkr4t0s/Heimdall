@@ -57,12 +57,12 @@ export function CaseLayout({ caseId }: { caseId: string }) {
           <div className="flex flex-col gap-0.5">
             <Link
               to="/cases"
-              className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
+              className="w-fit text-sm text-muted-foreground hover:text-foreground"
             >
               Cases
             </Link>
             {kase.data ? (
-              <h1 className="flex items-center gap-3 text-[1.375rem] font-semibold tracking-tight">
+              <h1 className="flex items-center gap-3 text-xl font-semibold tracking-tight">
                 {kase.data.title}
                 {archived ? (
                   <StatusBadge status="off" label="Archived" />
