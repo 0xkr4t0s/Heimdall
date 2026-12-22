@@ -143,7 +143,7 @@ Chains: 10,000 entities at each end, 200,000 to avoid. A search stops, and says 
 
 On 140,000 entities with 1.26 million statements (Postgres 16, 4 cores, debug build): a page of a narrowed search 0.1 to 0.9 s, of all 87,400 entities of a case 0.5 s, of every case 1 s, two links deep over every case 1 s; four counts at once 0.2 to 4 s.
 
-Chains in a case of 130,000 entities (70,000 things, 60,000 relationships; 1,000,000 statements with two more cases; the same machine and build): between two things 0.9 to 2.8 s, up to 8 links long; 2,500 companies to 5,500 people 1.7 s, and 5.7 s with chains two links longer. Nearly all of that is the matching with other cases: without it, 0.05 s by links only and 0.2 s with shared values. The most connected of all 70,000 things: 1.3 s.
+Chains in a case of 130,000 entities (70,000 things, 60,000 relationships; 1,000,000 statements with two more cases; the same machine and build): between two things 0.1 to 0.4 s, up to 8 links long; within twelve 0.8 s; 2,500 companies to 5,500 people 0.9 s, and 5 s with chains two links longer. The most connected of all 70,000 things: 1.3 s.
 
 A page across cases holds 100 entities, 20,000 statements, 200 values a property, 50 statements a value, and 500 links, notes and changes of each kind; `truncated` says when there was more. On 159,000 entities with 1.3 million statements in three cases (release build): a person in three cases 0.13 s, on a past date with the changes since 0.25 s; one with 7,500 names and 9,000 links 0.3 to 0.7 s; the matches of 47,000 entities at once 4.3 s.
 
