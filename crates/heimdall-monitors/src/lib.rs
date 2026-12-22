@@ -13,7 +13,8 @@
 //! - [`alerts`]: raising, listing and marking them seen. Any crate above this one can raise one.
 //! - [`integrity`]: the integrity check's alerts (EVD-005, CORE-006).
 //! - [`push`]: the optional webhook.
-//! - [`routes`]: `/monitors`, `/monitor-kinds` and `/alerts`.
+//! - [`rules`]: an alert starts a recipe or the agent (CORE-016).
+//! - [`routes`]: `/monitors`, `/monitor-kinds`, `/alerts`, `/rules`, `/rule-kinds` and `/rule-starts`.
 
 pub mod alerts;
 pub mod diff;
@@ -21,6 +22,7 @@ pub mod engine;
 pub mod integrity;
 pub mod push;
 pub mod routes;
+pub mod rules;
 pub mod schedule;
 pub mod store;
 pub mod watch;

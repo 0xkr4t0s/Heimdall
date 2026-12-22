@@ -198,13 +198,7 @@ impl Engine<'_> {
     /// Hands a committed check to the workers. Announcing it on Redis may fail; the run is still made
     /// claimable, so the monitor doesn't wait for a job nobody runs.
     pub async fn launch(&self, staged: &StagedJob) {
-        let Err(error) = launch_job(self.redis, self.enqueuer, staged).await else { return };
-        tracing::warn!(module = "monitors", job_id = %staged.job.id, %error, "monitor.announce_failed");
-        for run in &staged.runs {
-            if let Err(error) = self.enqueuer.enqueue(&run.id, &run.queue, 1, 0.0).await {
-                tracing::error!(module = "monitors", run_id = %run.id, %error, "monitor.enqueue_failed");
-            }
-        }
+        launch(self.redis, self.enqueuer, staged).await;
     }
 
     /// Reads what an ended check found and raises its alert. False when another worker did.
@@ -241,6 +235,17 @@ impl Engine<'_> {
         }
         tx.commit().await?;
         Ok(true)
+    }
+}
+
+/// [`Engine::launch`], also for what a rule started.
+pub(crate) async fn launch(redis: &ConnectionManager, enqueuer: &dyn Enqueuer, staged: &StagedJob) {
+    let Err(error) = launch_job(redis, enqueuer, staged).await else { return };
+    tracing::warn!(module = "monitors", job_id = %staged.job.id, %error, "monitor.announce_failed");
+    for run in &staged.runs {
+        if let Err(error) = enqueuer.enqueue(&run.id, &run.queue, 1, 0.0).await {
+            tracing::error!(module = "monitors", run_id = %run.id, %error, "monitor.enqueue_failed");
+        }
     }
 }
 

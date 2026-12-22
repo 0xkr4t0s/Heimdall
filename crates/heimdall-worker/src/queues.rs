@@ -24,6 +24,8 @@ pub enum CronTask {
     StampEvidence,
     /// Settles the monitors' checks that ended and starts the ones that are due (CORE-008).
     RunMonitors,
+    /// Starts what the operator's rules start on new alerts (CORE-016).
+    RunRules,
     /// Sends new alerts to the webhook, when one is set (CORE-009).
     PushAlerts,
     /// `advance_investigations_task`: ADR-0033's safety net for geolocation investigations.
@@ -88,6 +90,15 @@ pub fn spec(queue: &str) -> Result<QueueSpec, UnknownQueue> {
                 name: "cron:run_monitors",
                 task: CronTask::RunMonitors,
                 schedule: CronSchedule { second: Some(10), ..CronSchedule::default() },
+                run_at_startup: false,
+                unique: true,
+            },
+            // Soon after the monitors, whose alerts it reads, and apart from them: a rule that can't
+            // start anything doesn't hold up a check.
+            CronJob {
+                name: "cron:run_rules",
+                task: CronTask::RunRules,
+                schedule: CronSchedule { second: Some(15), ..CronSchedule::default() },
                 run_at_startup: false,
                 unique: true,
             },

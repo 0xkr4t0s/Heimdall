@@ -281,6 +281,7 @@ describe("answering from the list (UI-007)", () => {
       seen_at: null,
       pushed_at: null,
       push_error: null,
+      rule_start_id: null,
     }
     const damage = waitingAlerts({
       case: null,

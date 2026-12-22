@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::{Env, env, hours};
+use common::{Env, documented, env, hours};
 use heimdall_core::config::{AlertSeverity, EgressRoute, Settings};
 use heimdall_evidence::service::{BLOB_MISSING, HASH_MISMATCH, VerifyOutcome};
 use heimdall_jobs::models::now;
@@ -32,27 +32,6 @@ async fn alert(env: &Env, severity: AlertSeverity, title: &str, dedupe_key: Opti
 
 fn titles(alerts: &[Value]) -> Vec<&str> {
     alerts.iter().map(|a| a["title"].as_str().unwrap()).collect()
-}
-
-/// Checks an answer against the crate's OpenAPI part: every required key, and none it doesn't name.
-fn documented(schema: &str, value: &Value) {
-    let document = heimdall_monitors::routes::openapi();
-    let schema = &document["components"]["schemas"][schema];
-    let properties = schema["properties"].as_object().unwrap();
-    let value = value.as_object().unwrap();
-    for name in schema["required"].as_array().unwrap() {
-        assert!(value.contains_key(name.as_str().unwrap()), "no {name}");
-    }
-    for name in value.keys() {
-        assert!(properties.contains_key(name), "{name} is not documented");
-    }
-    for (name, property) in properties {
-        if let (Some(reference), Some(items)) = (property["items"]["$ref"].as_str(), value.get(name)) {
-            for item in items.as_array().unwrap() {
-                documented(reference.rsplit('/').next().unwrap(), item);
-            }
-        }
-    }
 }
 
 // ---------- routes ----------

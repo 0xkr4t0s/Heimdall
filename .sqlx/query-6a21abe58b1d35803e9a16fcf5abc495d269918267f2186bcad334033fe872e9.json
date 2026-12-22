@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"starts!\",\n                  coalesce(sum(CASE WHEN t.working THEN greatest(t.max_micros, t.spent) ELSE t.spent END), 0)::bigint\n                    AS \"micros!\"\n           FROM (\n               SELECT s.max_micros,\n                      CASE WHEN s.investigation_id IS NOT NULL THEN coalesce(i.agent->>'phase', 'idle') <> 'idle'\n                           ELSE coalesce(j.status NOT IN ('succeeded', 'partial', 'failed', 'cancelled'), false) END\n                        AS working,\n                      (SELECT coalesce(sum(u.cost_micros), 0) FROM core.ai_usage u JOIN jobs.job uj ON uj.id = u.job_id\n                       WHERE uj.id = s.job_id OR uj.investigation_id = s.investigation_id) AS spent\n               FROM monitors.rule_start s LEFT JOIN jobs.job j ON j.id = s.job_id\n               LEFT JOIN geoint.investigation i ON i.id = s.investigation_id\n               WHERE s.rule_id = $1 AND s.outcome = 'started'\n                 AND s.ts >= date_trunc('day', $2::timestamptz, 'UTC')\n           ) t",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "starts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "6a21abe58b1d35803e9a16fcf5abc495d269918267f2186bcad334033fe872e9"
+}

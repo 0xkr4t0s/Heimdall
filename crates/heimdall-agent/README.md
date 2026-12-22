@@ -44,6 +44,7 @@ These looked wrong or surprising and are kept, as a port card must:
 - A refused `run` or `next` writes its operator step and audit row before it is refused; the rollback leaves a gap in the step ids (R14 played this in its replay).
 - The wait is not written again when only its detail changes (`_wait` compares the reason and the tools).
 - A disabled tool whose state has no reason is refused as "`<tool>` is off (None)".
+- An amount in `geoint.session_budget` bounds rounds too: it is checked before each. `unattended` (CORE-016) sets it for an investigation a rule starts, and needs a price for the model.
 - Rounds are counted when queued and tool calls when staged, so a round that fails or a call that is cancelled still uses the budget.
 - `finish_round` refuses `done` with calls before it removes repeated calls, and counts the 20-call limit after.
 

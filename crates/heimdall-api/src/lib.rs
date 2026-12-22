@@ -37,6 +37,7 @@ pub mod health;
 pub mod mimetypes;
 pub mod openapi;
 pub mod paths;
+pub mod rules;
 pub mod spa;
 pub mod starlette;
 pub mod state;
@@ -137,6 +138,7 @@ pub fn routes(state: AppState) -> Router {
             redis: state.redis.clone(),
             registry: state.registry.clone(),
             enqueuer: state.enqueuer.clone(),
+            check_recipe: rules::check_recipe,
         }))
         .merge(heimdall_mcp::router::<AppState>(mcp.clone()))
         .merge(case_ai::router())

@@ -67,6 +67,7 @@ const alert: AlertOut = {
   seen_at: null,
   pushed_at: null,
   push_error: null,
+  rule_start_id: null,
 }
 
 const kind: MonitorKind = {

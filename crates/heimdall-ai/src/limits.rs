@@ -418,6 +418,30 @@ pub fn refusal(
     None
 }
 
+/// Why a hosted call of about `input_tokens` would be refused by its job's own limit (CORE-016), or `None`.
+/// Without a price the limit can't be kept, so nothing runs.
+pub fn job_refusal(
+    max_micros: i64,
+    spent_micros: i64,
+    price: Option<TokenPrice>,
+    model: &str,
+    input_tokens: i64,
+) -> Option<String> {
+    let Some(price) = price else {
+        return Some(format!(
+            "this job may spend {} and there is no price for {model}; add its price in Settings",
+            usd(max_micros)
+        ));
+    };
+    (spent_micros + price.micros(input_tokens, 0) > max_micros).then(|| {
+        format!(
+            "what this job may spend on AI is used up: {} of {}; the rule that started it sets the limit",
+            usd(spent_micros),
+            usd(max_micros)
+        )
+    })
+}
+
 /// Prices by name, for tests and callers that hold a map.
 pub fn prices_from(map: &BTreeMap<String, TokenPrice>) -> Vec<(String, TokenPrice)> {
     map.iter().map(|(k, v)| (k.clone(), *v)).collect()

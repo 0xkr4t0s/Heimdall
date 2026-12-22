@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.payload, m.input AS \"monitor_input?\"\n               FROM monitors.alert a LEFT JOIN monitors.monitor m ON m.id = a.monitor_id\n               WHERE a.id = $1 AND a.rule_start_id IS NULL\n                 AND NOT EXISTS (SELECT 1 FROM monitors.rule_start s WHERE s.rule_id = $2 AND s.alert_id = a.id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.alert",
+            "name": "payload"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "monitor_input?",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "input"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "34a0dad825261adf37b6a25cbea1b4e79dda7a77560a4a7c2b8035d164cb1f21"
+}

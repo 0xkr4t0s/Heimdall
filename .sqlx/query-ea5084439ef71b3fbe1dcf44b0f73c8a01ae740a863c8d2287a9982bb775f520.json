@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO monitors.alert AS a (id, monitor_id, case_id, kind, severity, title, payload, dedupe_key, ts, push_after, rule_start_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp(), clock_timestamp(), (SELECT s.id FROM monitors.rule_start s LEFT JOIN jobs.job j ON j.id = $7::jsonb->>'job_id' WHERE s.job_id = $7::jsonb->>'job_id' OR s.investigation_id = j.investigation_id ORDER BY s.id LIMIT 1)) ON CONFLICT (dedupe_key) WHERE seen_at IS NULL DO UPDATE SET ts = EXCLUDED.ts, title = EXCLUDED.title, payload = EXCLUDED.payload, severity = EXCLUDED.severity, times = a.times + 1, pushed_at = NULL, push_attempts = 0, push_after = EXCLUDED.push_after, push_error = NULL, rule_start_id = coalesce(EXCLUDED.rule_start_id, a.rule_start_id) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.alert",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Jsonb",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ea5084439ef71b3fbe1dcf44b0f73c8a01ae740a863c8d2287a9982bb775f520"
+}
