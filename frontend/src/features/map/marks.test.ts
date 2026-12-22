@@ -63,6 +63,9 @@ describe("map marks", () => {
       color,
       back: tokens.canvas,
     })
+    expect(
+      imageSpec(imageName(look, { mover: "vessel", color }))
+    ).toMatchObject({ kind: "mover", mover: "vessel" })
   })
 
   it("leaves other images alone", () => {

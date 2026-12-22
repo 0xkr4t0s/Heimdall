@@ -6,15 +6,19 @@ import type {
   CollectorSettingsOut,
   TrackOut,
   TrackPoint,
+  VesselPoint,
+  VesselPosition,
+  VesselTrackOut,
   WatchOut,
 } from "@/api/gen/types.gen"
 import type { TimeWindow } from "./time-window"
 
 // Things that move, on the case map (GEO-003): what the collector received of them, in one form for
-// every kind, and how it is drawn. Pure, unit-tested. Another kind (ships, W3.4) needs its
-// name here, its own `…Track` and `…Mover`, a look in marks.ts, and its queries in use-movers.ts.
+// every kind, and how it is drawn. Pure, unit-tested. Another kind needs its name here, its own
+// `…Track` and `…Mover`, a look in marks.ts, its queries in use-movers.ts and its words in
+// tracking-section.tsx.
 
-export type MoverKind = "aircraft"
+export type MoverKind = "aircraft" | "vessel"
 
 /** One received position. */
 export type Fix = {
@@ -24,8 +28,10 @@ export type Fix = {
   lon: number
   /** Degrees from true north, when it is known. */
   heading: number | null
-  /** Standing on the ground, where it is stored less often. */
+  /** On the ground, at anchor or moored. */
   still: boolean
+  /** What it was doing, in words, when it said so. */
+  status: string | null
   altFt: number | null
   speedKt: number | null
   /** What it called itself then: a flight has its own callsign. */
@@ -57,9 +63,9 @@ export type Track = Omit<Mover, "fix"> & {
 
 export const moverKey = (kind: MoverKind, id: string) => `${kind}:${id}`
 
-/** The aircraft a key on the map stands for, or null. */
-export const aircraftOf = (key: string | null): string | null =>
-  key?.startsWith("aircraft:") ? key.slice("aircraft:".length) : null
+/** The id of the thing of this kind that a key on the map stands for, or null. */
+export const idOf = (kind: MoverKind, key: string | null): string | null =>
+  key?.startsWith(`${kind}:`) ? key.slice(kind.length + 1) : null
 
 type Known = {
   callsign: string | null
@@ -90,6 +96,7 @@ const aircraftFix = (p: TrackPoint | AircraftPosition): Fix => ({
   lon: p.lon,
   heading: p.track_deg,
   still: p.on_ground,
+  status: p.on_ground ? "On the ground" : null,
   altFt: p.alt_baro_ft,
   speedKt: p.gs_kt,
   callsign: p.callsign,
@@ -117,9 +124,139 @@ export const aircraftTrack = (t: TrackOut): Track => ({
   truncated: t.truncated,
 })
 
-export const watchName = (w: WatchOut) =>
-  w.label ||
-  (w.id_type === "icao24" ? w.identifier.toUpperCase() : w.identifier)
+/** AIS ship types (ITU-R M.1371): the ones with a code of their own, then the tens. */
+const SHIP_TYPE: Record<number, string> = {
+  30: "fishing vessel",
+  31: "towing vessel",
+  32: "towing vessel",
+  33: "dredger",
+  34: "diving vessel",
+  35: "military",
+  36: "sailing vessel",
+  37: "pleasure craft",
+  50: "pilot vessel",
+  51: "search and rescue",
+  52: "tug",
+  53: "port tender",
+  55: "law enforcement",
+  58: "medical transport",
+}
+const SHIP_TENS: Record<number, string> = {
+  2: "wing-in-ground craft",
+  4: "high-speed craft",
+  6: "passenger ship",
+  7: "cargo ship",
+  8: "tanker",
+}
+
+/** AIS navigational status; what isn't here says nothing. */
+const NAV_STATUS: Record<number, string> = {
+  0: "Under way",
+  1: "At anchor",
+  2: "Not under command",
+  3: "Restricted in its movement",
+  4: "Constrained by its draught",
+  5: "Moored",
+  6: "Aground",
+  7: "Fishing",
+  8: "Under sail",
+}
+const STILL = [1, 5, 6]
+/** Slower than this the course over the ground is noise. */
+const STEERS_KT = 0.5
+
+type KnownShip = {
+  name: string | null
+  ship_type: number | null
+  length_m: number | null
+}
+
+const shipName = (mmsi: number, v: KnownShip | null) =>
+  v?.name || `MMSI ${mmsi}`
+
+function shipAbout(mmsi: number, v: KnownShip | null): string {
+  const type = v?.ship_type ?? 0
+  return [
+    SHIP_TYPE[type] ?? SHIP_TENS[Math.floor(type / 10)],
+    v?.length_m ? `${v.length_m} m` : null,
+    v?.name ? `MMSI ${mmsi}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ")
+}
+
+function vesselFix(p: VesselPoint | VesselPosition): Fix {
+  const still = STILL.includes(p.nav_status ?? -1)
+  // The crew sets the status by hand and forgets it, so the speed counts first.
+  const steers = p.sog_kt === null ? !still : p.sog_kt >= STEERS_KT
+  return {
+    t: Date.parse(p.ts),
+    lat: p.lat,
+    lon: p.lon,
+    // Where the bow points; many small ships only send where they are going.
+    heading: p.heading_deg ?? (steers ? p.cog_deg : null),
+    still,
+    status: NAV_STATUS[p.nav_status ?? -1] ?? null,
+    altFt: null,
+    speedKt: p.sog_kt,
+    callsign: null,
+    method: p.method,
+    source: p.source,
+  }
+}
+
+export const vesselMover = (p: VesselPosition): Mover => ({
+  key: moverKey("vessel", String(p.mmsi)),
+  kind: "vessel",
+  id: String(p.mmsi),
+  name: shipName(p.mmsi, p),
+  about: shipAbout(p.mmsi, p),
+  fix: vesselFix(p),
+})
+
+export const vesselTrack = (t: VesselTrackOut): Track => ({
+  key: moverKey("vessel", String(t.mmsi)),
+  kind: "vessel",
+  id: String(t.mmsi),
+  name: shipName(t.mmsi, t.vessel),
+  about: shipAbout(t.mmsi, t.vessel),
+  fixes: t.points.map(vesselFix),
+  sampled: t.sampled,
+  truncated: t.truncated,
+})
+
+// ---------- the watched ones ----------
+
+export function watchName(w: WatchOut): string {
+  if (w.label) return w.label
+  if (w.kind === "vessel") return shipName(Number(w.identifier), w.vessel)
+  return w.id_type === "icao24" ? w.identifier.toUpperCase() : w.identifier
+}
+
+/** What the watched one is, without what its name says already. */
+export function watchAbout(w: WatchOut): string {
+  const name = watchName(w)
+  if (w.vessel) {
+    const about = shipAbout(w.vessel.mmsi, w.vessel)
+    return w.vessel.name && w.vessel.name !== name
+      ? `${w.vessel.name}, ${about}`
+      : about
+  }
+  return [w.aircraft?.registration, w.aircraft?.type_code]
+    .filter((part) => part && part !== name)
+    .join(", ")
+}
+
+/** The id its positions are kept under; null until it was heard. */
+export const watchedId = (w: WatchOut): string | null =>
+  w.kind === "vessel"
+    ? w.vessel && String(w.vessel.mmsi)
+    : (w.aircraft?.icao24 ?? null)
+
+export function watchedKey(w: WatchOut): string | null {
+  const id = watchedId(w)
+  return id && moverKey(w.kind, id)
+}
 
 // ---------- where something was ----------
 
@@ -132,9 +269,11 @@ export const DEFAULT_KEEPING: Keeping = { retention_days: 90, sample_s: 300 }
 
 /**
  * How long a position holds: after that without a newer one, nobody knows where the thing is. Five
- * minutes, as on the server; longer where positions are stored less often.
+ * minutes for an aircraft and fifteen for a ship, as on the server; longer where positions are
+ * stored less often.
  */
 export function heldFor(
+  kind: MoverKind,
   fix: Fix,
   sampled: boolean,
   { retention_days, sample_s }: Keeping,
@@ -142,9 +281,9 @@ export function heldFor(
 ): number {
   const thinned = sampled || fix.t < now - retention_days * DAY
   return Math.max(
-    5 * MINUTE,
-    // Parked aircraft are stored every ten minutes.
-    fix.still ? 12 * MINUTE : 0,
+    // Ships that lie still and parked aircraft are stored every ten minutes, and a ship lies still
+    // without saying so.
+    kind === "vessel" ? 15 * MINUTE : fix.still ? 12 * MINUTE : 5 * MINUTE,
     thinned ? 2 * sample_s * 1000 : 0
   )
 }
@@ -167,18 +306,20 @@ export function placeAt(
   keeping: Keeping
 ): Mover | null {
   const fix = lastFix(track.fixes, at)
-  if (!fix || at - fix.t > heldFor(fix, track.sampled, keeping)) return null
   const { key, kind, id, name, about } = track
+  if (!fix || at - fix.t > heldFor(kind, fix, track.sampled, keeping))
+    return null
   return { key, kind, id, name, about, fix }
 }
 
 /** A track without its silences: the stretches in which positions followed each other. */
 export function legs(track: Track, keeping: Keeping): Fix[][] {
   const now = Date.now()
+  const { kind, sampled } = track
   const out: Fix[][] = []
   let last: Fix | null = null
   for (const fix of track.fixes) {
-    if (last && fix.t - last.t <= heldFor(last, track.sampled, keeping, now))
+    if (last && fix.t - last.t <= heldFor(kind, last, sampled, keeping, now))
       out[out.length - 1]!.push(fix)
     else out.push([fix])
     last = fix
@@ -209,24 +350,43 @@ export function lineOf(fixes: Fix[]): Position[] {
 const HOW: Record<string, string> = {
   mlat: "worked out by ground stations from the signal's timing",
   adsc: "reported over satellite",
+  long_range: "a long-range report, rounded to about 200 m",
 }
 
-/** How the position was made, when it isn't the aircraft's own report. */
+/** How the position was made, when it isn't the usual report of its own. */
 export function methodText({ method }: Fix): string | null {
   if (!method) return null
   return HOW[method] ?? (method.startsWith("tisb") ? "relayed by radar" : null)
 }
 
-/** "EIN12, 34,000 ft, 452 kt". */
-export function factsText({ callsign, still, altFt, speedKt }: Fix): string {
+/** Who heard it. A volunteer's receiver goes by its key, of which the start tells it apart. */
+export function sourceText({ source }: Fix): string {
+  const [kind, , key] = source.split(":")
+  return kind === "station" && key
+    ? `a volunteer's receiver (${key.slice(0, 8)}…)`
+    : source
+}
+
+/** The credits as one text. Each names the network first; once is enough. */
+export function creditText(credits: string[]): string {
+  const [first = "", ...rest] = [...credits].sort((a, b) => a.length - b.length)
+  const more = rest.map((c) =>
+    c.startsWith(`${first}. `) ? c.slice(first.length + 2) : c
+  )
+  return [first, ...more].map((c) => c.replace(/\.$/, "")).join(". ")
+}
+
+/** "EIN12, 34,000 ft, 452 kt" or "Under way, 11.4 kt". */
+export function factsText(
+  kind: MoverKind,
+  { callsign, status, altFt, speedKt }: Fix
+): string {
   return [
     callsign,
-    still
-      ? "On the ground"
-      : altFt !== null
-        ? `${altFt.toLocaleString("en")} ft`
-        : null,
-    speedKt !== null ? `${Math.round(speedKt)} kt` : null,
+    status ?? (altFt !== null ? `${altFt.toLocaleString("en")} ft` : null),
+    speedKt !== null
+      ? `${kind === "vessel" ? Math.round(speedKt * 10) / 10 : Math.round(speedKt)} kt`
+      : null,
   ]
     .filter(Boolean)
     .join(", ")
@@ -234,8 +394,7 @@ export function factsText({ callsign, still, altFt, speedKt }: Fix): string {
 
 // ---------- on the map ----------
 
-export type MoverColors = {
-  mover: string
+export type MoverColors = Record<MoverKind, string> & {
   selected: string
   area: string
   ring: string
@@ -265,7 +424,7 @@ export function trackFeatures(
               geometry: { type: "LineString", coordinates: lineOf(fixes) },
               properties: {
                 key: track.key,
-                color: on ? colors.selected : colors.mover,
+                color: on ? colors.selected : colors[track.kind],
                 lineWidth: on ? 2.5 : 1.5,
                 lineOpacity: ahead ? 0.3 : on ? 1 : 0.75,
               },
@@ -302,7 +461,7 @@ export function moverFeatures(
         // Without a heading there is no telling which way it would point.
         mover: m.fix.heading === null ? "unknown" : m.kind,
         heading: m.fix.heading ?? 0,
-        color: m.key === selected ? colors.selected : colors.mover,
+        color: m.key === selected ? colors.selected : colors[m.kind],
         ...(rank(m) ? { label: named.get(m.key) ?? m.name } : {}),
       },
     }))

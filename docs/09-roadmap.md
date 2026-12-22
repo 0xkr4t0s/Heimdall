@@ -210,7 +210,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W2.14, W2.15 | two adapter crates each, one thread per crate | G3 |
 | W3.1, W3.2, W3.7, W3.8 | a new crate, `heimdall-monitors` | G3; W3.2 and W3.8 after W3.1; W3.7 after W3.1 and W3.4 |
 | W3.3, W3.4 | a new crate, `heimdall-collector` (W3.3 also `heimdall-adapter-geo-opensky`) | G3; W3.4 after W3.3 |
-| W3.5 | frontend | W3.3 |
+| W3.5, W3.9 | frontend | W3.3; W3.9 after W3.4 and W3.5 |
 | W3.6 | `heimdall-adapter-geo-gdelt`, plus its layer in the frontend | G3 |
 | X.1 | frontend | now |
 | X.2 | `heimdall-graph` | R9 |
@@ -519,10 +519,11 @@ The investigation agent, and the people and infrastructure lookups.
 | W3.2 | Certificate and DNS monitors on `ti_crtsh` and `ti_dns`; whether Censys's free monitoring fits, recorded in 11 (it doesn't). **Built** (2026-12-22): rows in `WATCHES`, a listing without downloads and the start of a name in `ti_crtsh`, record sets in `ti_dns`; both checked live | TI-006 | W3.1 | W3-B | Opus 5.5 medium | — |
 | W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated. **Built** (2026-12-22: `heimdall-collector`, `geo_opensky`, ADR-0053; to be checked against the real services, and OpenSky with the operator's account) | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
 | W3.4 | Ship tracking: a persistent connection to an AIS network with reconnect and backoff, positions and static data. **Built** (2026-12-22: `heimdall-collector`, ADR-0063; Open Waters instead of aisstream, which closes; checked against the real network) | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 |
-| W3.5 | Tracks and time slider on the shared map. **Built** (2026-12-22, for aircraft, with the areas and watches of W3.3; ships join with W3.4, see the README of `heimdall-collector`) | GEO-003 (rest), GEO-001 | W3.3 | W3-B | Fable 5.2 medium | — |
+| W3.5 | Tracks and time slider on the shared map. **Built** (2026-12-22, for aircraft, with the areas and watches of W3.3; ships came with W3.9) | GEO-003 (rest), GEO-001 | W3.3 | W3-B | Fable 5.2 medium | — |
 | W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows). **Built** (Rust, checked live; without ACLED, whose API needs an institution's account) | GEO-006 | — | W3-A | Opus 5.5 medium | — |
 | W3.7 | Area alerts (enter, leave, dark, loiter) over the position series; whether Skylight's free vessel detections fit, recorded in 11 | GEO-007 | W3.1, W3.4 | W3-C | Fable 5.2 medium | — |
 | W3.8 | Channel archiving: a monitor that captures a followed public channel's new posts as evidence and, if the operator chose that, queues new media for the `new_video` recipe. **Built** (2026-12-22): `capture_channel` (Telegram's web preview, YouTube, any RSS or Atom feed), `ctx.earlier_results`, and the monitors' `media`. The live canaries passed | CORE-015 | W3.1 | W3-B | Fable 5.2 medium | migration 0019, ADR-0042 |
+| W3.9 | Ships on the shared map: their tracks under the same time slider, and watching one picked on the map. **Built** (2026-12-22) | GEO-002, GEO-003 (rest) | W3.4, W3.5 | W3-C | Opus 5.6 medium | — |
 
 ### Any time
 

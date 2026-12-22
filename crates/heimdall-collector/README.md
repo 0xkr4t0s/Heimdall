@@ -19,7 +19,7 @@ Layer 3 of the Rust backend (cards W3.3, [ADR-0053](../../docs/adr/0053-flight-s
 
 ## For the cards after this
 
-- **Ships on the map (left, after W3.4 and W3.5):** the case Map tab (W3.5, `frontend/src/features/map/`) draws every moving thing the same way. For ships add a `MoverKind` with its two converters in `movers.ts` (beside `aircraftTrack` and `aircraftMover`), a shape in `marks.ts`, the queries in `use-movers.ts`, and their rows and the watch form's kind in `tracking-section.tsx`. The slider, playback and track drawing need no change. `/geo/vessel-tracks` and `/geo/vessel-positions` have the rows, and `ships.credits` in `/geo/collector` is what to show with them.
+- **The case map** (W3.5, W3.9, `frontend/src/features/map/`) draws every moving thing the same way. A third kind needs a `MoverKind` with its two converters in `movers.ts`, a shape in `marks.ts`, its queries in `use-movers.ts` and its words in `tracking-section.tsx`. `VESSEL_SHOWN_FOR` here and `heldFor` there have to agree.
 - **Parked aircraft in `/geo/positions`:** they are stored every ten minutes and the route looks five minutes back, so one that isn't watched comes and goes on the map. Watched ones don't: the map reads their tracks.
 - **W3.7 (alerts):** read `geo.aircraft_position` and `geo.vessel_position`; new rows are never older than an hour. A ship in port has a row every ten minutes, so one is dark only after more than that.
 - **Q5d (what else was here):** `fleet::placed_at` answers for a box and a moment. For a window ask `geo.vessel_position` and, past the retention period, `geo.vessel_sample`; both have an index by time, none by place.
