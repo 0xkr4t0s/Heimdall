@@ -148,3 +148,25 @@ pub fn parse_search(
     let unread = features.len() - scenes.len();
     Some((scenes, unread))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scene_without_a_datetime_takes_its_start_and_one_without_an_id_is_left_out() {
+        let answer = json!({"features": [
+            {"id": "a", "properties": {"datetime": null, "start_datetime": "2026-11-09T22:18:01.024Z"}},
+            {"properties": {}},
+            {"id": "b", "collection": "sentinel-1-grd"},
+        ]});
+        let area = Area::Bbox([0.0, 0.0, 1.0, 1.0]);
+        let (scenes, unread) =
+            parse_search(&answer, Collection::Sentinel2, &area, "https://stac.example/v1/").unwrap();
+        assert_eq!((scenes.len(), unread), (1, 2));
+        assert_eq!(scenes[0].acquired_at.as_deref(), Some("2026-11-09T22:18:01.024000+00:00"));
+        assert_eq!(scenes[0].url, "https://stac.example/v1/collections/sentinel-2-l2a/items/a");
+        assert_eq!((scenes[0].coverage, &scenes[0].tile_url), (None, &None));
+        assert_eq!(parse_search(&json!([]), Collection::Sentinel2, &area, ""), None);
+    }
+}

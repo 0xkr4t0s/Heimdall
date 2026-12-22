@@ -16,9 +16,9 @@ use heimdall_adapter_sdk::{Adapter, AdapterError, AdapterInput, ErrorClass, RunS
 use pretty_assertions::assert_eq;
 use serde_json::{Value, json};
 
-/// Inside the Sentinel-2 fixture's scenes; the newer one covers its east only.
+/// What the recorded Sentinel-2 search asked for.
 const AREA: [f64; 4] = [-160.6, 59.0, -160.2, 59.1];
-/// Inside the Sentinel-1 fixture's scene.
+/// What the recorded Sentinel-1 search asked for.
 const ICE: [f64; 4] = [-26.0, 81.0, -25.0, 81.2];
 
 fn input(value: Value) -> CdseInput {
@@ -70,7 +70,7 @@ async fn geo004_a_search_lists_scenes_and_keeps_the_answer() {
     assert_eq!(capture.options.transform.as_ref().unwrap()["request"], sent);
 
     let results = ctx.results();
-    assert_eq!(results.len(), 2);
+    assert_eq!(results.len(), 6);
     let newest = &results[0];
     assert_eq!(newest["id"], S2);
     assert_eq!(newest["collection"], "sentinel-2-l2a");
@@ -78,21 +78,21 @@ async fn geo004_a_search_lists_scenes_and_keeps_the_answer() {
     assert_eq!(newest["acquired_at"], "2026-11-14T22:17:59.024000+00:00");
     assert_eq!(newest["cloud_cover"], 0.99);
     assert_eq!((&newest["grid"], &newest["relative_orbit"]), (&json!("04VDL"), &json!(115)));
-    let coverage = newest["coverage"].as_f64().unwrap();
-    assert!(coverage > 0.8 && coverage < 1.0, "{coverage}");
     assert_eq!(
         newest["url"],
         format!("http://stac.dataspace.copernicus.eu/v1/collections/sentinel-2-l2a/items/{S2}")
     );
-    // The second has no `datetime`, only a start.
-    assert_eq!(results[1]["acquired_at"], "2026-11-09T22:18:01.024000+00:00");
-    assert_eq!(results[1]["coverage"], 1.0);
+    // The exact shares of the recorded footprints are 1, 0.0681, 0.6688, 1, 0.0681 and 0.0681.
+    let coverage: Vec<f64> = results.iter().map(|r| r["coverage"].as_f64().unwrap()).collect();
+    for (found, exact) in coverage.iter().zip([1.0, 0.0681, 0.6688, 1.0, 0.0681, 0.0681]) {
+        assert!((found - exact).abs() <= 0.03, "{coverage:?}");
+    }
 
     assert!(ctx.emits().is_empty()); // nothing goes to the graph
-    assert_eq!((summary.results, summary.evidence), (2, 1));
+    assert_eq!((summary.results, summary.evidence), (6, 1));
     assert_eq!(
         summary.message,
-        "2 Sentinel-2 scenes from 2026-11-01 to 2026-11-30, optical ones with at most 25% cloud"
+        "6 Sentinel-2 scenes from 2026-11-01 to 2026-11-30, optical ones with at most 25% cloud"
     );
 }
 
@@ -107,13 +107,14 @@ async fn geo004_radar_is_searched_without_a_cloud_filter() {
     assert_eq!(radar["collections"], json!(["sentinel-1-grd"]));
     assert_eq!((radar.get("filter"), radar.get("filter-lang")), (None, None));
     let results = ctx.results();
-    let scene = results.last().unwrap();
+    assert_eq!(results.len(), 10);
+    let scene = &results[6]; // the newest radar scene, after the optical ones
     assert_eq!(scene["id"], S1);
     assert_eq!((&scene["cloud_cover"], &scene["coverage"]), (&Value::Null, &json!(1.0)));
     assert_eq!((&scene["instrument_mode"], &scene["polarizations"]), (&json!("EW"), &json!(["HH", "HV"])));
-    assert_eq!((summary.results, summary.evidence), (3, 2));
+    assert_eq!((summary.results, summary.evidence), (10, 2));
     assert!(
-        summary.message.starts_with("2 Sentinel-2 scenes, 1 Sentinel-1 scene from"),
+        summary.message.starts_with("6 Sentinel-2 scenes, 4 Sentinel-1 scenes from"),
         "{}",
         summary.message
     );
@@ -153,6 +154,11 @@ async fn catalogue_errors_are_typed() {
             Reply::status(400).body(refused),
             ErrorClass::ParseError,
             "Copernicus catalogue: HTTP 400: bad datetime",
+        ),
+        (
+            Reply::status(400).body(fixture("search_refused.json")), // recorded
+            ErrorClass::ParseError,
+            "Copernicus catalogue: HTTP 400: Input should be a valid datetime",
         ),
         (Reply::status(503), ErrorClass::SourceUnavailable, "Copernicus catalogue: HTTP 503"),
         (Reply::status(403), ErrorClass::Blocked, "Copernicus catalogue: HTTP 403"),

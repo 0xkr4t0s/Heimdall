@@ -32,14 +32,15 @@ Rust; there is no Python reference.
 
 ## Tests
 
-`tests/adapter.rs` runs on the SDK's `ScriptedServer`. The fixtures are not recordings: their
-property values were read from the real catalogue on 2026-12-22 and trimmed by hand, the Sentinel-2
-footprints and the scene of 2026-11-09 are made up, and the token and 429 answers follow the
-documentation.
+`tests/adapter.rs` runs on the SDK's `ScriptedServer`. The catalogue's fixtures were recorded on
+2026-12-22: two searches and a refused one as they came, and two scenes without their file list and
+links. The token and 429 answers follow the documentation, and the pictures are drawn by the test.
 
-Not yet seen against the real service: the search as sent (sort, filter and `fields`), a render of
-either satellite, the `x-processingunits-spent` header, what a spent quota answers, and the
-`PopularWebMercator256` tile grid. The first canary needs no account:
+Seen against the real service on 2026-12-22: the searches (the first canary, and 201 scenes at once over
+a polygon), an unknown scene (404), and that the login and Sentinel Hub refuse a wrong client and a
+missing token with 401. Not yet seen, because they need an account: a render of either satellite, the
+`x-processingunits-spent` header, what a spent quota answers, and the `PopularWebMercator256` tile
+grid. The first canary needs no account:
 
 ```sh
 cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_finds

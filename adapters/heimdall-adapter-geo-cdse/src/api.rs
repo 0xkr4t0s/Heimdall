@@ -99,12 +99,13 @@ pub async fn send(ctx: &dyn RunContext, request: Request<'_>) -> Result<Answer, 
 }
 
 /// What an error answer says, for the operator: Sentinel Hub's `error.message`, the catalogue's
-/// `description` or `detail`; at most 300 characters.
+/// `description`, `detail` or first `detail[].msg`; at most 300 characters.
 pub fn reason(body: &[u8]) -> Option<String> {
     let value: Value = serde_json::from_slice(body).ok()?;
     let text = value
         .pointer("/error/message")
         .or_else(|| value.get("description"))
+        .or_else(|| value.pointer("/detail/0/msg"))
         .or_else(|| value.get("detail"))?
         .as_str()?;
     Some(pystr::prefix(text, 300).to_owned())

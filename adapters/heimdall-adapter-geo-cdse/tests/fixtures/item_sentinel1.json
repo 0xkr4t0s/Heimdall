@@ -7,8 +7,8 @@
   83.334915
  ],
  "type": "Feature",
- "collection": "sentinel-1-grd",
- "stac_version": "1.1.0",
+ "links": [],
+ "assets": {},
  "geometry": {
   "type": "Polygon",
   "coordinates": [
@@ -36,28 +36,97 @@
    ]
   ]
  },
+ "collection": "sentinel-1-grd",
  "properties": {
   "created": "2026-11-29T17:18:06.146945Z",
+  "expires": "2262-01-01T00:00:00.000000Z",
+  "updated": "2026-11-29T18:19:40.005137Z",
+  "_private": {
+   "visible": true,
+   "product_name": "S1C_EW_GRDM_1SDH_20261129T175651_20261129T175752_010555_0151AF_1822_COG.SAFE",
+   "product_size": 350057651,
+   "product_uuid": "fa6d14b6-c169-4270-add4-d98a4771a7c1"
+  },
   "datetime": "2026-11-29T17:56:51.653505Z",
   "platform": "sentinel-1c",
+  "published": "2026-11-29T18:19:40.005137Z",
   "instruments": [
    "sar"
   ],
+  "auth:schemes": {
+   "s3": {
+    "type": "s3"
+   },
+   "oidc": {
+    "type": "openIdConnect",
+    "openIdConnectUrl": "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/.well-known/openid-configuration"
+   }
+  },
   "end_datetime": "2026-11-29T17:57:52.754833Z",
   "product:type": "EW_GRDM_1S",
+  "view:azimuth": 314.9922966796184,
   "constellation": "sentinel-1",
   "start_datetime": "2026-11-29T17:56:51.653505Z",
+  "sat:orbit_cycle": 64,
   "sat:orbit_state": "ascending",
+  "storage:schemes": {
+   "cdse-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "Copernicus Data Space Ecosystem S3",
+    "platform": "https://eodata.dataspace.copernicus.eu",
+    "description": "This endpoint provides access to EO data which is stored on the object storage of both CloudFerro Cloud and OpenTelekom Cloud (OTC). See the [documentation](https://documentation.dataspace.copernicus.eu/APIs/S3.html) for more information, including how to get credentials.",
+    "requester_pays": false
+   },
+   "creodias-s3": {
+    "type": "custom-s3",
+    "class": "hot",
+    "title": "CREODIAS S3",
+    "platform": "https://eodata.cloudferro.com",
+    "description": "Comprehensive Earth Observation Data (EODATA) archive offered by CREODIAS as a commercial part of CDSE, designed to provide users with access to a vast repository of satellite data without predefined quota limits.",
+    "requester_pays": true
+   }
+  },
+  "eopf:datatake_id": "86447",
   "processing:level": "L1",
   "sar:polarizations": [
    "HH",
    "HV"
   ],
+  "processing:version": "01.00",
+  "product:timeliness": "PT3H",
   "sar:frequency_band": "C",
   "sat:absolute_orbit": 10555,
   "sat:relative_orbit": 132,
+  "processing:datetime": "2026-11-29T18:18:49.167966Z",
+  "processing:facility": "Copernicus Data Space Ecosystem-CloudFerro",
+  "processing:software": {
+   "eometadatatool": "0"
+  },
   "sar:instrument_mode": "EW",
+  "eopf:origin_datetime": "2026-11-29T17:18:06.146945Z",
+  "sar:center_frequency": 5.405,
+  "view:incidence_angle": 34.65159889378606,
   "sar:pixel_spacing_range": 40.0,
-  "sar:pixel_spacing_azimuth": 40.0
- }
+  "sar:observation_direction": "right",
+  "sar:pixel_spacing_azimuth": 40.0,
+  "product:timeliness_category": "NRT-3h",
+  "eopf:instrument_configuration_id": 5,
+  "sat:platform_international_designator": "2024-235A"
+ },
+ "stac_extensions": [
+  "https://cs-si.github.io/eopf-stac-extension/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/authentication/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/processing/v1.2.0/schema.json",
+  "https://stac-extensions.github.io/product/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/sar/v1.3.0/schema.json",
+  "https://stac-extensions.github.io/sat/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/storage/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/timestamps/v1.1.0/schema.json",
+  "https://stac-extensions.github.io/view/v1.1.0/schema.json"
+ ],
+ "stac_version": "1.1.0"
 }
