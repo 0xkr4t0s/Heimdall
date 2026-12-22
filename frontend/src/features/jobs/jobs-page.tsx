@@ -41,6 +41,7 @@ import {
 } from "@/features/recipes/model"
 import { RecipeSteps } from "@/features/recipes/recipe-steps"
 import { useStartRecipe } from "@/features/recipes/use-start-recipe"
+import { StartedByRule } from "@/features/rules/started-by"
 import { satelliteJob } from "@/features/satellite/model"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
@@ -271,6 +272,9 @@ export function JobCard({
           </Button>
         </div>
       </div>
+      {recipe || job.investigation_id ? (
+        <StartedByRule jobId={job.id} investigationId={job.investigation_id} />
+      ) : null}
       {open ? (
         <div className="flex flex-col gap-3 border-t pt-3.5">
           {recipe ? <RecipeSteps run={recipe} caseId={caseId} /> : null}

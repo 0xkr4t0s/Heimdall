@@ -304,6 +304,10 @@ export const handlers = [
   ),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/recipes"), () => HttpResponse.json([])),
+  http.get(api("/rules"), () => HttpResponse.json({ items: [] })),
+  http.get(api("/rule-starts"), () =>
+    HttpResponse.json({ items: [], next_cursor: null })
+  ),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
   http.get(api("/ai/plans"), () => HttpResponse.json(aiPlans)),

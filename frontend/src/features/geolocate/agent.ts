@@ -263,7 +263,7 @@ export function parseDollars(text: string): number | null {
   return /^\d{1,6}(\.\d{1,2})?$/.test(plain) ? Number(plain) : null
 }
 
-const dollars = new Intl.NumberFormat("en-US", {
+export const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 })

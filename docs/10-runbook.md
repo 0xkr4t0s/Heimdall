@@ -71,6 +71,7 @@ Its limits are in `config.toml` in its folder (`~/Library/Application Support/he
   ```
   Only `ALERT` and `ERROR` lines go to stderr, so cron mails just those (exit code 2 means an adapter failed twice in a row).
 - **Monitors** in the rail lists the new alerts; they also count in "waiting for you". Mark one as seen once you have dealt with it. A monitor that says "Stopped, needs you" met a refusal, a CAPTCHA or a missing setting: read the reason, fix it, press Resume.
+- **Rules** start work when a monitor finds something. Press **When this happens again…** on an alert or **Add a rule** on a monitor, check the value it would take, set the limits, save, then **Turn on**. It hears only alerts raised after that. One that is over a limit or refused starts nothing and says so in "waiting for you"; **What it did** lists every alert it looked at.
 - **Rules** start a recipe or the geolocation agent when an alert comes in (CORE-016). Until the interface has them (Q7b) they are made through the API, `POST /api/rules`, and turned on with `PATCH`. An alert "an alert came in and nothing was started" says why: a limit of the day (UTC), a tool that is off, or a model without a price in Settings. `GET /api/rule-starts` lists what each rule did.
 - Alerts on your phone (optional): set `HEIMDALL_ALERTS__WEBHOOK_URL` in `deploy/.env` and recreate the default worker.
   - ntfy: `https://ntfy.sh/<a long random topic>` or your own server; `HEIMDALL_ALERTS__WEBHOOK_TOKEN` for a protected topic.

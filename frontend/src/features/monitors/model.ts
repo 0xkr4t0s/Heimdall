@@ -62,6 +62,8 @@ export type Change = {
   url: string | null
   evidence_sha256: string | null
   fields: FieldChange[]
+  /** What identifies the result and what is watched in it: what a rule can take. */
+  values?: Record<string, unknown>
 }
 export type DamagedFile = {
   sha256: string
@@ -82,6 +84,10 @@ const text = (value: unknown): string | null =>
 
 /** The check that raised the alert. */
 export const jobOf = (alert: AlertOut) => text(alert.payload.job_id)
+
+/** The rule an alert is about, when it says that one started nothing (CORE-016). */
+export const ruleOf = (alert: AlertOut) =>
+  alert.kind === "rule" ? text(alert.payload.rule_id) : null
 
 /** How many changes the alert counts beyond those it names. */
 export function unnamed(alert: AlertOut): number {
