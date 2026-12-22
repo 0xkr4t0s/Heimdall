@@ -36,6 +36,7 @@ heimdall-geoint = { path = "crates/heimdall-geoint" }
 heimdall-cases = { path = "crates/heimdall-cases" }
 heimdall-fusion = { path = "crates/heimdall-fusion" }
 heimdall-explore = { path = "crates/heimdall-explore" }
+heimdall-tables = { path = "crates/heimdall-tables" }
 heimdall-maps = { path = "crates/heimdall-maps" }
 heimdall-browser = { path = "crates/heimdall-browser" }
 heimdall-sanctions = { path = "crates/heimdall-sanctions" }
@@ -241,6 +242,11 @@ zstd = "0.14.5"
 # a stored file can be taken out by any tool. heimdall-adapter-geo-gdelt turns on deflate itself, to read
 # GDELT's event files.
 zip = { version = "9.10.0", default-features = false }
+
+# Spreadsheets (heimdall-tables): .xlsx and .xls, read only; and the encoding of text files that don't
+# say it, by the detector and the tables Firefox uses.
+calamine = "0.40.0"
+chardetng = "1.0.0"
 
 # Logging
 tracing = "0.1.45"

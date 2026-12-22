@@ -21,12 +21,15 @@ import {
   HISTORY_ADAPTER,
   MAX_PICTURES,
   STYLE_LABEL,
+  VERDICT,
   apart,
   comparisonOf,
+  groundSize,
   historyOf,
   pairOf,
   satelliteJob,
   satelliteName,
+  sceneChangeOf,
   scenesOf,
   searchBox,
   takenAt,
@@ -36,6 +39,7 @@ import {
   type Pair,
   type Picture,
   type Scene,
+  type SceneChange,
 } from "./model"
 import { SwipeView } from "./swipe-view"
 
@@ -53,7 +57,14 @@ export function SatelliteView({ job }: { job: JobOut }) {
     const saved = kind === "comparison" ? comparisonOf(list) : null
     const scenes = kind === "scenes" ? scenesOf(list) : []
     const box = searchBox(job.input)
-    if (history) return <HistoryPanel history={history} caseId={caseId} />
+    if (history)
+      return (
+        <HistoryPanel
+          history={history}
+          change={sceneChangeOf(list)}
+          caseId={caseId}
+        />
+      )
     if (saved) return <ComparisonPanel saved={saved} caseId={caseId} />
     if (scenes.length && box)
       return <ScenesPanel scenes={scenes} box={box} caseId={caseId} />
@@ -108,9 +119,12 @@ function Failure({ text }: { text: string | null }) {
 
 function HistoryPanel({
   history,
+  change,
   caseId,
 }: {
   history: History
+  /** What a model made of two of them. */
+  change: SceneChange | null
   caseId: string
 }) {
   const { pictures, width, height } = history
@@ -138,6 +152,12 @@ function HistoryPanel({
   }
 
   const later = pictures.slice(pictures.indexOf(pair.before) + 1)
+  // What was found is about two of the pictures, not about any other pair.
+  const compared =
+    change?.before.sha256 === pair.before.sha256 &&
+    change.after.sha256 === pair.after.sha256
+      ? change
+      : null
   return (
     <section aria-label="Before and after" className={PANEL}>
       <div className="flex flex-wrap items-end gap-3">
@@ -176,7 +196,14 @@ function HistoryPanel({
         </Button>
       </div>
       <Failure text={save.error} />
-      <SwipeView pair={pair} caseId={caseId} width={width} height={height} />
+      <SwipeView
+        pair={pair}
+        caseId={caseId}
+        width={width}
+        height={height}
+        boxes={compared?.changes.map((c) => c.box)}
+      />
+      {compared ? <Findings change={compared} /> : null}
       <PairFacts pair={pair} caseId={caseId} />
     </section>
   )
@@ -278,6 +305,53 @@ function EvidenceLink({
     >
       {children}
     </Link>
+  )
+}
+
+/** What a model made of the two pictures, each change with the number of its box on them. */
+function Findings({ change }: { change: SceneChange }) {
+  const hidden = Math.round(change.hidden_share * 100)
+  return (
+    <div className="flex flex-col gap-2 border-t pt-4">
+      <h3 className="font-semibold">{VERDICT[change.verdict]}</h3>
+      {change.verdict_note ? <p>{change.verdict_note}</p> : null}
+      {change.summary ? <p>{change.summary}</p> : null}
+      {change.changes.length ? (
+        <ol className="flex flex-col gap-2">
+          {change.changes.map((c, i) => (
+            <li key={i} className="flex gap-2">
+              <span className="w-5 shrink-0 text-right font-semibold tabular-nums">
+                {i + 1}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="break-words">
+                  {c.what}, about {groundSize(c.size_m)}
+                </span>
+                <span className="text-sm break-words text-text-secondary">
+                  Before: {c.before}. After: {c.after}.
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {change.not_counted.length ? (
+        <p className="text-sm text-muted-foreground">
+          Not counted, as season, light or weather:{" "}
+          {change.not_counted.join("; ")}
+        </p>
+      ) : null}
+      {hidden > 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {hidden}% of the place is hidden in one of the pictures.
+        </p>
+      ) : null}
+      {change.model ? (
+        <p className="text-sm text-muted-foreground">
+          Written by {change.model}. Check it against the pictures.
+        </p>
+      ) : null}
+    </div>
   )
 }
 

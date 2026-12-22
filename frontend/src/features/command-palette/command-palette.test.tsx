@@ -303,6 +303,37 @@ describe("command palette (UI-004)", () => {
     ])
   })
 
+  it("opens an entity of another case, and the one open in the graph, on its own page", async () => {
+    mockCases()
+    mockGraph([pivot({})])
+    mockSearch([entity("e-j2", "Jane Roe", OTHER)])
+    server.use(
+      http.get(api("/entities/:id/across"), () =>
+        HttpResponse.json({ status: 404, title: "Not found" }, { status: 404 })
+      )
+    )
+    const { router } = await renderApp(`/cases/${CASE}/graph?root=e-jane`)
+    const user = userEvent.setup()
+    await screen.findByRole("heading", { name: "Jane Doe" })
+    let dialog = await openPalette(user)
+    await user.keyboard("across")
+    await within(dialog).findByRole("option", {
+      name: "See Jane Doe across cases",
+    })
+    await user.keyboard("{Enter}")
+    await waitFor(() =>
+      expect(router.state.location.href).toBe("/entities/e-jane")
+    )
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    dialog = await openPalette(user)
+    await user.keyboard("roe")
+    await within(dialog).findByRole("option", { name: /Jane Roe/ })
+    await user.keyboard("{Enter}")
+    await waitFor(() =>
+      expect(router.state.location.href).toBe("/entities/e-j2")
+    )
+  })
+
   it("offers no tools on an entity that is closed or belongs to another case", async () => {
     mockGraph([pivot({})], OTHER)
     await renderApp(`/cases/${CASE}/graph?root=e-jane`)

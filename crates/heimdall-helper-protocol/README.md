@@ -9,6 +9,7 @@ What Heimdall and the local helper say to each other (card K1, NFR-013, [ADR-006
 | `message` | `ToHelper`, `FromHelper`, and `Failure` with its `FailureCode` |
 | `action` | The fixed list of actions, each a type with its input, the parts it streams and its output. An `Interactive` one also takes messages while it runs |
 | `coding` | The actions of the coding container (AI-016): a session, what is on disk, cleaning up |
+| `change` | A session's changes (AI-016): the review, the checks, the pull request |
 
 On a connection the helper sends an `Opening` as text, then both exchange the handshake's messages, and from then on every WebSocket message is one sealed `ToHelper` or `FromHelper`. The module docs say why each pattern was chosen.
 

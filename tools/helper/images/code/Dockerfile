@@ -28,7 +28,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 # What holds for every session whatever is changed inside: Claude Code reads both files before any other,
 # and nothing in the container can write here.
 COPY managed-settings.json CLAUDE.md /etc/claude-code/
-COPY --chmod=755 clone.sh session.sh services.sh terminal.py /opt/heimdall/
+COPY --chmod=755 change.sh check.py check.sh clone.sh session.sh services.sh terminal.py /opt/heimdall/
 # Everything that is written goes to the session's volume.
 ENV PATH=/usr/local/cargo/bin:/usr/lib/postgresql/16/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/work/target/debug \
     LANG=C.UTF-8 TERM=xterm-256color COLORTERM=truecolor \

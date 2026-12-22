@@ -33,10 +33,15 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { schemaLabel } from "@/features/graph/model"
 import { entities } from "./model"
 import { Choice } from "./parts"
+import { namesOptions } from "./queries"
+import { namedLists, withOpenStart } from "./starts"
 
 const MAX_LISTED = 10_000
+/** What the API gives in one page. */
+const MAX_NAMED = 500
 
 /** After a set changes: the list of them, and every search that could be made from it. */
 function useRefreshSets() {
@@ -88,9 +93,44 @@ export function SaveSetDialog({
   const [note, setNote] = React.useState("")
   const [kind, setKind] = React.useState("query")
   const [reach, setReach] = React.useState("case")
+  // "" keeps what the search starts from; else the list to ask for instead, and whether for anything.
+  const [start, setStart] = React.useState("")
   const refresh = useRefreshSets()
   const fixed = picked.length > 0 || kind === "list"
   const n = picked.length || total
+  const lists = open && !fixed ? namedLists(set) : []
+  const named = useQuery(namesOptions(lists.flat().slice(0, MAX_NAMED)))
+  const typesOf = (ids: string[]) => {
+    const known = ids.map((id) => named.data?.find((e) => e.id === id)?.schema)
+    // Only when each is known: a type left out would refuse what was there before.
+    return known.every((s) => s !== undefined) ? [...new Set(known)] : []
+  }
+  const listName = (ids: string[]) => {
+    const item = named.data?.find((e) => e.id === ids[0])
+    return ids.length === 1 && item
+      ? item.caption || schemaLabel(item.schema)
+      : `the ${entities(ids.length)} chosen`
+  }
+  const starts = lists.flatMap((ids, at) => {
+    const types = typesOf(ids)
+    return [
+      ...(types.length
+        ? [
+            {
+              value: `${at}:typed`,
+              label: `Asked each time, in place of ${listName(ids)} (${types.map(schemaLabel).join(" or ")})`,
+              open: (s: ExploreSet) => withOpenStart(s, ids, types),
+            },
+          ]
+        : []),
+      {
+        value: `${at}:any`,
+        label: `Asked each time, in place of ${listName(ids)} (any type)`,
+        open: (s: ExploreSet) => withOpenStart(s, ids, []),
+      },
+    ]
+  })
+  const opened = fixed ? undefined : starts.find((s) => s.value === start)
   const inCase = caseId !== undefined && (fixed || reach === "case")
   const save = useMutation({
     ...createSetMutation(),
@@ -100,6 +140,7 @@ export function SaveSetDialog({
       onOpenChange(false)
       setName("")
       setNote("")
+      setStart("")
       onSaved(saved)
     },
   })
@@ -117,15 +158,16 @@ export function SaveSetDialog({
           onSubmit={(e) => {
             e.preventDefault()
             if (!name.trim()) return
+            const search = inCase || !caseId ? set : everywhere
             save.mutate({
               body: {
                 name: name.trim(),
                 ...(note.trim() ? { note: note.trim() } : {}),
                 set: picked.length
                   ? { ids: picked }
-                  : inCase || !caseId
-                    ? set
-                    : everywhere,
+                  : opened
+                    ? opened.open(search)
+                    : search,
                 ...(fixed && !picked.length ? { fixed: true } : {}),
                 ...(inCase ? { case_id: caseId } : {}),
                 ...(columns ? { columns } : {}),
@@ -192,6 +234,23 @@ export function SaveSetDialog({
               options={[
                 { value: "case", label: "This case" },
                 { value: "all", label: "Every case" },
+              ]}
+            />
+          ) : null}
+          {starts.length ? (
+            <Choice
+              label="Starts from"
+              value={opened?.value ?? ""}
+              onChange={setStart}
+              options={[
+                {
+                  value: "",
+                  label:
+                    lists.length === 1
+                      ? `Always ${listName(lists[0])}`
+                      : "What it starts from now",
+                },
+                ...starts,
               ]}
             />
           ) : null}
@@ -276,7 +335,9 @@ export function SavedSetsDialog({
                     <span className="text-sm text-muted-foreground">
                       {s.kind === "list"
                         ? `List of ${entities(s.size ?? 0)}`
-                        : "Search"}
+                        : s.starts_from
+                          ? "Search, asks what to start from"
+                          : "Search"}
                       {", "}
                       {s.case_id
                         ? (cases.data?.items.find((c) => c.id === s.case_id)

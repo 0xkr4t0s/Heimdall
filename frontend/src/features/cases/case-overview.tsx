@@ -23,6 +23,7 @@ import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
 import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
+import { CaseReference } from "@/features/entities/reference-shelf"
 import { CaseSanctions } from "@/features/entities/sanctions"
 import { shownStatus } from "@/features/recipes/model"
 import { jobTitle } from "@/features/jobs/jobs-page"
@@ -72,6 +73,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
     <div className="flex flex-wrap items-start gap-7">
       <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-6">
         <CaseSanctions caseId={caseId} />
+        <CaseReference caseId={caseId} />
         <CrossCaseMatches caseId={caseId} />
         <MergeSuggestions caseId={caseId} />
         {kase.data ? (

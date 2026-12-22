@@ -82,7 +82,7 @@
             "type": "string"
           },
           "kind": {
-            "description": "What was read: ftm for an entity stream",
+            "description": "What was read: ftm for an entity stream, table for a spreadsheet",
             "title": "Kind",
             "type": "string"
           },
@@ -171,6 +171,17 @@
             "description": "Entities the case already showed that got statements",
             "title": "Updated",
             "type": "integer"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableUsed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a table, how it was read and what its columns were taken for; only when one import is asked for"
           }
         },
         "required": [

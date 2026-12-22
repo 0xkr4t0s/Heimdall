@@ -14,6 +14,7 @@ import {
   deleteMonitorMutation,
   listMonitorKindsOptions,
   listMonitorsOptions,
+  listRulesOptions,
   markAlertsSeenMutation,
   updateMonitorMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -34,16 +35,20 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
-import { AlertCard } from "./alert-card"
+import { invalidateRules } from "@/features/rules/model"
+import { RuleDialog } from "@/features/rules/rule-dialog"
+import { RulesSection } from "@/features/rules/rules-section"
+import { AlertBody, AlertCard } from "./alert-card"
 import { MEDIA, inputText, intervalText, invalidateMonitors } from "./model"
 import { NewMonitorDialog } from "./new-monitor-dialog"
 
 /** The worker looks for checks that are due once a minute. */
 const REFRESH_MS = 30_000
 
-// CORE-008/009: what the monitors found, and the monitors themselves.
-export function MonitorsPage() {
+// CORE-008/009/016: what the monitors found, the monitors themselves, and what starts on its own then.
+export function MonitorsPage({ rule }: { rule?: string }) {
   const [creating, setCreating] = React.useState(false)
+  const [alertsShown, setAlertsShown] = React.useState(false)
   const monitors = useQuery({
     ...listMonitorsOptions(),
     refetchInterval: REFRESH_MS,
@@ -58,7 +63,7 @@ export function MonitorsPage() {
         actions={<Button onClick={() => setCreating(true)}>New monitor</Button>}
       />
       <div className="flex w-full max-w-[1200px] flex-col gap-9 px-6 py-7 md:px-10">
-        <Alerts />
+        <Alerts onSettled={setAlertsShown} />
         <section
           aria-labelledby="monitors-heading"
           className="flex flex-col gap-3.5"
@@ -88,13 +93,17 @@ export function MonitorsPage() {
             </ul>
           )}
         </section>
+        <RulesSection
+          chosen={rule}
+          settled={alertsShown && !monitors.isPending}
+        />
       </div>
       <NewMonitorDialog open={creating} onOpenChange={setCreating} />
     </>
   )
 }
 
-function Alerts() {
+function Alerts({ onSettled }: { onSettled: (settled: boolean) => void }) {
   const queryClient = useQueryClient()
   const [show, setShow] = React.useState<"unseen" | "all">("unseen")
   const alerts = useInfiniteQuery({
@@ -102,6 +111,8 @@ function Alerts() {
     refetchInterval: REFRESH_MS,
   })
   const items = alerts.data?.pages.flatMap((p) => p.items) ?? []
+  const settled = !alerts.isPending
+  React.useEffect(() => onSettled(settled), [settled, onSettled])
   const unseen = items.filter((a) => !a.seen_at)
   const total = alerts.data?.pages[0]?.unseen_total
   const mark = useMutation({
@@ -171,6 +182,51 @@ function Alerts() {
   )
 }
 
+/** Everything a monitor has raised, also what never was an alert to see: a new satellite picture on which
+ * nothing changed (GEO-031). */
+function Found({ monitor: m }: { monitor: MonitorOut }) {
+  const alerts = useInfiniteQuery(alertsInfiniteOptions({ monitor_id: m.id }))
+  const items = alerts.data?.pages.flatMap((p) => p.items) ?? []
+  if (alerts.isPending) return <Skeleton className="h-16 w-full" />
+  if (alerts.isError)
+    return <p className="text-destructive">{errorMessage(alerts.error)}</p>
+  return (
+    <div className="flex w-full flex-col gap-3 border-t pt-3">
+      {items.length === 0 ? (
+        <p className="text-muted-foreground">Nothing new since it started.</p>
+      ) : (
+        <ul aria-label={`What ${m.name} found`} className="flex flex-col gap-3">
+          {items.map((a) => (
+            <li key={a.id} className="flex flex-col gap-1">
+              <p className="break-words">
+                {a.title.startsWith(`${m.name}: `)
+                  ? a.title.slice(m.name.length + 2)
+                  : a.title}
+                <span className="text-sm text-muted-foreground">
+                  {" · "}
+                  <Time value={a.ts} />
+                </span>
+              </p>
+              <AlertBody alert={a} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {alerts.hasNextPage ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={alerts.isFetchingNextPage}
+          onClick={() => void alerts.fetchNextPage()}
+        >
+          Show older
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
 function State({ monitor: m }: { monitor: MonitorOut }) {
   if (m.paused_by === "system")
     return <StateMark state="needs_you" label="Stopped, needs you" />
@@ -189,6 +245,11 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
     (k) => k.adapter === m.adapter && k.media
   )
   const [deleting, setDeleting] = React.useState(false)
+  const [ruling, setRuling] = React.useState(false)
+  const rules = (useQuery(listRulesOptions()).data?.items ?? []).filter(
+    (r) => r.monitor_id === m.id
+  )
+  const [found, setFound] = React.useState(false)
   const done = () => invalidateMonitors(queryClient)
   const failed = (e: unknown) => {
     toast.error(errorMessage(e))
@@ -210,7 +271,8 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
   })
   const remove = useMutation({
     ...deleteMonitorMutation(),
-    onSuccess: done,
+    // Its rules go with it.
+    onSuccess: () => Promise.all([done(), invalidateRules(queryClient)]),
     onError: failed,
     onSettled: () => setDeleting(false),
   })
@@ -286,6 +348,17 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
             ) : null}
           </div>
         ) : null}
+        {m.last_ok_at ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-2.5 self-start"
+            aria-expanded={found}
+            onClick={() => setFound(!found)}
+          >
+            {found ? "Hide what it found" : "Show what it found"}
+          </Button>
+        ) : null}
         {m.last_error || m.error_class ? (
           <p className="text-sm break-words">{m.last_error || m.error_class}</p>
         ) : null}
@@ -309,19 +382,33 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
         >
           {m.active ? "Pause" : "Resume"}
         </Button>
+        <Button variant="outline" size="sm" onClick={() => setRuling(true)}>
+          Add a rule
+        </Button>
         <Button variant="ghost" size="sm" onClick={() => setDeleting(true)}>
           Delete
         </Button>
       </div>
+      {found ? <Found monitor={m} /> : null}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
         title={`Stop watching ${m.name}?`}
-        description="The monitor and what it has recorded are deleted. Its alerts and the results of its checks stay in the case."
+        description={`The monitor and what it has recorded are deleted${
+          rules.length
+            ? `, and so ${rules.length === 1 ? "is the rule" : "are the rules"} on it: ${rules.map((r) => r.name).join(", ")}`
+            : ""
+        }. Its alerts and the results of its checks stay in the case.`}
         confirmLabel="Delete monitor"
         pending={remove.isPending}
         onConfirm={() => remove.mutate({ path })}
       />
+      {ruling ? (
+        <RuleDialog
+          target={{ caseId: m.case_id, monitorId: m.id }}
+          onClose={() => setRuling(false)}
+        />
+      ) : null}
     </li>
   )
 }

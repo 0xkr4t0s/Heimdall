@@ -89,6 +89,8 @@ pub enum FailureCode {
     DockerUnavailable,
     /// An image couldn't be built, or a container couldn't be started or ended with an error.
     ContainerFailed,
+    /// The repository of the source couldn't be reached, or didn't take a change.
+    RepositoryFailed,
     /// Anything else, and any code this side doesn't know.
     #[serde(other)]
     Internal,
@@ -109,6 +111,7 @@ impl FailureCode {
             Self::TimedOut => "timed_out",
             Self::DockerUnavailable => "docker_unavailable",
             Self::ContainerFailed => "container_failed",
+            Self::RepositoryFailed => "repository_failed",
             Self::Internal => "internal",
         }
     }
@@ -156,6 +159,7 @@ mod tests {
             TimedOut,
             DockerUnavailable,
             ContainerFailed,
+            RepositoryFailed,
             Internal,
         ] {
             assert_eq!(serde_json::to_value(code).unwrap(), json!(code.as_str()));

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.case_id, i.kind, i.evidence_sha256, ev.original_name AS \"file_name?\", i.source, i.actor,\n                  i.created_at, i.report, i.undone_at, i.undo_report\n           FROM graph.import i\n           JOIN evidence.item ev ON ev.sha256 = i.evidence_sha256 AND ev.case_id = i.case_id\n           WHERE i.case_id = $1 ORDER BY i.created_at DESC, i.id DESC",
+  "query": "SELECT i.id, i.case_id, i.kind, i.evidence_sha256, ev.original_name AS \"file_name?\", i.source, i.actor,\n                  i.created_at, i.report, i.undone_at, i.undo_report, i.mapping\n           FROM graph.import i\n           JOIN evidence.item ev ON ev.sha256 = i.evidence_sha256 AND ev.case_id = i.case_id\n           WHERE i.case_id = $1 ORDER BY i.created_at DESC, i.id DESC",
   "describe": {
     "columns": [
       {
@@ -123,6 +123,17 @@
             "name": "undo_report"
           }
         }
+      },
+      {
+        "ordinal": 11,
+        "name": "mapping",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "graph.import",
+            "name": "mapping"
+          }
+        }
       }
     ],
     "parameters": {
@@ -141,8 +152,9 @@
       false,
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "f640086cc7cca8872832057d79127fd32158e852d2e7fd0382a03b021ea4cdf0"
+  "hash": "c1d86dfcfa9ade312188c182efc90ec3a7dde17f0156fbd2055c7ee6ee458706"
 }

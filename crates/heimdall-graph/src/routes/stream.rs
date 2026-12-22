@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use axum::extract::State;
 use axum::http::{StatusCode, header};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use heimdall_core::canonical::sha256_hex;
 use heimdall_http::{PathParams, Problem, QueryParams, Validator};
 use heimdall_store::Database;
@@ -35,19 +35,19 @@ impl EvidenceFiles {
         Self(Arc::new(open))
     }
 
-    /// The entity stream in the file, whose bytes must still have the hash the statements will cite.
-    fn read(&self, sha256: &str) -> Result<Batch, Fail> {
+    /// The file's bytes, which must still have the hash the statements will cite.
+    pub fn bytes(&self, sha256: &str) -> Result<Vec<u8>, Problem> {
         let mut data = Vec::new();
         let read = (self.0)(sha256).and_then(|file| file.take(MAX_FILE_BYTES + 1).read_to_end(&mut data));
         if let Err(error) = read {
             tracing::error!(sha256, %error, "graph.import_unreadable");
-            return Err(Problem::new(409, "the evidence file can't be read").into());
+            return Err(Problem::new(409, "the evidence file can't be read"));
         }
         if sha256_hex(&data) != sha256 {
             tracing::error!(sha256, "graph.import_hash_mismatch");
-            return Err(Problem::new(409, "the evidence file no longer matches its hash").into());
+            return Err(Problem::new(409, "the evidence file no longer matches its hash"));
         }
-        Ok(stream::read(&data)?)
+        Ok(data)
     }
 }
 
@@ -80,6 +80,33 @@ pub(super) async fn export_graph(State(db): State<Database>, path: PathParams, q
     Ok((StatusCode::OK, headers, out.jsonl).into_response())
 }
 
+/// That the case has this evidence item and that it isn't larger than an import reads.
+pub async fn importable(db: &Database, case_id: &str, sha256: &str) -> Result<(), GraphError> {
+    let mut conn = db.acquire().await?;
+    let case = sqlx::query_scalar!(r#"SELECT 1 AS "one!" FROM core."case" WHERE id = $1"#, case_id);
+    if case.fetch_optional(&mut *conn).await?.is_none() {
+        return Err(GraphError::new(404, "case not found"));
+    }
+    let size = sqlx::query_scalar!(
+        "SELECT size FROM evidence.item WHERE sha256 = $1 AND case_id = $2 AND deleted_at IS NULL",
+        sha256,
+        case_id,
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+    let Some(size) = size else { return Err(GraphError::new(404, "evidence not found")) };
+    if u64::try_from(size).unwrap_or(0) > MAX_FILE_BYTES {
+        let detail = format!("an import reads files up to {} MB", MAX_FILE_BYTES / (1024 * 1024));
+        return Err(GraphError::new(413, detail));
+    }
+    Ok(())
+}
+
+/// An import as the API answers with it, for the routes of other loaders.
+pub fn import_out(import: &Import) -> Response {
+    output::json(StatusCode::OK, &ImportOut::of(import))
+}
+
 /// `POST /cases/{case_id}/graph/import`: an evidence file of the case read as an entity stream and
 /// stated as the operator's. One transaction: all of it or nothing.
 pub(super) async fn import_graph(
@@ -95,24 +122,11 @@ pub(super) async fn import_graph(
     let Some(ImportIn { evidence_sha256, source }) = input else {
         return Err(Problem::invalid(Vec::new()).into());
     };
-    let mut tx = begin(&db).await?;
-    require_case(&mut tx, &case_id).await?;
-    let size = sqlx::query_scalar!(
-        "SELECT size FROM evidence.item WHERE sha256 = $1 AND case_id = $2 AND deleted_at IS NULL",
-        evidence_sha256,
-        case_id,
-    )
-    .fetch_optional(&mut *tx)
-    .await?;
-    // The file is read outside a transaction; `import` checks the item again inside its own.
-    drop(tx);
-    let Some(size) = size else { return Err(Problem::new(404, "evidence not found").into()) };
-    if u64::try_from(size).unwrap_or(0) > MAX_FILE_BYTES {
-        let detail = format!("an import reads files up to {} MB", MAX_FILE_BYTES / (1024 * 1024));
-        return Err(Problem::new(413, detail).into());
-    }
+    // The file is read outside a transaction; `load` checks the item again inside its own.
+    importable(&db, &case_id, &evidence_sha256).await?;
     let sha256 = evidence_sha256.clone();
-    let stream = tokio::task::spawn_blocking(move || files.read(&sha256)).await.map_err(|error| {
+    let read = move || -> Result<Batch, Fail> { Ok(stream::read(&files.bytes(&sha256)?)?) };
+    let stream = tokio::task::spawn_blocking(read).await.map_err(|error| {
         tracing::error!(%error, "graph.import_failed");
         Fail::Internal
     })??;
@@ -148,12 +162,19 @@ struct ImportOut<'a> {
     suggestions_left_out: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     problems: Option<&'a [ImportProblem]>,
+    /// How a table was read; only when it is asked for alone.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mapping: Option<&'a serde_json::Value>,
     problems_total: usize,
 }
 
 impl<'a> ImportOut<'a> {
     fn of(import: &'a Import) -> Self {
-        Self { problems: Some(&import.report.problems), ..Self::listed(import) }
+        Self {
+            problems: Some(&import.report.problems),
+            mapping: import.mapping.as_ref(),
+            ..Self::listed(import)
+        }
     }
 
     fn listed(import: &'a Import) -> Self {
@@ -190,6 +211,7 @@ impl<'a> ImportOut<'a> {
             suggested,
             suggestions_left_out,
             problems: None,
+            mapping: None,
             problems_total,
         }
     }

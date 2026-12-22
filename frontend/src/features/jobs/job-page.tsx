@@ -7,8 +7,13 @@ import type { RecipeBrief } from "@/api/gen/types.gen"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isOverheadJob } from "@/features/map/overhead"
 import { OverheadView } from "@/features/map/overhead-view"
-import { recipeRun, waitsForChoice } from "@/features/recipes/model"
+import {
+  RECIPE_TITLE,
+  recipeRun,
+  waitsForChoice,
+} from "@/features/recipes/model"
 import { RecipeSteps } from "@/features/recipes/recipe-steps"
+import { StartedByRule } from "@/features/rules/started-by"
 import { SATELLITE_TITLE, satelliteJob } from "@/features/satellite/model"
 import { SatelliteView } from "@/features/satellite/satellite-view"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
@@ -56,8 +61,16 @@ export function JobPage({
         : isOverheadJob(data)
           ? "Overhead search results"
           : satellite
-            ? SATELLITE_TITLE[satellite]
+            ? (RECIPE_TITLE[data.recipe ?? ""] ?? SATELLITE_TITLE[satellite])
             : "Job"
+
+  // The card says who started it by itself.
+  const shownAsCard =
+    data !== undefined &&
+    !picks &&
+    !isSearchJob(data) &&
+    !isOverheadJob(data) &&
+    !satellite
 
   return (
     <div className="flex flex-col gap-5">
@@ -70,6 +83,7 @@ export function JobPage({
           Jobs
         </Link>
         <h2 className="text-lg font-semibold">{title}</h2>
+        {recipe && !shownAsCard ? <StartedByRule jobId={jobId} /> : null}
       </div>
       {job.isPending ? (
         <Skeleton className="h-64 w-full" />

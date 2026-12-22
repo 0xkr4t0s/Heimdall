@@ -518,18 +518,32 @@ async fn arguments_that_do_not_fit_are_explained() {
 }
 
 /// A recipe must not become a way to spend the operator's AI budget from outside.
-#[test]
-fn no_recipe_uses_an_ai_adapter() {
+#[tokio::test]
+async fn a_recipe_that_uses_an_ai_adapter_is_neither_offered_nor_started() {
+    let Some(env) = env().await else { return };
+    let token = env.token("Runner", true).await;
+    let before = env.count("SELECT count(*) FROM jobs.job").await;
+    let listed = env.ok(&token, "list_recipes", json!({})).await;
+    let listed: Vec<&str> =
+        listed["recipes"].as_array().unwrap().iter().map(|r| r["name"].as_str().unwrap()).collect();
     let registry = heimdall_adapters::registry(&[]).unwrap();
+    let mut asking = Vec::new();
     for recipe in heimdall_recipes::RECIPES {
-        for pattern in recipe.tools() {
-            let takes = |name: &str| match pattern.strip_suffix('*') {
-                Some(prefix) => name.starts_with(prefix),
-                None => name == *pattern,
-            };
-            for reg in registry.iter().filter(|r| takes(r.name())) {
-                assert_ne!(reg.adapter.meta().kind.as_str(), "ai", "{} in {}", reg.name(), recipe.name());
-            }
+        let asks = registry.iter().filter(|r| r.adapter.meta().kind.as_str() == "ai").any(|r| {
+            recipe.tools().iter().any(|tool| match tool.strip_suffix('*') {
+                Some(prefix) => r.name().starts_with(prefix),
+                None => r.name() == *tool,
+            })
+        });
+        assert_eq!(listed.contains(&recipe.name()), !asks, "{}", recipe.name());
+        if asks {
+            let run = json!({"case_id": OPEN, "recipe": recipe.name(), "input": {}});
+            let why = env.refused(&token, "run_recipe", run).await;
+            assert!(why.contains("asks an AI model"), "{}: {why}", recipe.name());
+            asking.push(recipe.name());
         }
     }
+    assert_eq!(asking, ["site_watch"]);
+    assert_eq!(env.count("SELECT count(*) FROM jobs.job").await, before);
+    env.db.drop().await;
 }

@@ -35,7 +35,7 @@ pub fn openapi() -> Value {
 }
 
 /// Why a route failed.
-enum Fail {
+pub(crate) enum Fail {
     Problem(Problem),
     Internal(SanctionsError),
 }
@@ -75,17 +75,17 @@ impl IntoResponse for Fail {
     }
 }
 
-type Answer = Result<Response, Fail>;
+pub(crate) type Answer = Result<Response, Fail>;
 
-fn min_score(query: &QueryParams) -> Result<f64, Problem> {
+pub(crate) fn min_score(query: &QueryParams, default: f64) -> Result<f64, Problem> {
     let mut v = Validator::new();
-    let score = v.float(query.param("min_score"), FloatRule::with_default(DEFAULT_MIN_SCORE).ge(0.5).le(1.0));
+    let score = v.float(query.param("min_score"), FloatRule::with_default(default).ge(0.5).le(1.0));
     v.finish()?;
     Ok(score)
 }
 
 /// One snapshot, so that a match is never of another version than the one named beside it.
-async fn snapshot(db: &Database) -> Result<Transaction<'static, Postgres>, sqlx::Error> {
+pub(crate) async fn snapshot(db: &Database) -> Result<Transaction<'static, Postgres>, sqlx::Error> {
     let mut tx = db.begin().await?;
     sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY").execute(&mut *tx).await?;
     Ok(tx)
@@ -104,7 +104,7 @@ struct EntitySanctions {
 
 /// One person or organisation of a case against the loaded collections.
 async fn entity_sanctions(State(db): State<Database>, path: PathParams, query: QueryParams) -> Answer {
-    let min_score = min_score(&query)?;
+    let min_score = min_score(&query, DEFAULT_MIN_SCORE)?;
     let entity_id = path.get("entity_id").unwrap_or_default();
     let mut tx = snapshot(&db).await?;
     let datasets = datasets(&mut tx).await?;
@@ -150,7 +150,7 @@ struct CaseSanctions {
 
 /// The people and organisations of a case that may be on a loaded list.
 async fn case_sanctions(State(db): State<Database>, path: PathParams, query: QueryParams) -> Answer {
-    let min_score = min_score(&query)?;
+    let min_score = min_score(&query, DEFAULT_MIN_SCORE)?;
     let case_id = path.get("case_id").unwrap_or_default().to_owned();
     let mut tx = snapshot(&db).await?;
     let datasets = datasets(&mut tx).await?;

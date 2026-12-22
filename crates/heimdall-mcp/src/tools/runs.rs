@@ -257,8 +257,22 @@ pub async fn get_adapter(state: &McpState, conn: &mut PgConnection, asked: GetAd
     Ok(Done::json(&out))
 }
 
+/// Whether one of the recipe's tools is an adapter an assistant may not run. An unknown name is left
+/// to `Recipes::stage`, which refuses it.
+fn asks_a_model(state: &McpState, recipe: &str) -> bool {
+    let tools = heimdall_recipes::recipe(recipe).map_or(&[][..], |r| r.tools());
+    state.registry.iter().filter(|reg| !runnable(reg)).any(|reg| {
+        tools.iter().any(|tool| match tool.strip_suffix('*') {
+            Some(prefix) => reg.name().starts_with(prefix),
+            None => reg.name() == *tool,
+        })
+    })
+}
+
 pub async fn list_recipes(state: &McpState, conn: &mut PgConnection) -> Outcome<Done> {
-    Ok(Done::json(&json!({"recipes": state.recipes.listing(conn).await?})))
+    let mut recipes = state.recipes.listing(conn).await?;
+    recipes.retain(|r| !r["name"].as_str().is_some_and(|name| asks_a_model(state, name)));
+    Ok(Done::json(&json!({"recipes": recipes})))
 }
 
 #[derive(Deserialize)]
@@ -304,6 +318,12 @@ pub async fn run_recipe(
     asked: RunRecipe,
 ) -> Outcome<Done> {
     let case = open_to_models(conn, &asked.case_id).await?;
+    if asks_a_model(state, &asked.recipe) {
+        return Err(Failed::refused(format!(
+            "{} asks an AI model, which the operator starts in Heimdall; it can't be run from here",
+            asked.recipe
+        )));
+    }
     let start = Start {
         case_id: case.id.clone(),
         recipe: asked.recipe,

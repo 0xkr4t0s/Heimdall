@@ -124,8 +124,8 @@ export function TimeBar({
           </span>
         ) : choice === "now" ? (
           <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
-            Aircraft are where they are now, with the last 24 hours of the
-            watched ones. The rest of the case shows whatever its date.
+            Aircraft and ships are where they are now, with the last 24 hours of
+            the watched ones. The rest of the case shows whatever its date.
           </p>
         ) : null}
       </div>

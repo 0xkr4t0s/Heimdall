@@ -6,6 +6,10 @@ import type {
   CollectorOut,
   TrackOut,
   TrackPoint,
+  Vessel,
+  VesselPoint,
+  VesselPosition,
+  VesselTrackOut,
   WatchOut,
 } from "@/api/gen/types.gen"
 import { api, makeCase } from "@/test/msw"
@@ -19,6 +23,7 @@ export const makeFix = (t: number, over: Partial<Fix> = {}): Fix => ({
   lon: -6.2,
   heading: 90,
   still: false,
+  status: null,
   altFt: 34000,
   speedKt: 451.6,
   callsign: "EIN12",
@@ -72,7 +77,66 @@ export const makePosition = (
   ...over,
 })
 
+export function makeVesselPoint(
+  ts: string,
+  over: Partial<VesselPoint> = {}
+): VesselPoint {
+  return {
+    ts,
+    lat: 51.9,
+    lon: 3.8,
+    sog_kt: 11.44,
+    cog_deg: 85,
+    heading_deg: 88,
+    nav_status: 0,
+    method: "class_a",
+    source: "aishub",
+    ...over,
+  }
+}
+
+export const makeVesselPosition = (
+  mmsi: number,
+  over: Partial<VesselPosition> = {}
+): VesselPosition => ({
+  mmsi,
+  name: null,
+  ship_type: null,
+  length_m: null,
+  ...makeVesselPoint(new Date().toISOString()),
+  ...over,
+})
+
 const seen = "2026-12-22T08:00:00Z"
+
+export const makeVessel = (over: Partial<Vessel> = {}): Vessel => ({
+  mmsi: 244123456,
+  name: "NOORDZEE",
+  callsign: "PABC",
+  imo: null,
+  ship_type: 70,
+  length_m: 180,
+  beam_m: 28,
+  draught_m: null,
+  destination: null,
+  eta: null,
+  first_seen: seen,
+  last_seen: seen,
+  ...over,
+})
+
+/** A watched ship. */
+export const makeShipWatch = (over: Partial<WatchOut> = {}): WatchOut =>
+  makeWatch({
+    id: "S1",
+    kind: "vessel",
+    id_type: "mmsi",
+    identifier: "244123456",
+    label: "",
+    aircraft: null,
+    vessel: makeVessel(),
+    ...over,
+  })
 
 export function makeWatch(over: Partial<WatchOut> = {}): WatchOut {
   return {
@@ -171,6 +235,9 @@ export type Tracking = {
   collector?: CollectorOut
   positions?: AircraftPosition[]
   points?: TrackPoint[]
+  vessels?: VesselPosition[]
+  /** The track of the ship `makeVessel` makes. */
+  vesselPoints?: VesselPoint[]
   /** Sees every question about positions and tracks. */
   onAsk?: (url: URL) => void
 }
@@ -181,6 +248,8 @@ export function trackingHandlers({
   collector = makeCollector({ active_areas: 0, active_watches: 0 }),
   positions = [],
   points = [],
+  vessels = [],
+  vesselPoints = [],
   onAsk,
 }: Tracking = {}) {
   return [
@@ -211,6 +280,30 @@ export function trackingHandlers({
         sampled: false,
         truncated: false,
       } satisfies Omit<TrackOut, "aircraft"> & { aircraft: unknown })
+    }),
+    http.get(api("/geo/vessel-positions"), ({ request }) => {
+      const url = new URL(request.url)
+      onAsk?.(url)
+      return HttpResponse.json({
+        at: url.searchParams.get("at") ?? new Date().toISOString(),
+        items: vessels,
+        sampled: false,
+        truncated: false,
+      })
+    }),
+    http.get(api("/geo/vessel-tracks"), ({ request }) => {
+      const url = new URL(request.url)
+      onAsk?.(url)
+      const id = url.searchParams.get("mmsi")!
+      return HttpResponse.json({
+        mmsi: Number(id),
+        from: url.searchParams.get("from") ?? seen,
+        to: url.searchParams.get("to") ?? seen,
+        vessel: watches.find((w) => w.identifier === id)?.vessel ?? null,
+        points: id === "244123456" ? vesselPoints : [],
+        sampled: false,
+        truncated: false,
+      } satisfies VesselTrackOut)
     }),
   ]
 }

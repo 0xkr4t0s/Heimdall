@@ -32,6 +32,7 @@ use heimdall_store::audit::{self, Entry};
 use serde::{Deserialize, Serialize};
 use tokio::time::timeout;
 
+use crate::changes::changes_router;
 use crate::desk::{CodeDesk, End, TOKEN_LIFETIME, Under, View};
 use crate::hub::Caller;
 use crate::routes::{internal, problem};
@@ -73,7 +74,8 @@ where
         .route("/code/prompt", post(insert_code_prompt))
         .route("/code/storage", post(check_code_storage))
         .route("/code/clean-up", post(clean_up_code))
-        .with_state(state)
+        .with_state(state.clone())
+        .merge(changes_router(state))
 }
 
 /// The terminal's WebSocket at its full path, outside the sign-in layer.
@@ -179,7 +181,7 @@ async fn insert_code_prompt(
     if body.text.trim().is_empty() || characters > PROMPT_MAX {
         return Err(Problem::new(422, format!("the prompt must have 1 to {PROMPT_MAX} characters")));
     }
-    guard::check_text("code_prompt", &body.text, &secrets(&state).await?).map_err(|_| {
+    guard::check_text("code_prompt", &body.text, &secrets(&state, "the prompt").await?).map_err(|_| {
         Problem::new(422, "the prompt contains one of Heimdall's own secrets; it was not sent")
     })?;
     state.desk.insert(&body.text).map_err(problem)?;
@@ -189,11 +191,12 @@ async fn insert_code_prompt(
 }
 
 /// Every secret Heimdall knows, with the key and the coding plans' credentials stored in Settings. A key that
-/// can't be read refuses the prompt, because it couldn't be looked for.
-async fn secrets(state: &CodeState) -> Result<Secrets, Problem> {
+/// can't be read is a refusal, because it couldn't be looked for in `what`.
+pub(crate) async fn secrets(state: &CodeState, what: &str) -> Result<Secrets, Problem> {
     let unreadable = |e: &dyn std::fmt::Display| {
         tracing::warn!(module = "helper", error = %e, "code.secrets_unreadable");
-        Problem::new(409, "Heimdall can't read all of its own secrets, so it can't check the prompt for them")
+        let detail = format!("Heimdall can't read all of its own secrets, so it can't check {what} for them");
+        Problem::new(409, detail)
     };
     let mut secrets = guard::secret_values(&state.settings, std::env::vars()).map_err(|e| unreadable(&e))?;
     let mut conn = state.db.acquire().await.map_err(|e| internal(&e))?;
@@ -223,7 +226,7 @@ async fn clean_up_code(
     call.output().await.map(|_| no_content()).map_err(problem)
 }
 
-async fn write(state: &CodeState, entry: Entry) -> Result<(), Problem> {
+pub(crate) async fn write(state: &CodeState, entry: Entry) -> Result<(), Problem> {
     let mut tx = state.db.begin().await.map_err(|e| internal(&e))?;
     audit::append(&mut tx, entry).await.map_err(|e| internal(&e))?;
     tx.commit().await.map_err(|e| internal(&e))

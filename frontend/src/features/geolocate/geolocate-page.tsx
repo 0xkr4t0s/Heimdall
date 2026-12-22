@@ -16,6 +16,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { StartedByRule } from "@/features/rules/started-by"
 import { liveJobIds } from "./agent"
 import { AgentBar } from "./agent-bar"
 import { MapPane } from "./map-pane"
@@ -192,6 +193,7 @@ function Header({
           <span className="truncate">{title}</span>
           <InvestigationMark investigation={investigation} />
         </h1>
+        <StartedByRule investigationId={investigation.id} />
       </div>
       <div className="flex-1" />
       <Button

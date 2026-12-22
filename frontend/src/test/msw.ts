@@ -287,10 +287,33 @@ export const handlers = [
       total: 0,
     })
   ),
+  http.get(api("/explore/vocabulary"), () =>
+    HttpResponse.json({ types: [], properties: [] })
+  ),
+  http.get(api("/sets"), () => HttpResponse.json({ items: [] })),
   http.get(api("/entities/:id/sanctions"), ({ params }) =>
     HttpResponse.json({
       entity_id: params.id,
       screened: false,
+      datasets: [],
+      matches: [],
+      total: 0,
+      cut_short: false,
+    })
+  ),
+  http.get(api("/cases/:id/reference"), ({ params }) =>
+    HttpResponse.json({
+      case_id: params.id,
+      datasets: [],
+      items: [],
+      searched: 0,
+      total: 0,
+    })
+  ),
+  http.get(api("/entities/:id/reference"), ({ params }) =>
+    HttpResponse.json({
+      entity_id: params.id,
+      searched: false,
       datasets: [],
       matches: [],
       total: 0,
@@ -312,8 +335,13 @@ export const handlers = [
   http.get(api("/cases/:id/ai/suggestions"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),
+  http.get(api("/monitors"), () => HttpResponse.json({ items: [] })),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/recipes"), () => HttpResponse.json([])),
+  http.get(api("/rules"), () => HttpResponse.json({ items: [] })),
+  http.get(api("/rule-starts"), () =>
+    HttpResponse.json({ items: [], next_cursor: null })
+  ),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
   http.get(api("/ai/plans"), () => HttpResponse.json(aiPlans)),

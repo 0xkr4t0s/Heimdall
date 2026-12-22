@@ -2007,6 +2007,38 @@ export type CasePatch = {
 };
 
 /**
+ * CaseReferenceOut
+ *
+ * The people and organisations of a case against the reference shelf.
+ */
+export type CaseReferenceOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Datasets
+     */
+    datasets: Array<ReferenceDataset>;
+    /**
+     * Items
+     */
+    items: Array<ReferencedEntity>;
+    /**
+     * Searched
+     *
+     * People and organisations looked at, the last changed first.
+     */
+    searched: number;
+    /**
+     * Total
+     *
+     * All of them in the case.
+     */
+    total: number;
+};
+
+/**
  * CaseSanctionsOut
  *
  * The people and organisations of a case that may be on a loaded list.
@@ -2423,6 +2455,274 @@ export type ClueView = {
 };
 
 /**
+ * CodeChangeIn
+ *
+ * A kept coding session.
+ */
+export type CodeChangeIn = {
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * CodeChangeOut
+ *
+ * What a session has committed, as the helper's own copy of the source sees it.
+ */
+export type CodeChangeOut = {
+    /**
+     * Author
+     *
+     * Who the commit says it is from: the name and address of Git on the operator's computer.
+     */
+    author: string;
+    /**
+     * Base
+     *
+     * The commit of the repository it starts from.
+     */
+    base: string;
+    /**
+     * Branch
+     *
+     * The branch it is sent to.
+     */
+    branch: string;
+    /**
+     * Branch State
+     *
+     * Whether the repository has that branch: not yet, as it was sent from here, or changed by somebody else since.
+     */
+    branch_state: 'new' | 'sent' | 'changed';
+    /**
+     * Files
+     */
+    files: Array<CodeChangedFile>;
+    /**
+     * Head
+     *
+     * The session's last commit.
+     */
+    head: string;
+    /**
+     * Holds Secret
+     *
+     * One of Heimdall's own secrets is in it, so it can't be sent.
+     */
+    holds_secret: boolean;
+    /**
+     * Messages
+     *
+     * The messages of the session's commits, the oldest first.
+     */
+    messages: Array<string>;
+    /**
+     * Problems
+     *
+     * Why it can't become a pull request. Empty when it can.
+     */
+    problems: Array<string>;
+    /**
+     * Repository
+     */
+    repository: string;
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Target
+     *
+     * The branch a pull request asks to change.
+     */
+    target: string;
+    /**
+     * Uncommitted
+     *
+     * Files with changes that aren't committed and so aren't part of this.
+     */
+    uncommitted: Array<string>;
+    /**
+     * Version
+     *
+     * Names exactly what this shows, for the pull request.
+     */
+    version: string;
+};
+
+/**
+ * CodeChangedFile
+ *
+ * One file of a change.
+ */
+export type CodeChangedFile = {
+    /**
+     * Added
+     *
+     * Lines.
+     */
+    added: number;
+    /**
+     * Areas
+     *
+     * Parts of Heimdall where a small change can do much, by where the file is.
+     */
+    areas: Array<'egress' | 'sign_in' | 'evidence' | 'migrations' | 'dependencies' | 'build' | 'agent_instructions' | 'helper'>;
+    /**
+     * Diff
+     *
+     * The hunks as Git writes them, from the first @@. Empty when no line changed.
+     */
+    diff: string | null;
+    /**
+     * Executable
+     *
+     * The change makes it a file that can be run.
+     */
+    executable: boolean;
+    /**
+     * Kind
+     */
+    kind: 'added' | 'modified' | 'deleted';
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Removed
+     */
+    removed: number;
+    /**
+     * Unshown
+     *
+     * Why there is no diff.
+     */
+    unshown: 'binary' | 'too_large' | null;
+};
+
+/**
+ * CodeCheckReport
+ *
+ * What the checks said. The changed code runs in the same container, so it could make them say anything.
+ */
+export type CodeCheckReport = {
+    /**
+     * Head
+     *
+     * The commit they ran on.
+     */
+    head: string;
+    /**
+     * Steps
+     *
+     * Empty when nothing that changed has a check.
+     */
+    steps: Array<CodeCheckStep>;
+    /**
+     * Uncommitted
+     *
+     * They saw changes on top of it that aren't committed.
+     */
+    uncommitted: boolean;
+};
+
+/**
+ * CodeCheckStep
+ *
+ * One check.
+ */
+export type CodeCheckStep = {
+    /**
+     * Name
+     *
+     * The command.
+     */
+    name: string;
+    /**
+     * Output
+     *
+     * The end of what it printed, when it failed.
+     */
+    output: string;
+    /**
+     * Passed
+     */
+    passed: boolean;
+    /**
+     * Seconds
+     */
+    seconds: number;
+};
+
+/**
+ * CodeChecked
+ *
+ * The checks that ended last.
+ */
+export type CodeChecked = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Message
+     *
+     * Why not.
+     */
+    message: string | null;
+    /**
+     * Report
+     *
+     * None when they didn't come to an end.
+     */
+    report: CodeCheckReport | null;
+    /**
+     * Session
+     */
+    session: string;
+};
+
+/**
+ * CodeChecking
+ *
+ * Checks under way.
+ */
+export type CodeChecking = {
+    /**
+     * Progress
+     *
+     * What runs now.
+     */
+    progress: string | null;
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * CodeChecksOut
+ *
+ * The checks of changes.
+ */
+export type CodeChecksOut = {
+    /**
+     * Last
+     */
+    last: CodeChecked | null;
+    /**
+     * Running
+     */
+    running: CodeChecking | null;
+};
+
+/**
  * CodeCleanUpIn
  *
  * What to delete.
@@ -2497,6 +2797,72 @@ export type CodePromptIn = {
      * Text
      */
     text: string;
+};
+
+/**
+ * CodePullRequestIn
+ *
+ * A change the operator has read.
+ */
+export type CodePullRequestIn = {
+    /**
+     * Session
+     */
+    session: string;
+    /**
+     * Text
+     */
+    text: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     *
+     * As the review gave it.
+     */
+    version: string;
+};
+
+/**
+ * CodePullRequestOut
+ *
+ * The branch is in the repository whenever this is the answer.
+ */
+export type CodePullRequestOut = {
+    /**
+     * Branch
+     */
+    branch: string;
+    /**
+     * Commit
+     */
+    commit: string;
+    /**
+     * Open At
+     *
+     * Where the operator can open it themselves.
+     */
+    open_at: string | null;
+    /**
+     * Problem
+     *
+     * Why there is no pull request.
+     */
+    problem: string | null;
+    /**
+     * Updated
+     *
+     * It was open already and has the change now.
+     */
+    updated: boolean;
+    /**
+     * Url
+     *
+     * The pull request's address.
+     */
+    url: string | null;
 };
 
 /**
@@ -4239,6 +4605,42 @@ export type EntityRef = {
 };
 
 /**
+ * EntityReferenceOut
+ *
+ * One entity against the reference shelf.
+ */
+export type EntityReferenceOut = {
+    /**
+     * Cut Short
+     *
+     * More names were similar than are compared.
+     */
+    cut_short: boolean;
+    /**
+     * Datasets
+     */
+    datasets: Array<ReferenceDataset>;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Matches
+     */
+    matches: Array<ReferenceMatch>;
+    /**
+     * Searched
+     *
+     * False for something that is neither a person nor an organisation.
+     */
+    searched: boolean;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * EntitySanctionsOut
  *
  * One person or organisation against the loaded collections.
@@ -5866,6 +6268,41 @@ export type FeedbackIn = {
 };
 
 /**
+ * FittingMapping
+ */
+export type FittingMapping = {
+    /**
+     * Columns
+     *
+     * All columns of the table it was saved for
+     */
+    columns: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    mapping: TableMapping;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Same Columns
+     *
+     * It was saved for a table with exactly these columns
+     */
+    same_columns: boolean;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
  * FlightSource
  *
  * How one ADS-B service is doing.
@@ -6788,7 +7225,7 @@ export type ImportOut = {
     /**
      * Kind
      *
-     * What was read: ftm for an entity stream
+     * What was read: ftm for an entity stream, table for a spreadsheet
      */
     kind: string;
     /**
@@ -6797,6 +7234,10 @@ export type ImportOut = {
      * Lines or rows of the file that hold something
      */
     lines: number;
+    /**
+     * For a table, how it was read and what its columns were taken for; only when one import is asked for
+     */
+    mapping?: TableUsed | null;
     /**
      * Merged
      *
@@ -9714,6 +10155,293 @@ export type RecipeTool = {
 };
 
 /**
+ * ReferenceAddedOut
+ *
+ * What adding a record did.
+ */
+export type ReferenceAddedOut = {
+    /**
+     * Created
+     *
+     * Entities new to the case.
+     */
+    created: number;
+    /**
+     * Entity Id
+     *
+     * The entity the record is in the case now.
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * Import Id
+     *
+     * The import, which can be undone.
+     */
+    import_id: string;
+    /**
+     * Links
+     *
+     * Links copied.
+     */
+    links: number;
+    /**
+     * Links Left Out
+     *
+     * Links not copied: beyond 200, or without their other end.
+     */
+    links_left_out: number;
+    /**
+     * Merged
+     */
+    merged: number;
+    /**
+     * Statements
+     */
+    statements: number;
+    /**
+     * Suggested
+     *
+     * Pairs left for the operator to decide.
+     */
+    suggested: number;
+};
+
+/**
+ * ReferenceDataset
+ *
+ * A dataset of the reference shelf.
+ */
+export type ReferenceDataset = {
+    /**
+     * Checked At
+     *
+     * When the publisher was last found to have nothing newer.
+     */
+    checked_at: string;
+    /**
+     * Last Error
+     *
+     * Why the last refresh failed; the older edition stays in use.
+     */
+    last_error: string | null;
+    /**
+     * Links
+     */
+    links: number;
+    /**
+     * Loaded At
+     */
+    loaded_at: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Published On
+     *
+     * The day this edition was published.
+     */
+    published_on: string | null;
+    /**
+     * Publisher
+     */
+    publisher: string | null;
+    /**
+     * Records
+     */
+    records: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * ReferenceLink
+ *
+ * What the dataset says between a match and other records.
+ */
+export type ReferenceLink = {
+    /**
+     * End Date
+     */
+    end_date: string | null;
+    /**
+     * Label
+     *
+     * The dataset's words for it, such as `director of`.
+     */
+    label: string;
+    /**
+     * Others
+     */
+    others: Array<ReferenceOther>;
+    /**
+     * Outgoing
+     *
+     * The match is what the relationship starts from: the owner, the director.
+     */
+    outgoing: boolean;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Start Date
+     */
+    start_date: string | null;
+};
+
+/**
+ * ReferenceMatch
+ *
+ * A record that may be the person or organisation of the case.
+ */
+export type ReferenceMatch = {
+    /**
+     * Adjustments
+     */
+    adjustments: Array<SanctionsAdjustment>;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Dataset
+     */
+    dataset: string;
+    /**
+     * Id
+     *
+     * The dataset's id.
+     */
+    id: string;
+    /**
+     * Identifiers
+     *
+     * Identifiers both have.
+     */
+    identifiers: Array<string>;
+    /**
+     * In Case
+     *
+     * The entity it is in the case, when it was added.
+     */
+    in_case: string | null;
+    /**
+     * Links
+     *
+     * The first ten; none in the answer for a case.
+     */
+    links: Array<ReferenceLink>;
+    /**
+     * Links Total
+     */
+    links_total: number;
+    /**
+     * Name
+     */
+    name: SanctionsNameFit | null;
+    /**
+     * Properties
+     *
+     * The record's values by FollowTheMoney property.
+     */
+    properties: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Score
+     *
+     * 0 to 1.
+     */
+    score: number;
+    /**
+     * Source Url
+     *
+     * Its page at the publisher.
+     */
+    source_url: string | null;
+};
+
+/**
+ * ReferenceOther
+ *
+ * The record at the other end of a link.
+ */
+export type ReferenceOther = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Source Url
+     *
+     * Its page at the publisher.
+     */
+    source_url: string | null;
+};
+
+/**
+ * ReferenceRecordIn
+ *
+ * The record to add.
+ */
+export type ReferenceRecordIn = {
+    /**
+     * Dataset
+     */
+    dataset: string;
+    /**
+     * Record
+     *
+     * The dataset's id.
+     */
+    record: string;
+};
+
+/**
+ * ReferencedEntity
+ *
+ * An entity of the case with its best matches.
+ */
+export type ReferencedEntity = {
+    /**
+     * Cut Short
+     */
+    cut_short: boolean;
+    entity: SanctionsSubject;
+    /**
+     * Matches
+     */
+    matches: Array<ReferenceMatch>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * RejectOut
  */
 export type RejectOut = {
@@ -10471,6 +11199,84 @@ export type SanctionsSubject = {
      * Schema
      */
     schema: string;
+};
+
+/**
+ * SavedMapping
+ */
+export type SavedMapping = {
+    /**
+     * Columns
+     *
+     * All columns of the table it was saved for
+     */
+    columns: Array<string>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    mapping: TableMapping;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * SavedMappingIn
+ */
+export type SavedMappingIn = {
+    /**
+     * Columns
+     *
+     * All columns of the table it is for
+     */
+    columns: Array<string>;
+    mapping: TableMapping;
+    /**
+     * Name
+     *
+     * From 1 to 200 characters
+     */
+    name: string;
+};
+
+/**
+ * SavedMappingList
+ */
+export type SavedMappingList = {
+    /**
+     * Items
+     */
+    items: Array<SavedMapping>;
+};
+
+/**
+ * SavedMappingPatch
+ */
+export type SavedMappingPatch = {
+    /**
+     * Columns
+     *
+     * Goes with the mapping
+     */
+    columns?: Array<string> | null;
+    /**
+     * Mapping
+     */
+    mapping?: TableMapping | null;
+    /**
+     * Name
+     */
+    name?: string | null;
 };
 
 /**
@@ -11365,6 +12171,515 @@ export type SunValue = {
      * Tolerance Deg
      */
     tolerance_deg?: number;
+};
+
+/**
+ * TableColumn
+ */
+export type TableColumn = {
+    /**
+     * Blanks
+     *
+     * The words taken for nothing
+     */
+    blanks: Array<string>;
+    /**
+     * Dates
+     *
+     * The order of its dates, where they give it away
+     */
+    dates: 'dmy' | 'mdy' | 'ymd' | 'unix' | null;
+    /**
+     * Dates Unclear
+     *
+     * Some of its dates can be two days, and nothing says which: give the order
+     */
+    dates_unclear: boolean;
+    /**
+     * Decimal
+     *
+     * What stands before its decimals
+     */
+    decimal: '.' | ',' | null;
+    /**
+     * Decimal Unclear
+     *
+     * Some of its numbers can be thousands or fractions
+     */
+    decimal_unclear: boolean;
+    /**
+     * Examples
+     */
+    examples: Array<string>;
+    /**
+     * Filled
+     *
+     * Rows with a value in it
+     */
+    filled: number;
+    /**
+     * Letter
+     *
+     * Its letter in a spreadsheet
+     */
+    letter: string;
+    /**
+     * Looks
+     */
+    looks: 'empty' | 'email' | 'url' | 'ip' | 'domain' | 'lei' | 'date' | 'phone' | 'country' | 'gender' | 'number' | 'text';
+    /**
+     * Name
+     *
+     * What a mapping calls it; made unique, and `Column C` where it has no name
+     */
+    name: string;
+};
+
+/**
+ * TableColumnRead
+ */
+export type TableColumnRead = {
+    /**
+     * Dates
+     *
+     * The order of its dates
+     */
+    dates?: 'dmy' | 'mdy' | 'ymd' | 'unix' | null;
+    /**
+     * Decimal
+     *
+     * What stands before its decimals
+     */
+    decimal?: '.' | ',' | null;
+    /**
+     * Phone Country
+     *
+     * The country national phone numbers are dialled in, by its two letters
+     */
+    phone_country?: string | null;
+    /**
+     * Split
+     *
+     * What stands between several values in one cell
+     */
+    split?: string | null;
+};
+
+/**
+ * TableEntity
+ */
+export type TableEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Known
+     *
+     * The case shows it already
+     */
+    known: boolean;
+    /**
+     * Line
+     */
+    line: number;
+    /**
+     * Props
+     *
+     * Its values by property; another entity by its caption
+     */
+    props: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Sheet
+     */
+    sheet: string | null;
+};
+
+/**
+ * TableGather
+ */
+export type TableGather = {
+    /**
+     * Date
+     *
+     * The column with the date of a row
+     */
+    date?: string | null;
+};
+
+/**
+ * TableJoined
+ */
+export type TableJoined = {
+    /**
+     * Columns
+     */
+    columns: Array<string>;
+    /**
+     * With
+     *
+     * What stands between them; a space when left out
+     */
+    with?: string;
+};
+
+/**
+ * TableLeftOut
+ */
+export type TableLeftOut = {
+    /**
+     * Column
+     */
+    column: string | null;
+    /**
+     * Count
+     */
+    count: number;
+    /**
+     * Example
+     */
+    example: string | null;
+    /**
+     * Lines
+     *
+     * The first of them
+     */
+    lines: Array<number>;
+    /**
+     * Prop
+     */
+    prop: string | null;
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Thing
+     */
+    thing: string;
+};
+
+/**
+ * TableMapIn
+ */
+export type TableMapIn = {
+    /**
+     * Evidence Sha256
+     *
+     * The uploaded file, evidence of the case
+     */
+    evidence_sha256: string;
+    mapping: TableMapping;
+    reading?: TableReading;
+    /**
+     * Source
+     *
+     * Files loaded under one source share the ids of their things; without one a file's things are its own
+     */
+    source?: string | null;
+};
+
+/**
+ * TableMapping
+ *
+ * What the columns of a table mean: the things each row speaks of, and which column is which of their properties
+ */
+export type TableMapping = {
+    /**
+     * Blanks
+     *
+     * What stands for nothing in a cell; null for the usual words
+     */
+    blanks?: Array<string> | null;
+    /**
+     * Columns
+     *
+     * How columns are written, where that was corrected
+     */
+    columns?: {
+        [key: string]: TableColumnRead;
+    };
+    /**
+     * Things
+     */
+    things: Array<TableThing>;
+};
+
+/**
+ * TableNote
+ */
+export type TableNote = {
+    /**
+     * Line
+     */
+    line: number | null;
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * TableOut
+ */
+export type TableOut = {
+    /**
+     * Columns
+     */
+    columns: Array<TableColumn>;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * First Rows
+     */
+    first_rows: Array<TableRow>;
+    /**
+     * Format
+     */
+    format: 'csv' | 'xlsx' | 'xls';
+    /**
+     * Notes
+     */
+    notes: Array<TableNote>;
+    /**
+     * Proposed
+     *
+     * A first mapping by the columns' names; null when they don't say what the rows are about
+     */
+    proposed: TableMapping | null;
+    reading: TableReading;
+    /**
+     * Rows
+     *
+     * Rows below the header that hold something
+     */
+    rows: number;
+    /**
+     * Saved
+     *
+     * Saved mappings that fit, those for the same columns first
+     */
+    saved: Array<FittingMapping>;
+    /**
+     * Sheets
+     */
+    sheets: Array<TableSheet>;
+};
+
+/**
+ * TablePreview
+ */
+export type TablePreview = {
+    /**
+     * Created
+     *
+     * Entities the case would show
+     */
+    created: number;
+    /**
+     * Entities
+     *
+     * The first entities of each type
+     */
+    entities: Array<TableEntity>;
+    /**
+     * Left Out
+     *
+     * What wouldn't be used, by column and reason, the most frequent first
+     */
+    left_out: Array<TableLeftOut>;
+    /**
+     * Problems
+     *
+     * The first 200, by line
+     */
+    problems: Array<ImportProblem>;
+    /**
+     * Problems Total
+     */
+    problems_total: number;
+    /**
+     * Rows
+     */
+    rows: number;
+    /**
+     * Schemata
+     *
+     * Entities by type, links among them
+     */
+    schemata: {
+        [key: string]: number;
+    };
+    /**
+     * Skipped
+     *
+     * Rows and entities that wouldn't be loaded
+     */
+    skipped: number;
+    /**
+     * Statements
+     *
+     * Values that would be added
+     */
+    statements: number;
+    /**
+     * Unchanged
+     */
+    unchanged: number;
+    /**
+     * Unused Columns
+     *
+     * Columns that hold something no property takes
+     */
+    unused_columns: Array<string>;
+    /**
+     * Updated
+     */
+    updated: number;
+};
+
+/**
+ * TableReadIn
+ */
+export type TableReadIn = {
+    /**
+     * Evidence Sha256
+     *
+     * The uploaded file, evidence of the case
+     */
+    evidence_sha256: string;
+    reading?: TableReading;
+};
+
+/**
+ * TableReading
+ *
+ * How to read a file. What is left out is worked out.
+ */
+export type TableReading = {
+    /**
+     * Encoding
+     *
+     * The encoding of a text file, such as windows-1251
+     */
+    encoding?: string | null;
+    /**
+     * Header Row
+     *
+     * The line that names the columns, from 1; 0 when none does
+     */
+    header_row?: number | null;
+    /**
+     * Separator
+     *
+     * The character between the values of a text file
+     */
+    separator?: string | null;
+    /**
+     * Sheet
+     *
+     * The sheet of a workbook; else the first that is shown and holds something
+     */
+    sheet?: string | null;
+};
+
+/**
+ * TableRow
+ */
+export type TableRow = {
+    /**
+     * Cells
+     *
+     * One for each column; null where the cell is empty
+     */
+    cells: Array<string | null>;
+    /**
+     * Line
+     */
+    line: number;
+};
+
+/**
+ * TableSheet
+ */
+export type TableSheet = {
+    /**
+     * Hidden
+     */
+    hidden: boolean;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * TableThing
+ */
+export type TableThing = {
+    /**
+     * Gather
+     *
+     * For a link: all rows about one pair become one link with their number and first and last date
+     */
+    gather?: TableGather | null;
+    /**
+     * Key
+     *
+     * What the mapping calls it
+     */
+    key: string;
+    /**
+     * Props
+     */
+    props: {
+        [key: string]: Array<TableValueFrom>;
+    };
+    /**
+     * Same By
+     *
+     * The columns that make it the same thing wherever they hold the same; none gives each row its own
+     */
+    same_by?: Array<string>;
+    /**
+     * Schema
+     *
+     * Its FollowTheMoney type
+     */
+    schema: string;
+};
+
+/**
+ * TableUsed
+ *
+ * A reading and a mapping with nothing left open; both can be sent again as they are
+ */
+export type TableUsed = {
+    mapping: TableMapping;
+    reading: TableReading;
+};
+
+/**
+ * TableValueFrom
+ *
+ * Where a property's value comes from: a column, several columns as one value, a text that is the same on every row, or another thing of the row by its key
+ */
+export type TableValueFrom = {
+    column: string;
+} | {
+    joined: TableJoined;
+} | {
+    text: string;
+} | {
+    thing: string;
 };
 
 /**
@@ -14596,6 +15911,53 @@ export type StartRecipeResponses = {
 
 export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
 
+export type GetCaseReferenceData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/cases/{case_id}/reference';
+};
+
+export type GetCaseReferenceResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseReferenceOut;
+};
+
+export type GetCaseReferenceResponse = GetCaseReferenceResponses[keyof GetCaseReferenceResponses];
+
+export type AddReferenceRecordData = {
+    body: ReferenceRecordIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/reference/records';
+};
+
+export type AddReferenceRecordResponses = {
+    /**
+     * Successful Response
+     */
+    201: ReferenceAddedOut;
+};
+
+export type AddReferenceRecordResponse = AddReferenceRecordResponses[keyof AddReferenceRecordResponses];
+
 export type GetCaseSanctionsData = {
     body?: never;
     path: {
@@ -14621,6 +15983,132 @@ export type GetCaseSanctionsResponses = {
 };
 
 export type GetCaseSanctionsResponse = GetCaseSanctionsResponses[keyof GetCaseSanctionsResponses];
+
+export type ImportTableData = {
+    body: TableMapIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/tables/import';
+};
+
+export type ImportTableErrors = {
+    /**
+     * No such case, or no such evidence in it.
+     */
+    404: unknown;
+    /**
+     * The evidence file can't be read or no longer matches its hash.
+     */
+    409: unknown;
+    /**
+     * The file is larger than an import reads.
+     */
+    413: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImportTableError = ImportTableErrors[keyof ImportTableErrors];
+
+export type ImportTableResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type ImportTableResponse = ImportTableResponses[keyof ImportTableResponses];
+
+export type PreviewTableData = {
+    body: TableMapIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/tables/preview';
+};
+
+export type PreviewTableErrors = {
+    /**
+     * No such case, or no such evidence in it.
+     */
+    404: unknown;
+    /**
+     * The evidence file can't be read or no longer matches its hash.
+     */
+    409: unknown;
+    /**
+     * The file is larger than an import reads.
+     */
+    413: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PreviewTableError = PreviewTableErrors[keyof PreviewTableErrors];
+
+export type PreviewTableResponses = {
+    /**
+     * Successful Response
+     */
+    200: TablePreview;
+};
+
+export type PreviewTableResponse = PreviewTableResponses[keyof PreviewTableResponses];
+
+export type ReadTableData = {
+    body: TableReadIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/tables/read';
+};
+
+export type ReadTableErrors = {
+    /**
+     * No such case, or no such evidence in it.
+     */
+    404: unknown;
+    /**
+     * The evidence file can't be read or no longer matches its hash.
+     */
+    409: unknown;
+    /**
+     * The file is larger than an import reads.
+     */
+    413: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReadTableError = ReadTableErrors[keyof ReadTableErrors];
+
+export type ReadTableResponses = {
+    /**
+     * Successful Response
+     */
+    200: TableOut;
+};
+
+export type ReadTableResponse = ReadTableResponses[keyof ReadTableResponses];
 
 export type GetTimelineData = {
     body?: never;
@@ -14658,6 +16146,63 @@ export type GetCodeResponses = {
 };
 
 export type GetCodeResponse = GetCodeResponses[keyof GetCodeResponses];
+
+export type StopCodeChecksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type StopCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type StopCodeChecksResponse = StopCodeChecksResponses[keyof StopCodeChecksResponses];
+
+export type GetCodeChecksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type GetCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChecksOut;
+};
+
+export type GetCodeChecksResponse = GetCodeChecksResponses[keyof GetCodeChecksResponses];
+
+export type StartCodeChecksData = {
+    body: CodeChangeIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/check';
+};
+
+export type StartCodeChecksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartCodeChecksError = StartCodeChecksErrors[keyof StartCodeChecksErrors];
+
+export type StartCodeChecksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChecksOut;
+};
+
+export type StartCodeChecksResponse = StartCodeChecksResponses[keyof StartCodeChecksResponses];
 
 export type CleanUpCodeData = {
     body: CodeCleanUpIn;
@@ -14708,6 +16253,56 @@ export type InsertCodePromptResponses = {
 };
 
 export type InsertCodePromptResponse = InsertCodePromptResponses[keyof InsertCodePromptResponses];
+
+export type OpenCodePullRequestData = {
+    body: CodePullRequestIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/pull-request';
+};
+
+export type OpenCodePullRequestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OpenCodePullRequestError = OpenCodePullRequestErrors[keyof OpenCodePullRequestErrors];
+
+export type OpenCodePullRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodePullRequestOut;
+};
+
+export type OpenCodePullRequestResponse = OpenCodePullRequestResponses[keyof OpenCodePullRequestResponses];
+
+export type ReviewCodeChangeData = {
+    body: CodeChangeIn;
+    path?: never;
+    query?: never;
+    url: '/api/code/review';
+};
+
+export type ReviewCodeChangeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReviewCodeChangeError = ReviewCodeChangeErrors[keyof ReviewCodeChangeErrors];
+
+export type ReviewCodeChangeResponses = {
+    /**
+     * Successful Response
+     */
+    200: CodeChangeOut;
+};
+
+export type ReviewCodeChangeResponse = ReviewCodeChangeResponses[keyof ReviewCodeChangeResponses];
 
 export type StopCodeSessionData = {
     body?: never;
@@ -15258,6 +16853,32 @@ export type ListEntityRecipesResponses = {
 };
 
 export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
+
+export type GetEntityReferenceData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/entities/{entity_id}/reference';
+};
+
+export type GetEntityReferenceResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityReferenceOut;
+};
+
+export type GetEntityReferenceResponse = GetEntityReferenceResponses[keyof GetEntityReferenceResponses];
 
 export type GetEntitySanctionsData = {
     body?: never;
@@ -18030,6 +19651,157 @@ export type UpdateSetResponses = {
 };
 
 export type UpdateSetResponse = UpdateSetResponses[keyof UpdateSetResponses];
+
+export type ListTableMappingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/table-mappings';
+};
+
+export type ListTableMappingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedMappingList;
+};
+
+export type ListTableMappingsResponse = ListTableMappingsResponses[keyof ListTableMappingsResponses];
+
+export type CreateTableMappingData = {
+    body: SavedMappingIn;
+    path?: never;
+    query?: never;
+    url: '/api/table-mappings';
+};
+
+export type CreateTableMappingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateTableMappingError = CreateTableMappingErrors[keyof CreateTableMappingErrors];
+
+export type CreateTableMappingResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedMapping;
+};
+
+export type CreateTableMappingResponse = CreateTableMappingResponses[keyof CreateTableMappingResponses];
+
+export type DeleteTableMappingData = {
+    body?: never;
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/api/table-mappings/{mapping_id}';
+};
+
+export type DeleteTableMappingErrors = {
+    /**
+     * No such saved mapping.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteTableMappingError = DeleteTableMappingErrors[keyof DeleteTableMappingErrors];
+
+export type DeleteTableMappingResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteTableMappingResponse = DeleteTableMappingResponses[keyof DeleteTableMappingResponses];
+
+export type GetTableMappingData = {
+    body?: never;
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/api/table-mappings/{mapping_id}';
+};
+
+export type GetTableMappingErrors = {
+    /**
+     * No such saved mapping.
+     */
+    404: unknown;
+    /**
+     * It was saved by another version and can't be read.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetTableMappingError = GetTableMappingErrors[keyof GetTableMappingErrors];
+
+export type GetTableMappingResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedMapping;
+};
+
+export type GetTableMappingResponse = GetTableMappingResponses[keyof GetTableMappingResponses];
+
+export type UpdateTableMappingData = {
+    body: SavedMappingPatch;
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/api/table-mappings/{mapping_id}';
+};
+
+export type UpdateTableMappingErrors = {
+    /**
+     * No such saved mapping.
+     */
+    404: unknown;
+    /**
+     * It was saved by another version and can't be read.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateTableMappingError = UpdateTableMappingErrors[keyof UpdateTableMappingErrors];
+
+export type UpdateTableMappingResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedMapping;
+};
+
+export type UpdateTableMappingResponse = UpdateTableMappingResponses[keyof UpdateTableMappingResponses];
 
 export type GetThumbData = {
     body?: never;

@@ -8,6 +8,7 @@
 #   hang     the container never ends
 #   mute     the proxy never says it is ready
 #   exit     the container's exit code
+#   change   what a container with an open input prints, in place of its input
 #   left     what an earlier helper left behind
 #   volumes, inspect, df-volumes, df-images, images   what it answers about its volumes and images
 here=$(dirname "$0")
@@ -31,7 +32,10 @@ case "$1 $2" in
         exec sleep 60
         ;;
     # Its input is open: what comes in goes out, until it is closed.
-    *--interactive*) [ -e "$here/hang" ] || exec cat ;;
+    *--interactive*)
+        [ -e "$here/change" ] && exec cat "$here/change"
+        [ -e "$here/hang" ] || exec cat
+        ;;
     esac
     cat "$here/output" 2>/dev/null
     [ -e "$here/hang" ] && exec sleep 60

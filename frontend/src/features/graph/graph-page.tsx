@@ -1,7 +1,7 @@
 import * as React from "react"
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { ChevronDownIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon, RouteIcon, XIcon } from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
 import {
@@ -70,6 +70,8 @@ export function GraphPage({
   const [sinceIso, setSinceIso] = React.useState<string | undefined>()
   const [expanded, setExpanded] = React.useState<string[]>([])
   const [selected, setSelected] = React.useState<string | null>(root ?? null)
+  // GRAPH-012: the entity whose connection to another is asked for; the next one chosen is the other.
+  const [connecting, setConnecting] = React.useState<string | null>(null)
   // Pivot jobs started here: when one ends, the graph reloads to show what it found.
   const [pivotJobs, setPivotJobs] = React.useState<string[]>([])
   const followJob = React.useCallback(
@@ -156,6 +158,20 @@ export function GraphPage({
       search: id ? { root: id } : {},
     })
   }
+  const connect = (from: string[], to?: string) =>
+    void navigate({
+      to: "/cases/$caseId/graph/connections",
+      params: { caseId },
+      search: {
+        from: { ids: from },
+        ...(to ? { to: { ids: [to] } } : {}),
+      },
+    })
+  const select = (id: string | null) => {
+    if (connecting && id && id !== connecting) connect([connecting], id)
+    else if (!connecting) setSelected(id)
+  }
+  const captionOf = (id: string) => view.nodes.find((n) => n.id === id)?.caption
   const rootNode = view.nodes.find((n) => n.id === root)
   const filtered =
     filters.schemata.length > 0 ||
@@ -247,6 +263,12 @@ export function GraphPage({
           </>
         )}
         <div className="flex-1" />
+        {ids && ids.length > 1 ? (
+          <Button variant="outline" size="sm" onClick={() => connect(ids)}>
+            <RouteIcon />
+            How are these connected?
+          </Button>
+        ) : null}
         {ids ? (
           <Button variant="outline" size="sm" onClick={() => focus(undefined)}>
             <XIcon />
@@ -283,13 +305,34 @@ export function GraphPage({
         </p>
       ) : null}
       {error ? <p className="text-destructive">{errorMessage(error)}</p> : null}
+      {connecting ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-primary bg-card px-4 py-2.5"
+        >
+          <span className="min-w-0 flex-1 break-words">
+            Choose what {captionOf(connecting) || "this entity"} should be
+            connected to, in the graph or in the list.
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => connect([connecting])}
+          >
+            Search for it instead
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setConnecting(null)}>
+            Cancel
+          </Button>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-start gap-4">
         <EntityList
           nodes={view.nodes}
           unchecked={unchecked}
           loading={loading}
           selected={selected}
-          onSelect={setSelected}
+          onSelect={select}
         />
         <div className="h-[clamp(420px,70vh,800px)] min-w-0 flex-[3_1_480px] overflow-hidden rounded-xl border bg-canvas">
           {loading ? (
@@ -304,7 +347,7 @@ export function GraphPage({
               edges={view.edges}
               unchecked={unchecked}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={select}
               onExpand={expand}
             />
           )}
@@ -317,12 +360,16 @@ export function GraphPage({
               entityId={selected}
               noisyActions={kase.data?.noisy_actions ?? false}
               sourceTitle={sourceTitle}
-              captionOf={(id) => view.nodes.find((n) => n.id === id)?.caption}
+              captionOf={captionOf}
               onOpen={setSelected}
               onJobStarted={followJob}
               onExpand={() => expand(selected)}
+              onConnect={() => setConnecting(selected)}
               onFocus={() => focus(selected)}
-              onClose={() => setSelected(null)}
+              onClose={() => {
+                setSelected(null)
+                setConnecting(null)
+              }}
             />
           </div>
         ) : null}

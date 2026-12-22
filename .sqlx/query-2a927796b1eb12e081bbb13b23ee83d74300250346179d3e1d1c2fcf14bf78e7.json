@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.alert a SET title = coalesce((a.payload->>'monitor') || ': ', '') || $2, payload = a.payload || $3, severity = CASE WHEN $4 AND a.severity = 'info' THEN 'warning' ELSE a.severity END, rule_start_id = coalesce(a.rule_start_id, s.id), seen_at = CASE WHEN $5 THEN NULL ELSE a.seen_at END, ts = CASE WHEN $5 THEN clock_timestamp() ELSE a.ts END, pushed_at = CASE WHEN $5 THEN NULL ELSE a.pushed_at END, push_attempts = CASE WHEN $5 THEN 0 ELSE a.push_attempts END, push_after = CASE WHEN $5 THEN clock_timestamp() ELSE a.push_after END, push_error = CASE WHEN $5 THEN NULL ELSE a.push_error END FROM monitors.rule_start s WHERE s.job_id = $1 AND a.id = s.alert_id AND a.payload->'look'->>'verdict' IS DISTINCT FROM 'changed' RETURNING a.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.alert",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Jsonb",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2a927796b1eb12e081bbb13b23ee83d74300250346179d3e1d1c2fcf14bf78e7"
+}

@@ -45,6 +45,7 @@ use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 
 use crate::error::{Result, WorkerError};
+use crate::site_watch::Told;
 
 /// What this process can run: every compiled-in adapter, with its config read from `environ`, the
 /// case export and the drafting of its narrative.
@@ -112,9 +113,9 @@ pub fn agent(r: &AgentResources) -> AgentWiring {
     AgentWiring { hook: runtime.clone(), sweep: Some(runtime) }
 }
 
-/// The recipes on this worker's adapters (card W2.4).
+/// The recipes on this worker's adapters (card W2.4), a site watch's verdict on its alert (card Q10b).
 pub fn recipes(registry: &Arc<Registry>, settings: &Settings) -> Arc<dyn RecipeHook> {
-    Arc::new(Recipes::new(registry.clone(), &settings.geoint))
+    Arc::new(Told(Recipes::new(registry.clone(), &settings.geoint)))
 }
 
 /// Starts what the operator's rules start (card Q7a).

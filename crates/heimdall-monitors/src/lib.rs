@@ -13,6 +13,7 @@
 //! - [`media`]: the photos and videos of new posts, on their way to the `new_video` recipe (CORE-015).
 //! - [`alerts`]: raising, listing and marking them seen. Any crate above this one can raise one.
 //! - [`integrity`]: the integrity check's alerts (EVD-005, CORE-006).
+//! - [`looks`]: what a rule's work found about the alert that started it (GEO-031).
 //! - [`push`]: the optional webhook.
 //! - [`rules`]: an alert starts a recipe or the agent (CORE-016).
 //! - [`routes`]: `/monitors`, `/monitor-kinds`, `/alerts`, `/rules`, `/rule-kinds` and `/rule-starts`.
@@ -21,6 +22,7 @@ pub mod alerts;
 pub mod diff;
 pub mod engine;
 pub mod integrity;
+pub mod looks;
 pub mod media;
 pub mod push;
 pub mod routes;
