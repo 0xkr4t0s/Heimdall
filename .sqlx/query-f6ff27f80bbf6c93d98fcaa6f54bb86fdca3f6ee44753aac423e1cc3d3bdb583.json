@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.statement (key, entity_id, case_id, prop, prop_type, value, value_norm, origin,\n                   evidence_sha256, confidence, observed_at, first_seen, last_seen, import_only)\n               SELECT key, entity_id, $7, prop, prop_type, value, value_norm, 'operator', $8, 1.0, $9, $9, $9, true\n               FROM unnest($1::varchar[], $2::varchar[], $3::varchar[], $4::varchar[], $5::text[], $6::text[])\n                 WITH ORDINALITY AS n(key, entity_id, prop, prop_type, value, value_norm, at) ORDER BY at\n               ON CONFLICT (key) WHERE retracted_at IS NULL DO UPDATE SET last_seen = $9, confidence = 1.0\n               RETURNING id, key, (xmax = 0) AS \"inserted!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "key",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "inserted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "VarcharArray",
+        "TextArray",
+        "TextArray",
+        "Varchar",
+        "Varchar",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "f6ff27f80bbf6c93d98fcaa6f54bb86fdca3f6ee44753aac423e1cc3d3bdb583"
+}

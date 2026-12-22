@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity SET emptied = graph.emptied_by_undo(id) WHERE id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "85bedabd1dd99343db1d9857a23f1ea33d05538c0277bb7236eb57f9aa72ceba"
+}

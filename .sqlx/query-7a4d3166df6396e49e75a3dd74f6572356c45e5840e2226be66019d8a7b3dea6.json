@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM graph.merge_suggestion WHERE id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a4d3166df6396e49e75a3dd74f6572356c45e5840e2226be66019d8a7b3dea6"
+}

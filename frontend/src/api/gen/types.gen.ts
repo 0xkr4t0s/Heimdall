@@ -4212,29 +4212,71 @@ export type ImportIn = {
 };
 
 /**
+ * ImportList
+ */
+export type ImportList = {
+    /**
+     * Items
+     */
+    items: Array<ImportOut>;
+};
+
+/**
  * ImportOut
  */
 export type ImportOut = {
     /**
+     * Case Id
+     */
+    case_id: string;
+    /**
      * Created
      *
-     * Entities new to the case
+     * Entities the case shows since this import
      */
     created: number;
+    /**
+     * Created At
+     */
+    created_at: string;
     /**
      * Evidence Sha256
      */
     evidence_sha256: string;
     /**
+     * File Name
+     *
+     * The name the file was uploaded under
+     */
+    file_name: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * What was read: ftm for an entity stream
+     */
+    kind: string;
+    /**
      * Lines
+     *
+     * Lines or rows of the file that hold something
      */
     lines: number;
     /**
+     * Merged
+     *
+     * Entities merged because of what the import stated
+     */
+    merged: number;
+    /**
      * Problems
      *
-     * What was left out and why, at most the first 200
+     * What was left out and why, at most the first 200; not in the list of imports
      */
-    problems: Array<ImportProblem>;
+    problems?: Array<ImportProblem>;
     /**
      * Problems Total
      */
@@ -4246,17 +4288,45 @@ export type ImportOut = {
      */
     skipped: number;
     /**
+     * Source
+     */
+    source: string | null;
+    /**
      * Statements
+     *
+     * Values added
      */
     statements: number;
     /**
+     * Suggested
+     *
+     * Pairs suggested as one thing
+     */
+    suggested: number;
+    /**
+     * Suggestions Left Out
+     *
+     * Such pairs beyond the 2,000 an import suggests
+     */
+    suggestions_left_out: number;
+    /**
      * Unchanged
+     *
+     * Entities the case already showed with everything the file says
      */
     unchanged: number;
     /**
+     * What undoing it did
+     */
+    undone: UndoOut | null;
+    /**
+     * Undone At
+     */
+    undone_at: string | null;
+    /**
      * Updated
      *
-     * Entities the case already had that got statements
+     * Entities the case already showed that got statements
      */
     updated: number;
 };
@@ -4279,6 +4349,12 @@ export type ImportProblem = {
      * Message
      */
     message: string;
+    /**
+     * Sheet
+     *
+     * The sheet, for a file that has sheets
+     */
+    sheet?: string;
 };
 
 /**
@@ -7376,6 +7452,26 @@ export type SplitIn = {
 };
 
 /**
+ * StatementImport
+ */
+export type StatementImport = {
+    /**
+     * Import Id
+     */
+    import_id: string;
+    /**
+     * Line
+     *
+     * The line of a text file or the row of a sheet, counted from 1
+     */
+    line: number;
+    /**
+     * Sheet
+     */
+    sheet: string | null;
+};
+
+/**
  * StatementOut
  */
 export type StatementOut = {
@@ -7419,6 +7515,12 @@ export type StatementOut = {
      * Id
      */
     id: number;
+    /**
+     * Imports
+     *
+     * The imports that state it, and where in their file; left out when none does
+     */
+    imports?: Array<StatementImport>;
     /**
      * Last Seen
      */
@@ -8043,6 +8145,36 @@ export type TrackPoint = {
      * When the position was received.
      */
     ts: string;
+};
+
+/**
+ * UndoOut
+ */
+export type UndoOut = {
+    /**
+     * Kept
+     *
+     * Values of the file that stay, because another import or the operator states them too
+     */
+    kept: number;
+    /**
+     * Removed
+     *
+     * Entities nothing is stated about any more
+     */
+    removed: number;
+    /**
+     * Retracted
+     *
+     * Values taken back
+     */
+    retracted: number;
+    /**
+     * Unmerged
+     *
+     * Merges taken back
+     */
+    unmerged: number;
 };
 
 /**
@@ -9680,6 +9812,36 @@ export type ImportGraphResponses = {
 };
 
 export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
+
+export type ListImportsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/imports';
+};
+
+export type ListImportsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListImportsError = ListImportsErrors[keyof ListImportsErrors];
+
+export type ListImportsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportList;
+};
+
+export type ListImportsResponse = ListImportsResponses[keyof ListImportsResponses];
 
 export type ListIncidentsData = {
     body?: never;
@@ -11627,6 +11789,66 @@ export type TestHelperResponses = {
 };
 
 export type TestHelperResponse = TestHelperResponses[keyof TestHelperResponses];
+
+export type GetImportData = {
+    body?: never;
+    path: {
+        /**
+         * Import Id
+         */
+        import_id: string;
+    };
+    query?: never;
+    url: '/api/imports/{import_id}';
+};
+
+export type GetImportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetImportError = GetImportErrors[keyof GetImportErrors];
+
+export type GetImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type GetImportResponse = GetImportResponses[keyof GetImportResponses];
+
+export type UndoImportData = {
+    body?: never;
+    path: {
+        /**
+         * Import Id
+         */
+        import_id: string;
+    };
+    query?: never;
+    url: '/api/imports/{import_id}/undo';
+};
+
+export type UndoImportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoImportError = UndoImportErrors[keyof UndoImportErrors];
+
+export type UndoImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type UndoImportResponse = UndoImportResponses[keyof UndoImportResponses];
 
 export type GetInboxData = {
     body?: never;

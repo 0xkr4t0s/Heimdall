@@ -6,7 +6,9 @@
 mod kit;
 
 use heimdall_explore::run::{self, Asked};
+use heimdall_graph::imports::{self, Load};
 use heimdall_graph::service::{Source, refresh_entity, retract_statement};
+use heimdall_graph::stream;
 use heimdall_store::testing::TestDatabase;
 use kit::{Kit, model_says, tool};
 use pretty_assertions::assert_eq;
@@ -303,6 +305,17 @@ async fn graph011_marks_and_what_is_not_in_the_graph_yet() {
     assert_eq!(mark(json!(["not_checked"])).await, ["Boris"]);
     assert_eq!(mark(json!(["checked"])).await, ["Olga", "Peter"]);
     assert_eq!(mark(json!(["ruled_out", "needs_you"])).await, ["Anna", "Anna L", "Boris"]);
+    // An import states values as the operator's, but nobody checked them one by one.
+    let file = "f".repeat(64);
+    kit.evidence(&file, "c1").await;
+    let batch =
+        stream::read(br#"{"id": "q", "schema": "Person", "properties": {"name": ["Quinn"]}}"#).unwrap();
+    let mut tx = kit.db.begin().await.unwrap();
+    let what = Load { kind: "ftm", evidence_sha256: &file, source: None };
+    imports::load(&mut tx, "c1", batch, what).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(kit.find(json!([{"value": {"props": ["name"], "is": ["Quinn"]}}])).await, ["Quinn"]);
+    assert_eq!(mark(json!(["checked"])).await, ["Olga", "Peter"]);
     // What isn't live can't be found by its value either.
     assert_eq!(kit.find(json!([{"value": {"props": ["email"]}}])).await, NONE);
 
