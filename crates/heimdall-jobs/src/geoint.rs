@@ -31,7 +31,7 @@ pub struct WorkerGeoint {
     case_id: String,
     run_id: String,
     job_id: String,
-    agent: Arc<dyn AgentHook>,
+    pub(crate) agent: Arc<dyn AgentHook>,
     /// The investigation this run's job is a round of, once looked up.
     round_of: OnceCell<Option<String>>,
     failure: Arc<Failure>,

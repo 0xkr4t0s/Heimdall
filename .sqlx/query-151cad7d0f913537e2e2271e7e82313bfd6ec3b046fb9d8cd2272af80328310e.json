@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT model FROM geoint.session WHERE investigation_id = $1 ORDER BY id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "model",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geoint.session",
+            "name": "model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "151cad7d0f913537e2e2271e7e82313bfd6ec3b046fb9d8cd2272af80328310e"
+}

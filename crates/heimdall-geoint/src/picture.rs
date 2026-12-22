@@ -77,6 +77,23 @@ impl Picture {
         Self { image: self.image.crop_imm(b.x, b.y, b.width, b.height), icc: self.icc.clone() }
     }
 
+    /// Width and height.
+    pub fn size(&self) -> (u32, u32) {
+        (self.image.width(), self.image.height())
+    }
+
+    /// A small picture enlarged until its long edge is `edge` pixels or it is [`MAX_ENLARGE`] times its
+    /// size; a larger one as it is.
+    pub fn enlarged(self, edge: u32) -> Self {
+        let (w, h) = self.size();
+        let scale = (f64::from(edge) / f64::from(w.max(h))).min(MAX_ENLARGE);
+        if scale <= 1.0 {
+            return self;
+        }
+        let size = |n: u32| ((f64::from(n) * scale).round() as u32).max(1);
+        Self { image: self.image.resize_exact(size(w), size(h), FilterType::Lanczos3), icc: self.icc }
+    }
+
     /// Lossless PNG, with the colour profile and nothing else of the source's metadata.
     pub fn png(&self) -> Result<Vec<u8>, String> {
         let mut out = Vec::new();
@@ -143,6 +160,14 @@ mod tests {
         assert_eq!(cut.dimensions(), (4, 2));
         assert_eq!(cut.get_pixel(0, 0).0, [60, 50, 7, 255]);
         assert_eq!(cut.get_pixel(3, 1).0, [120, 100, 7, 255]);
+    }
+
+    #[test]
+    fn a_small_picture_is_enlarged_up_to_a_limit() {
+        let size = |w, h| Picture::open(&png(w, h, |_, _| [9; 3])).unwrap().enlarged(1000).size();
+        assert_eq!(size(100, 50), (400, 200));
+        assert_eq!(size(500, 250), (1000, 500));
+        assert_eq!(size(1200, 3), (1200, 3));
     }
 
     #[test]

@@ -18,6 +18,7 @@ heimdall-geoint.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-graph.workspace = true
 heimdall-http.workspace = true
+heimdall-imaging.workspace = true
 heimdall-jobs.workspace = true
 heimdall-store.workspace = true
 redis.workspace = true
@@ -25,14 +26,16 @@ serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true
 time.workspace = true
+tokio.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
 heimdall-contract.workspace = true
 heimdall-evidence.workspace = true
+image.workspace = true
+pretty_assertions.workspace = true
 regex.workspace = true
 tempfile.workspace = true
-tokio.workspace = true
 tower.workspace = true
 url.workspace = true
 
