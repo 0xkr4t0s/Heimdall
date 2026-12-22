@@ -8,6 +8,10 @@ written to the graph. What it does for the operator is in `docs/13-geolocation.m
 source's limits in `docs/11-data-sources.md`, the setup in `docs/10-runbook.md` §2. It was written in
 Rust; there is no Python reference.
 
+The crate also holds `geo_satellite_history` (card W1.9, GEO-005, `docs/13-geolocation.md` §6.9): one place
+at several dates, on the same frame. It is a second adapter here because adapter crates can't use each
+other, and it needs this one's search, renders and account.
+
 | File | What it holds |
 |------|---------------|
 | `src/input.rs` | `CdseInput`: `Search` or `Render`, checked field by field |
@@ -18,6 +22,7 @@ Rust; there is no Python reference.
 | `src/evalscripts/` | The scripts Sentinel Hub runs per pixel, one per style |
 | `src/api.rs` | Requests with typed errors and cancelling, and the shared token |
 | `src/lib.rs` | The adapter |
+| `src/history.rs`, `history.toml` | `geo_satellite_history` |
 
 ## Not obvious
 
@@ -27,8 +32,12 @@ Rust; there is no Python reference.
 - **`Retry-After` is in milliseconds** at Sentinel Hub, so the SDK's `osm_kit`, which reads seconds, is
   not used.
 - **The token lives in the adapter value**, which the catalogue builds once per process, so all runs
-  of a worker share it.
+  of a worker share it. `geo_satellite_history` keeps its own.
 - Radar is orthorectified, which doubles its cost.
+- **One account, two adapters.** `history.toml` has `config_from = "geo_cdse"`, so it reads
+  `HEIMDALL_ADAPTER__GEO_CDSE__*`.
+- **A history that fails after its first picture succeeds** with what it has: a retry would pay for
+  the pictures again and list them twice.
 
 ## Tests
 
@@ -47,3 +56,6 @@ cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_finds
 HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_ID=… HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_SECRET=… \
   cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_renders
 ```
+
+`tests/history.rs` does the same for `geo_satellite_history`; `canary_draws` is its live check and needs
+the account too.

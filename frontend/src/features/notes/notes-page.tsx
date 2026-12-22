@@ -118,7 +118,7 @@ function NoteCard({
   })
   return (
     <article className="flex flex-col gap-3 rounded-xl border bg-card p-5">
-      <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
           Edited <Time value={note.updated_at} />
         </span>

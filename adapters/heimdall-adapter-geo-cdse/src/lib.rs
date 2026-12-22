@@ -10,11 +10,15 @@
 //!   where the picture lies on the map. This needs the OAuth client of a free Copernicus account and
 //!   uses its monthly quota.
 //!
-//! Nothing goes to the graph. The adapter was built in Rust; there is no Python reference.
+//! [`history`] is a second adapter on the same account, `geo_satellite_history` (GEO-005, card W1.9):
+//! one place at several dates.
+//!
+//! Nothing goes to the graph. The adapters were built in Rust; there is no Python reference.
 
 pub mod api;
 pub mod area;
 pub mod catalogue;
+pub mod history;
 pub mod input;
 pub mod render;
 pub mod scene;
@@ -33,10 +37,11 @@ use api::{Answer, CATALOGUE, Client, HUB, Payload, Request, Tokens, picture_head
 use area::{Area, Frame};
 pub use catalogue::SentinelScene;
 use catalogue::{item_url, parse_scene, parse_search, search_body, tile_url};
+pub use history::GeoSatelliteHistory;
 pub use input::{CdseInput, RenderInput, SearchInput};
 pub use render::SentinelRender;
-use render::{HUB_MAX_PX, credit, data_share, process_body};
-use scene::Collection;
+use render::{HUB_MAX_PX, RENDER_OP, credit, data_share, process_body};
+use scene::{Collection, Scene, Style};
 
 /// The manifest.
 pub const ADAPTER_TOML: &str = include_str!("../adapter.toml");
@@ -79,6 +84,21 @@ fn config_size(ctx: &dyn RunContext, key: &str) -> Result<usize, AdapterError> {
         .ok_or_else(|| AdapterError::not_configured(format!("geo_cdse: config {key} is not a size")))
 }
 
+fn max_px(ctx: &dyn RunContext) -> Result<u32, AdapterError> {
+    Ok(u32::try_from(config_size(ctx, "max_px")?).unwrap_or(u32::MAX).min(HUB_MAX_PX))
+}
+
+/// A scene and how to draw it.
+struct Drawing<'a> {
+    scene: &'a Scene,
+    known: &'a SentinelScene,
+    /// The evidence that holds the scene's catalogue entry.
+    entry_sha256: &'a str,
+    style: Style,
+    evalscript: String,
+    frame: &'a Frame,
+}
+
 fn json_capture(name: String, url: &str, transform: Value) -> CaptureOptions {
     CaptureOptions {
         mime: Some("application/json".to_owned()),
@@ -115,22 +135,34 @@ impl GeoCdse {
         input: &SearchInput,
         collection: Collection,
     ) -> Result<Vec<SentinelScene>, AdapterError> {
+        let (scenes, _) = Self::ask(ctx, search_body(input, collection), collection, &input.area).await?;
+        Ok(scenes)
+    }
+
+    /// Sends a search and gives its scenes in the answer's order, with the hash of the answer, which
+    /// becomes evidence.
+    async fn ask(
+        ctx: &dyn RunContext,
+        body: Value,
+        collection: Collection,
+        area: &Area,
+    ) -> Result<(Vec<SentinelScene>, String), AdapterError> {
         let stac_url = config_text(ctx, "stac_url");
         let max_bytes = config_size(ctx, "max_bytes")?;
-        let body = search_body(input, collection);
         let url = format!("{}/search", stac_url.trim_end_matches('/'));
         let answer = send(ctx, catalogue_request(&url, Payload::Json(body.clone()), max_bytes)).await?;
         let data = catalogue_json(&answer)?;
-        ctx.capture(
-            answer.body.into(),
-            json_capture(
-                format!("cdse_search_{}.json", collection.id()),
-                &answer.url,
-                json!({"op": "stac_search", "method": "POST", "request": body}),
-            ),
-        )
-        .await?;
-        let (scenes, unread) = parse_search(&data, collection, &input.area, &stac_url)
+        let evidence = ctx
+            .capture(
+                answer.body.into(),
+                json_capture(
+                    format!("cdse_search_{}.json", collection.id()),
+                    &answer.url,
+                    json!({"op": "stac_search", "method": "POST", "request": body}),
+                ),
+            )
+            .await?;
+        let (scenes, unread) = parse_search(&data, collection, area, &stac_url)
             .ok_or_else(|| AdapterError::parse_error(format!("{CATALOGUE}: not a search answer")))?;
         if unread > 0 {
             ctx.log().warning(
@@ -138,7 +170,7 @@ impl GeoCdse {
                 &[("collection", json!(collection.id())), ("count", json!(unread))],
             );
         }
-        Ok(scenes)
+        Ok((scenes, evidence.sha256.to_string()))
     }
 
     async fn search(&self, ctx: &dyn RunContext, input: &SearchInput) -> Result<RunSummary, AdapterError> {
@@ -236,27 +268,12 @@ impl GeoCdse {
         }
     }
 
-    #[allow(clippy::too_many_lines)]
-    async fn render(&self, ctx: &dyn RunContext, input: &RenderInput) -> Result<RunSummary, AdapterError> {
-        // Everything that can be refused is refused before Sentinel Hub is asked: a picture costs quota.
-        let client = Self::client(ctx)?;
-        let scene = &input.scene;
-        let style = input.style.unwrap_or_else(|| scene.default_style());
-        let evalscript = scene.evalscript(style).ok_or_else(|| {
-            AdapterError::invalid_input(format!("this scene can't be drawn as {}", style.as_str()))
-        })?;
-        let max_px = u32::try_from(config_size(ctx, "max_px")?).unwrap_or(u32::MAX).min(HUB_MAX_PX);
-        let bounds = input.area.bounds();
-        let frame =
-            Frame::new(bounds, input.resolution_m, scene.native_m(style), max_px).map_err(|too_big| {
-                AdapterError::invalid_input(format!(
-                    "the area needs more than {max_px} pixels a side at that resolution; \
-                     use {} m or coarser, or a smaller area",
-                    too_big.finest_m
-                ))
-            })?;
-
-        ctx.progress(5.0, "looking the scene up").await?;
+    /// The scene's catalogue entry, captured, with its evidence hash.
+    async fn look_up(
+        ctx: &dyn RunContext,
+        scene: &Scene,
+        bounds: [f64; 4],
+    ) -> Result<(SentinelScene, String), AdapterError> {
         let stac_url = config_text(ctx, "stac_url");
         let url = item_url(&stac_url, scene.collection, &scene.id);
         let answer = send(ctx, catalogue_request(&url, Payload::Nothing, 5_000_000)).await?;
@@ -280,10 +297,19 @@ impl GeoCdse {
         if known.coverage == Some(0.0) {
             return Err(AdapterError::invalid_input("the scene doesn't cover this area"));
         }
+        Ok((known, entry.sha256.to_string()))
+    }
 
-        ctx.progress(20.0, &format!("drawing {}×{} pixels", frame.width, frame.height)).await?;
-        let body = process_body(scene, &frame, &evalscript);
-        let answer = self.picture(ctx, &client, &body).await?;
+    /// Draws a scene, captures the picture and gives it with the processing units it cost.
+    async fn draw(
+        &self,
+        ctx: &dyn RunContext,
+        client: &Client,
+        drawing: &Drawing<'_>,
+    ) -> Result<(SentinelRender, Option<f64>), AdapterError> {
+        let Drawing { scene, known, entry_sha256, style, evalscript, frame } = drawing;
+        let body = process_body(scene, frame, evalscript);
+        let answer = self.picture(ctx, client, &body).await?;
         let (png, picture_url) = (answer.body, answer.url);
         let units = answer
             .headers
@@ -291,7 +317,7 @@ impl GeoCdse {
             .and_then(|v| v.to_str().ok()?.parse::<f64>().ok())
             .filter(|u| u.is_finite());
         let (png, share) = {
-            let frame = frame.clone();
+            let frame = (*frame).clone();
             tokio::task::spawn_blocking(move || {
                 let share = data_share(&png, &frame);
                 (png, share)
@@ -308,10 +334,10 @@ impl GeoCdse {
 
         let credit = credit(scene);
         let transform: Map<String, Value> = [
-            ("op", json!("sentinel_render")),
+            ("op", json!(RENDER_OP)),
             ("method", json!("POST")),
             ("scene_id", json!(scene.id)),
-            ("scene_sha256", json!(entry.sha256.to_string())),
+            ("scene_sha256", json!(entry_sha256)),
             ("acquired_at", json!(known.acquired_at)),
             ("style", json!(style)),
             ("bbox", json!(frame.bbox)),
@@ -337,14 +363,14 @@ impl GeoCdse {
                 },
             )
             .await?;
-        let result = SentinelRender {
+        let render = SentinelRender {
             sha256: picture.sha256.to_string(),
-            scene_sha256: entry.sha256.to_string(),
+            scene_sha256: (*entry_sha256).to_owned(),
             scene_id: scene.id.clone(),
             collection: scene.collection,
             acquired_at: known.acquired_at.clone(),
             cloud_cover: known.cloud_cover,
-            style,
+            style: *style,
             width: frame.width,
             height: frame.height,
             resolution_m: frame.resolution_m,
@@ -354,6 +380,34 @@ impl GeoCdse {
             credit,
             tile_url: tile_url(scene),
         };
+        Ok((render, units))
+    }
+
+    async fn render(&self, ctx: &dyn RunContext, input: &RenderInput) -> Result<RunSummary, AdapterError> {
+        // Everything that can be refused is refused before Sentinel Hub is asked: a picture costs quota.
+        let client = Self::client(ctx)?;
+        let scene = &input.scene;
+        let style = input.style.unwrap_or_else(|| scene.default_style());
+        let evalscript = scene.evalscript(style).ok_or_else(|| {
+            AdapterError::invalid_input(format!("this scene can't be drawn as {}", style.as_str()))
+        })?;
+        let max_px = max_px(ctx)?;
+        let bounds = input.area.bounds();
+        let frame =
+            Frame::new(bounds, input.resolution_m, scene.native_m(style), max_px).map_err(|too_big| {
+                AdapterError::invalid_input(format!(
+                    "the area needs more than {max_px} pixels a side at that resolution; \
+                     use {} m or coarser, or a smaller area",
+                    too_big.finest_m
+                ))
+            })?;
+
+        ctx.progress(5.0, "looking the scene up").await?;
+        let (known, entry_sha256) = Self::look_up(ctx, scene, bounds).await?;
+        ctx.progress(20.0, &format!("drawing {}×{} pixels", frame.width, frame.height)).await?;
+        let drawing =
+            Drawing { scene, known: &known, entry_sha256: &entry_sha256, style, evalscript, frame: &frame };
+        let (result, units) = self.draw(ctx, &client, &drawing).await?;
         emit_result(ctx, &result).await?;
         ctx.progress(100.0, "done").await?;
         let mut message = format!(
@@ -364,8 +418,8 @@ impl GeoCdse {
             frame.height,
             frame.resolution_m
         );
-        if share < 0.995 {
-            message += &format!(", data in {:.0}% of it", share * 100.0);
+        if result.data_share < 0.995 {
+            message += &format!(", data in {:.0}% of it", result.data_share * 100.0);
         }
         if let Some(units) = units {
             message += &format!(", {units:.2} processing units");

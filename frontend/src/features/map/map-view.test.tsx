@@ -22,6 +22,7 @@ vi.mock("maplibre-gl", () => {
       calls.styles.push(opts.style)
     }
     addControl() {}
+    setMissingStyleImageResolver() {}
     once(event: string, fn: () => void) {
       if (event === "style.load") fn()
     }

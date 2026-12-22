@@ -15,16 +15,14 @@ export function EngineToggles({
 }) {
   if (engines.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         No reverse image engines are installed.
       </p>
     )
   }
   return (
     <fieldset className="flex flex-col gap-2.5">
-      <legend className="mb-1 text-[13px] text-muted-foreground">
-        Engines
-      </legend>
+      <legend className="mb-1 text-sm text-muted-foreground">Engines</legend>
       {engines.map((engine) => {
         return (
           <div key={engine.name} className="flex items-center gap-3">
@@ -37,7 +35,7 @@ export function EngineToggles({
             <div className="flex min-w-0 flex-col">
               <span className="font-medium">{engine.title}</span>
               {!engine.enabled ? (
-                <span className="text-[13px] text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   Off: {engine.off_reason ?? "turned off"}.{" "}
                   <Link
                     to="/adapters"

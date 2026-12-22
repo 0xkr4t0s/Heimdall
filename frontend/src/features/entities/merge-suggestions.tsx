@@ -26,7 +26,7 @@ export function MergeSuggestions({ caseId }: { caseId: string }) {
       className="flex flex-col gap-2.5"
       aria-labelledby="merge-suggestions"
     >
-      <h2 id="merge-suggestions" className="text-base font-semibold">
+      <h2 id="merge-suggestions" className="text-lg font-semibold">
         Merge suggestions
       </h2>
       {items.map((s) => (

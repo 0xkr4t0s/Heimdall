@@ -169,7 +169,7 @@ export function EvidencePage({
         <div className="flex flex-wrap items-start gap-5">
           <div className="min-w-0 flex-[2_1_600px] overflow-x-auto rounded-xl border bg-card">
             <table className="w-full min-w-[640px] text-left">
-              <thead className="border-b text-[13px] text-muted-foreground">
+              <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Item</th>
                   <th className="px-3 py-3 font-normal">Captured</th>
@@ -199,7 +199,7 @@ export function EvidencePage({
                           <span className="font-semibold">
                             {item.original_name ?? shortHash(item.sha256)}
                           </span>
-                          <span className="text-[13px] text-muted-foreground">
+                          <span className="text-sm text-muted-foreground">
                             {item.mime}, {formatBytes(item.size)}
                           </span>
                           {lookalikes.has(item.sha256) ? (
@@ -294,7 +294,7 @@ function EvidenceDetail({
       aria-label="Selected evidence"
       className="flex min-w-0 flex-[1_1_340px] flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
     >
-      <h2 className="text-base font-semibold break-all">
+      <h2 className="text-lg font-semibold break-all">
         {item.original_name ?? shortHash(item.sha256)}
       </h2>
       {isImage ? (
@@ -304,7 +304,7 @@ function EvidenceDetail({
           className="max-h-56 w-full rounded-lg bg-media object-contain"
         />
       ) : null}
-      <dl className="grid grid-cols-[104px_1fr] gap-x-3 gap-y-2.5 text-[13.5px]">
+      <dl className="grid grid-cols-[104px_1fr] gap-x-3 gap-y-2.5 text-sm">
         <dt className="text-muted-foreground">SHA-256</dt>
         <dd className="font-mono text-xs leading-relaxed break-all">
           {item.sha256}
@@ -381,7 +381,7 @@ function EvidenceDetail({
         >
           Delete file
         </Button>
-        <span className="text-[12.5px] text-muted-foreground">
+        <span className="text-sm text-muted-foreground">
           Deleting removes the file but keeps a record with its hash. It is
           logged in the audit log.
         </span>
@@ -418,10 +418,10 @@ function NearDuplicateList({
       aria-label="Near-duplicates"
       className="flex flex-col gap-2 border-t pt-3.5"
     >
-      <h3 className="text-[13.5px] font-semibold">
+      <h3 className="text-sm font-semibold">
         Looks like {group.total} other {group.total === 1 ? "item" : "items"}
       </h3>
-      <ul className="flex flex-col gap-1.5 text-[13px]">
+      <ul className="flex flex-col gap-1.5 text-sm">
         {group.matches.map((m) => (
           <li
             key={`${m.case_id}/${m.sha256}`}
@@ -451,9 +451,7 @@ function NearDuplicateList({
         ))}
       </ul>
       {more > 0 ? (
-        <span className="text-[12.5px] text-muted-foreground">
-          and {more} more
-        </span>
+        <span className="text-sm text-muted-foreground">and {more} more</span>
       ) : null}
     </section>
   )

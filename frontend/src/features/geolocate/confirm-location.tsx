@@ -198,15 +198,15 @@ export function ConfirmLocationDialog({
             aria-label="Your picture"
             className="flex min-w-0 flex-col gap-2"
           >
-            <h3 className="text-sm font-medium">Your picture</h3>
+            <h3 className="text-base font-medium">Your picture</h3>
             {isVideo ? (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 A video has no single picture to mark, so the bundle has no crop
                 and no side-by-side.
               </p>
             ) : (
               <>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Drag over the part that shows the place, or leave it for the
                   whole picture.
                 </p>
@@ -230,10 +230,10 @@ export function ConfirmLocationDialog({
             aria-label="Compared with"
             className="flex min-w-0 flex-col gap-2"
           >
-            <h3 className="text-sm font-medium">Compared with</h3>
+            <h3 className="text-base font-medium">Compared with</h3>
             {picked ? (
               <>
-                <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
                   <span className="min-w-0 flex-1 truncate">{picked.from}</span>
                   <Button
                     size="xs"
@@ -263,7 +263,7 @@ export function ConfirmLocationDialog({
               </>
             ) : choices.length ? (
               <>
-                <p className="text-[13px] text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Pick the picture that shows the same place. Without one, the
                   bundle has no side-by-side.
                 </p>
@@ -293,7 +293,7 @@ export function ConfirmLocationDialog({
                 </ul>
               </>
             ) : evidence.isError ? (
-              <p role="alert" className="text-[13px] text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 The case's pictures couldn't be read:{" "}
                 {errorMessage(evidence.error)}{" "}
                 <Button
@@ -305,7 +305,7 @@ export function ConfirmLocationDialog({
                 </Button>
               </p>
             ) : (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {evidence.isPending
                   ? "Loading the case's pictures…"
                   : "The case has no other picture yet. Upload one in Evidence, or let the agent fetch a street view, to keep a side-by-side."}
@@ -315,7 +315,7 @@ export function ConfirmLocationDialog({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="flex flex-col gap-1 text-base font-medium">
             Accuracy in metres (optional)
             <input
               inputMode="decimal"
@@ -325,7 +325,7 @@ export function ConfirmLocationDialog({
               className={cn(inputClass, "font-mono tabular-nums")}
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="flex flex-col gap-1 text-base font-medium">
             What matches (optional)
             <textarea
               rows={2}
@@ -338,7 +338,7 @@ export function ConfirmLocationDialog({
           </label>
         </div>
         {badAccuracy ? (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="text-base text-destructive">
             The accuracy is a number of metres above zero.
           </p>
         ) : null}

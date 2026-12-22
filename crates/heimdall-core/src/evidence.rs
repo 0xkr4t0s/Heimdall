@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 /// A SHA-256 digest as 64 lowercase hex digits: the identity of an evidence blob (EVD-001).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -74,6 +75,9 @@ pub struct EvidenceFile {
     pub source_url: Option<String>,
     #[serde(default)]
     pub original_name: Option<String>,
+    /// How it was made (EVD-008): the `transform` recorded at capture, with its `op`.
+    #[serde(default)]
+    pub transform: Option<Map<String, Value>>,
 }
 
 #[cfg(test)]
@@ -117,6 +121,7 @@ mod tests {
             origin: "upload".into(),
             source_url: None,
             original_name: Some("clip.mp4".into()),
+            transform: None,
         };
         let json = serde_json::to_value(&file).unwrap();
         assert_eq!(json["ref"]["mime"], "video/mp4");

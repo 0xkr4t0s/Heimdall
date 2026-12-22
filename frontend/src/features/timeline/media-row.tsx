@@ -49,7 +49,7 @@ export function Legend() {
   return (
     <ul
       aria-label="Legend"
-      className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground"
+      className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground"
     >
       {(["high", "medium", "low"] as const).map((trust) => (
         <li key={trust} className="flex items-center gap-1.5">
@@ -192,7 +192,7 @@ function Shape({ mark, claim }: { mark: Mark; claim: TimeClaim }) {
         <ChevronRightIcon
           className={cn(
             "size-4",
-            aside ? "text-warning" : "text-accent-foreground",
+            aside ? "text-muted-foreground" : "text-accent-foreground",
             mark.side === "before" && "rotate-180"
           )}
         />
@@ -213,7 +213,7 @@ const FILL: Record<Trust, string> = {
 }
 
 const tone = (trust: Trust, aside: boolean) =>
-  aside ? "border-warning bg-card" : FILL[trust]
+  aside ? "border-muted-foreground bg-card" : FILL[trust]
 
 function Dot({
   trust,
@@ -285,7 +285,7 @@ export function MediaRow({
               <span className="truncate font-semibold" title={name}>
                 {name}
               </span>
-              <span className="text-[13px] text-text-secondary">
+              <span className="text-sm text-text-secondary">
                 {estimateText(item.best)}
               </span>
               <span className="mt-0.5 flex flex-wrap gap-1.5">
@@ -293,7 +293,7 @@ export function MediaRow({
                   <Badge variant="secondary">{TRUST[item.best.trust]}</Badge>
                 ) : null}
                 {conflicts > 0 ? (
-                  <Badge className="bg-warning-muted text-warning">
+                  <Badge variant="outline">
                     <TriangleAlertIcon />
                     {conflicts === 1
                       ? "1 date doesn't fit"
@@ -372,7 +372,7 @@ function Claims({
   return (
     <div className="flex flex-col">
       {firm ? (
-        <p className="px-5 pt-3 text-[13px] text-text-secondary md:pl-12">
+        <p className="px-5 pt-3 text-sm text-text-secondary md:pl-12">
           Without low-trust dates: {lowerFirst(firm)}.
         </p>
       ) : null}
@@ -426,7 +426,7 @@ function ClaimText({
   conflicts: TimeClaim[]
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 text-[13px] md:pl-7">
+    <div className="flex min-w-0 flex-col gap-1 text-sm md:pl-7">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-semibold">{KIND[claim.kind]}</span>
         <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -437,11 +437,11 @@ function ClaimText({
           <Badge variant="secondary">Sets the estimate</Badge>
         ) : null}
       </span>
-      <span className="text-sm">{claimText(claim)}</span>
+      <span className="text-base">{claimText(claim)}</span>
       <span className="break-words text-text-secondary">{claim.source}</span>
       <span className="text-muted-foreground">{claim.reason}</span>
       {conflicts.length > 0 ? (
-        <span className="flex gap-1.5 text-warning">
+        <span className="flex gap-1.5 font-medium text-foreground">
           <TriangleAlertIcon
             aria-hidden="true"
             className="mt-0.5 size-3.5 shrink-0"

@@ -49,24 +49,22 @@ export function Copies({
       aria-labelledby={heading}
       className="flex flex-col gap-2 border-t px-5 py-3 md:pl-12"
     >
-      <h3 id={heading} className="text-sm font-semibold">
+      <h3 id={heading} className="text-base font-semibold">
         Where it was posted
       </h3>
       {found.isPending ? (
         <Skeleton className="h-10 w-full" />
       ) : found.isError ? (
-        <p className="text-[13px] text-destructive">
-          {errorMessage(found.error)}
-        </p>
+        <p className="text-sm text-destructive">{errorMessage(found.error)}</p>
       ) : found.data.copies.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           No copies known yet. A reverse image search of the{" "}
           {item.media_kind === "video" ? "video's frames" : "image"} finds pages
           that show it.
         </p>
       ) : (
         <>
-          <p className="max-w-2xl text-[13px] text-muted-foreground">
+          <p className="max-w-2xl text-sm text-muted-foreground">
             Earliest verified date first, of the copies this case has found. An
             older one may exist.
           </p>
@@ -111,11 +109,11 @@ function CopyRow({
   const [date] = copy.dates
   const source = date ?? copy.account
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b py-2.5 text-[13px] last:border-b-0">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b py-2.5 text-sm last:border-b-0">
       <Thumb caseId={caseId} url={copy.thumb_url} />
       <div className="flex min-w-0 flex-[1_1_18rem] flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-sm font-semibold">
+          <span className="text-base font-semibold">
             {date ? dateText(date) : "No date known"}
           </span>
           {first ? <Badge variant="secondary">Earliest known</Badge> : null}
@@ -123,9 +121,7 @@ function CopyRow({
             <Badge variant="outline">Not verified</Badge>
           ) : null}
           {copy.may_be_earlier ? (
-            <Badge className="bg-warning-muted text-warning">
-              May be earlier
-            </Badge>
+            <Badge variant="outline">May be earlier</Badge>
           ) : null}
         </span>
         {copy.account ? (
