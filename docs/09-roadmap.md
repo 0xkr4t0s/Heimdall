@@ -187,21 +187,22 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | MG.7b | a new adapter crate (`ai_geolocate`) | G2 (**done**) |
 | MG.8b | frontend, plus `heimdall-geoint` | MG.7b |
 | MG.7c | `heimdall-adapter-ai-geolocate`, plus `heimdall-solver` | MG.7b, A13, A27 |
-| MG.9 | `heimdall-agent` | MG.7b, MG.8b |
+| MG.9 | `heimdall-agent` | MG.7b, MG.8b, U1c |
 | MG.11a | `heimdall-ai-eval` | MG.7b, R23 |
-| MG.12a | a new adapter crate | MG.7b, MG.8b, MG.5c, A26 |
+| MG.12a | a new adapter crate | MG.7b, MG.8b, MG.5c, A26, the first `geoint-eval` baseline |
 | W1.1, W1.2 | a new crate, `heimdall-report` | MG.8b; W1.2 after W1.1 |
 | W1.3 | a new adapter crate | MG.7b, A15 |
 | W1.4, W1.12 | a new crate, `heimdall-timeline` | G1; W1.12 after W1.4 |
 | W1.5, W1.6, W1.7, W1.8, W1.11 | a new adapter crate each | G1 |
 | W1.9 | a new adapter crate | W1.8 |
-| W1.10 | `heimdall-agent` | MG.7c |
-| W2.1 | docs | MG done |
+| W1.10 | `heimdall-agent` | MG.7c, U1d |
+| W2.1 | docs | MG done, U1d |
 | W2.2 | a new crate, `heimdall-investigate` | G3, W2.1, W2.4 |
 | W2.3 | frontend | W2.2 |
 | W2.4 | a new crate, `heimdall-recipes` | G3 |
 | W2.6 | a new crate, `heimdall-mcp` | W2.4 |
-| W2.5, W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
+| W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
+| W2.5 | a new adapter crate | G3, the owner's decision ([section U](#u--upgrades-first-block)) |
 | W2.11 | a new crate, `heimdall-sanctions` | G3 |
 | W2.13 | `heimdall-fusion` | G3 |
 | W2.14, W2.15 | two adapter crates each, one thread per crate | G3 |
@@ -306,6 +307,33 @@ Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vess
 Monitors and alerts (CT, DNS, AOI, AIS-dark) · webhooks · forensic checks · fact-check lookup · RFC 3161 timestamps · report export plus `verify_export.py` · FtM import/export.
 Reqs: CORE-008/009/011, TI-006, GEO-007, MV-010/011 (chronolocation and the Overpass helper moved to MG as GEO-015/016), EVD-006, GRAPH-008.
 
+## U — Upgrades, first block
+
+Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigator.md)): the geolocation agent gets one continuous session with the model beside its rounds, guard rails for text that comes from outside, and a map search that covers a whole country. One row is one thread and one pull request. **Reserved** works as in MG.
+
+| WP | Work | Reqs | Lands in | Depends | Model | Reserved |
+|----|------|------|----------|---------|-------|----------|
+| U0 ∥ | Claude provider fixes: cached input priced at its own rate in usage, ledger, caps and the investigation budget (the price table takes optional cache prices); pictures fitted to 2,576 px for models that take them, 1,568 px for the rest; the stop reason checked before the reply is parsed, and `schema_enforcement_failed` handled as its own error; default model `claude-opus-5-6`, example prices 4 and 20 | AI-006, AI-008, AI-011 | `heimdall-ai`, with the size limit in `heimdall-imaging` and the defaults in `heimdall-core` | — | Opus 5.6 medium | migration 0022 (if needed) |
+| U1a | A conversation in the provider beside the single call: tools with strict schemas, tool results with text and pictures, streaming, thinking blocks passed back unchanged, history only appended to, cache breakpoints that move with it, every stop reason handled; each turn passes the secret guard and the spend caps and is written to the ledger; a fake provider that plays scripted turns | AI-012 | `heimdall-ai` | U0 | Opus 5.6 high | — |
+| U1b | The session runtime: one stored conversation per investigation, tool calls as ordinary jobs, the session asleep while they run and resumed after a restart; looking tools (crop, zoom, view evidence of the case) answered inside the run; a budget in dollars and minutes; pause, cancel and a note to the running session; the outside-tool gate as it is; trail steps in the shapes the workspace already shows; a scripted agent for tests | AI-012 | `heimdall-agent` | U1a, MG.7c | Opus 5.6 high | migration 0023, ADR-0049 |
+| U2a | Guard rails: fetched pages, documents and result text reach the session only as quoted facts from a model call without tools; the input of every call that leaves the machine is compared with the case's names, addresses, numbers and notes, and held for the operator unless the value is what the tool was asked to look up; no tool changes approvals, budget or the auto-run list; a section in 06 | AI-013 | `heimdall-agent` | U1b | Opus 5.6 high | ADR-0050 |
+| U2b | Planted-instruction test set: instructions hidden in pages, OCR text, pictures, metadata and transcripts. In CI a scripted agent that obeys them all must still leak nothing and change no approval; a live run counts how often the real model obeys | AI-013 | `heimdall-ai-eval` | U2a, MG.11a | Opus 5.6 medium | — |
+| U1c | Geolocation on the session: skills, clues, candidates and the solver as tools, the challenge pass as a fresh call, a setting that picks rounds or session; both compared with `heimdall geoint-eval` on the same photos on the owner's machine, the result in the pull request. The session becomes the default only if it scores better; `local_only` keeps rounds | AI-012, GEO-011 | the `ai_geolocate` adapter crate | U1b, U2a, MG.11a | Opus 5.6 high | — |
+| U1d | Case investigations on the session: a goal or a post as the subject, a plan approved once, findings as graph proposals citing evidence, place questions through the geolocation tools | AI-009, GEO-026 | `heimdall-agent` | U1c | Opus 5.6 high | migration 0024 (if needed) |
+| U3 ∥ | `geo_overture`: features of one kind near others over a whole country or a large box ("rail bridges over 100 m that cross a river"), read by range request from the public Overture GeoParquet files through `ctx.http`, with a cap on bytes; hits with the data release as evidence and handed to the solver like `geo_overpass` hits; the source verified in 11 | GEO-029 | a new adapter crate | — | Opus 5.6 medium | ADR-0051 |
+
+**Live run, no pull request:** before U1c, the round agent and `heimdall ai-eval --update-baseline` run once on the owner's machine, where the Claude API accepts the key.
+
+**Cards that wait for this block.** Their rows below and above stay as written until then.
+
+| WP | Waits for | Why |
+|----|-----------|-----|
+| MG.9 | U1c | Smaller once the agent can look at frames as it works |
+| MG.12a | the first `geoint-eval` baseline | Built only if the eval shows the agent failing at that step |
+| W1.10 | U1d | An investigation that starts from text is part of U1d |
+| W2.1, W2.2, W2.3 | U1d | U1d brings the runtime; what is left is decided after it |
+| W2.5 | the owner's decision on the later upgrades | Translation may join a wider reading pass |
+
 ## Waves W1–W3 — after MG
 
 From 2026-12-18 the open work of M3–M6, plus the overhaul's new features, is built in three waves after MG, then monitoring last (ADR-0032). A requirement a wave card builds carries the wave as its milestone in [01](01-requirements.md); a wave is done when every **M** requirement assigned to it is `done`. Cards with the same start group (W1-A, W1-B, …) can run in parallel; "Depends" lists only cards not on `main`. The order of the waves is proposed and still the owner's to confirm (it reorders waves, not cards). Re-read each card against `main` when its wave opens, because MG will have moved the code under it. Cards whose Depends column reads — do not depend on MG and can fill spare threads while MG runs, once P0 has merged: first W1.4 to W1.8, W1.11 and the X cards.
@@ -385,6 +413,6 @@ Deepfake detection (MV-015) · 1:1 face comparison (INV-008) · commercial image
 
 ## Working agreement for agent tasks
 
-- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG and the waves from the gate their row in "Where the unbuilt cards land" names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
+- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG, [section U](#u--upgrades-first-block) and the waves from the gate their row in "Where the unbuilt cards land" or section U names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
 - One WP per PR. Each PR updates requirement statuses, its row's status note here and any doc it affects. Use the migration and ADR numbers reserved in the WP's row.
 - If a WP turns out bigger than one session, split it in this file first, then build.

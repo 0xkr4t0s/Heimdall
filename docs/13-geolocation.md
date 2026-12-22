@@ -198,6 +198,10 @@ The limits and the off switches are in the adapter's config (`HEIMDALL_ADAPTER__
 - **What is kept.** A `runtime` step `{event: "challenge", round, candidate_id, basis, assessment, contradictions: [{text, clue_ids, evidence_sha256, severity}], penalty, dropped, ai, solver}` for the trail and the verification bundle. When the call fails the step has `error` instead, and the round still ends with its shortlist.
 - **Off switch.** `HEIMDALL_ADAPTER__AI_GEOLOCATE__CHALLENGE=false`.
 
+### 4.4 A continuous session (planned)
+
+Everything above describes rounds. Section U of [09](09-roadmap.md) adds a second shape for hosted models, one stored conversation per investigation in which the model calls tools and looks closer as it goes (AI-012, [ADR-0048](adr/0048-one-continuous-investigator.md)). The tool list, the gate of §6, the solver, the trail and the operator's confirmation are shared. `heimdall geoint-eval` compares the two, and rounds stay the default until the session scores better. This document gets the details with cards U1b and U1c.
+
 ## 5. Skills
 
 ### 5.1 Package format
