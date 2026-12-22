@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, case_id, name, adapter, severity, active, every_s, next_run_at, last_ok_at, failures FROM monitors.monitor WHERE id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "severity",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "severity"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "active"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "every_s",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "every_s"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "next_run_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "next_run_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "last_ok_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "last_ok_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "failures",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "failures"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "771765dc9a56b34696549050bab57e61f223043ba87cb706821ab3973b15f602"
+}

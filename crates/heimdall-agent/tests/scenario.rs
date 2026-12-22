@@ -238,6 +238,7 @@ async fn geo011_geo014_the_runtime_acts_as_the_python_code_did() {
         tiles: None,
         skills: None,
         agent: runtime.clone(),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     let state = AppState {
         geoint: GeointRoutes {

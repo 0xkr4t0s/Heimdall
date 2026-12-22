@@ -8,6 +8,7 @@ import type {
   GraphNode,
   GraphOut,
   PivotOut,
+  RecipePivotOut,
 } from "@/api/gen/types.gen"
 import { api, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
@@ -258,6 +259,65 @@ describe("graph view (GRAPH-005)", () => {
     expect(
       await screen.findByText("Started Yandex Images (reverse search)")
     ).toBeInTheDocument()
+  })
+
+  it("starts a recipe in one click, and says why one can't start (CORE-013)", async () => {
+    mockGraph(() => ({ nodes: [photo], edges: [], truncated: false }))
+    const offers: RecipePivotOut[] = [
+      {
+        recipe: "domain_pivot",
+        title: "Domain pivot",
+        summary: "Looks up a domain.",
+        kind: "HdDomain",
+        value: "example.com",
+        input: { domain: "example.com" },
+        enabled: true,
+        off_reason: null,
+      },
+      {
+        recipe: "new_video",
+        title: "New video",
+        summary: "Saves a video.",
+        kind: "Url",
+        value: "https://example.com/",
+        input: { url: "https://example.com/" },
+        enabled: false,
+        off_reason: "Media ingest is off (turned off)",
+      },
+    ]
+    let started: unknown
+    server.use(
+      http.get(api(`/entities/${photo.id}`), () => HttpResponse.json(detail)),
+      http.get(api(`/entities/${photo.id}/pivots`), () =>
+        HttpResponse.json([])
+      ),
+      http.get(api(`/entities/${photo.id}/recipes`), () =>
+        HttpResponse.json(offers)
+      ),
+      http.post(api(`/cases/${CASE}/recipes`), async ({ request }) => {
+        started = await request.json()
+        return HttpResponse.json({ job_id: "j1" }, { status: 202 })
+      })
+    )
+    await renderApp(`/cases/${CASE}/graph`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: /^photo\.png/ }))
+    expect(
+      await screen.findByRole("button", {
+        name: "Start New video on https://example.com/",
+      })
+    ).toBeDisabled()
+    expect(
+      screen.getByText("Off: Media ingest is off (turned off)")
+    ).toBeInTheDocument()
+    await user.click(
+      screen.getByRole("button", { name: "Start Domain pivot on example.com" })
+    )
+    expect(await screen.findByText("Started Domain pivot")).toBeInTheDocument()
+    expect(started).toEqual({
+      recipe: "domain_pivot",
+      input: { domain: "example.com" },
+    })
   })
 
   it("opens one entity's network from ?root=", async () => {

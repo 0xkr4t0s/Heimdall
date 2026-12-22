@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdaptersRouteImport } from './routes/_app/adapters'
 import { Route as AppMapRouteImport } from './routes/_app/map'
+import { Route as AppMonitorsRouteImport } from './routes/_app/monitors'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCasesIndexRouteImport } from './routes/_app/cases/index'
@@ -56,6 +57,11 @@ const AppAdaptersRoute = AppAdaptersRouteImport.update({
 const AppMapRoute = AppMapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMonitorsRoute = AppMonitorsRouteImport.update({
+  id: '/monitors',
+  path: '/monitors',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
   '/map': typeof AppMapRoute
+  '/monitors': typeof AppMonitorsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
   '/map': typeof AppMapRoute
+  '/monitors': typeof AppMonitorsRoute
   '/search': typeof AppSearchRoute
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/adapters': typeof AppAdaptersRoute
   '/_app/map': typeof AppMapRoute
+  '/_app/monitors': typeof AppMonitorsRoute
   '/_app/search': typeof AppSearchRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/adapters'
     | '/map'
+    | '/monitors'
     | '/search'
     | '/settings'
     | '/cases/$caseId'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/adapters'
     | '/map'
+    | '/monitors'
     | '/search'
     | '/settings'
     | '/'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/adapters'
     | '/_app/map'
+    | '/_app/monitors'
     | '/_app/search'
     | '/_app/settings'
     | '/_app/'
@@ -352,6 +364,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof AppMapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/monitors': {
+      id: '/_app/monitors'
+      path: '/monitors'
+      fullPath: '/monitors'
+      preLoaderRoute: typeof AppMonitorsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/search': {
@@ -530,6 +549,7 @@ const AppCasesCaseIdRouteWithChildren = AppCasesCaseIdRoute._addFileChildren(
 interface AppRouteChildren {
   AppAdaptersRoute: typeof AppAdaptersRoute
   AppMapRoute: typeof AppMapRoute
+  AppMonitorsRoute: typeof AppMonitorsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -542,6 +562,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAdaptersRoute: AppAdaptersRoute,
   AppMapRoute: AppMapRoute,
+  AppMonitorsRoute: AppMonitorsRoute,
   AppSearchRoute: AppSearchRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,

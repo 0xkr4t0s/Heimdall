@@ -481,6 +481,147 @@ impl Default for TimestampSettings {
     }
 }
 
+/// How serious an alert is, least first (CORE-009).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AlertSeverity {
+    #[default]
+    Info,
+    Warning,
+    Critical,
+}
+
+impl AlertSeverity {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Info => "info",
+            Self::Warning => "warning",
+            Self::Critical => "critical",
+        }
+    }
+}
+
+/// A service the collector asks where aircraft are (11-data-sources, Flights).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum FlightSource {
+    #[serde(rename = "adsb.lol")]
+    AdsbLol,
+    #[serde(rename = "airplanes.live")]
+    AirplanesLive,
+    #[serde(rename = "adsb.fi")]
+    AdsbFi,
+}
+
+impl FlightSource {
+    /// Its name in settings, stored positions and rate limit keys.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::AdsbLol => "adsb.lol",
+            Self::AirplanesLive => "airplanes.live",
+            Self::AdsbFi => "adsb.fi",
+        }
+    }
+}
+
+/// How a webhook wants its message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WebhookFormat {
+    /// The text as the body, the severity as ntfy's `Priority`.
+    #[default]
+    Ntfy,
+    /// The Bot API's `sendMessage`: `{chat_id, text}`.
+    Telegram,
+    /// One JSON object with the alert's fields.
+    Json,
+}
+
+/// Pushing alerts to a webhook (CORE-009, ADR-0041). Off while `webhook_url` is unset. New with the
+/// Rust backend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AlertSettings {
+    /// Where alerts are posted. A secret: an ntfy topic or a Telegram bot token in it is all that
+    /// is needed to read or send messages.
+    pub webhook_url: Option<Secret>,
+    pub webhook_format: WebhookFormat,
+    /// Sent as `Authorization: Bearer`, e.g. an ntfy access token.
+    pub webhook_token: Option<Secret>,
+    /// The chat the Telegram bot writes to.
+    pub telegram_chat_id: Option<String>,
+    /// Egress route the webhook is reached through.
+    pub webhook_route: String,
+    /// The lowest severity that is pushed.
+    pub webhook_min_severity: AlertSeverity,
+    /// Puts the alert's title, which can name what is being investigated, in the message. Without it
+    /// the message only says that there is an alert and how serious it is.
+    pub webhook_details: bool,
+}
+
+impl Default for AlertSettings {
+    fn default() -> Self {
+        Self {
+            webhook_url: None,
+            webhook_format: WebhookFormat::Ntfy,
+            webhook_token: None,
+            telegram_chat_id: None,
+            webhook_route: "vpn".to_owned(),
+            webhook_min_severity: AlertSeverity::Info,
+            webhook_details: false,
+        }
+    }
+}
+
+/// The collector (02 §6.4, GEO-001, NFR-010): how often it asks for aircraft positions, which sources
+/// it asks, and how long it keeps what they say. New with the Rust backend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CollectorSettings {
+    /// Egress route the sources are reached through.
+    pub route: String,
+    /// The pause between two rounds over the areas and watched aircraft, in seconds.
+    pub poll_s: u32,
+    /// The sources in the order they are tried. An empty list turns flight tracking off.
+    pub flight_sources: Vec<FlightSource>,
+    /// Sent to adsb.lol when set. It answers without one, for fewer requests a day.
+    pub adsblol_api_key: Option<Secret>,
+    /// What adsb.lol allows in a day: 500 without a key, 1,000 with a free one, more for feeders.
+    pub adsblol_requests_per_day: u32,
+    /// airplanes.live answers nobody without one. While it is unset the source is passed over.
+    pub airplaneslive_api_key: Option<Secret>,
+    /// What the airplanes.live plan allows, by the day. The smallest has 250,000 requests a month.
+    pub airplaneslive_requests_per_day: u32,
+    /// Every position is kept this long.
+    pub retention_days: u32,
+    /// One position per aircraft in each interval of this many seconds is kept for good.
+    pub sample_s: u32,
+}
+
+impl CollectorSettings {
+    const MIN_POLL_S: u32 = 5;
+    /// Fewer a day than this are not worth asking for: take the source off the list instead.
+    const MIN_REQUESTS_PER_DAY: u32 = 10;
+    const SAMPLE_S: std::ops::RangeInclusive<u32> = 10..=86_400;
+    /// A hundred years: more would run past the dates the database holds.
+    const MAX_RETENTION_DAYS: u32 = 36_500;
+}
+
+impl Default for CollectorSettings {
+    fn default() -> Self {
+        Self {
+            route: "direct".to_owned(),
+            poll_s: 30,
+            flight_sources: vec![FlightSource::AdsbLol, FlightSource::AdsbFi, FlightSource::AirplanesLive],
+            adsblol_api_key: None,
+            adsblol_requests_per_day: 500,
+            airplaneslive_api_key: None,
+            airplaneslive_requests_per_day: 8000,
+            retention_days: 90,
+            sample_s: 300,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -503,6 +644,8 @@ pub struct Settings {
     pub geoint: GeointSettings,
     pub map: MapSettings,
     pub timestamp: TimestampSettings,
+    pub alerts: AlertSettings,
+    pub collector: CollectorSettings,
 
     /// Set as one JSON object in `HEIMDALL_EGRESS__ROUTES` (06 §2).
     pub egress_routes: BTreeMap<String, EgressRoute>,
@@ -529,6 +672,8 @@ impl Default for Settings {
             geoint: GeointSettings::default(),
             map: MapSettings::default(),
             timestamp: TimestampSettings::default(),
+            alerts: AlertSettings::default(),
+            collector: CollectorSettings::default(),
             egress_routes: BTreeMap::from([("direct".to_owned(), EgressRoute::default())]),
             upload_max_bytes_video: 4 * 1024 * 1024 * 1024,
             upload_max_bytes_other: 100 * 1024 * 1024,
@@ -587,6 +732,31 @@ impl Settings {
             if zoom > limit {
                 return Err(ConfigError::at(&["map", name], format!("expected a zoom from 0 to {limit}")));
             }
+        }
+        let collector = &self.collector;
+        if collector.poll_s < CollectorSettings::MIN_POLL_S {
+            let message = format!("expected {} seconds or more", CollectorSettings::MIN_POLL_S);
+            return Err(ConfigError::at(&["collector", "poll_s"], message));
+        }
+        for (name, quota) in [
+            ("adsblol_requests_per_day", collector.adsblol_requests_per_day),
+            ("airplaneslive_requests_per_day", collector.airplaneslive_requests_per_day),
+        ] {
+            if quota < CollectorSettings::MIN_REQUESTS_PER_DAY {
+                let message = format!("expected {} or more", CollectorSettings::MIN_REQUESTS_PER_DAY);
+                return Err(ConfigError::at(&["collector", name], message));
+            }
+        }
+        if !(1..=CollectorSettings::MAX_RETENTION_DAYS).contains(&collector.retention_days) {
+            let message = format!("expected 1 to {} days", CollectorSettings::MAX_RETENTION_DAYS);
+            return Err(ConfigError::at(&["collector", "retention_days"], message));
+        }
+        if !CollectorSettings::SAMPLE_S.contains(&collector.sample_s) {
+            let (from, to) = (CollectorSettings::SAMPLE_S.start(), CollectorSettings::SAMPLE_S.end());
+            return Err(ConfigError::at(
+                &["collector", "sample_s"],
+                format!("expected {from} to {to} seconds"),
+            ));
         }
         for (key, source) in &self.map.imagery {
             for (name, zoom) in [("min_zoom", source.min_zoom), ("max_zoom", source.max_zoom)] {
@@ -705,6 +875,49 @@ mod tests {
         assert_eq!(settings.timestamp.url.as_deref(), Some("https://tsa.example/tsr"));
         assert_eq!(settings.timestamp.ca_file, Some(PathBuf::from("/run/tsa-root.pem")));
         assert_eq!((settings.timestamp.route.as_str(), settings.timestamp.interval_s), ("vpn", 2));
+    }
+
+    #[test]
+    fn core009_the_webhook_is_off_until_set_and_its_address_never_prints() {
+        assert_eq!(load(&[]).unwrap().alerts, AlertSettings::default());
+        let settings = load(&[
+            ("HEIMDALL_ALERTS__WEBHOOK_URL", "https://api.telegram.org/bot1:hunter2/sendMessage"),
+            ("HEIMDALL_ALERTS__WEBHOOK_FORMAT", "telegram"),
+            ("HEIMDALL_ALERTS__TELEGRAM_CHAT_ID", "42"),
+            ("HEIMDALL_ALERTS__WEBHOOK_DETAILS", "true"),
+        ])
+        .unwrap();
+        assert_eq!(settings.alerts.webhook_format, WebhookFormat::Telegram);
+        assert_eq!(settings.alerts.telegram_chat_id.as_deref(), Some("42"));
+        assert!(settings.alerts.webhook_details);
+        assert!(!format!("{settings:?}").contains("hunter2"));
+        let err = load(&[("HEIMDALL_ALERTS__WEBHOOK_FORMAT", "pager")]).unwrap_err();
+        assert_eq!(err.variable, "HEIMDALL_ALERTS__WEBHOOK_FORMAT");
+    }
+
+    #[test]
+    fn geo001_the_collector_settings_are_read_and_checked() {
+        let settings = load(&[
+            ("HEIMDALL_COLLECTOR__FLIGHT_SOURCES", r#"["adsb.fi", "airplanes.live"]"#),
+            ("HEIMDALL_COLLECTOR__RETENTION_DAYS", "30"),
+            ("HEIMDALL_COLLECTOR__ADSBLOL_API_KEY", "hunter2"),
+        ])
+        .unwrap();
+        assert_eq!(settings.collector.flight_sources, [FlightSource::AdsbFi, FlightSource::AirplanesLive]);
+        assert_eq!((settings.collector.retention_days, settings.collector.poll_s), (30, 30));
+        assert!(!format!("{settings:?}").contains("hunter2"));
+
+        for (name, value) in [
+            ("HEIMDALL_COLLECTOR__POLL_S", "1"),
+            ("HEIMDALL_COLLECTOR__ADSBLOL_REQUESTS_PER_DAY", "0"),
+            ("HEIMDALL_COLLECTOR__AIRPLANESLIVE_REQUESTS_PER_DAY", "0"),
+            ("HEIMDALL_COLLECTOR__RETENTION_DAYS", "0"),
+            ("HEIMDALL_COLLECTOR__SAMPLE_S", "0"),
+        ] {
+            assert_eq!(load(&[(name, value)]).unwrap_err().variable, name);
+        }
+        let err = load(&[("HEIMDALL_COLLECTOR__FLIGHT_SOURCES", r#"["flightradar"]"#)]).unwrap_err();
+        assert!(err.to_string().contains("adsb.lol"), "{err}");
     }
 
     #[test]

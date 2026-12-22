@@ -660,6 +660,29 @@ describe("trail", () => {
     ).toBe(true)
   })
 
+  it("says what was marked when the location was confirmed", () => {
+    const entry = describeStep(
+      step({
+        payload: {
+          action: "candidate.confirm",
+          candidate_id: "K1",
+          note: "Same gate",
+          marks: [
+            { clue_id: "C1", verdict: "cant_tell" },
+            { clue_id: "C2", verdict: "same" },
+            { clue_id: "C3", verdict: "same" },
+          ],
+        },
+      }),
+      names
+    )
+    expect(entry.notes).toEqual([
+      "Note: Same gate",
+      "Same: clue C2; clue C3",
+      "Can't tell: clue C1",
+    ])
+  })
+
   it("finds the evidence of a step, and the tools' pictures newest first", () => {
     const confirmed = step({
       payload: {

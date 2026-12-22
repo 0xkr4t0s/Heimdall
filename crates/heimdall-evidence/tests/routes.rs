@@ -55,6 +55,7 @@ impl Api {
             store: store.clone(),
             limits,
             sessions: Sessions::new(OneSession),
+            on_damage: |_, _| Box::pin(async { Ok(()) }),
         };
         Some(Self { app: router(state), db, _dir: dir, store })
     }

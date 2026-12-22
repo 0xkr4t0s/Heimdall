@@ -2,7 +2,7 @@
   "paths": {
     "/api/geoint/candidates/{candidate_id}/confirm-with-bundle": {
       "post": {
-        "description": "Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.",
+        "description": "Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes and what the operator marked for each clue (UI-008), and the `HdGeolocation` cites the manifest. All of it happens or none of it. 409 while a clue of the place isn't marked. The agent stops, as with `confirm`.",
         "operationId": "confirm_with_bundle",
         "parameters": [
           {
@@ -48,6 +48,111 @@
           }
         },
         "summary": "Confirm With Bundle",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/candidates/{candidate_id}/marks": {
+      "get": {
+        "description": "What the operator marked on a place so far (UI-008), one item per clue that has anything marked.",
+        "operationId": "list_marks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckMarks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Marks",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/candidates/{candidate_id}/marks/{clue_id}": {
+      "put": {
+        "description": "Save what the operator marked for one clue of a place, in place of what was there. A mark doesn't decide the clue and doesn't change the place's score. 404 for a clue the place isn't judged on, 409 once the place is confirmed or the investigation closed.",
+        "operationId": "save_mark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "clue_id",
+            "required": true,
+            "schema": {
+              "title": "Clue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckMarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckMarkView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Mark",
         "tags": [
           "geoint"
         ]
@@ -247,6 +352,161 @@
           "why"
         ],
         "title": "BundleLeftOut",
+        "type": "object"
+      },
+      "CheckMarkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "different",
+                  "cant_tell"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict",
+            "description": "Whether the clue looks the same in the reference; null: not judged"
+          },
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Sha256",
+            "description": "The picture the clue was compared with; null beside a verdict: judged without one"
+          },
+          "regions": {
+            "additionalProperties": {
+              "items": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "type": "array"
+            },
+            "title": "Regions",
+            "type": "object",
+            "description": "Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture",
+            "maxProperties": 100
+          }
+        },
+        "title": "CheckMarkIn",
+        "type": "object"
+      },
+      "CheckMarkView": {
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "clue_id": {
+            "title": "Clue Id",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "different",
+                  "cant_tell"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict",
+            "description": "Whether the clue looks the same in the reference; null: not judged"
+          },
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Sha256",
+            "description": "The picture the clue was compared with; null beside a verdict: judged without one"
+          },
+          "regions": {
+            "additionalProperties": {
+              "items": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0
+              },
+              "minItems": 4,
+              "maxItems": 4,
+              "type": "array"
+            },
+            "title": "Regions",
+            "type": "object",
+            "description": "Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture"
+          },
+          "marked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marked At",
+            "description": "When the verdict was given"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "clue_id",
+          "verdict",
+          "reference_sha256",
+          "regions",
+          "marked_at",
+          "updated_at"
+        ],
+        "title": "CheckMarkView",
+        "type": "object"
+      },
+      "CheckMarks": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CheckMarkView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CheckMarks",
         "type": "object"
       }
     }
