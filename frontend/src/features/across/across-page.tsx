@@ -211,7 +211,14 @@ function MediaOf({ page, ids }: { page: Across; ids: string[] }) {
     () => filesOf(page, found.data?.pages.flatMap((p) => p.items) ?? []),
     [page, found.data]
   )
-  return <Files files={files} loading={found.isPending} cases={casesOf(page)} />
+  return (
+    <Files
+      files={files}
+      loading={found.isPending}
+      error={found.isError ? errorText(found.error) : null}
+      cases={casesOf(page)}
+    />
+  )
 }
 
 function LookBack({

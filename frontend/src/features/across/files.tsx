@@ -22,10 +22,13 @@ type Known = { file: FileRef; item: EvidenceOut }
 export function Files({
   files,
   loading,
+  error,
   cases,
 }: {
   files: FileRef[]
   loading: boolean
+  /** Why the files of what it is linked to couldn't be looked for. */
+  error: string | null
   cases: Map<string, AcrossCase>
 }) {
   const read = files.slice(0, MAX_FILES)
@@ -52,9 +55,14 @@ export function Files({
   const title = (id: string) => cases.get(id)?.title ?? "Another case"
   return (
     <Section title="Media and files" count={pending ? undefined : files.length}>
+      {error ? (
+        <p role="alert" className="text-destructive">
+          Couldn&apos;t look for the files of what it is linked to: {error}
+        </p>
+      ) : null}
       {pending ? (
         <Skeleton className="h-24" />
-      ) : known.length === 0 ? (
+      ) : known.length === 0 && !error ? (
         <p className="text-muted-foreground">
           No picture, video or other file is tied to it.
         </p>

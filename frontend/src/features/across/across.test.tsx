@@ -253,6 +253,26 @@ describe("One thing across cases (GRAPH-013)", () => {
     ).toBeInTheDocument()
   })
 
+  it("says that the linked files couldn't be looked for, not that there are none", async () => {
+    mockAcross()
+    server.use(
+      http.post(api("/explore"), () =>
+        HttpResponse.json(
+          { title: "Unprocessable", status: 422, detail: "It took too long" },
+          { status: 422 }
+        )
+      )
+    )
+    await renderApp("/entities/e-jane")
+    const files = await section("Media and files")
+    expect(await within(files).findByRole("alert")).toHaveTextContent(
+      /^Couldn't look for the files of what it is linked to: It took too long/
+    )
+    // What the values cite is there all the same.
+    expect(await within(files).findByText("answer.json")).toBeInTheDocument()
+    expect(within(files).queryByText(/No picture/)).not.toBeInTheDocument()
+  })
+
   it("explains an error and an entity that isn't there", async () => {
     server.use(
       http.get(api("/entities/:id/across"), () =>
