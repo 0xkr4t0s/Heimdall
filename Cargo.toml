@@ -62,6 +62,7 @@ heimdall-adapter-geo-cdse = { path = "adapters/heimdall-adapter-geo-cdse" }
 heimdall-adapter-geo-compare = { path = "adapters/heimdall-adapter-geo-compare" }
 heimdall-adapter-geo-embed = { path = "adapters/heimdall-adapter-geo-embed" }
 heimdall-adapter-geo-gdelt = { path = "adapters/heimdall-adapter-geo-gdelt" }
+heimdall-adapter-geo-gfw = { path = "adapters/heimdall-adapter-geo-gfw" }
 heimdall-adapter-geo-nominatim = { path = "adapters/heimdall-adapter-geo-nominatim" }
 heimdall-adapter-geo-opensky = { path = "adapters/heimdall-adapter-geo-opensky" }
 heimdall-adapter-geo-overpass = { path = "adapters/heimdall-adapter-geo-overpass" }

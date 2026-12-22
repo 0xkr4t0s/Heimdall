@@ -875,6 +875,16 @@ New in Rust, so there is no parity to prove. No service was reachable when it wa
 - Frontend (`features/map/case-map.test.tsx`, `features/jobs/result-view.test.tsx`): reports of several jobs are gathered by place, each once; the list says that nobody checked them and links the articles; the switch takes the dots off the map.
 - Live canary: `cargo test -p heimdall-adapter-geo-gdelt -- --ignored canary` (passed 2026-12-22, 97 files in about 2 s).
 
+### Critical test cases, `heimdall-adapter-geo-gfw` (card Q5b)
+
+New in Rust, so there is no parity to prove. The answers in `tests/adapter.rs` are written by hand after the service's documentation and its own Python client; none is a recording yet.
+
+- GEO-030: ships present, meetings, loitering, port calls and AIS gaps of an area and window, each with its place, its time and how exact both are; what the service adds because it answers by whole days is left out; a meeting listed for either ship is one result; nothing found is an answer, and one that says how far behind the data is.
+- A part of the search that fails is named and the rest is kept; without any answer the run fails and gives nothing, so a retry lists nothing twice.
+- A report that takes over 100 s is fetched when it is ready, not made again; one too big by the hour is asked for without the hours; a busy account is waited for and one whose requests are used up isn't (NFR-005).
+- NFR-008: the token is in the request header and in no capture, result or error. CORE-005: a cancelled run gives nothing.
+- Live canary: `python3 scripts/run_canaries.py geo_gfw` with the token set. Not run yet.
+
 ### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
 
 New in Rust, so there is no parity to prove. The answer in `tests/fixtures/` is written by hand.

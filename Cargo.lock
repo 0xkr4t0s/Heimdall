@@ -1565,6 +1565,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-geo-gfw"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-geo-nominatim"
 version = "0.1.0"
 dependencies = [
@@ -2213,6 +2228,7 @@ dependencies = [
  "heimdall-adapter-geo-compare",
  "heimdall-adapter-geo-embed",
  "heimdall-adapter-geo-gdelt",
+ "heimdall-adapter-geo-gfw",
  "heimdall-adapter-geo-nominatim",
  "heimdall-adapter-geo-opensky",
  "heimdall-adapter-geo-overpass",

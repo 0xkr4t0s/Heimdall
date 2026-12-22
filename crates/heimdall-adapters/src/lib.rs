@@ -63,6 +63,7 @@ catalogue! {
     geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
     geo_gdelt => heimdall_adapter_geo_gdelt,
+    geo_gfw => heimdall_adapter_geo_gfw,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_opensky => heimdall_adapter_geo_opensky,
     geo_overpass => heimdall_adapter_geo_overpass,
@@ -111,6 +112,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_compare",           // W1.9
     "geo_embed",             // W1.11
     "geo_gdelt",             // W3.6
+    "geo_gfw",               // Q5b
     "geo_opensky",           // W3.3
     "geo_overture",          // U3
     "geo_satellite_history", // W1.9

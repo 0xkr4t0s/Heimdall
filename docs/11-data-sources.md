@@ -104,8 +104,15 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 |--------|---------|-----------------|-------|
 | aisstream.io | `geo_aisstream` (primary) | Free WebSocket `wss://stream.aisstream.io/v0/stream`; API key; server-side only (no browser connections); **3 connections** per account/IP; subscription must be sent within 3 s; bounding boxes required; ≤200 MMSI filter; ≤1 subscription update/s; no SLA, no replay | ✅ |
 | AISHub | — | Only for contributors: you must feed your own AIS receiver (≥10 vessels, ≥90% uptime). Possible later if the owner runs a receiver. | ✅ |
-| Global Fishing Watch | `geo_gfw` (optional) | Free token; 50,000 requests/day, 1.5M/month; HTTP 429 when exceeded, with 24 h / 30-day blocks; fishing-vessel focus | ✅ |
+| Global Fishing Watch | `geo_gfw` (past ship activity, Q5b) | `https://gateway.api.globalfishingwatch.org/v3` with the token of a free account ([10 §2](10-runbook.md#2-first-time-setup)). Every kind of ship that sends AIS, from 2012 to about 96 hours ago. **50,000 requests a day** and 1,500,000 a month; going over blocks the account for 24 hours or 30 days (429, with `x-ratelimit-…` headers). One report at a time per account, else also a 429; a report over 100 s answers 524 and is fetched from `4wings/last-report`. Asks for the credit "Powered by Global Fishing Watch". Heimdall: 2 requests/s (burst 4), one run at a time. What the data means is under this table. ([docs](https://globalfishingwatch.org/our-apis/documentation), read 2026-12-22; not yet asked with a token) | ◐ |
 | MarineTraffic (Kpler), VesselFinder, Spire (now Kpler) | — | Sales-only / paid. Not planned. | ◐ |
+
+What Global Fishing Watch's answers say, from its documentation:
+
+- **Ships in the area** (`public-global-presence`) come from one position an hour per ship. Since 2026-11-03 the service refuses a report by ship and grid cell (404, "temporarily"), so a ship is only known to have been somewhere in the area: a small area says more. Heimdall asks for the hours one by one for up to two days, and for the first and last time in the area for longer windows.
+- **Meetings:** two ships within 500 m of each other for at least two hours, both tracks put on a grid of ten minutes. **Loitering:** under 2 knots on average, at least 20 nautical miles from shore. **Port calls:** within 3 km of a known anchorage, with a confidence of 2, 3 or 4. **AIS gaps:** at least 12 hours, begun at least 50 nautical miles from shore where reception is good, so a gap near the coast isn't listed.
+- An event's place is the mean of its positions, and it counts for an area by that point alone.
+- `latest` datasets are version 5 since 2026-10-21; each result names its version.
 
 ### Satellite imagery
 
