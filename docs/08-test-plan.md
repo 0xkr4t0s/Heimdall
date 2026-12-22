@@ -701,3 +701,18 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - NFR-008: the key is in the request header and in no URL, capture, result, log line or error. A refused key is `NotConfigured`, a refused query `InvalidInput`.
 - CORE-012: the adapter is off without its key; `heimdall-adapters` leaves `WITHOUT_REFERENCE` out of what it compares with Python. GRAPH-007: `Text` is offered for text evidence only (`heimdall-jobs/tests/pivots.rs`).
 - The canary is `#[ignore = "live: …"]` and needs the key.
+
+### Critical test cases, `heimdall-adapter-geo-embed` (card W1.11)
+
+There is no Python adapter to match. `tests/common` writes a small bucket (GeoTIFFs over two UTM zones and a Parquet index) and serves it with range requests; the header of a real file, the footer of the real index and 60 positions converted by PROJ are fixtures, recorded 2026-12-22.
+
+- GEO-027 `similar`: the planted look-alikes are found within 20 m, best first; a site is one place; the patch's own place is left out; the patch may lie outside the area.
+- GEO-027 `change`: only what differs between the years is listed; places that score as everything else does aren't.
+- An area across two zones has no gap and counts nothing twice; steps without data aren't scored, and the result says how much of the area has data.
+- The heat layer is evidence that names every file, version and hash behind it; its colours lie where the places are.
+- Only ranges are asked for, and only of the files that touch the area; an area over the limit is refused before any request; steps grow until the area fits the budget.
+- A second run reads from the cache; the cache keeps to its size and can be off; a file that changes during a run fails the run; a damaged tile fails it.
+- Refusals, limits and outages become their typed errors; a request that fails in passing is asked again; a cancelled run stops waiting.
+- `ctx.cache_dir()` outlives a run (`heimdall-jobs/tests/queue.rs`).
+- Frontend (`features/map/overhead.test.tsx`, `style.test.ts`, `map-view.test.tsx`): the layer sits under the labels and comes from the API; the places are listed with scale and attribution; a place is selected from the list and from the map; the layer can be hidden; a job without a layer shows the job alone.
+- Canaries (live, about 400 MB the first time): `cargo test -p heimdall-adapter-geo-embed --test live -- --ignored canary_a`. A solar farm in California finds the other one in its valley; the factory at Grünheide is the biggest change around it from 2019 to 2023.

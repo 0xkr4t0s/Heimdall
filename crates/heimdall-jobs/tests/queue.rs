@@ -7,11 +7,15 @@ mod common;
 
 use std::sync::Arc;
 
+use async_trait::async_trait;
+use heimdall_adapter_sdk::{
+    Adapter, AdapterError, AdapterInput, AdapterMeta, InputError, Registry, RunContext, RunSummary,
+};
 use heimdall_core::config::Settings;
 use heimdall_evidence::blobstore::FilesystemBlobStore;
 use heimdall_jobs::agent::NoAgent;
 use heimdall_jobs::queue::RecordingEnqueuer;
-use heimdall_jobs::runner::{Deps, ORPHAN_GRACE_S, recover_orphans};
+use heimdall_jobs::runner::{Deps, ORPHAN_GRACE_S, execute_run, recover_orphans};
 
 use heimdall_jobs::queue::{CHANNEL, Enqueuer, PgEnqueuer, claim_next};
 use heimdall_store::sqlx;
@@ -38,6 +42,27 @@ async fn seed(db: &TestDatabase, runs: &[(&str, &str)]) {
         .execute(owner.pool())
         .await
         .unwrap();
+    }
+}
+
+async fn deps(db: &TestDatabase, store: &std::path::Path, registry: Arc<Registry>) -> Deps {
+    let url =
+        std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:56379/0".to_owned());
+    let redis = redis::aio::ConnectionManager::new(redis::Client::open(url).unwrap())
+        .await
+        .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
+    Deps {
+        db: db.runtime().clone(),
+        redis,
+        store: FilesystemBlobStore::new(store).unwrap(),
+        registry,
+        settings: Arc::new(Settings::from_vars(Vec::<(String, String)>::new()).unwrap()),
+        enqueuer: Arc::new(RecordingEnqueuer::new()),
+        browsers: None,
+        providers: None,
+        tiles: None,
+        skills: None,
+        agent: Arc::new(NoAgent),
     }
 }
 
@@ -142,26 +167,9 @@ async fn nfr003_recovery_leaves_a_fresh_claim_and_takes_back_a_stale_one() {
     claim_next(&mut conn, &queues(&["default"]), "w1").await.unwrap().unwrap();
     drop(conn);
 
-    let url =
-        std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:56379/0".to_owned());
-    let redis = redis::aio::ConnectionManager::new(redis::Client::open(url).unwrap())
-        .await
-        .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
     let store_dir = tempfile::tempdir().unwrap();
     let enqueuer = Arc::new(RecordingEnqueuer::new());
-    let deps = Deps {
-        db: pool.clone(),
-        redis,
-        store: FilesystemBlobStore::new(store_dir.path()).unwrap(),
-        registry: common::registry(),
-        settings: Arc::new(Settings::from_vars(Vec::<(String, String)>::new()).unwrap()),
-        enqueuer: enqueuer.clone(),
-        browsers: None,
-        providers: None,
-        tiles: None,
-        skills: None,
-        agent: Arc::new(NoAgent),
-    };
+    let deps = Deps { enqueuer: enqueuer.clone(), ..deps(&db, store_dir.path(), common::registry()).await };
     // Another worker is about to start it: left alone (arq deduplicated this enqueue).
     assert_eq!(recover_orphans(&deps, &queues(&["default"]), ORPHAN_GRACE_S).await.unwrap(), 0);
     // That worker died an hour ago: the run is queued again as attempt 1.
@@ -259,5 +267,57 @@ async fn core003_concurrent_workers_and_enqueues_claim_each_run_once() {
     }
     claimed.sort();
     assert_eq!(claimed, ids);
+    db.drop().await;
+}
+
+/// Leaves a file in its cache and one in the run's scratch directory.
+struct Hoarder(AdapterMeta);
+
+struct Nothing;
+
+impl AdapterInput for Nothing {
+    fn validate(_: &serde_json::Value) -> Result<Self, Vec<InputError>> {
+        Ok(Self)
+    }
+
+    fn json_schema() -> serde_json::Value {
+        serde_json::json!({"type": "object"})
+    }
+}
+
+#[async_trait]
+impl Adapter for Hoarder {
+    type Input = Nothing;
+
+    fn meta(&self) -> &AdapterMeta {
+        &self.0
+    }
+
+    async fn run(&self, ctx: &dyn RunContext, _: Nothing) -> Result<RunSummary, AdapterError> {
+        let dir = ctx.cache_dir()?;
+        std::fs::write(dir.join(ctx.run_id()), "public data").unwrap();
+        std::fs::write(ctx.scratch_dir()?.join("work"), "in progress").unwrap();
+        Ok(RunSummary::default())
+    }
+}
+
+#[tokio::test]
+async fn geo027_an_adapters_cache_outlives_its_runs() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    seed(&db, &[("RUN1", "default"), ("RUN2", "default")]).await;
+    let meta = common::adapters()[0].meta().clone();
+    assert_eq!(meta.name, "t_echo");
+    let registry = Arc::new(Registry::new(vec![Arc::new(Hoarder(meta))], &[]).unwrap());
+    let store = tempfile::tempdir().unwrap();
+    let deps = deps(&db, store.path(), registry).await;
+    for run in ["RUN1", "RUN2"] {
+        assert_eq!(execute_run(&deps, run).await.unwrap(), "succeeded");
+    }
+    let mut kept: Vec<_> = std::fs::read_dir(store.path().join("cache/t_echo"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    kept.sort();
+    assert_eq!(kept, ["RUN1", "RUN2"]);
     db.drop().await;
 }

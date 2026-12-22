@@ -84,7 +84,7 @@ Profile commands run in the browser worker, where the `browser-profiles` volume 
 
 ## 7. Backups and restore (NFR-007)
 
-Backups are [restic](https://restic.net) snapshots, run from the pinned `restic/restic` image, so nothing is installed on the host and the named volumes are read inside the Docker VM. One snapshot holds the database dump (`pg_dump -Fc`), the evidence volume, `deploy/.env` and, with `--with-profiles`, the browser profiles. The database is dumped before the evidence is read, so every blob the dump references is in the snapshot.
+Backups are [restic](https://restic.net) snapshots, run from the pinned `restic/restic` image, so nothing is installed on the host and the named volumes are read inside the Docker VM. One snapshot holds the database dump (`pg_dump -Fc`), the evidence volume, `deploy/.env` and, with `--with-profiles`, the browser profiles. The database is dumped before the evidence is read, so every blob the dump references is in the snapshot. Left out is `cache/` on the evidence volume: public data that adapters keep to spare a second download (`geo_embed`, up to 2 GB). It can be deleted at any time.
 
 - **Repository:** `HEIMDALL_BACKUP_REPO` in `deploy/.env` (default `~/heimdall-backups`). On macOS it must be under `$HOME`, which is the only folder Colima and Docker Desktop share with containers. Point it at an external disk mounted there for off-machine copies.
 - **Password:** `deploy/.backup-password` (git-ignored, mode 600) is created on the first backup. **Store a copy outside this machine** (e.g. a password manager). Without it the backups can't be read.
