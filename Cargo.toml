@@ -37,6 +37,7 @@ heimdall-fusion = { path = "crates/heimdall-fusion" }
 heimdall-maps = { path = "crates/heimdall-maps" }
 heimdall-browser = { path = "crates/heimdall-browser" }
 heimdall-jobs = { path = "crates/heimdall-jobs" }
+heimdall-timeline = { path = "crates/heimdall-timeline" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-worker = { path = "crates/heimdall-worker" }
 heimdall-api = { path = "crates/heimdall-api" }

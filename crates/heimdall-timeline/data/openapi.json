@@ -1,0 +1,453 @@
+{
+  "paths": {
+    "/api/cases/{case_id}/timeline": {
+      "get": {
+        "description": "Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.",
+        "operationId": "get_timeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Timeline",
+        "tags": [
+          "timeline"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TimeSpan": {
+        "title": "TimeSpan",
+        "type": "object",
+        "description": "A span of time in UTC, both ends in it; `null` is an open end.",
+        "properties": {
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "TimeEstimate": {
+        "title": "TimeEstimate",
+        "type": "object",
+        "description": "When the media was made, as far as a set of claims says.",
+        "properties": {
+          "earliest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest",
+            "description": "`null`: no claim says how old the media can be."
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          },
+          "windows": {
+            "title": "Windows",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSpan"
+            },
+            "description": "The spans left between the two, in order."
+          },
+          "trust": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust",
+            "description": "The lowest trust among the claims it rests on."
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of those claims."
+          }
+        },
+        "required": [
+          "earliest",
+          "latest",
+          "windows",
+          "trust",
+          "basis"
+        ]
+      },
+      "TimeClaim": {
+        "title": "TimeClaim",
+        "type": "object",
+        "description": "What one source says about when a media item was made (03 §7).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "capture",
+              "upload",
+              "first_seen",
+              "file_metadata",
+              "sun_window",
+              "scene_clue",
+              "imagery"
+            ]
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string",
+            "enum": [
+              "at",
+              "before",
+              "within",
+              "reference"
+            ],
+            "description": "`at`: made then. `before`: existed by then. `within`: made in one of the windows. `reference`: a date to compare with, which sets no limit."
+          },
+          "trust": {
+            "title": "Trust",
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string",
+            "description": "Why it has that trust."
+          },
+          "source": {
+            "title": "Source",
+            "type": "string",
+            "description": "Who says so."
+          },
+          "stated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stated",
+            "description": "The time as the source gives it."
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "explicit",
+                  "assumed_utc",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone",
+            "description": "Where the stated time's UTC offset comes from."
+          },
+          "windows": {
+            "title": "Windows",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSpan"
+            },
+            "description": "The claim in UTC, uncertainty included."
+          },
+          "used": {
+            "title": "Used",
+            "type": "boolean",
+            "description": "It fits the more trusted claims and counts for the best estimate."
+          },
+          "conflicts_with": {
+            "title": "Conflicts With",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the claims it can't be true together with."
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256",
+            "description": "The live evidence item that shows the claim."
+          },
+          "evidence_deleted": {
+            "title": "Evidence Deleted",
+            "type": "boolean",
+            "description": "Its evidence was deleted."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation Id"
+          },
+          "clue_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clue Id"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "relation",
+          "trust",
+          "reason",
+          "source",
+          "stated",
+          "zone",
+          "windows",
+          "used",
+          "conflicts_with",
+          "evidence_sha256",
+          "evidence_deleted",
+          "url",
+          "adapter",
+          "run_id",
+          "job_id",
+          "investigation_id",
+          "clue_id"
+        ]
+      },
+      "MediaTimeline": {
+        "title": "MediaTimeline",
+        "type": "object",
+        "description": "One media item and every time claim the case holds about it.",
+        "properties": {
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "media_kind": {
+            "title": "Media Kind",
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "best": {
+            "$ref": "#/components/schemas/TimeEstimate"
+          },
+          "firm": {
+            "$ref": "#/components/schemas/TimeEstimate"
+          },
+          "claims": {
+            "title": "Claims",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeClaim"
+            },
+            "description": "Most trusted first."
+          }
+        },
+        "required": [
+          "sha256",
+          "media_kind",
+          "mime",
+          "name",
+          "source_url",
+          "best",
+          "firm",
+          "claims"
+        ]
+      },
+      "TimelineOut": {
+        "title": "TimelineOut",
+        "type": "object",
+        "description": "The media items of a case, sorted by best estimate.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaTimeline"
+            }
+          },
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "case_id",
+          "items",
+          "computed_at"
+        ]
+      }
+    }
+  }
+}
