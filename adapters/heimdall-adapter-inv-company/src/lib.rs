@@ -658,7 +658,9 @@ fn same_company(a: &CompanyCandidate, b: &CompanyCandidate) -> bool {
     }
     match (&a.jurisdiction, &a.number, &b.jurisdiction, &b.number) {
         (Some(place), Some(number), Some(other_place), Some(other)) => {
-            place == other_place && record::numbers_are_national(place) && record::same_number(number, other)
+            place == other_place
+                && heimdall_ftm::numbers_are_national(place)
+                && record::same_number(number, other)
         }
         _ => false,
     }

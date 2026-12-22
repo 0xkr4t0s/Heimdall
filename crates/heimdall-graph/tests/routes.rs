@@ -459,6 +459,18 @@ async fn inv005_an_lei_record_and_a_register_record_of_one_company_merge() {
     let again =
         api.entity(&case, "Company", json!({"name": ["Harbour"], "leiCode": ["529900T8BM49AURSDO55"]})).await;
     assert_eq!(again["id"], by_number["id"]);
+    // Two German courts give out the same number: it doesn't make the two companies one.
+    let hrb = json!({"name": ["Hafen GmbH"], "jurisdiction": ["de"], "registrationNumber": ["HRB 1234"]});
+    let hamburg = api.entity(&case, "Company", hrb).await;
+    let munich = api
+        .entity(
+            &case,
+            "Company",
+            json!({"name": ["Berg GmbH"], "leiCode": ["5493001KJTIIGC8Y1R12"], "jurisdiction": ["de"],
+                   "registrationNumber": ["HRB 1234"]}),
+        )
+        .await;
+    assert_ne!(munich["id"], hamburg["id"]);
 }
 
 /// The same record of a source read twice is one entity, though nothing identifies it in the world.

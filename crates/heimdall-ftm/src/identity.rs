@@ -217,6 +217,13 @@ pub fn register_number(props: &Props) -> Option<String> {
     n::company(Some(first(props, "jurisdiction")?), Some(first(props, "registrationNumber")?), None).ok()
 }
 
+/// Whether numbers in this register are given out once for the whole country, so that (jurisdiction,
+/// number) names one company (03 §3). German numbers repeat between courts, and American, Canadian and
+/// Emirati ones between states.
+pub fn numbers_are_national(jurisdiction: &str) -> bool {
+    !matches!(jurisdiction, "de" | "us" | "ca" | "ae") && !jurisdiction.contains('-')
+}
+
 /// Case-independent SHA-1 of (schema family, strong identifier); `None` without one.
 pub fn fingerprint(schema: &str, props: &Props) -> Result<Option<String>, IdentityError> {
     let Some(key) = strong_key(schema, props)? else { return Ok(None) };

@@ -8,9 +8,9 @@ use std::collections::HashMap;
 
 use heimdall_adapter_sdk::{AdapterError, EmitOptions, RunContext};
 use heimdall_core::evidence::EvidenceRef;
-use heimdall_ftm::{Props, normalize};
+use heimdall_ftm::{Props, normalize, numbers_are_national};
 
-use crate::record::{Address, CompanyRecord, Kind, Party, clean, numbers_are_national};
+use crate::record::{Address, CompanyRecord, Kind, Party, clean};
 
 /// The number as the graph can key it: OpenCorporates writes some with `_` in them.
 fn plain_number(number: &str) -> Option<String> {

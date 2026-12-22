@@ -233,13 +233,6 @@ pub fn one_line(parts: impl IntoIterator<Item = Option<String>>) -> String {
     out.join(", ")
 }
 
-/// Whether numbers in this register are given out once for the whole country, so that (jurisdiction,
-/// number) names one company (03 §3). German numbers repeat between courts, and American, Canadian and
-/// Emirati ones between states.
-pub fn numbers_are_national(jurisdiction: &str) -> bool {
-    !matches!(jurisdiction, "de" | "us" | "ca" | "ae") && !jurisdiction.contains('-')
-}
-
 /// The query that finds this company again.
 pub fn query_for(lei: Option<&str>, jurisdiction: Option<&str>, number: Option<&str>) -> Option<String> {
     match (lei, jurisdiction, number) {

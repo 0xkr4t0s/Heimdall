@@ -12,7 +12,7 @@
 //! rejected suggestions, and neither auto-merge nor suggestions bring them together again.
 //!
 //! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint), for people and
-//! organisations the same email, or for organisations the same number in the same country's register
+//! organisations the same email, or for organisations the same number in the same national register
 //! (unless their LEIs differ). Weaker matches only become suggestions ([`RULES`]). Two
 //! entities whose strong identifiers differ are never matched, and schemata merge only when one is
 //! a kind of the other.
@@ -578,14 +578,19 @@ async fn register_numbers(conn: &mut PgConnection, ids: &[String]) -> Result<Vec
 
 /// Companies of the case with the register number of one of `members`. An LEI is the stronger
 /// identifier (03 §3), so a company known by its LEI has another fingerprint than the same company
-/// known by its number alone; this is what brings the two together.
+/// known by its number alone; this is what brings the two together. A number that repeats within its
+/// country (a German one, between courts) says too little for that, whichever source wrote it.
 async fn same_register_number(
     conn: &mut PgConnection,
     case_id: &str,
     members: &[String],
 ) -> Result<Vec<String>> {
-    let mine: BTreeSet<String> =
-        register_numbers(conn, members).await?.into_iter().map(|(_, number)| number).collect();
+    let mine: BTreeSet<String> = register_numbers(conn, members)
+        .await?
+        .into_iter()
+        .map(|(_, number)| number)
+        .filter(|key| key.split_once(':').is_some_and(|(place, _)| heimdall_ftm::numbers_are_national(place)))
+        .collect();
     if mine.is_empty() {
         return Ok(Vec::new());
     }
