@@ -3,7 +3,7 @@
 //!
 //! A value is read by the type of its field: `HEIMDALL_DB__POOL_SIZE=20` is a number,
 //! `HEIMDALL_LOG_JSON=no` a bool, and a map, list or whole section takes JSON
-//! (`HEIMDALL_AI__PRICES='{"claude-opus-5-5": {"input": 5, "output": 25}}'`). A field inside a map
+//! (`HEIMDALL_AI__PRICES='{"claude-opus-5-6": {"input": 4, "output": 20}}'`). A field inside a map
 //! can also be set on its own (`HEIMDALL_MAP__IMAGERY__AERIAL__URL=...`). Names are matched in any
 //! case, unknown variables are ignored, and `HEIMDALL_ADAPTER__<NAME>__<KEY>` belongs to the
 //! adapter registry. Secrets are [`Secret`], so logging and serialisation never reveal them (06 §7).
@@ -234,7 +234,7 @@ pub struct AiSettings {
 impl Default for AiSettings {
     fn default() -> Self {
         Self {
-            model: "claude-opus-5-5".to_owned(),
+            model: "claude-opus-5-6".to_owned(),
             anthropic_api_key: None,
             effort: Effort::High,
             max_tokens: 16000,

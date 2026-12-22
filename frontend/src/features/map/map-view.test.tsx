@@ -2,6 +2,7 @@ import { render, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { MapConfig } from "@/api/gen/types.gen"
+import type { MapPicture } from "./style"
 
 // A stand-in for MapLibre (jsdom has no WebGL) that records what the view asks of it.
 const calls = vi.hoisted(() => ({
@@ -122,6 +123,25 @@ describe("MapView", () => {
     expect(calls.overlay).toContainEqual(overlay)
     unmount()
     expect(calls.removed).toBeGreaterThan(0)
+  })
+
+  it("restyles when the picture on the map changes, not on every render", () => {
+    const corners: MapPicture["corners"] = [
+      [13, 53],
+      [14, 53],
+      [14, 52],
+      [13, 52],
+    ]
+    const at = (url: string | null) => (
+      <MapView config={config} picture={url ? { url, corners } : null} />
+    )
+    const { rerender } = render(at("/api/evidence/a/content"))
+    expect(Object.keys(calls.styles[0].sources)).toContain("picture")
+    rerender(at("/api/evidence/a/content"))
+    expect(calls.styles).toHaveLength(1)
+    rerender(at(null))
+    expect(calls.styles).toHaveLength(2)
+    expect(Object.keys(calls.styles[1].sources)).not.toContain("picture")
   })
 
   it("reports a click with the overlay features under it, and sets the cursor", () => {

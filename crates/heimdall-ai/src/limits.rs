@@ -54,7 +54,7 @@ impl SpendLimits {
     }
 
     /// The model's price: its exact id, else the longest listed id it starts with (so
-    /// `claude-opus-5-5` prices `claude-opus-5-5-20260301`).
+    /// `claude-opus-5-6` prices `claude-opus-5-6-20261221`).
     pub fn price_for(&self, model: &str) -> Option<TokenPrice> {
         if let Some((_, p)) = self.prices.iter().find(|(name, _)| name == model) {
             return Some(*p);

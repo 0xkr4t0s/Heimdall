@@ -4,12 +4,15 @@ import { Link } from "@tanstack/react-router"
 import { errorMessage } from "@/api/errors"
 import { getJobOptions } from "@/api/gen/@tanstack/react-query.gen"
 import { Skeleton } from "@/components/ui/skeleton"
+import { isOverheadJob } from "@/features/map/overhead"
+import { OverheadView } from "@/features/map/overhead-view"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { ResultsView } from "@/features/search/results-view"
 import { VideoWorkspace } from "@/features/search/video-workspace"
 import { JobCard } from "./jobs-page"
 
-/** One job: the video workspace for keyframes, results for a reverse search, else its runs. */
+/** One job: the video workspace for keyframes, results for a reverse search, the heat
+ * layer for an overhead search, else its runs. */
 export function JobPage({
   caseId,
   jobId,
@@ -29,7 +32,9 @@ export function JobPage({
       ? "Pick frames to search"
       : isSearchJob(data)
         ? "Reverse search results"
-        : "Job"
+        : isOverheadJob(data)
+          ? "Overhead search results"
+          : "Job"
 
   return (
     <div className="flex flex-col gap-5">
@@ -55,6 +60,8 @@ export function JobPage({
         />
       ) : isSearchJob(data) ? (
         <ResultsView job={data} />
+      ) : isOverheadJob(data) ? (
+        <OverheadView job={data} />
       ) : (
         <JobCard job={data} caseId={caseId} defaultOpen />
       )}

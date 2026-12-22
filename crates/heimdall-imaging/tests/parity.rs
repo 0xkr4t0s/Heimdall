@@ -13,7 +13,7 @@ use heimdall_imaging::solar::{
 };
 use heimdall_imaging::tilemath::{self, BBox};
 use heimdall_imaging::vision::{pixels_before_encoding, thumbnail_size};
-use heimdall_imaging::{assert_metadata_free, distance, phash, phash_or_none, prepare_image};
+use heimdall_imaging::{ImageLimits, assert_metadata_free, distance, phash, phash_or_none, prepare_image};
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -199,7 +199,7 @@ fn ai008_prepare_image_matches_python() {
     for case in fx["images"].as_array().unwrap() {
         let name = case["file"].as_str().unwrap();
         let max_edge = u(&case["max_edge"]) as u32;
-        let got = prepare_image(&image(name), "  crop \n C3 ", max_edge);
+        let got = prepare_image(&image(name), "  crop \n C3 ", ImageLimits::edge(max_edge));
         if let Some(message) = case["error"].as_str() {
             let err = got.expect_err(name);
             assert_eq!(err.error_class(), "InvalidInput");
@@ -238,7 +238,7 @@ fn ai008_labels_match_python() {
     let raw = image("rgb_32x32_exact.png");
     for case in fixture("prepare.json")["labels"].as_array().unwrap() {
         let label = case[0].as_str().unwrap();
-        match prepare_image(&raw, label, 1568) {
+        match prepare_image(&raw, label, ImageLimits::default()) {
             Ok(part) => assert_eq!(Some(part.label()), case[1].as_str(), "{label:?}"),
             Err(err) => assert_eq!(Some(err.to_string().as_str()), case[2].as_str(), "{label:?}"),
         }
