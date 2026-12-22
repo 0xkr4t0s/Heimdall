@@ -11,7 +11,7 @@
 //! document to the frozen one minus those.
 //!
 //! Routes the Python API never had come from [`added`]: crates that add a feature after the port. They
-//! are not in the frozen document.
+//! are not in the frozen document, and the frontend's client is generated from both.
 
 use std::sync::LazyLock;
 
@@ -51,9 +51,13 @@ pub fn parts() -> Vec<(&'static str, Value)> {
 }
 
 /// The parts of the crates whose routes are new in Rust. `heimdall-graph`'s is its entity streams
-/// (GRAPH-008); the rest of its routes are the frozen document's.
+/// (GRAPH-008); the rest of its routes are the frozen document's. A crate added here has its
+/// `data/openapi.json` listed in `frontend/openapi-ts.config.ts` too.
 pub fn added() -> Vec<(&'static str, Value)> {
-    vec![("heimdall-graph", heimdall_graph::routes::openapi())]
+    vec![
+        ("heimdall-graph", heimdall_graph::routes::openapi()),
+        ("heimdall-timeline", heimdall_timeline::routes::openapi()),
+    ]
 }
 
 /// Two parts that describe one path or schema differently.

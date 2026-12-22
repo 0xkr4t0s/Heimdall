@@ -35,6 +35,7 @@ describe("app shell (UI-001)", () => {
       "Graph",
       "Proposals",
       "Map",
+      "Timeline",
       "Evidence",
       "Jobs",
       "Notes",

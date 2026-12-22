@@ -3960,6 +3960,306 @@ export type Within = {
     } & MultiPolygon);
 };
 
+/**
+ * ImportIn
+ */
+export type ImportIn = {
+    /**
+     * Evidence Sha256
+     *
+     * The uploaded file, evidence of the case
+     */
+    evidence_sha256: string;
+    /**
+     * Source
+     *
+     * Files imported under one source share their entity ids; without one a file's ids are its own
+     */
+    source?: string | null;
+};
+
+/**
+ * ImportOut
+ */
+export type ImportOut = {
+    /**
+     * Created
+     *
+     * Entities new to the case
+     */
+    created: number;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * Lines
+     */
+    lines: number;
+    /**
+     * Problems
+     *
+     * What was left out and why, at most the first 200
+     */
+    problems: Array<ImportProblem>;
+    /**
+     * Problems Total
+     */
+    problems_total: number;
+    /**
+     * Skipped
+     *
+     * Lines and entities not imported
+     */
+    skipped: number;
+    /**
+     * Statements
+     */
+    statements: number;
+    /**
+     * Unchanged
+     */
+    unchanged: number;
+    /**
+     * Updated
+     *
+     * Entities the case already had that got statements
+     */
+    updated: number;
+};
+
+/**
+ * ImportProblem
+ */
+export type ImportProblem = {
+    /**
+     * Entity
+     *
+     * The entity's id in the file
+     */
+    entity: string | null;
+    /**
+     * Line
+     */
+    line: number;
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * TimeSpan
+ *
+ * A span of time in UTC, both ends in it; `null` is an open end.
+ */
+export type TimeSpan = {
+    /**
+     * Start
+     */
+    start: string | null;
+    /**
+     * End
+     */
+    end: string | null;
+};
+
+/**
+ * TimeEstimate
+ *
+ * When the media was made, as far as a set of claims says.
+ */
+export type TimeEstimate = {
+    /**
+     * Earliest
+     *
+     * `null`: no claim says how old the media can be.
+     */
+    earliest: string | null;
+    /**
+     * Latest
+     */
+    latest: string | null;
+    /**
+     * Windows
+     *
+     * The spans left between the two, in order.
+     */
+    windows: Array<TimeSpan>;
+    /**
+     * Trust
+     *
+     * The lowest trust among the claims it rests on.
+     */
+    trust: 'high' | 'medium' | 'low' | null;
+    /**
+     * Basis
+     *
+     * The ids of those claims.
+     */
+    basis: Array<string>;
+};
+
+/**
+ * TimeClaim
+ *
+ * What one source says about when a media item was made (03 §7).
+ */
+export type TimeClaim = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'capture' | 'upload' | 'first_seen' | 'file_metadata' | 'sun_window' | 'scene_clue' | 'imagery';
+    /**
+     * Relation
+     *
+     * `at`: made then. `before`: existed by then. `within`: made in one of the windows. `reference`: a date to compare with, which sets no limit.
+     */
+    relation: 'at' | 'before' | 'within' | 'reference';
+    /**
+     * Trust
+     */
+    trust: 'high' | 'medium' | 'low';
+    /**
+     * Reason
+     *
+     * Why it has that trust.
+     */
+    reason: string;
+    /**
+     * Source
+     *
+     * Who says so.
+     */
+    source: string;
+    /**
+     * Stated
+     *
+     * The time as the source gives it.
+     */
+    stated: string | null;
+    /**
+     * Zone
+     *
+     * Where the stated time's UTC offset comes from.
+     */
+    zone: 'explicit' | 'assumed_utc' | 'unknown' | null;
+    /**
+     * Windows
+     *
+     * The claim in UTC, uncertainty included.
+     */
+    windows: Array<TimeSpan>;
+    /**
+     * Used
+     *
+     * It fits the more trusted claims and counts for the best estimate.
+     */
+    used: boolean;
+    /**
+     * Conflicts With
+     *
+     * Ids of the claims it can't be true together with.
+     */
+    conflicts_with: Array<string>;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows the claim.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
+    /**
+     * Clue Id
+     */
+    clue_id: string | null;
+};
+
+/**
+ * MediaTimeline
+ *
+ * One media item and every time claim the case holds about it.
+ */
+export type MediaTimeline = {
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Media Kind
+     */
+    media_kind: 'image' | 'video';
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+    best: TimeEstimate;
+    firm: TimeEstimate;
+    /**
+     * Claims
+     *
+     * Most trusted first.
+     */
+    claims: Array<TimeClaim>;
+};
+
+/**
+ * TimelineOut
+ *
+ * The media items of a case, sorted by best estimate.
+ */
+export type TimelineOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Items
+     */
+    items: Array<MediaTimeline>;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+};
+
 export type ListAdaptersData = {
     body?: never;
     path?: never;
@@ -6685,3 +6985,89 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
+
+export type ExportGraphData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Vocabulary
+         */
+        vocabulary?: 'heimdall' | 'ftm';
+    };
+    url: '/api/cases/{case_id}/graph/export';
+};
+
+export type ExportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportGraphError = ExportGraphErrors[keyof ExportGraphErrors];
+
+export type ExportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ExportGraphResponse = ExportGraphResponses[keyof ExportGraphResponses];
+
+export type ImportGraphData = {
+    body: ImportIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/graph/import';
+};
+
+export type ImportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImportGraphError = ImportGraphErrors[keyof ImportGraphErrors];
+
+export type ImportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
+
+export type GetTimelineData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/timeline';
+};
+
+export type GetTimelineResponses = {
+    /**
+     * Successful Response
+     */
+    200: TimelineOut;
+};
+
+export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];

@@ -380,7 +380,7 @@ Fixtures from `scripts/rust_parity/api_fixtures.py`, which asks the real Python 
 
 - Routing (`tests/routing.rs`): 1,895 requests without a session, every mounted route with each method and odd spellings of its path (empty, `%2F`, `..`, `.`, escaped letters, bad UTF-8 and NUL parameters, doubled and trailing slashes), the catch-all, FastAPI's own pages, HEAD, and paths outside `/api` with Starlette's slash redirect: status, headers and body as Python answered.
 - UI-001, the SPA (`tests/spa.rs`): 70 requests over a made-up build laid out with the same files, links and modification times: files, client routes, traversal by `..`, escaped slashes and absolute paths, links out of the build, type guessing (`tests/mimetypes.rs`: 64 names), ranges, `If-Range` and other methods, `etag` and `last-modified` included.
-- 07 §1, the OpenAPI document (`tests/openapi.rs`): the merged document is the frozen `frontend/src/api/openapi.json` without the routes no crate serves yet, and those are exactly the listed ones, and the routes Python never had (`openapi::added`) come on top without touching a frozen path or schema; parts that disagree are refused. 08 §3: every listed operation but sign-in and health is a 401 problem without a session.
+- 07 §1, the OpenAPI document (`tests/openapi.rs`): the merged document is the frozen `frontend/src/api/openapi.json` without the routes no crate serves yet, and those are exactly the listed ones; parts that disagree are refused. Routes new in Rust (`openapi::added`) come on top and touch no frozen path or schema. 08 §3: every listed operation but sign-in and health is a 401 problem without a session.
 - NFR-006 (`tests/health.rs`): health is public and reports a database or Redis that doesn't answer as down.
 - The API recording (`tests/contract.rs`): the whole recording of `heimdall-contract` replays over TCP against the served application, with a worker loop claiming runs from Postgres; every exchange is answered as recorded except the ones listed with the card they wait for, and a listed one that starts to pass fails the test.
 
@@ -662,3 +662,11 @@ There is no Python adapter to match; a scripted server plays the API and its pic
 - Bad token, used-up quota, block, outage and an unreadable answer become their typed errors from the body's error code; a photo that can't be fetched is listed with the reason; a quota used up while capturing stops the captures and not the run, so a retry lists nothing twice; a cancelled run stops waiting.
 - Search boxes hold their circle, stay under Mapillary's area limit up to 85° and split at the antimeridian.
 - Left: the live canary (`cargo test -p heimdall-adapter-geo-streetlevel -- --ignored canary`), once a token is set.
+
+### Critical test cases, `heimdall-timeline` (card W1.4)
+
+New in Rust, so there are no Python fixtures; the rules are 03 §7.
+
+- MV-018, the rules (`tests/claims.rs`): what each source is read as, with its relation, trust and windows; a time without an offset covers every time zone; a clock that was never set, a container date in a platform's copy and a cut-off sun check set no limit they shouldn't; a sun check speaks only for the dates it searched; a less trusted claim never overrules a more trusted one, and both name the conflict; the estimate's basis leaves out claims a tighter one made redundant.
+- MV-018, the case (`tests/timeline.rs`, Postgres): claims found through a keyframe count for the video; thumbnails, crops and deleted originals are no items; repeated downloads and pages count once; only exact, dated matches count; a claim outlives its deleted evidence and says so; the answer fits the crate's `data/openapi.json`; an unknown case is a 404 problem.
+- MV-018, the tab (`frontend/src/features/timeline/`): the server's order, each claim with its evidence link, trust and conflicts, clock readings without a time zone never shifted, the axis at every scale from minutes to decades, and a server without the route explained.
