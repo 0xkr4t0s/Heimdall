@@ -36,8 +36,15 @@ export async function putAtEnd(dossierId: string, block: Block) {
   const draft = openDraft(dossierId)
   if (draft) {
     // The editor has changes that aren't saved yet; a save of our own would be in its way.
-    draft.change((doc) => ({ ...doc, blocks: [...doc.blocks, block] }))
-    if (await draft.flush()) return
+    if (await draft.flush()) {
+      draft.change((doc) => ({ ...doc, blocks: [...doc.blocks, block] }))
+      if (await draft.flush()) return
+      // Left in, it would be there twice after another try.
+      draft.change((doc) => ({
+        ...doc,
+        blocks: doc.blocks.filter((b) => b.id !== block.id),
+      }))
+    }
     throw new Error("The dossier has changes that couldn't be saved. Open it.")
   }
   for (let n = 1; ; n += 1) {

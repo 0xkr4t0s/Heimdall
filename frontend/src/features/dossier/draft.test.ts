@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest"
 
+import { putAtEnd } from "./add-to-dossier"
 import { Draft, openDraft } from "./draft"
 import type { Block } from "./model"
 import { makeDossier, refusal, serveDossier } from "./testing"
@@ -105,4 +106,37 @@ test("CORE-017: without an answer the change stays and is sent again", async () 
   expect(draft.get().doc.blocks).toEqual([text("a", "Kept")])
   expect(await draft.flush()).toBe(true)
   expect(state.dossier.blocks).toEqual([text("a", "Kept")])
+})
+
+test("CORE-017: one that was left unsaved is let go once a later try saves it", async () => {
+  const { state, draft } = start()
+  const leave = draft.subscribe(() => {})
+  state.refuse = Response.json({ title: "Down", status: 503 }, { status: 503 })
+  write(draft, "Kept")
+  leave()
+  await vi.waitFor(() => expect(draft.get().status).toBe("failed"))
+  expect(openDraft(draft.id)).toBe(draft)
+  expect(await draft.flush()).toBe(true)
+  expect(openDraft(draft.id)).toBeUndefined()
+})
+
+test("CORE-017: a block from another screen goes in once, however often it is tried", async () => {
+  const { state, draft } = start()
+  const block: Block = { id: "b", kind: "entity", entity: "e1" }
+  // Before it is put in, what is there already has to be saved.
+  state.refuse = refusal(0, "too long")
+  write(draft, "Mine")
+  await expect(putAtEnd(draft.id, block)).rejects.toThrow("couldn't be saved")
+  expect(draft.get().doc.blocks).toEqual([text("a", "Mine")])
+  // The block itself is refused: it is taken out again.
+  await draft.flush()
+  draft.subscribe(() => {})
+  state.refuse = refusal(1, "there is no such entity")
+  await expect(putAtEnd(draft.id, block)).rejects.toThrow("couldn't be saved")
+  expect(draft.get().doc.blocks).toEqual([text("a", "Mine")])
+  await putAtEnd(draft.id, { ...block, id: "c" })
+  expect(state.dossier.blocks).toEqual([
+    text("a", "Mine"),
+    { ...block, id: "c" },
+  ])
 })

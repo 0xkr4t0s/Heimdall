@@ -161,6 +161,8 @@ export class Draft {
       }
     }
     this.set({ status: "saved", message: null })
+    // Saved by a later try, after the page was left.
+    this.leave()
   }
 
   private refuse(e: unknown, sent: Document) {

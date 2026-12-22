@@ -66,6 +66,7 @@ export function DossierPage({
     <Open
       caseId={caseId}
       dossierId={dossierId}
+      opened={opened}
       from={dossier.data}
       readOnly={kase.data.status === "archived"}
     />
@@ -87,11 +88,13 @@ function BackLink({ caseId }: { caseId: string }) {
 function Open({
   caseId,
   dossierId,
+  opened,
   from,
   readOnly,
 }: {
   caseId: string
   dossierId: string
+  opened: Draft | undefined
   from: DossierOut | undefined
   readOnly: boolean
 }) {
@@ -99,6 +102,8 @@ function Open({
   const navigate = useNavigate()
   const [draft] = React.useState(
     () =>
+      // Its last save can have ended since, and then it is no longer kept.
+      opened ??
       openDraft(dossierId) ??
       new Draft(from!, () => {
         void queryClient.invalidateQueries({
