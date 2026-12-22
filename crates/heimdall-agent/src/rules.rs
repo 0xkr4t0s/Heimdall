@@ -44,11 +44,17 @@ pub fn is_auto<S: AsRef<str>>(adapter: &str, auto_tools: &[S]) -> bool {
 /// writes them the same (so `1`, `1.0` and `true` are different inputs).
 pub fn unique_requests(requests: &[ToolRequest]) -> Vec<ToolRequest> {
     let mut seen = HashSet::new();
-    requests
-        .iter()
-        .filter(|r| seen.insert(canonical_json(&json!([r.tool, Value::Object(r.input.clone())]))))
-        .cloned()
-        .collect()
+    requests.iter().filter(|r| seen.insert(request_key(r))).cloned().collect()
+}
+
+/// The same for two requests that repeat each other.
+pub fn request_key(request: &ToolRequest) -> String {
+    canonical_json(&json!([request.tool, Value::Object(request.input.clone())]))
+}
+
+/// The id of a round's call by its place, from 0, among the round's unique requests.
+pub fn call_id(round: i64, place: usize) -> String {
+    format!("{round}.{}", place + 1)
 }
 
 /// Python's `str.isspace`: Unicode white space plus the four information separators.

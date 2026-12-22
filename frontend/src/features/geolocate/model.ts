@@ -714,6 +714,8 @@ const WAITING: Record<string, string> = {
   "budget.rounds": "Stopped: no rounds left",
   "budget.tool_calls": "Stopped: no tool calls left",
   "budget.input_tokens": "Stopped: no input tokens left",
+  "budget.usd": "Stopped by the budget in dollars",
+  "budget.minutes": "Stopped by the budget in minutes",
   round_failed: "Stopped after a failed round",
 }
 
@@ -815,6 +817,8 @@ export function describeStep(step: StepView, names: TrailNames): TrailEntry {
 }
 
 const AGENT_ACTION: Record<string, string> = {
+  "session.budget": "Changed the session's budget",
+  "session.end": "Ended the session",
   "agent.start": "Started the agent",
   "agent.next": "Asked for one more round",
   "agent.pause": "Paused the agent",
@@ -1007,14 +1011,19 @@ const INVESTIGATION_STATUS: Record<string, string> = {
   closed: "Closed",
 }
 
+/** A session's budgets (AI-012) are reasons the recorded API doesn't know. */
+export type WaitReason = Wait["reason"] | "budget.usd" | "budget.minutes"
+
 /** What a waiting investigation waits for (UI-009); the agent bar has the whole sentence. */
-const WAITING_FOR: Record<Wait["reason"], string> = {
+const WAITING_FOR: Record<WaitReason, string> = {
   done: "Ready to check",
   step: "Round ready to check",
   outside_tools: "Needs an answer",
   "budget.rounds": "Out of budget",
   "budget.tool_calls": "Out of budget",
   "budget.input_tokens": "Out of budget",
+  "budget.usd": "Out of budget",
+  "budget.minutes": "Out of budget",
   paused: "Paused",
   round_failed: "Round failed",
 }

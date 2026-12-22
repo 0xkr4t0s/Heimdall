@@ -444,10 +444,13 @@ async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
     // Accepted: one account, and no link from it to itself.
     let of = |id: &str| {
         let names = |s: &Value, key: &str| s[key]["id"] == id;
-        open.iter().find(|s| names(s, "a") || names(s, "b")).unwrap()["id"].as_str().unwrap().to_owned()
+        open.iter().find(|s| names(s, "entity_a") || names(s, "entity_b")).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_owned()
     };
     let accept = format!("/api/cases/{cid}/merge-suggestions/{}/accept", of(&accounts[1]));
-    let accepted = api.post(&accept, json!({})).await;
+    let accepted = api.send("POST", &accept, None).await;
     assert!(accepted.status < 300, "{}", accepted.body);
     let graph = api.get(&format!("/api/cases/{cid}/graph")).await.body;
     let edges = graph["edges"].as_array().unwrap();
@@ -456,7 +459,7 @@ async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
 
     // Rejected: stating the link again doesn't ask again.
     let reject = format!("/api/cases/{cid}/merge-suggestions/{}/reject", of(&accounts[2]));
-    let rejected = api.post(&reject, json!({})).await;
+    let rejected = api.send("POST", &reject, None).await;
     assert!(rejected.status < 300, "{}", rejected.body);
     api.entity(&cid, "HdSameAvatar", link(1, 2)).await;
     assert_eq!(api.get(&suggestions).await.body["items"], json!([]));
