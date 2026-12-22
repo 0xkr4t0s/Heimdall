@@ -25,6 +25,36 @@ export type AcceptIn = {
 };
 
 /**
+ * AccountLinkOut
+ *
+ * The account that posted a copy, in the graph.
+ */
+export type AccountLinkOut = {
+    /**
+     * Account Id
+     */
+    account_id: string;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created
+     *
+     * The link is new; otherwise statements were added or seen again.
+     */
+    created: boolean;
+    /**
+     * Link Id
+     */
+    link_id: string;
+    /**
+     * Media Id
+     */
+    media_id: string;
+};
+
+/**
  * AdapterMetrics
  *
  * Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.
@@ -278,6 +308,246 @@ export type AiUsageOut = {
 };
 
 /**
+ * Aircraft
+ *
+ * What the ADS-B services say an aircraft is.
+ */
+export type Aircraft = {
+    /**
+     * Callsign
+     *
+     * The last one it used.
+     */
+    callsign: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Icao24
+     *
+     * Six hex digits in lower case, with a `~` in front when it is not an ICAO address.
+     */
+    icao24: string;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Military
+     */
+    military: boolean;
+    /**
+     * Registration
+     */
+    registration: string | null;
+    /**
+     * Type Code
+     *
+     * ICAO type designator, like `A320`.
+     */
+    type_code: string | null;
+};
+
+/**
+ * AircraftPosition
+ *
+ * The last position of an aircraft before a moment.
+ */
+export type AircraftPosition = {
+    /**
+     * Alt Baro Ft
+     *
+     * Barometric altitude in feet; `null` on the ground.
+     */
+    alt_baro_ft: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Gs Kt
+     *
+     * Ground speed in knots.
+     */
+    gs_kt: number | null;
+    /**
+     * Icao24
+     *
+     * Six hex digits in lower case, with a `~` in front when it is not an ICAO address.
+     */
+    icao24: string;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...
+     */
+    method: string | null;
+    /**
+     * Military
+     */
+    military: boolean;
+    /**
+     * On Ground
+     */
+    on_ground: boolean;
+    /**
+     * Registration
+     */
+    registration: string | null;
+    /**
+     * Source
+     *
+     * The service that gave it.
+     */
+    source: string;
+    /**
+     * Squawk
+     */
+    squawk: string | null;
+    /**
+     * Track Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    track_deg: number | null;
+    /**
+     * Ts
+     *
+     * When the position was received.
+     */
+    ts: string;
+    /**
+     * Type Code
+     *
+     * ICAO type designator, like `A320`.
+     */
+    type_code: string | null;
+};
+
+/**
+ * AlertOut
+ */
+export type AlertOut = {
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Case Title
+     */
+    case_title: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Payload
+     *
+     * By `kind`: docs/03 §4, monitors.
+     */
+    payload: {
+        [key: string]: unknown;
+    };
+    /**
+     * Push Error
+     *
+     * Why the last try to send it failed.
+     */
+    push_error: string | null;
+    /**
+     * Pushed At
+     *
+     * When the webhook took it.
+     */
+    pushed_at: string | null;
+    /**
+     * Seen At
+     */
+    seen_at: string | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Times
+     *
+     * How often it was raised while unseen.
+     */
+    times: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Ts
+     */
+    ts: string;
+};
+
+/**
+ * AlertsOut
+ */
+export type AlertsOut = {
+    /**
+     * Items
+     */
+    items: Array<AlertOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+    /**
+     * Unseen Total
+     *
+     * In every case, whatever the filter.
+     */
+    unseen_total: number;
+};
+
+/**
+ * AlertsSeenIn
+ */
+export type AlertsSeenIn = {
+    /**
+     * Ids
+     */
+    ids: Array<string>;
+};
+
+/**
+ * AlertsSeenOut
+ */
+export type AlertsSeenOut = {
+    /**
+     * Seen
+     *
+     * How many were unseen until now.
+     */
+    seen: number;
+    /**
+     * Unseen Total
+     */
+    unseen_total: number;
+};
+
+/**
  * AnthropicKeyIn
  */
 export type AnthropicKeyIn = {
@@ -287,6 +557,110 @@ export type AnthropicKeyIn = {
      * Write-only: never returned or logged
      */
     api_key: string;
+};
+
+/**
+ * AoiIn
+ *
+ * A new area of interest. It has to fit in a circle of 250 nautical miles.
+ */
+export type AoiIn = {
+    /**
+     * Active
+     */
+    active?: boolean;
+    /**
+     * Case Id
+     */
+    case_id?: string | null;
+    /**
+     * Geometry
+     *
+     * A GeoJSON `Polygon` in longitude and latitude.
+     */
+    geometry: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * AoiOut
+ *
+ * An area of interest (GEO-001).
+ */
+export type AoiOut = {
+    /**
+     * Active
+     *
+     * The collector asks about it.
+     */
+    active: boolean;
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Geometry
+     *
+     * A GeoJSON `Polygon` in longitude and latitude.
+     */
+    geometry: {
+        [key: string]: unknown;
+    };
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * AoiPatch
+ *
+ * Changes to an area; what is left out stays.
+ */
+export type AoiPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Geometry
+     */
+    geometry?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
+ * AoisOut
+ *
+ * Areas of interest, oldest first.
+ */
+export type AoisOut = {
+    /**
+     * Items
+     */
+    items: Array<AoiOut>;
 };
 
 /**
@@ -936,6 +1310,96 @@ export type CasePatch = {
 };
 
 /**
+ * CheckMarkIn
+ */
+export type CheckMarkIn = {
+    /**
+     * Reference Sha256
+     *
+     * The picture the clue was compared with; null beside a verdict: judged without one
+     */
+    reference_sha256?: string | null;
+    /**
+     * Regions
+     *
+     * Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture
+     */
+    regions?: {
+        [key: string]: [
+            number,
+            number,
+            number,
+            number
+        ];
+    };
+    /**
+     * Verdict
+     *
+     * Whether the clue looks the same in the reference; null: not judged
+     */
+    verdict?: 'same' | 'different' | 'cant_tell' | null;
+};
+
+/**
+ * CheckMarkView
+ */
+export type CheckMarkView = {
+    /**
+     * Candidate Id
+     */
+    candidate_id: string;
+    /**
+     * Clue Id
+     */
+    clue_id: string;
+    /**
+     * Marked At
+     *
+     * When the verdict was given
+     */
+    marked_at: string | null;
+    /**
+     * Reference Sha256
+     *
+     * The picture the clue was compared with; null beside a verdict: judged without one
+     */
+    reference_sha256: string | null;
+    /**
+     * Regions
+     *
+     * Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture
+     */
+    regions: {
+        [key: string]: [
+            number,
+            number,
+            number,
+            number
+        ];
+    };
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Verdict
+     *
+     * Whether the clue looks the same in the reference; null: not judged
+     */
+    verdict: 'same' | 'different' | 'cant_tell' | null;
+};
+
+/**
+ * CheckMarks
+ */
+export type CheckMarks = {
+    /**
+     * Items
+     */
+    items: Array<CheckMarkView>;
+};
+
+/**
  * ChronolocateIn
  */
 export type ChronolocateIn = {
@@ -1127,6 +1591,96 @@ export type ClueView = {
 };
 
 /**
+ * CollectorOut
+ *
+ * How the collector is doing (GEO-001, NFR-010).
+ */
+export type CollectorOut = {
+    /**
+     * Active Areas
+     */
+    active_areas: number;
+    /**
+     * Active Watches
+     */
+    active_watches: number;
+    /**
+     * Heartbeat
+     */
+    heartbeat: string | null;
+    /**
+     * Last Answer
+     */
+    last_answer: string | null;
+    /**
+     * Running
+     *
+     * It wrote its heartbeat in the last two minutes.
+     */
+    running: boolean;
+    settings: CollectorSettingsOut;
+    /**
+     * Sources
+     *
+     * Empty before the first round.
+     */
+    sources: Array<FlightSource>;
+    /**
+     * Stale
+     *
+     * Something is watched and no source has answered for five minutes.
+     */
+    stale: boolean;
+    storage: CollectorStorage;
+};
+
+/**
+ * CollectorSettingsOut
+ *
+ * The collector's settings.
+ */
+export type CollectorSettingsOut = {
+    /**
+     * Poll S
+     */
+    poll_s: number;
+    /**
+     * Retention Days
+     *
+     * How long every position is kept.
+     */
+    retention_days: number;
+    /**
+     * Sample S
+     *
+     * One position per interval of this many seconds is kept for good.
+     */
+    sample_s: number;
+    /**
+     * Sources
+     *
+     * In the order they are tried.
+     */
+    sources: Array<string>;
+};
+
+/**
+ * CollectorStorage
+ *
+ * Bytes on disk, indexes included.
+ */
+export type CollectorStorage = {
+    /**
+     * Positions Bytes
+     */
+    positions_bytes: number;
+    /**
+     * Samples Bytes
+     */
+    samples_bytes: number;
+};
+
+/**
  * ConfirmedLocation
  *
  * A location the operator confirmed for a media item, one of its frames or a crop of it.
@@ -1182,6 +1736,188 @@ export type ConfirmedLocation = {
      * The picture that was located: the media item, or a frame or crop of it.
      */
     subject_sha256: string;
+};
+
+/**
+ * CopiesOut
+ *
+ * The known copies of an image or video, earliest verified date first.
+ */
+export type CopiesOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Copies
+     */
+    copies: Array<MediaCopy>;
+    /**
+     * First
+     *
+     * The key of the copy with the earliest verified date.
+     */
+    first: string | null;
+    /**
+     * First Account
+     *
+     * The key of the copy whose account posted first.
+     */
+    first_account: string | null;
+    /**
+     * Sha256
+     *
+     * The original asked for, or that the frame or crop was taken from.
+     */
+    sha256: string;
+};
+
+/**
+ * CopyAccount
+ *
+ * Who posted a copy.
+ */
+export type CopyAccount = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Confirmed
+     *
+     * The platform names it as the poster; otherwise only the post's address does.
+     */
+    confirmed: boolean;
+    /**
+     * Entity Id
+     *
+     * Its `UserAccount` in the graph.
+     */
+    entity_id: string | null;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Linked
+     *
+     * That entity is linked to the media.
+     */
+    linked: boolean;
+    /**
+     * Name
+     *
+     * The name it shows.
+     */
+    name: string | null;
+    /**
+     * Result Id
+     *
+     * The run result it was read from.
+     */
+    result_id: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Service
+     *
+     * The platform.
+     */
+    service: string;
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Username
+     */
+    username: string;
+};
+
+/**
+ * CopyDate
+ *
+ * A date of a copy (03 §9).
+ */
+export type CopyDate = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * From
+     *
+     * The first moment it can mean; null when the copy can be older than the date.
+     */
+    from: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     *
+     * `platform`: the platform's time of the post. `post_id`: the time in the post's number. `crawl`: when a search engine found the picture there. `page`: the page's own word.
+     */
+    kind: 'platform' | 'post_id' | 'crawl' | 'page';
+    /**
+     * Result Id
+     *
+     * The run result it was read from.
+     */
+    result_id: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Stated
+     *
+     * As the source gives it.
+     */
+    stated: string;
+    /**
+     * Until
+     *
+     * The last moment it can mean.
+     */
+    until: string;
+    /**
+     * Verified
+     *
+     * Somebody other than the poster or the page vouches for it.
+     */
+    verified: boolean;
 };
 
 /**
@@ -1766,6 +2502,44 @@ export type FeedbackIn = {
      * Text
      */
     text: string;
+};
+
+/**
+ * FlightSource
+ *
+ * How one ADS-B service is doing.
+ */
+export type FlightSource = {
+    /**
+     * Error
+     *
+     * The last failure, until an answer comes.
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Last Ok
+     */
+    last_ok: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Resting Until
+     *
+     * It is not asked before this.
+     */
+    resting_until: string | null;
+    /**
+     * Url
+     *
+     * Its home page, to credit it with.
+     */
+    url: string;
 };
 
 /**
@@ -2508,6 +3282,68 @@ export type InboxAbout = {
 };
 
 /**
+ * InboxAlerts
+ *
+ * The unseen alerts of one monitor, or about one lasting condition (CORE-009).
+ */
+export type InboxAlerts = {
+    /**
+     * Alert Ids
+     *
+     * The newest 200.
+     */
+    alert_ids: Array<string>;
+    /**
+     * Alert Kind
+     *
+     * The newest alert's.
+     */
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    /**
+     * Alerts
+     *
+     * How many there are.
+     */
+    alerts: number;
+    /**
+     * Null when they are about no single case.
+     */
+    case: InboxCase | null;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'alerts';
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Severity
+     *
+     * The worst of them.
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Since
+     *
+     * When the newest came.
+     */
+    since: string;
+    /**
+     * Title
+     *
+     * The newest alert's.
+     */
+    title: string;
+};
+
+/**
  * InboxCase
  */
 export type InboxCase = {
@@ -2777,7 +3613,7 @@ export type InboxOut = {
     /**
      * Waiting
      */
-    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
+    waiting: Array<InboxRun | InboxAlerts | InboxRecipe | InboxInvestigation | InboxProposals | InboxMerge>;
     /**
      * Waiting Total
      *
@@ -2836,6 +3672,52 @@ export type InboxProposals = {
      * Statements
      */
     statements: number;
+};
+
+/**
+ * InboxRecipe
+ *
+ * A recipe that asks you to choose images (docs/07 §3), answered at `/jobs/{job_id}/recipe/answer`.
+ */
+export type InboxRecipe = {
+    about: InboxAbout;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'recipe';
+    /**
+     * Options
+     *
+     * How many images there are to choose from.
+     */
+    options: number;
+    /**
+     * Prompt
+     *
+     * What it asks, in its own words.
+     */
+    prompt: string;
+    /**
+     * Recipe
+     *
+     * The recipe's name (`new_video`).
+     */
+    recipe: string;
+    /**
+     * Since
+     */
+    since: string;
 };
 
 /**
@@ -3380,6 +4262,10 @@ export type JobOut = {
      */
     recipe: string | null;
     /**
+     * Only on the job of a server-side recipe: its steps, and what it waits for
+     */
+    recipe_run?: RecipeBrief | null;
+    /**
      * Runs
      */
     runs: Array<RunOut>;
@@ -3530,6 +4416,72 @@ export type Me = {
 };
 
 /**
+ * MediaCopy
+ *
+ * One place where an image or video was posted.
+ */
+export type MediaCopy = {
+    /**
+     * Account
+     */
+    account: CopyAccount | null;
+    /**
+     * Dates
+     *
+     * The one it is ranked by first.
+     */
+    dates: Array<CopyDate>;
+    /**
+     * Domain
+     */
+    domain: string | null;
+    /**
+     * Engines
+     *
+     * The search engines that found it.
+     */
+    engines: Array<string>;
+    /**
+     * Key
+     *
+     * Stable while the copy is known.
+     */
+    key: string;
+    /**
+     * Match
+     *
+     * `same_file`: the case's file was downloaded there. `exact`: a search engine calls it an exact match. `looks_same`: nearly the same pHash.
+     */
+    match: 'same_file' | 'exact' | 'looks_same';
+    /**
+     * May Be Earlier
+     *
+     * It ranks after the first copy, but one of its dates leaves room for it to be older.
+     */
+    may_be_earlier: boolean;
+    /**
+     * Media Sha256
+     *
+     * The case's download of it.
+     */
+    media_sha256: string | null;
+    /**
+     * Thumb Url
+     *
+     * As the engine lists it; served by `GET /api/thumbs`.
+     */
+    thumb_url: string | null;
+    /**
+     * Title
+     */
+    title: string | null;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * MediaTimeline
  *
  * One media item and every time claim the case holds about it.
@@ -3626,6 +4578,236 @@ export type MergeOut = {
      * Undone At
      */
     undone_at: string | null;
+};
+
+/**
+ * MonitorIn
+ */
+export type MonitorIn = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Every S
+     */
+    every_s: number;
+    /**
+     * Input
+     *
+     * The tool's input, as for a job.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Severity
+     *
+     * Of the alerts about changes.
+     */
+    severity?: 'info' | 'warning' | 'critical';
+};
+
+/**
+ * MonitorKind
+ */
+export type MonitorKind = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Changed
+     *
+     * Reports a new value of a `watched` field.
+     */
+    changed: boolean;
+    /**
+     * Gone
+     *
+     * Reports results that are no longer there.
+     */
+    gone: boolean;
+    /**
+     * New
+     *
+     * Reports results no earlier check had.
+     */
+    new: boolean;
+    /**
+     * Noun
+     *
+     * What one result is called.
+     */
+    noun: string;
+    /**
+     * Nouns
+     */
+    nouns: string;
+    /**
+     * Watched
+     */
+    watched: Array<string>;
+};
+
+/**
+ * MonitorKindsOut
+ */
+export type MonitorKindsOut = {
+    /**
+     * Items
+     */
+    items: Array<MonitorKind>;
+    /**
+     * Max Every S
+     */
+    max_every_s: number;
+    /**
+     * Min Every S
+     */
+    min_every_s: number;
+};
+
+/**
+ * MonitorOut
+ */
+export type MonitorOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Every S
+     */
+    every_s: number;
+    /**
+     * Failures
+     *
+     * Checks that failed since the last one that succeeded.
+     */
+    failures: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Items
+     *
+     * What it knows of now.
+     */
+    items: number;
+    /**
+     * Job Id
+     *
+     * The check in flight.
+     */
+    job_id: string | null;
+    /**
+     * Last Error
+     */
+    last_error: string | null;
+    /**
+     * Last Job Id
+     */
+    last_job_id: string | null;
+    /**
+     * Last Ok At
+     *
+     * The last check that succeeded; null until the first one.
+     */
+    last_ok_at: string | null;
+    /**
+     * Last Run At
+     */
+    last_run_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Next Run At
+     */
+    next_run_at: string;
+    /**
+     * Paused By
+     *
+     * Null while active. `system`: a check couldn't go on, see `error_class`.
+     */
+    paused_by: 'operator' | 'system' | null;
+    /**
+     * Severity
+     */
+    severity: 'info' | 'warning' | 'critical';
+    /**
+     * Unseen Alerts
+     */
+    unseen_alerts: number;
+};
+
+/**
+ * MonitorPatch
+ */
+export type MonitorPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Every S
+     */
+    every_s?: number | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Severity
+     */
+    severity?: 'info' | 'warning' | 'critical' | null;
+};
+
+/**
+ * MonitorsOut
+ */
+export type MonitorsOut = {
+    /**
+     * Items
+     */
+    items: Array<MonitorOut>;
 };
 
 /**
@@ -3984,6 +5166,32 @@ export type Polygon = {
 };
 
 /**
+ * PositionsOut
+ *
+ * The aircraft in a box at one moment (GEO-001).
+ */
+export type PositionsOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Items
+     */
+    items: Array<AircraftPosition>;
+    /**
+     * Sampled
+     *
+     * Taken from the samples, because the positions of that time are gone.
+     */
+    sampled: boolean;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
+};
+
+/**
  * ProposalOut
  */
 export type ProposalOut = {
@@ -4093,6 +5301,324 @@ export type ProposedStatement = {
      * Value
      */
     value: string;
+};
+
+/**
+ * RecipeAnswerIn
+ */
+export type RecipeAnswerIn = {
+    /**
+     * Chosen
+     *
+     * SHA-256 of the images: options of the question, or other images of the case (a crop of one)
+     */
+    chosen: Array<string>;
+    /**
+     * Input
+     *
+     * Changes to the recipe's input; new_video takes engines and geolocate here
+     */
+    input?: {
+        [key: string]: unknown;
+    };
+};
+
+/**
+ * RecipeAsk
+ */
+export type RecipeAsk = {
+    /**
+     * Max
+     */
+    max: number;
+    /**
+     * Min
+     */
+    min: number;
+    /**
+     * Prompt
+     */
+    prompt: string;
+    /**
+     * Step
+     */
+    step: string;
+};
+
+/**
+ * RecipeBrief
+ *
+ * A recipe's job as job lists carry it: without the question's options.
+ */
+export type RecipeBrief = {
+    /**
+     * Phase
+     *
+     * waiting: the recipe needs your choice, and no run is in flight
+     */
+    phase: 'running' | 'waiting' | 'done' | 'cancelled' | 'failed';
+    question: RecipeAsk | null;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStep>;
+};
+
+/**
+ * RecipeChoice
+ */
+export type RecipeChoice = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Value
+     *
+     * SHA-256 of an image of the case
+     */
+    value: string;
+};
+
+/**
+ * RecipeIn
+ */
+export type RecipeIn = {
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Recipe
+     *
+     * A name from GET /api/recipes
+     */
+    recipe: string;
+};
+
+/**
+ * RecipeOut
+ */
+export type RecipeOut = {
+    /**
+     * Enabled
+     *
+     * Its first step has a tool that is on
+     */
+    enabled: boolean;
+    /**
+     * Input Schema
+     *
+     * JSON schema of the input
+     */
+    input_schema: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStepName>;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tools
+     *
+     * The installed tools it can use
+     */
+    tools: Array<RecipeTool>;
+};
+
+/**
+ * RecipePivotOut
+ */
+export type RecipePivotOut = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Input
+     *
+     * The input that starts it (POST /api/cases/{case_id}/recipes)
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Kind
+     *
+     * Url, Video or a schema name
+     */
+    kind: string;
+    /**
+     * Off Reason
+     */
+    off_reason: string | null;
+    /**
+     * Recipe
+     */
+    recipe: string;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * RecipeQuestion
+ */
+export type RecipeQuestion = {
+    /**
+     * Max
+     */
+    max: number;
+    /**
+     * Min
+     */
+    min: number;
+    /**
+     * Options
+     */
+    options: Array<RecipeChoice>;
+    /**
+     * Prompt
+     */
+    prompt: string;
+    /**
+     * Step
+     */
+    step: string;
+};
+
+/**
+ * RecipeRunOut
+ */
+export type RecipeRunOut = {
+    /**
+     * Input
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Job Status
+     */
+    job_status: string;
+    /**
+     * Phase
+     *
+     * waiting: the recipe needs your choice, and no run is in flight
+     */
+    phase: 'running' | 'waiting' | 'done' | 'cancelled' | 'failed';
+    question: RecipeQuestion | null;
+    /**
+     * Recipe
+     */
+    recipe: string;
+    /**
+     * Steps
+     */
+    steps: Array<RecipeStep>;
+};
+
+/**
+ * RecipeStep
+ */
+export type RecipeStep = {
+    /**
+     * Chosen
+     */
+    chosen: Array<string>;
+    /**
+     * Investigation Id
+     *
+     * The geolocation it opened
+     */
+    investigation_id: string | null;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Notes
+     */
+    notes: Array<string>;
+    /**
+     * Runs
+     *
+     * IDs of the runs it started
+     */
+    runs: Array<string>;
+    /**
+     * Status
+     *
+     * failed: none of its runs succeeded; skipped: it had nothing to do, its notes say why
+     */
+    status: 'pending' | 'running' | 'waiting' | 'done' | 'failed' | 'skipped' | 'cancelled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * RecipeStepName
+ */
+export type RecipeStepName = {
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * RecipeTool
+ */
+export type RecipeTool = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Title
+     */
+    title: string;
 };
 
 /**
@@ -5274,6 +6800,116 @@ export type ToolOffer = {
 };
 
 /**
+ * TrackOut
+ *
+ * An aircraft's track, oldest point first (GEO-001).
+ */
+export type TrackOut = {
+    /**
+     * Aircraft
+     *
+     * `null` when it was never seen.
+     */
+    aircraft: Aircraft | null;
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft';
+    /**
+     * Points
+     */
+    points: Array<TrackPoint>;
+    /**
+     * Sampled
+     *
+     * The window holds more positions than one answer, so there is one per sampling interval.
+     */
+    sampled: boolean;
+    /**
+     * To
+     */
+    to: string;
+    /**
+     * Truncated
+     *
+     * It holds more than that, too; the newest are here.
+     */
+    truncated: boolean;
+};
+
+/**
+ * TrackPoint
+ *
+ * Where an aircraft was at one moment.
+ */
+export type TrackPoint = {
+    /**
+     * Alt Baro Ft
+     *
+     * Barometric altitude in feet; `null` on the ground.
+     */
+    alt_baro_ft: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Gs Kt
+     *
+     * Ground speed in knots.
+     */
+    gs_kt: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...
+     */
+    method: string | null;
+    /**
+     * On Ground
+     */
+    on_ground: boolean;
+    /**
+     * Source
+     *
+     * The service that gave it.
+     */
+    source: string;
+    /**
+     * Squawk
+     */
+    squawk: string | null;
+    /**
+     * Track Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    track_deg: number | null;
+    /**
+     * Ts
+     *
+     * When the position was received.
+     */
+    ts: string;
+};
+
+/**
  * UsageTotals
  */
 export type UsageTotals = {
@@ -5434,6 +7070,112 @@ export type Wait = {
      * Tools
      */
     tools?: Array<string>;
+};
+
+/**
+ * WatchIn
+ *
+ * An aircraft to watch, by ICAO address, registration or callsign.
+ */
+export type WatchIn = {
+    /**
+     * Active
+     */
+    active?: boolean;
+    /**
+     * Case Id
+     */
+    case_id?: string | null;
+    /**
+     * Id Type
+     */
+    id_type: 'icao24' | 'registration' | 'callsign';
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Label
+     */
+    label?: string;
+};
+
+/**
+ * WatchOut
+ *
+ * A watched aircraft (GEO-001).
+ */
+export type WatchOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Aircraft
+     *
+     * The aircraft seen last under this identifier.
+     */
+    aircraft: Aircraft | null;
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Id Type
+     */
+    id_type: 'icao24' | 'registration' | 'callsign';
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * WatchPatch
+ *
+ * Changes to a watch; what is left out stays.
+ */
+export type WatchPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+};
+
+/**
+ * WatchesOut
+ *
+ * Watched aircraft, oldest first.
+ */
+export type WatchesOut = {
+    /**
+     * Items
+     */
+    items: Array<WatchOut>;
 };
 
 /**
@@ -5695,6 +7437,162 @@ export type GetAiUsageResponses = {
 };
 
 export type GetAiUsageResponse = GetAiUsageResponses[keyof GetAiUsageResponses];
+
+export type ListAlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+        /**
+         * Monitor Id
+         *
+         * Only this monitor's.
+         */
+        monitor_id?: string | null;
+        /**
+         * Seen
+         *
+         * Only those seen, or only those not seen.
+         */
+        seen?: boolean | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+    };
+    url: '/api/alerts';
+};
+
+export type ListAlertsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListAlertsError = ListAlertsErrors[keyof ListAlertsErrors];
+
+export type ListAlertsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlertsOut;
+};
+
+export type ListAlertsResponse = ListAlertsResponses[keyof ListAlertsResponses];
+
+export type MarkAlertsSeenData = {
+    body: AlertsSeenIn;
+    path?: never;
+    query?: never;
+    url: '/api/alerts/seen';
+};
+
+export type MarkAlertsSeenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MarkAlertsSeenError = MarkAlertsSeenErrors[keyof MarkAlertsSeenErrors];
+
+export type MarkAlertsSeenResponses = {
+    /**
+     * Successful Response
+     */
+    200: AlertsSeenOut;
+};
+
+export type MarkAlertsSeenResponse = MarkAlertsSeenResponses[keyof MarkAlertsSeenResponses];
+
+export type ListAoisData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/aois';
+};
+
+export type ListAoisResponses = {
+    /**
+     * Successful Response
+     */
+    200: AoisOut;
+};
+
+export type ListAoisResponse = ListAoisResponses[keyof ListAoisResponses];
+
+export type CreateAoiData = {
+    body: AoiIn;
+    path?: never;
+    query?: never;
+    url: '/api/aois';
+};
+
+export type CreateAoiResponses = {
+    /**
+     * Successful Response
+     */
+    201: AoiOut;
+};
+
+export type CreateAoiResponse = CreateAoiResponses[keyof CreateAoiResponses];
+
+export type DeleteAoiData = {
+    body?: never;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}';
+};
+
+export type DeleteAoiResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAoiResponse = DeleteAoiResponses[keyof DeleteAoiResponses];
+
+export type UpdateAoiData = {
+    body: AoiPatch;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}';
+};
+
+export type UpdateAoiResponses = {
+    /**
+     * Successful Response
+     */
+    200: AoiOut;
+};
+
+export type UpdateAoiResponse = UpdateAoiResponses[keyof UpdateAoiResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -6148,6 +8046,65 @@ export type CreateCaptureResponses = {
 };
 
 export type CreateCaptureResponse = CreateCaptureResponses[keyof CreateCaptureResponses];
+
+export type GetCopiesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/copies/{sha256}';
+};
+
+export type GetCopiesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CopiesOut;
+};
+
+export type GetCopiesResponse = GetCopiesResponses[keyof GetCopiesResponses];
+
+export type AddCopyAccountData = {
+    body: AddToGraphIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/copies/{sha256}/account';
+};
+
+export type AddCopyAccountErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddCopyAccountError = AddCopyAccountErrors[keyof AddCopyAccountErrors];
+
+export type AddCopyAccountResponses = {
+    /**
+     * Successful Response
+     */
+    200: AccountLinkOut;
+};
+
+export type AddCopyAccountResponse = AddCopyAccountResponses[keyof AddCopyAccountResponses];
 
 export type ListCrossCaseMatchesData = {
     body?: never;
@@ -6983,6 +8940,36 @@ export type CreateNoteResponses = {
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
 
+export type StartRecipeData = {
+    body: RecipeIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/recipes';
+};
+
+export type StartRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type StartRecipeError = StartRecipeErrors[keyof StartRecipeErrors];
+
+export type StartRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    202: JobAccepted;
+};
+
+export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
+
 export type GetTimelineData = {
     body?: never;
     path: {
@@ -7180,6 +9167,38 @@ export type ListPivotsResponses = {
 };
 
 export type ListPivotsResponse = ListPivotsResponses[keyof ListPivotsResponses];
+
+export type ListEntityRecipesData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: never;
+    url: '/api/entities/{entity_id}/recipes';
+};
+
+export type ListEntityRecipesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEntityRecipesError = ListEntityRecipesErrors[keyof ListEntityRecipesErrors];
+
+export type ListEntityRecipesResponses = {
+    /**
+     * Response List Entity Recipes Api Entities  Entity Id  Recipes Get
+     *
+     * Successful Response
+     */
+    200: Array<RecipePivotOut>;
+};
+
+export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
 
 export type SplitEntityData = {
     body: SplitIn;
@@ -7408,6 +9427,84 @@ export type AddToGraphResponses = {
 
 export type AddToGraphResponse = AddToGraphResponses[keyof AddToGraphResponses];
 
+export type GetCollectorData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/geo/collector';
+};
+
+export type GetCollectorResponses = {
+    /**
+     * Successful Response
+     */
+    200: CollectorOut;
+};
+
+export type GetCollectorResponse = GetCollectorResponses[keyof GetCollectorResponses];
+
+export type GetPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Bbox
+         *
+         * `west,south,east,north` in degrees.
+         */
+        bbox: string;
+        /**
+         * At
+         */
+        at?: string | null;
+    };
+    url: '/api/geo/positions';
+};
+
+export type GetPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionsOut;
+};
+
+export type GetPositionsResponse = GetPositionsResponses[keyof GetPositionsResponses];
+
+export type GetTrackData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Id
+         *
+         * The ICAO address.
+         */
+        id: string;
+        /**
+         * Kind
+         */
+        kind?: 'aircraft';
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+    };
+    url: '/api/geo/tracks';
+};
+
+export type GetTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackOut;
+};
+
+export type GetTrackResponse = GetTrackResponses[keyof GetTrackResponses];
+
 export type ConfirmCandidateData = {
     body: CandidateConfirm;
     path: {
@@ -7467,6 +9564,70 @@ export type ConfirmWithBundleResponses = {
 };
 
 export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
+
+export type ListMarksData = {
+    body?: never;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/marks';
+};
+
+export type ListMarksErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMarksError = ListMarksErrors[keyof ListMarksErrors];
+
+export type ListMarksResponses = {
+    /**
+     * Successful Response
+     */
+    200: CheckMarks;
+};
+
+export type ListMarksResponse = ListMarksResponses[keyof ListMarksResponses];
+
+export type SaveMarkData = {
+    body: CheckMarkIn;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+        /**
+         * Clue Id
+         */
+        clue_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/marks/{clue_id}';
+};
+
+export type SaveMarkErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveMarkError = SaveMarkErrors[keyof SaveMarkErrors];
+
+export type SaveMarkResponses = {
+    /**
+     * Successful Response
+     */
+    200: CheckMarkView;
+};
+
+export type SaveMarkResponse = SaveMarkResponses[keyof SaveMarkResponses];
 
 export type RejectCandidateData = {
     body: CandidateReject;
@@ -8244,6 +10405,66 @@ export type CancelJobResponses = {
 
 export type CancelJobResponse = CancelJobResponses[keyof CancelJobResponses];
 
+export type GetRecipeRunData = {
+    body?: never;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/jobs/{job_id}/recipe';
+};
+
+export type GetRecipeRunErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRecipeRunError = GetRecipeRunErrors[keyof GetRecipeRunErrors];
+
+export type GetRecipeRunResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecipeRunOut;
+};
+
+export type GetRecipeRunResponse = GetRecipeRunResponses[keyof GetRecipeRunResponses];
+
+export type AnswerRecipeData = {
+    body: RecipeAnswerIn;
+    path: {
+        /**
+         * Job Id
+         */
+        job_id: string;
+    };
+    query?: never;
+    url: '/api/jobs/{job_id}/recipe/answer';
+};
+
+export type AnswerRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AnswerRecipeError = AnswerRecipeErrors[keyof AnswerRecipeErrors];
+
+export type AnswerRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    202: RecipeRunOut;
+};
+
+export type AnswerRecipeResponse = AnswerRecipeResponses[keyof AnswerRecipeResponses];
+
 export type JobResultsData = {
     body?: never;
     path: {
@@ -8447,6 +10668,142 @@ export type UndoMergeResponses = {
 
 export type UndoMergeResponse = UndoMergeResponses[keyof UndoMergeResponses];
 
+export type ListMonitorKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/monitor-kinds';
+};
+
+export type ListMonitorKindsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorKindsOut;
+};
+
+export type ListMonitorKindsResponse = ListMonitorKindsResponses[keyof ListMonitorKindsResponses];
+
+export type ListMonitorsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/monitors';
+};
+
+export type ListMonitorsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorsOut;
+};
+
+export type ListMonitorsResponse = ListMonitorsResponses[keyof ListMonitorsResponses];
+
+export type CreateMonitorData = {
+    body: MonitorIn;
+    path?: never;
+    query?: never;
+    url: '/api/monitors';
+};
+
+export type CreateMonitorErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMonitorError = CreateMonitorErrors[keyof CreateMonitorErrors];
+
+export type CreateMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    201: MonitorOut;
+};
+
+export type CreateMonitorResponse = CreateMonitorResponses[keyof CreateMonitorResponses];
+
+export type DeleteMonitorData = {
+    body?: never;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}';
+};
+
+export type DeleteMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMonitorResponse = DeleteMonitorResponses[keyof DeleteMonitorResponses];
+
+export type UpdateMonitorData = {
+    body: MonitorPatch;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}';
+};
+
+export type UpdateMonitorErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateMonitorError = UpdateMonitorErrors[keyof UpdateMonitorErrors];
+
+export type UpdateMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    200: MonitorOut;
+};
+
+export type UpdateMonitorResponse = UpdateMonitorResponses[keyof UpdateMonitorResponses];
+
+export type CheckMonitorData = {
+    body?: never;
+    path: {
+        /**
+         * Monitor Id
+         */
+        monitor_id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{monitor_id}/check';
+};
+
+export type CheckMonitorResponses = {
+    /**
+     * Successful Response
+     */
+    202: MonitorOut;
+};
+
+export type CheckMonitorResponse = CheckMonitorResponses[keyof CheckMonitorResponses];
+
 export type DeleteNoteData = {
     body?: never;
     path: {
@@ -8506,6 +10863,24 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type ListRecipesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/recipes';
+};
+
+export type ListRecipesResponses = {
+    /**
+     * Response List Recipes Api Recipes Get
+     *
+     * Successful Response
+     */
+    200: Array<RecipeOut>;
+};
+
+export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
 
 export type StartHandoffData = {
     body?: never;
@@ -8656,3 +11031,82 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
+
+export type ListWatchesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/watches';
+};
+
+export type ListWatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: WatchesOut;
+};
+
+export type ListWatchesResponse = ListWatchesResponses[keyof ListWatchesResponses];
+
+export type CreateWatchData = {
+    body: WatchIn;
+    path?: never;
+    query?: never;
+    url: '/api/watches';
+};
+
+export type CreateWatchResponses = {
+    /**
+     * Successful Response
+     */
+    201: WatchOut;
+};
+
+export type CreateWatchResponse = CreateWatchResponses[keyof CreateWatchResponses];
+
+export type DeleteWatchData = {
+    body?: never;
+    path: {
+        /**
+         * Watch Id
+         */
+        watch_id: string;
+    };
+    query?: never;
+    url: '/api/watches/{watch_id}';
+};
+
+export type DeleteWatchResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteWatchResponse = DeleteWatchResponses[keyof DeleteWatchResponses];
+
+export type UpdateWatchData = {
+    body: WatchPatch;
+    path: {
+        /**
+         * Watch Id
+         */
+        watch_id: string;
+    };
+    query?: never;
+    url: '/api/watches/{watch_id}';
+};
+
+export type UpdateWatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: WatchOut;
+};
+
+export type UpdateWatchResponse = UpdateWatchResponses[keyof UpdateWatchResponses];

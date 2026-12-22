@@ -131,6 +131,20 @@ impl Entity {
     }
 }
 
+/// What the operator marked for one clue of a location, as the bundle's manifest says.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mark {
+    pub summary: String,
+    /// Whether the clue speaks against the place.
+    pub against: bool,
+    /// `same`, `different` or `cant_tell`.
+    pub verdict: String,
+    /// The picture the clue was read from.
+    pub subject_sha256: Option<String>,
+    /// The picture it was compared with; none when it was judged without one.
+    pub reference_sha256: Option<String>,
+}
+
 /// A verification bundle (05 §2 rule 9), as its manifest says.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Bundle {
@@ -138,11 +152,23 @@ pub struct Bundle {
     pub subject_sha256: Option<String>,
     pub label: String,
     pub note: String,
+    /// None in a bundle of version 1, which didn't list them.
+    pub marks: Vec<Mark>,
     pub challenge: Option<Value>,
     /// Role and hash, in the manifest's order.
     pub parts: Vec<(String, String)>,
     /// Role and reason.
     pub left_out: Vec<(String, String)>,
+}
+
+impl Bundle {
+    /// Every file the manifest names.
+    fn files(&self) -> impl Iterator<Item = &String> {
+        self.subject_sha256
+            .iter()
+            .chain(self.parts.iter().map(|(_, sha256)| sha256))
+            .chain(self.marks.iter().flat_map(|m| m.subject_sha256.iter().chain(&m.reference_sha256)))
+    }
 }
 
 /// A confirmed geolocation.
@@ -462,8 +488,7 @@ pub async fn gather(
             locate(store, id, stated.get(id.as_str()).map_or(&[], Vec::as_slice), &items, &chosen)?;
         for bundle in &location.bundles {
             wanted.insert(bundle.manifest_sha256.clone());
-            wanted.extend(bundle.subject_sha256.clone());
-            wanted.extend(bundle.parts.iter().map(|(_, sha256)| sha256.clone()));
+            wanted.extend(bundle.files().cloned());
         }
         locations.push(location);
     }
@@ -504,10 +529,7 @@ pub async fn gather(
         .filter_map(|sha256| items.get(*sha256).cloned())
         .collect();
     evidence.sort_by(|a, b| (a.captured_at, &a.sha256).cmp(&(b.captured_at, &b.sha256)));
-    let named = locations
-        .iter()
-        .flat_map(|l| &l.bundles)
-        .flat_map(|b| b.subject_sha256.iter().chain(b.parts.iter().map(|(_, sha256)| sha256)));
+    let named = locations.iter().flat_map(|l| &l.bundles).flat_map(Bundle::files);
     let parents = evidence.iter().filter_map(|i| i.derived_from_sha256.as_ref());
     let referred: BTreeSet<&String> = cited.iter().chain(named).chain(parents).collect();
     let left_out: Vec<LeftOut> = referred
@@ -731,11 +753,22 @@ fn read_bundle(store: &FilesystemBlobStore, sha256: &str) -> Result<Bundle> {
             .filter_map(|p| Some((p.get("role")?.as_str()?.to_owned(), p.get(key)?.as_str()?.to_owned())))
             .collect()
     };
+    let marks = manifest.get("marks").and_then(Value::as_array).into_iter().flatten();
+    let marks = marks.filter_map(|mark| {
+        Some(Mark {
+            summary: text_at(mark, "/summary")?,
+            against: text_at(mark, "/side").as_deref() == Some("contradicts"),
+            verdict: text_at(mark, "/verdict")?,
+            subject_sha256: text_at(mark, "/subject/sha256"),
+            reference_sha256: text_at(mark, "/reference/sha256"),
+        })
+    });
     Ok(Bundle {
         manifest_sha256: sha256.to_owned(),
         subject_sha256: text_at(&manifest, "/subject/sha256"),
         label: text_at(&manifest, "/location/label").unwrap_or_default(),
         note: text_at(&manifest, "/note").unwrap_or_default(),
+        marks: marks.collect(),
         challenge: manifest.get("challenge").filter(|c| c.is_object()).cloned(),
         parts: pairs("parts", "sha256"),
         left_out: pairs("left_out", "why"),
@@ -798,4 +831,47 @@ async fn read_audit(conn: &mut PgConnection, case_id: &str, about: &AboutIds) ->
     let total = all.len();
     let rows: Vec<AuditRow> = all.into_iter().filter(|row| about.covers(row)).collect();
     Ok(AuditExtract { withheld: total - rows.len(), rows, chain, head })
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use pretty_assertions::assert_eq;
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn a_bundle_of_either_version_reads() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = FilesystemBlobStore::new(dir.path()).unwrap();
+        let read = |manifest: &Value| {
+            let blob = store.put_bytes(manifest.to_string().as_bytes()).unwrap();
+            read_bundle(&store, &blob.sha256).unwrap()
+        };
+        let mut manifest = json!({
+            "version": 1, "subject": {"sha256": "aa"}, "location": {"label": "Quay"}, "note": "Same kiosk",
+            "parts": [{"role": "reference", "sha256": "bb"}], "left_out": [],
+        });
+        let first = read(&manifest);
+        assert_eq!((first.note.as_str(), first.marks.len()), ("Same kiosk", 0));
+        assert_eq!(first.files().collect::<Vec<_>>(), ["aa", "bb"]);
+
+        manifest["version"] = json!(2);
+        manifest["marks"] = json!([
+            {"clue_id": "1", "summary": "Kiosk", "side": "supports", "verdict": "same",
+             "subject": {"sha256": "frame", "region": null},
+             "reference": {"sha256": "cc", "name": "view.png", "region": [0.1, 0.1, 0.2, 0.2]}},
+            {"clue_id": "2", "summary": "Crane", "side": "contradicts", "verdict": "cant_tell",
+             "subject": {"sha256": "aa", "region": null}, "reference": null},
+        ]);
+        let second = read(&manifest);
+        let marks: Vec<_> = second
+            .marks
+            .iter()
+            .map(|m| (m.summary.as_str(), m.against, m.verdict.as_str(), m.reference_sha256.as_deref()))
+            .collect();
+        assert_eq!(marks, [("Kiosk", false, "same", Some("cc")), ("Crane", true, "cant_tell", None)]);
+        assert_eq!(second.files().collect::<Vec<_>>(), ["aa", "bb", "frame", "cc", "aa"]);
+    }
 }

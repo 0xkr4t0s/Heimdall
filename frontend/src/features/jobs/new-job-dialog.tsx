@@ -7,6 +7,7 @@ import {
   createJobMutation,
   listAdaptersOptions,
   listJobsQueryKey,
+  listRecipesOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,10 +18,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { useStartRecipe } from "@/features/recipes/use-start-recipe"
 import { SchemaForm, defaultsOf, type FormValues } from "./schema-form"
 
-// CORE-003: start a job with one adapter. Recipes (several adapters, operator steps) arrive with M1.
+/** A recipe's value in the select, apart from every adapter's name. */
+const RECIPE = "recipe:"
+
+// CORE-003: start a job with one adapter; CORE-013: or a recipe, a chain of them.
 export function NewJobDialog({
   caseId,
   adapter = "",
@@ -40,12 +45,16 @@ export function NewJobDialog({
   const [name, setName] = React.useState<string>(adapter)
   // Form values per adapter, starting from each adapter's schema defaults.
   const [edited, setEdited] = React.useState<Record<string, FormValues>>({})
-  const selected = enabled.find((a) => a.name === name) ?? enabled[0]
-  const values: FormValues = selected
-    ? (edited[selected.name] ?? defaultsOf(selected.input_schema))
-    : {}
+  const recipes = useQuery({ ...listRecipesOptions(), enabled: open })
+  const chains = (recipes.data ?? []).filter((r) => r.enabled)
+  const recipe = chains.find((r) => RECIPE + r.name === name)
+  const selected = recipe ?? enabled.find((a) => a.name === name) ?? enabled[0]
+  // A recipe and an adapter can share a name.
+  const key = recipe ? RECIPE + recipe.name : selected?.name
+  const values: FormValues =
+    selected && key ? (edited[key] ?? defaultsOf(selected.input_schema)) : {}
   const setValues = (next: FormValues) => {
-    if (selected) setEdited((all) => ({ ...all, [selected.name]: next }))
+    if (key) setEdited((all) => ({ ...all, [key]: next }))
   }
 
   const create = useMutation({
@@ -54,12 +63,16 @@ export function NewJobDialog({
       void queryClient.invalidateQueries({
         queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
       })
-      onOpenChange(false)
-      void navigate({ to: "/cases/$caseId/jobs", params: { caseId } })
+      started()
     },
   })
-  const fieldErrors =
-    create.error instanceof ApiError ? create.error.fieldErrors() : {}
+  const start = useStartRecipe()
+  const started = () => {
+    onOpenChange(false)
+    void navigate({ to: "/cases/$caseId/jobs", params: { caseId } })
+  }
+  const error = recipe ? start.error : create.error
+  const fieldErrors = error instanceof ApiError ? error.fieldErrors() : {}
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -68,7 +81,15 @@ export function NewJobDialog({
           className="flex flex-col gap-5"
           onSubmit={(event) => {
             event.preventDefault()
-            if (selected)
+            if (recipe)
+              start.mutate(
+                {
+                  path: { case_id: caseId },
+                  body: { recipe: recipe.name, input: values },
+                },
+                { onSuccess: started }
+              )
+            else if (selected)
               create.mutate({
                 path: { case_id: caseId },
                 body: { adapters: [selected.name], input: values },
@@ -91,23 +112,37 @@ export function NewJobDialog({
           ) : (
             <>
               <Field>
-                <FieldLabel htmlFor="job-adapter">Tool</FieldLabel>
+                <FieldLabel htmlFor="job-adapter">Tool or recipe</FieldLabel>
                 <select
                   id="job-adapter"
-                  value={selected?.name}
+                  value={key}
                   onChange={(e) => setName(e.target.value)}
                   className="h-9 rounded-md border border-input bg-transparent px-2.5 text-base"
                 >
-                  {enabled.map((a) => (
-                    <option key={a.name} value={a.name}>
-                      {a.title}
-                    </option>
-                  ))}
+                  {chains.length ? (
+                    <optgroup label="Recipes">
+                      {chains.map((r) => (
+                        <option key={r.name} value={RECIPE + r.name}>
+                          {r.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
+                  <optgroup label="Tools">
+                    {enabled.map((a) => (
+                      <option key={a.name} value={a.name}>
+                        {a.title}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
+                {recipe ? (
+                  <FieldDescription>{recipe.summary}</FieldDescription>
+                ) : null}
               </Field>
               {selected ? (
                 <SchemaForm
-                  key={selected.name}
+                  key={key}
                   schema={selected.input_schema}
                   values={values}
                   errors={fieldErrors}
@@ -116,13 +151,14 @@ export function NewJobDialog({
               ) : null}
             </>
           )}
-          {create.isError && !Object.keys(fieldErrors).length ? (
-            <p className="text-base text-destructive">
-              {errorMessage(create.error)}
-            </p>
+          {error && !Object.keys(fieldErrors).length ? (
+            <p className="text-base text-destructive">{errorMessage(error)}</p>
           ) : null}
           <DialogFooter>
-            <Button type="submit" disabled={!selected || create.isPending}>
+            <Button
+              type="submit"
+              disabled={!selected || create.isPending || start.isPending}
+            >
               Start job
             </Button>
           </DialogFooter>

@@ -113,6 +113,16 @@ export function boxToPercent(box: Bbox): string[] {
   return box.map((v) => String(Math.round(v * 1000) / 10))
 }
 
+/** What the operator can say about a clue on the check screen (UI-008). */
+export const VERDICTS = ["same", "different", "cant_tell"] as const
+export type Verdict = (typeof VERDICTS)[number]
+
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  same: "Same",
+  different: "Different",
+  cant_tell: "Can't tell",
+}
+
 export function isBbox(value: unknown): value is Bbox {
   return (
     Array.isArray(value) &&
@@ -941,6 +951,13 @@ function describeOperator(step: StepView, names: TrailNames): TrailEntry {
             : names.candidate(String(p.candidate_id)),
         notes: [
           ...(str(p.note) ? [`Note: ${str(p.note)}`] : []),
+          ...VERDICTS.flatMap((v) => {
+            const marked = records(p.marks).filter((m) => m.verdict === v)
+            const clues = marked.map((m) => names.clue(String(m.clue_id)))
+            return clues.length
+              ? [`${VERDICT_LABEL[v]}: ${clues.join("; ")}`]
+              : []
+          }),
           ...(list(p.bundle).length ? ["Verification bundle saved"] : []),
         ],
       }

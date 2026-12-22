@@ -3,7 +3,7 @@
 
 use heimdall_adapter_sdk::adapter::{InputError, LocPart as InputLoc};
 use heimdall_adapter_sdk::pystr::repr;
-use heimdall_adapter_sdk::{AdapterKind, Registry};
+use heimdall_adapter_sdk::{AdapterKind, RegisteredAdapter, Registry};
 use heimdall_core::canonical::canonical_json;
 use heimdall_http::{FieldError, LocPart};
 use heimdall_store::Database;
@@ -11,12 +11,14 @@ use heimdall_store::audit::{self, Entry};
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
+use sqlx::types::Json;
 
-use crate::adapter_state::adapter_state;
+use crate::adapter_state::{AdapterState, adapter_state};
 use crate::error::{JobError, Result};
 use crate::events::{add_event, publish, publish_all};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job, new_id, now};
 use crate::queue::Enqueuer;
+use crate::recipe::RecipeState;
 use crate::signals;
 use crate::status::job_status;
 
@@ -54,8 +56,114 @@ struct CaseRow {
     noisy_actions: bool,
 }
 
+/// A case that takes new runs.
+#[derive(Debug, Clone, Copy)]
+pub struct OpenCase {
+    /// Whether runs others can see are allowed (06 §4).
+    pub noisy_actions: bool,
+}
+
+/// The case, or the refusal of a job on it: 404 when there is none, 409 when it is archived.
+pub async fn open_case(conn: &mut PgConnection, case_id: &str) -> Result<OpenCase> {
+    let case =
+        sqlx::query_as!(CaseRow, r#"SELECT status, noisy_actions FROM core."case" WHERE id = $1"#, case_id)
+            .fetch_optional(conn)
+            .await?
+            .ok_or_else(|| JobError::refused(404, "case not found"))?;
+    if case.status != "open" {
+        return Err(JobError::refused(409, "case is archived; reopen it to run jobs"));
+    }
+    Ok(OpenCase { noisy_actions: case.noisy_actions })
+}
+
 fn refused_at(status: u16, detail: impl Into<String>, loc: Vec<LocPart>, msg: impl Into<String>) -> JobError {
     JobError::with_errors(status, detail, vec![FieldError { loc, msg: msg.into() }])
+}
+
+/// Inserts the job itself, queued and without runs.
+pub async fn insert_job(
+    conn: &mut PgConnection,
+    req: &JobRequest,
+    input: Value,
+    recipe_state: Option<RecipeState>,
+) -> Result<Job> {
+    let mut job = Job {
+        id: new_id(),
+        case_id: req.case_id.clone(),
+        investigation_id: req.investigation_id.clone(),
+        recipe: req.recipe.clone(),
+        input,
+        status: "queued".to_owned(),
+        cancel_requested: false,
+        created_at: now(),
+        started_at: None,
+        finished_at: None,
+        recipe_state: recipe_state.map(Json),
+    };
+    // The database's clock, as the reference's server default: the first event's `ts` is the same.
+    job.created_at = sqlx::query_scalar!(
+        "INSERT INTO jobs.job (id, case_id, recipe, input, status, cancel_requested, created_at, investigation_id, \
+         recipe_state) VALUES ($1, $2, $3, $4, $5, false, now(), $6, $7) RETURNING created_at",
+        job.id,
+        job.case_id,
+        job.recipe,
+        job.input,
+        job.status,
+        job.investigation_id,
+        job.recipe_state.as_ref() as Option<&Json<RecipeState>>,
+    )
+    .fetch_one(conn)
+    .await?;
+    Ok(job)
+}
+
+/// Why an adapter that is on can't run an input.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RunRefusal {
+    Input(Vec<InputError>),
+    /// Others would see it, and the case doesn't allow that.
+    Noisy,
+    /// It borrows the browser of an adapter that has none.
+    NoBrowser(String),
+}
+
+/// Checks `input` and inserts the run of `reg` on it, queued. A refusal writes nothing. The caller
+/// has checked that the adapter is on (`state`).
+pub async fn make_run(
+    conn: &mut PgConnection,
+    registry: &Registry,
+    reg: &RegisteredAdapter,
+    state: &AdapterState,
+    job_id: &str,
+    noisy_actions: bool,
+    input: Value,
+) -> Result<std::result::Result<AdapterRun, RunRefusal>> {
+    let validated = match reg.adapter.validate_input(&input) {
+        Ok(validated) => validated,
+        Err(errors) => return Ok(Err(RunRefusal::Input(errors))),
+    };
+    if reg.adapter.noisy(&validated) && !noisy_actions {
+        return Ok(Err(RunRefusal::Noisy));
+    }
+    let mut route = state.egress_route.clone();
+    if let Some(borrowed) = reg.adapter.browser_of(&validated) {
+        let target = registry.get(&borrowed).filter(|t| t.adapter.meta().kind == AdapterKind::Browser);
+        let Some(target) = target else { return Ok(Err(RunRefusal::NoBrowser(borrowed))) };
+        route = adapter_state(&mut *conn, target).await?.egress_route; // its exit, its profile
+    }
+    let input = reg.adapter.dump_input(&validated).unwrap_or(input);
+    let meta = reg.adapter.meta();
+    let run = AdapterRun::queued(
+        job_id,
+        reg.name(),
+        &meta.version,
+        &reg.config_hash,
+        input,
+        meta.queue_name(),
+        Some(route),
+    );
+    models::insert_run(&mut *conn, &run).await?;
+    Ok(Ok(run))
 }
 
 /// One run per adapter, or with `each`, one run per adapter per item, each item's fields laid over
@@ -81,47 +189,13 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
             format!("a job runs at most {MAX_RUNS} adapter runs, not {}", names.len() * items.len()),
         ));
     }
-    let case = sqlx::query_as!(
-        CaseRow,
-        r#"SELECT status, noisy_actions FROM core."case" WHERE id = $1"#,
-        req.case_id
-    )
-    .fetch_optional(&mut *conn)
-    .await?
-    .ok_or_else(|| JobError::refused(404, "case not found"))?;
-    if case.status != "open" {
-        return Err(JobError::refused(409, "case is archived; reopen it to run jobs"));
-    }
+    let case = open_case(&mut *conn, &req.case_id).await?;
     let mut job_input = req.input.clone();
     if has_each {
         job_input.insert("each".into(), Value::Array(items.iter().cloned().map(Value::Object).collect()));
     }
     let job_input = Value::Object(job_input);
-    let mut job = Job {
-        id: new_id(),
-        case_id: req.case_id.clone(),
-        investigation_id: req.investigation_id.clone(),
-        recipe: req.recipe.clone(),
-        input: job_input.clone(),
-        status: "queued".to_owned(),
-        cancel_requested: false,
-        created_at: now(),
-        started_at: None,
-        finished_at: None,
-    };
-    // The database's clock, as the reference's server default: the first event's `ts` is the same.
-    job.created_at = sqlx::query_scalar!(
-        "INSERT INTO jobs.job (id, case_id, recipe, input, status, cancel_requested, created_at, investigation_id) \
-         VALUES ($1, $2, $3, $4, $5, false, now(), $6) RETURNING created_at",
-        job.id,
-        job.case_id,
-        job.recipe,
-        job.input,
-        job.status,
-        job.investigation_id,
-    )
-    .fetch_one(&mut *conn)
-    .await?;
+    let job = insert_job(&mut *conn, req, job_input.clone(), None).await?;
 
     let mut runs = Vec::new();
     for (i, name) in names.iter().enumerate() {
@@ -142,56 +216,36 @@ pub async fn stage_job(conn: &mut PgConnection, registry: &Registry, req: &JobRe
                 format!("{name}: {}", state.reason.as_deref().unwrap_or("")),
             ));
         }
-        let meta = reg.adapter.meta();
         for (j, item) in items.iter().enumerate() {
             let mut merged = req.input.clone();
             for (k, v) in item {
                 merged.insert(k.clone(), v.clone());
             }
             let merged = Value::Object(merged);
-            let validated = reg.adapter.validate_input(&merged).map_err(|errors| {
-                JobError::with_errors(
+            let made =
+                make_run(&mut *conn, registry, reg, &state, &job.id, case.noisy_actions, merged).await?;
+            let run = made.map_err(|refusal| match refusal {
+                RunRefusal::Input(errors) => JobError::with_errors(
                     422,
                     format!("input rejected by {name}"),
                     errors
                         .iter()
                         .map(|e| FieldError { loc: input_loc(&e.loc, item, j), msg: e.msg.clone() })
                         .collect(),
-                )
-            })?;
-            if reg.adapter.noisy(&validated) && !case.noisy_actions {
-                return Err(refused_at(
+                ),
+                RunRefusal::Noisy => refused_at(
                     409,
                     "noisy actions are off for this case",
                     vec![LocPart::from("input")],
                     format!("{name}: this input is visible to third parties (06 §4)"),
-                ));
-            }
-            let mut route = state.egress_route.clone();
-            if let Some(borrowed) = reg.adapter.browser_of(&validated) {
-                let target =
-                    registry.get(&borrowed).filter(|t| t.adapter.meta().kind == AdapterKind::Browser);
-                let Some(target) = target else {
-                    return Err(refused_at(
-                        422,
-                        format!("input rejected by {name}"),
-                        vec![LocPart::from("input")],
-                        format!("no browser adapter {}", repr(&borrowed)),
-                    ));
-                };
-                route = adapter_state(&mut *conn, target).await?.egress_route; // its exit, its profile
-            }
-            let input = reg.adapter.dump_input(&validated).unwrap_or(merged);
-            let run = AdapterRun::queued(
-                &job.id,
-                name,
-                &meta.version,
-                &reg.config_hash,
-                input,
-                meta.queue_name(),
-                Some(route),
-            );
-            models::insert_run(&mut *conn, &run).await?;
+                ),
+                RunRefusal::NoBrowser(borrowed) => refused_at(
+                    422,
+                    format!("input rejected by {name}"),
+                    vec![LocPart::from("input")],
+                    format!("no browser adapter {}", repr(&borrowed)),
+                ),
+            })?;
             runs.push(run);
         }
     }
@@ -277,14 +331,17 @@ pub async fn create_job(
     Ok(staged.job)
 }
 
-/// Recomputes the job status from its runs (CORE-004). Returns the events to publish after the
-/// commit; `job` is updated and saved.
+/// Recomputes the job status from its runs (CORE-004) and, for a recipe, from its steps (ADR-0039).
+/// Returns the events to publish after the commit; `job` is updated and saved.
 pub async fn finalize_job(conn: &mut PgConnection, job: &mut Job) -> Result<Staged> {
     let statuses: Vec<String> =
         sqlx::query_scalar!("SELECT status FROM jobs.adapter_run WHERE job_id = $1", job.id)
             .fetch_all(&mut *conn)
             .await?;
-    let status = job_status(&statuses, job.cancel_requested);
+    let mut status = job_status(&statuses, job.cancel_requested);
+    if let Some(recipe) = &mut job.recipe_state {
+        status = recipe.job_status(status, job.cancel_requested, job.started_at.is_some());
+    }
     if status == job.status {
         return Ok(Vec::new());
     }

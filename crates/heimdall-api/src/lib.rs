@@ -9,9 +9,9 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report` and the browser hand-off of
-//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
-//!   suggestion routes ([`case_ai`]). The live
+//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes`,
+//!   `heimdall-monitors` and the browser hand-off of `heimdall-browser` are nested under `/api`
+//!   inside this crate's, beside its own case summary and suggestion routes ([`case_ai`]). The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -50,6 +50,7 @@ use axum::http::{HeaderMap, Method, StatusCode, Uri, header};
 use axum::middleware::{Next, from_fn, from_fn_with_state};
 use axum::response::Response;
 use heimdall_auth::{AuthState, CurrentOperator};
+use heimdall_collector::CollectorState;
 use heimdall_core::config::Settings;
 use heimdall_evidence::{EvidenceState, UploadLimits};
 use heimdall_fusion::FusionState;
@@ -57,6 +58,8 @@ use heimdall_http::require_operator;
 use heimdall_http::security::security_headers;
 use heimdall_jobs::JobsState;
 use heimdall_maps::MapsState;
+use heimdall_monitors::routes::MonitorsState;
+use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
 
 pub use spa::Spa;
@@ -72,6 +75,16 @@ pub fn routes(state: AppState) -> Router {
         redis: state.redis.clone(),
         sessions: state.sessions.clone(),
     };
+    let jobs = JobsState {
+        db: state.db.clone(),
+        redis: state.redis.clone(),
+        pubsub: state.pubsub.clone(),
+        enqueuer: state.enqueuer.clone(),
+        registry: state.registry.clone(),
+        settings: state.settings.clone(),
+        store: state.store.clone(),
+        agent: state.agent.clone(),
+    };
     let behind_sign_in: Router = Router::new()
         .merge(heimdall_cases::router::<AppState>())
         .merge(heimdall_graph::routes::router::<AppState>())
@@ -79,16 +92,8 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
         .merge(chronolocation::router().with_state::<AppState>(state.clone()))
-        .merge(heimdall_jobs::router::<AppState>(JobsState {
-            db: state.db.clone(),
-            redis: state.redis.clone(),
-            pubsub: state.pubsub.clone(),
-            enqueuer: state.enqueuer.clone(),
-            registry: state.registry.clone(),
-            settings: state.settings.clone(),
-            store: state.store.clone(),
-            agent: state.agent.clone(),
-        }))
+        .merge(heimdall_recipes::router::<AppState>(RecipesState::new(&jobs)))
+        .merge(heimdall_jobs::router::<AppState>(jobs))
         .merge(heimdall_fusion::router::<AppState>(FusionState {
             db: state.db.clone(),
             store: state.store.clone(),
@@ -103,6 +108,11 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
+        .merge(heimdall_collector::router::<AppState>(CollectorState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            settings: state.settings.clone(),
+        }))
         .merge(heimdall_report::router::<AppState>(heimdall_report::ReportState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -111,6 +121,12 @@ pub fn routes(state: AppState) -> Router {
             enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_inbox::router::<AppState>())
+        .merge(heimdall_monitors::router::<AppState>(MonitorsState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            registry: state.registry.clone(),
+            enqueuer: state.enqueuer.clone(),
+        }))
         .merge(case_ai::router())
         .route_layer(guard)
         .with_state(state.clone());
@@ -129,6 +145,9 @@ pub fn routes(state: AppState) -> Router {
             store: state.store.clone(),
             limits: UploadLimits::from_settings(&state.settings),
             sessions: state.sessions.clone(),
+            on_damage: |conn, outcome| {
+                Box::pin(heimdall_monitors::integrity::raise_for_blobs(conn, std::slice::from_ref(outcome)))
+            },
         }))
         .merge(heimdall_ai::routes::router(heimdall_ai::routes::AiState {
             db: state.db.clone(),

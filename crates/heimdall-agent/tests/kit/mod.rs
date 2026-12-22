@@ -332,6 +332,7 @@ pub async fn env_with(model: FakeProvider, change: Change, extra: &[(&str, &str)
         tiles: None,
         skills: None,
         agent: Arc::new(runtime.clone()),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     let mut env =
         Env { db, deps, runtime, queued, agent, model: model.clone(), case_id, subject, id, _dir: dir };

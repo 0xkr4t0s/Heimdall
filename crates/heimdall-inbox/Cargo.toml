@@ -23,6 +23,7 @@ time.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+heimdall-jobs.workspace = true
 pretty_assertions.workspace = true
 tokio.workspace = true
 tower.workspace = true

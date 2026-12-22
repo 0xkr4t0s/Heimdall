@@ -456,7 +456,7 @@ pub const BLOB_MISSING: &str = "blob file is missing";
 pub const HASH_MISMATCH: &str = "content hash does not match";
 
 /// Hash one blob again and record the check (EVD-005). A failure is logged as an error (CRITICAL in
-/// Python); until alerts exist (CORE-009) that log line is the alert.
+/// Python); the caller raises the alert (`heimdall_monitors::integrity`, CORE-009).
 pub async fn verify_blob(
     conn: &mut PgConnection,
     store: &FilesystemBlobStore,

@@ -31,6 +31,41 @@
         "title": "AcceptIn",
         "type": "object"
       },
+      "AccountLinkOut": {
+        "description": "The account that posted a copy, in the graph.",
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "created": {
+            "description": "The link is new; otherwise statements were added or seen again.",
+            "title": "Created",
+            "type": "boolean"
+          },
+          "link_id": {
+            "title": "Link Id",
+            "type": "string"
+          },
+          "media_id": {
+            "title": "Media Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "caption",
+          "media_id",
+          "link_id",
+          "created"
+        ],
+        "title": "AccountLinkOut",
+        "type": "object"
+      },
       "AdapterMetrics": {
         "description": "Finished runs in the last `window_days` (NFR-006). Cancelled runs count as runs but not in the rate.",
         "properties": {
@@ -484,6 +519,429 @@
         "title": "AiUsageOut",
         "type": "object"
       },
+      "Aircraft": {
+        "description": "What the ADS-B services say an aircraft is.",
+        "properties": {
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last one it used.",
+            "title": "Callsign"
+          },
+          "first_seen": {
+            "format": "date-time",
+            "title": "First Seen",
+            "type": "string"
+          },
+          "icao24": {
+            "description": "Six hex digits in lower case, with a `~` in front when it is not an ICAO address.",
+            "title": "Icao24",
+            "type": "string"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "military": {
+            "title": "Military",
+            "type": "boolean"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ICAO type designator, like `A320`.",
+            "title": "Type Code"
+          }
+        },
+        "required": [
+          "icao24",
+          "registration",
+          "type_code",
+          "military",
+          "callsign",
+          "first_seen",
+          "last_seen"
+        ],
+        "title": "Aircraft",
+        "type": "object"
+      },
+      "AircraftPosition": {
+        "description": "The last position of an aircraft before a moment.",
+        "properties": {
+          "alt_baro_ft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Barometric altitude in feet; `null` on the ground.",
+            "title": "Alt Baro Ft"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "gs_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ground speed in knots.",
+            "title": "Gs Kt"
+          },
+          "icao24": {
+            "description": "Six hex digits in lower case, with a `~` in front when it is not an ICAO address.",
+            "title": "Icao24",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...",
+            "title": "Method"
+          },
+          "military": {
+            "title": "Military",
+            "type": "boolean"
+          },
+          "on_ground": {
+            "title": "On Ground",
+            "type": "boolean"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "source": {
+            "description": "The service that gave it.",
+            "title": "Source",
+            "type": "string"
+          },
+          "squawk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Squawk"
+          },
+          "track_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Track Deg"
+          },
+          "ts": {
+            "description": "When the position was received.",
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          },
+          "type_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ICAO type designator, like `A320`.",
+            "title": "Type Code"
+          }
+        },
+        "required": [
+          "icao24",
+          "registration",
+          "type_code",
+          "military",
+          "ts",
+          "lat",
+          "lon",
+          "alt_baro_ft",
+          "gs_kt",
+          "track_deg",
+          "on_ground",
+          "callsign",
+          "squawk",
+          "method",
+          "source"
+        ],
+        "title": "AircraftPosition",
+        "type": "object"
+      },
+      "AlertOut": {
+        "properties": {
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "case_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Title"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "changes",
+              "monitor",
+              "integrity",
+              "audit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "description": "By `kind`: docs/03 \u00a74, monitors.",
+            "title": "Payload",
+            "type": "object"
+          },
+          "push_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last try to send it failed.",
+            "title": "Push Error"
+          },
+          "pushed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the webhook took it.",
+            "title": "Pushed At"
+          },
+          "seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen At"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "times": {
+            "description": "How often it was raised while unseen.",
+            "title": "Times",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "monitor_id",
+          "case_id",
+          "case_title",
+          "kind",
+          "severity",
+          "title",
+          "payload",
+          "times",
+          "ts",
+          "seen_at",
+          "pushed_at",
+          "push_error"
+        ],
+        "title": "AlertOut",
+        "type": "object"
+      },
+      "AlertsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "unseen_total": {
+            "description": "In every case, whatever the filter.",
+            "title": "Unseen Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "unseen_total"
+        ],
+        "title": "AlertsOut",
+        "type": "object"
+      },
+      "AlertsSeenIn": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "AlertsSeenIn",
+        "type": "object"
+      },
+      "AlertsSeenOut": {
+        "properties": {
+          "seen": {
+            "description": "How many were unseen until now.",
+            "title": "Seen",
+            "type": "integer"
+          },
+          "unseen_total": {
+            "title": "Unseen Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seen",
+          "unseen_total"
+        ],
+        "title": "AlertsSeenOut",
+        "type": "object"
+      },
       "AnthropicKeyIn": {
         "properties": {
           "api_key": {
@@ -498,6 +956,162 @@
           "api_key"
         ],
         "title": "AnthropicKeyIn",
+        "type": "object"
+      },
+      "AoiIn": {
+        "description": "A new area of interest. It has to fit in a circle of 250 nautical miles.",
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "description": "A GeoJSON `Polygon` in longitude and latitude.",
+            "title": "Geometry",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "geometry"
+        ],
+        "title": "AoiIn",
+        "type": "object"
+      },
+      "AoiOut": {
+        "description": "An area of interest (GEO-001).",
+        "properties": {
+          "active": {
+            "description": "The collector asks about it.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "geometry": {
+            "additionalProperties": true,
+            "description": "A GeoJSON `Polygon` in longitude and latitude.",
+            "title": "Geometry",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "name",
+          "geometry",
+          "active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AoiOut",
+        "type": "object"
+      },
+      "AoiPatch": {
+        "description": "Changes to an area; what is left out stays.",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [],
+        "title": "AoiPatch",
+        "type": "object"
+      },
+      "AoisOut": {
+        "description": "Areas of interest, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AoiOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AoisOut",
         "type": "object"
       },
       "BasemapOut": {
@@ -1691,6 +2305,161 @@
         "title": "CasePatch",
         "type": "object"
       },
+      "CheckMarkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The picture the clue was compared with; null beside a verdict: judged without one",
+            "title": "Reference Sha256"
+          },
+          "regions": {
+            "additionalProperties": {
+              "items": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "description": "Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture",
+            "maxProperties": 100,
+            "title": "Regions",
+            "type": "object"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "different",
+                  "cant_tell"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the clue looks the same in the reference; null: not judged",
+            "title": "Verdict"
+          }
+        },
+        "title": "CheckMarkIn",
+        "type": "object"
+      },
+      "CheckMarkView": {
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "clue_id": {
+            "title": "Clue Id",
+            "type": "string"
+          },
+          "marked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the verdict was given",
+            "title": "Marked At"
+          },
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The picture the clue was compared with; null beside a verdict: judged without one",
+            "title": "Reference Sha256"
+          },
+          "regions": {
+            "additionalProperties": {
+              "items": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "description": "Where the clue is, by the picture's SHA-256: [x0, y0, x1, y1] as shares of the picture",
+            "title": "Regions",
+            "type": "object"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": [
+                  "same",
+                  "different",
+                  "cant_tell"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the clue looks the same in the reference; null: not judged",
+            "title": "Verdict"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "clue_id",
+          "verdict",
+          "reference_sha256",
+          "regions",
+          "marked_at",
+          "updated_at"
+        ],
+        "title": "CheckMarkView",
+        "type": "object"
+      },
+      "CheckMarks": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CheckMarkView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CheckMarks",
+        "type": "object"
+      },
       "ChronolocateIn": {
         "additionalProperties": false,
         "properties": {
@@ -2236,6 +3005,134 @@
         "title": "ClueView",
         "type": "object"
       },
+      "CollectorOut": {
+        "description": "How the collector is doing (GEO-001, NFR-010).",
+        "properties": {
+          "active_areas": {
+            "title": "Active Areas",
+            "type": "integer"
+          },
+          "active_watches": {
+            "title": "Active Watches",
+            "type": "integer"
+          },
+          "heartbeat": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat"
+          },
+          "last_answer": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Answer"
+          },
+          "running": {
+            "description": "It wrote its heartbeat in the last two minutes.",
+            "title": "Running",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/CollectorSettingsOut"
+          },
+          "sources": {
+            "description": "Empty before the first round.",
+            "items": {
+              "$ref": "#/components/schemas/FlightSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "stale": {
+            "description": "Something is watched and no source has answered for five minutes.",
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/CollectorStorage"
+          }
+        },
+        "required": [
+          "running",
+          "heartbeat",
+          "active_areas",
+          "active_watches",
+          "stale",
+          "last_answer",
+          "sources",
+          "settings",
+          "storage"
+        ],
+        "title": "CollectorOut",
+        "type": "object"
+      },
+      "CollectorSettingsOut": {
+        "description": "The collector's settings.",
+        "properties": {
+          "poll_s": {
+            "title": "Poll S",
+            "type": "integer"
+          },
+          "retention_days": {
+            "description": "How long every position is kept.",
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "sample_s": {
+            "description": "One position per interval of this many seconds is kept for good.",
+            "title": "Sample S",
+            "type": "integer"
+          },
+          "sources": {
+            "description": "In the order they are tried.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "poll_s",
+          "sources",
+          "retention_days",
+          "sample_s"
+        ],
+        "title": "CollectorSettingsOut",
+        "type": "object"
+      },
+      "CollectorStorage": {
+        "description": "Bytes on disk, indexes included.",
+        "properties": {
+          "positions_bytes": {
+            "title": "Positions Bytes",
+            "type": "integer"
+          },
+          "samples_bytes": {
+            "title": "Samples Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "positions_bytes",
+          "samples_bytes"
+        ],
+        "title": "CollectorStorage",
+        "type": "object"
+      },
       "ConfirmedLocation": {
         "description": "A location the operator confirmed for a media item, one of its frames or a crop of it.",
         "properties": {
@@ -2333,6 +3230,270 @@
           "subject_sha256"
         ],
         "title": "ConfirmedLocation",
+        "type": "object"
+      },
+      "CopiesOut": {
+        "description": "The known copies of an image or video, earliest verified date first.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/MediaCopy"
+            },
+            "title": "Copies",
+            "type": "array"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The key of the copy with the earliest verified date.",
+            "title": "First"
+          },
+          "first_account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The key of the copy whose account posted first.",
+            "title": "First Account"
+          },
+          "sha256": {
+            "description": "The original asked for, or that the frame or crop was taken from.",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "sha256",
+          "copies",
+          "first",
+          "first_account",
+          "computed_at"
+        ],
+        "title": "CopiesOut",
+        "type": "object"
+      },
+      "CopyAccount": {
+        "description": "Who posted a copy.",
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "confirmed": {
+            "description": "The platform names it as the poster; otherwise only the post's address does.",
+            "title": "Confirmed",
+            "type": "boolean"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its `UserAccount` in the graph.",
+            "title": "Entity Id"
+          },
+          "evidence_deleted": {
+            "description": "Its evidence was deleted.",
+            "title": "Evidence Deleted",
+            "type": "boolean"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The live evidence item that shows it.",
+            "title": "Evidence Sha256"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "linked": {
+            "description": "That entity is linked to the media.",
+            "title": "Linked",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name it shows.",
+            "title": "Name"
+          },
+          "result_id": {
+            "description": "The run result it was read from.",
+            "title": "Result Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "service": {
+            "description": "The platform.",
+            "title": "Service",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "username",
+          "name",
+          "url",
+          "confirmed",
+          "result_id",
+          "adapter",
+          "run_id",
+          "job_id",
+          "evidence_sha256",
+          "evidence_deleted",
+          "entity_id",
+          "linked"
+        ],
+        "title": "CopyAccount",
+        "type": "object"
+      },
+      "CopyDate": {
+        "description": "A date of a copy (03 \u00a79).",
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "evidence_deleted": {
+            "description": "Its evidence was deleted.",
+            "title": "Evidence Deleted",
+            "type": "boolean"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The live evidence item that shows it.",
+            "title": "Evidence Sha256"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first moment it can mean; null when the copy can be older than the date.",
+            "title": "From"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "`platform`: the platform's time of the post. `post_id`: the time in the post's number. `crawl`: when a search engine found the picture there. `page`: the page's own word.",
+            "enum": [
+              "platform",
+              "post_id",
+              "crawl",
+              "page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "result_id": {
+            "description": "The run result it was read from.",
+            "title": "Result Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "stated": {
+            "description": "As the source gives it.",
+            "title": "Stated",
+            "type": "string"
+          },
+          "until": {
+            "description": "The last moment it can mean.",
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          },
+          "verified": {
+            "description": "Somebody other than the poster or the page vouches for it.",
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "verified",
+          "stated",
+          "from",
+          "until",
+          "result_id",
+          "adapter",
+          "run_id",
+          "job_id",
+          "evidence_sha256",
+          "evidence_deleted"
+        ],
+        "title": "CopyDate",
         "type": "object"
       },
       "CountryIn": {
@@ -3305,6 +4466,78 @@
           "text"
         ],
         "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FlightSource": {
+        "description": "How one ADS-B service is doing.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last failure, until an answer comes.",
+            "title": "Error"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "last_ok": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resting_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It is not asked before this.",
+            "title": "Resting Until"
+          },
+          "url": {
+            "description": "Its home page, to credit it with.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "last_ok",
+          "error_class",
+          "error",
+          "resting_until"
+        ],
+        "title": "FlightSource",
         "type": "object"
       },
       "FusedGroup": {
@@ -4490,6 +5723,105 @@
         "title": "InboxAbout",
         "type": "object"
       },
+      "InboxAlerts": {
+        "description": "The unseen alerts of one monitor, or about one lasting condition (CORE-009).",
+        "properties": {
+          "alert_ids": {
+            "description": "The newest 200.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Alert Ids",
+            "type": "array"
+          },
+          "alert_kind": {
+            "description": "The newest alert's.",
+            "enum": [
+              "changes",
+              "monitor",
+              "integrity",
+              "audit"
+            ],
+            "title": "Alert Kind",
+            "type": "string"
+          },
+          "alerts": {
+            "description": "How many there are.",
+            "title": "Alerts",
+            "type": "integer"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxCase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when they are about no single case."
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "alerts",
+            "enum": [
+              "alerts"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "severity": {
+            "description": "The worst of them.",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "since": {
+            "description": "When the newest came.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "title": {
+            "description": "The newest alert's.",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "monitor_id",
+          "alert_kind",
+          "title",
+          "severity",
+          "alert_ids",
+          "alerts"
+        ],
+        "title": "InboxAlerts",
+        "type": "object"
+      },
       "InboxCase": {
         "properties": {
           "id": {
@@ -4931,9 +6263,11 @@
             "items": {
               "discriminator": {
                 "mapping": {
+                  "alerts": "#/components/schemas/InboxAlerts",
                   "investigation": "#/components/schemas/InboxInvestigation",
                   "merge": "#/components/schemas/InboxMerge",
                   "proposals": "#/components/schemas/InboxProposals",
+                  "recipe": "#/components/schemas/InboxRecipe",
                   "run": "#/components/schemas/InboxRun"
                 },
                 "propertyName": "kind"
@@ -4941,6 +6275,12 @@
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxAlerts"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxRecipe"
                 },
                 {
                   "$ref": "#/components/schemas/InboxInvestigation"
@@ -5048,6 +6388,67 @@
           "statements"
         ],
         "title": "InboxProposals",
+        "type": "object"
+      },
+      "InboxRecipe": {
+        "description": "A recipe that asks you to choose images (docs/07 \u00a73), answered at `/jobs/{job_id}/recipe/answer`.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "recipe",
+            "enum": [
+              "recipe"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "options": {
+            "description": "How many images there are to choose from.",
+            "title": "Options",
+            "type": "integer"
+          },
+          "prompt": {
+            "description": "What it asks, in its own words.",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "recipe": {
+            "description": "The recipe's name (`new_video`).",
+            "title": "Recipe",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "job_id",
+          "recipe",
+          "prompt",
+          "options",
+          "about"
+        ],
+        "title": "InboxRecipe",
         "type": "object"
       },
       "InboxRun": {
@@ -5919,6 +7320,17 @@
             ],
             "title": "Recipe"
           },
+          "recipe_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only on the job of a server-side recipe: its steps, and what it waits for"
+          },
           "runs": {
             "items": {
               "$ref": "#/components/schemas/RunOut"
@@ -6189,6 +7601,123 @@
         "title": "Me",
         "type": "object"
       },
+      "MediaCopy": {
+        "description": "One place where an image or video was posted.",
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CopyAccount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "dates": {
+            "description": "The one it is ranked by first.",
+            "items": {
+              "$ref": "#/components/schemas/CopyDate"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "engines": {
+            "description": "The search engines that found it.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "key": {
+            "description": "Stable while the copy is known.",
+            "title": "Key",
+            "type": "string"
+          },
+          "match": {
+            "description": "`same_file`: the case's file was downloaded there. `exact`: a search engine calls it an exact match. `looks_same`: nearly the same pHash.",
+            "enum": [
+              "same_file",
+              "exact",
+              "looks_same"
+            ],
+            "title": "Match",
+            "type": "string"
+          },
+          "may_be_earlier": {
+            "description": "It ranks after the first copy, but one of its dates leaves room for it to be older.",
+            "title": "May Be Earlier",
+            "type": "boolean"
+          },
+          "media_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The case's download of it.",
+            "title": "Media Sha256"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the engine lists it; served by `GET /api/thumbs`.",
+            "title": "Thumb Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "url",
+          "title",
+          "domain",
+          "thumb_url",
+          "match",
+          "engines",
+          "media_sha256",
+          "dates",
+          "account",
+          "may_be_earlier"
+        ],
+        "title": "MediaCopy",
+        "type": "object"
+      },
       "MediaTimeline": {
         "description": "One media item and every time claim the case holds about it.",
         "properties": {
@@ -6355,6 +7884,389 @@
           "undone_at"
         ],
         "title": "MergeOut",
+        "type": "object"
+      },
+      "MonitorIn": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "every_s": {
+            "maximum": 7776000,
+            "minimum": 900,
+            "title": "Every S",
+            "type": "integer"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The tool's input, as for a job.",
+            "title": "Input",
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "severity": {
+            "default": "info",
+            "description": "Of the alerts about changes.",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "name",
+          "adapter",
+          "input",
+          "every_s"
+        ],
+        "title": "MonitorIn",
+        "type": "object"
+      },
+      "MonitorKind": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "changed": {
+            "description": "Reports a new value of a `watched` field.",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "gone": {
+            "description": "Reports results that are no longer there.",
+            "title": "Gone",
+            "type": "boolean"
+          },
+          "new": {
+            "description": "Reports results no earlier check had.",
+            "title": "New",
+            "type": "boolean"
+          },
+          "noun": {
+            "description": "What one result is called.",
+            "title": "Noun",
+            "type": "string"
+          },
+          "nouns": {
+            "title": "Nouns",
+            "type": "string"
+          },
+          "watched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Watched",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adapter",
+          "noun",
+          "nouns",
+          "new",
+          "changed",
+          "gone",
+          "watched"
+        ],
+        "title": "MonitorKind",
+        "type": "object"
+      },
+      "MonitorKindsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MonitorKind"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "max_every_s": {
+            "title": "Max Every S",
+            "type": "integer"
+          },
+          "min_every_s": {
+            "title": "Min Every S",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "min_every_s",
+          "max_every_s"
+        ],
+        "title": "MonitorKindsOut",
+        "type": "object"
+      },
+      "MonitorOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "title": "Case Title",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "every_s": {
+            "title": "Every S",
+            "type": "integer"
+          },
+          "failures": {
+            "description": "Checks that failed since the last one that succeeded.",
+            "title": "Failures",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "items": {
+            "description": "What it knows of now.",
+            "title": "Items",
+            "type": "integer"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The check in flight.",
+            "title": "Job Id"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Job Id"
+          },
+          "last_ok_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last check that succeeded; null until the first one.",
+            "title": "Last Ok At"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_run_at": {
+            "format": "date-time",
+            "title": "Next Run At",
+            "type": "string"
+          },
+          "paused_by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "operator",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while active. `system`: a check couldn't go on, see `error_class`.",
+            "title": "Paused By"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "unseen_alerts": {
+            "title": "Unseen Alerts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "case_title",
+          "name",
+          "adapter",
+          "input",
+          "every_s",
+          "severity",
+          "active",
+          "paused_by",
+          "next_run_at",
+          "job_id",
+          "last_job_id",
+          "last_run_at",
+          "last_ok_at",
+          "failures",
+          "error_class",
+          "last_error",
+          "items",
+          "unseen_alerts",
+          "created_at"
+        ],
+        "title": "MonitorOut",
+        "type": "object"
+      },
+      "MonitorPatch": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "every_s": {
+            "anyOf": [
+              {
+                "maximum": 7776000,
+                "minimum": 900,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every S"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "info",
+                  "warning",
+                  "critical"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity"
+          }
+        },
+        "required": [],
+        "title": "MonitorPatch",
+        "type": "object"
+      },
+      "MonitorsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MonitorOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MonitorsOut",
         "type": "object"
       },
       "MultiPolygon": {
@@ -6951,6 +8863,40 @@
         "title": "Polygon",
         "type": "object"
       },
+      "PositionsOut": {
+        "description": "The aircraft in a box at one moment (GEO-001).",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AircraftPosition"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sampled": {
+            "description": "Taken from the samples, because the positions of that time are gone.",
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "items",
+          "sampled",
+          "truncated"
+        ],
+        "title": "PositionsOut",
+        "type": "object"
+      },
       "ProposalOut": {
         "properties": {
           "adapter": {
@@ -7124,6 +9070,469 @@
           "ai_meta"
         ],
         "title": "ProposedStatement",
+        "type": "object"
+      },
+      "RecipeAnswerIn": {
+        "properties": {
+          "chosen": {
+            "description": "SHA-256 of the images: options of the question, or other images of the case (a crop of one)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "Changes to the recipe's input; new_video takes engines and geolocate here",
+            "title": "Input",
+            "type": "object"
+          }
+        },
+        "required": [
+          "chosen"
+        ],
+        "title": "RecipeAnswerIn",
+        "type": "object"
+      },
+      "RecipeAsk": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "prompt",
+          "min",
+          "max"
+        ],
+        "title": "RecipeAsk",
+        "type": "object"
+      },
+      "RecipeBrief": {
+        "description": "A recipe's job as job lists carry it: without the question's options.",
+        "properties": {
+          "phase": {
+            "description": "waiting: the recipe needs your choice, and no run is in flight",
+            "enum": [
+              "running",
+              "waiting",
+              "done",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeAsk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "phase",
+          "steps",
+          "question"
+        ],
+        "title": "RecipeBrief",
+        "type": "object"
+      },
+      "RecipeChoice": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "description": "SHA-256 of an image of the case",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "RecipeChoice",
+        "type": "object"
+      },
+      "RecipeIn": {
+        "properties": {
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "recipe": {
+            "description": "A name from GET /api/recipes",
+            "title": "Recipe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe",
+          "input"
+        ],
+        "title": "RecipeIn",
+        "type": "object"
+      },
+      "RecipeOut": {
+        "properties": {
+          "enabled": {
+            "description": "Its first step has a tool that is on",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "input_schema": {
+            "additionalProperties": true,
+            "description": "JSON schema of the input",
+            "title": "Input Schema",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "off_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Reason"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStepName"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tools": {
+            "description": "The installed tools it can use",
+            "items": {
+              "$ref": "#/components/schemas/RecipeTool"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "summary",
+          "steps",
+          "tools",
+          "input_schema",
+          "enabled",
+          "off_reason"
+        ],
+        "title": "RecipeOut",
+        "type": "object"
+      },
+      "RecipePivotOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The input that starts it (POST /api/cases/{case_id}/recipes)",
+            "title": "Input",
+            "type": "object"
+          },
+          "kind": {
+            "description": "Url, Video or a schema name",
+            "title": "Kind",
+            "type": "string"
+          },
+          "off_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Reason"
+          },
+          "recipe": {
+            "title": "Recipe",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe",
+          "title",
+          "summary",
+          "kind",
+          "value",
+          "input",
+          "enabled",
+          "off_reason"
+        ],
+        "title": "RecipePivotOut",
+        "type": "object"
+      },
+      "RecipeQuestion": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "min": {
+            "title": "Min",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeChoice"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "prompt",
+          "min",
+          "max",
+          "options"
+        ],
+        "title": "RecipeQuestion",
+        "type": "object"
+      },
+      "RecipeRunOut": {
+        "properties": {
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_status": {
+            "title": "Job Status",
+            "type": "string"
+          },
+          "phase": {
+            "description": "waiting: the recipe needs your choice, and no run is in flight",
+            "enum": [
+              "running",
+              "waiting",
+              "done",
+              "cancelled",
+              "failed"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipe": {
+            "title": "Recipe",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job_id",
+          "recipe",
+          "job_status",
+          "phase",
+          "input",
+          "steps",
+          "question"
+        ],
+        "title": "RecipeRunOut",
+        "type": "object"
+      },
+      "RecipeStep": {
+        "properties": {
+          "chosen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The geolocation it opened",
+            "title": "Investigation Id"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "runs": {
+            "description": "IDs of the runs it started",
+            "items": {
+              "type": "string"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "status": {
+            "description": "failed: none of its runs succeeded; skipped: it had nothing to do, its notes say why",
+            "enum": [
+              "pending",
+              "running",
+              "waiting",
+              "done",
+              "failed",
+              "skipped",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "runs",
+          "notes",
+          "chosen",
+          "investigation_id"
+        ],
+        "title": "RecipeStep",
+        "type": "object"
+      },
+      "RecipeStepName": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "RecipeStepName",
+        "type": "object"
+      },
+      "RecipeTool": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "adapter",
+          "title",
+          "enabled"
+        ],
+        "title": "RecipeTool",
         "type": "object"
       },
       "RejectOut": {
@@ -9182,6 +11591,186 @@
         "title": "ToolOffer",
         "type": "object"
       },
+      "TrackOut": {
+        "description": "An aircraft's track, oldest point first (GEO-001).",
+        "properties": {
+          "aircraft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` when it was never seen.",
+            "title": "Aircraft"
+          },
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "aircraft"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TrackPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "sampled": {
+            "description": "The window holds more positions than one answer, so there is one per sampling interval.",
+            "title": "Sampled",
+            "type": "boolean"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "truncated": {
+            "description": "It holds more than that, too; the newest are here.",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "from",
+          "to",
+          "aircraft",
+          "points",
+          "sampled",
+          "truncated"
+        ],
+        "title": "TrackOut",
+        "type": "object"
+      },
+      "TrackPoint": {
+        "description": "Where an aircraft was at one moment.",
+        "properties": {
+          "alt_baro_ft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Barometric altitude in feet; `null` on the ground.",
+            "title": "Alt Baro Ft"
+          },
+          "callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Callsign"
+          },
+          "gs_kt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ground speed in knots.",
+            "title": "Gs Kt"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...",
+            "title": "Method"
+          },
+          "on_ground": {
+            "title": "On Ground",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "The service that gave it.",
+            "title": "Source",
+            "type": "string"
+          },
+          "squawk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Squawk"
+          },
+          "track_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Course over the ground, degrees from true north.",
+            "title": "Track Deg"
+          },
+          "ts": {
+            "description": "When the position was received.",
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "lat",
+          "lon",
+          "alt_baro_ft",
+          "gs_kt",
+          "track_deg",
+          "on_ground",
+          "callsign",
+          "squawk",
+          "method",
+          "source"
+        ],
+        "title": "TrackPoint",
+        "type": "object"
+      },
       "UsageTotals": {
         "properties": {
           "calls": {
@@ -9432,6 +12021,184 @@
           "since"
         ],
         "title": "Wait",
+        "type": "object"
+      },
+      "WatchIn": {
+        "description": "An aircraft to watch, by ICAO address, registration or callsign.",
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "id_type": {
+            "enum": [
+              "icao24",
+              "registration",
+              "callsign"
+            ],
+            "title": "Id Type",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_type",
+          "identifier"
+        ],
+        "title": "WatchIn",
+        "type": "object"
+      },
+      "WatchOut": {
+        "description": "A watched aircraft (GEO-001).",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "aircraft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The aircraft seen last under this identifier.",
+            "title": "Aircraft"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "id_type": {
+            "enum": [
+              "icao24",
+              "registration",
+              "callsign"
+            ],
+            "title": "Id Type",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "aircraft"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "kind",
+          "id_type",
+          "identifier",
+          "label",
+          "active",
+          "created_at",
+          "updated_at",
+          "aircraft"
+        ],
+        "title": "WatchOut",
+        "type": "object"
+      },
+      "WatchPatch": {
+        "description": "Changes to a watch; what is left out stays.",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "required": [],
+        "title": "WatchPatch",
+        "type": "object"
+      },
+      "WatchesOut": {
+        "description": "Watched aircraft, oldest first.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WatchOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "WatchesOut",
         "type": "object"
       },
       "WebResultOut": {
@@ -9825,6 +12592,298 @@
         "summary": "Get Ai Usage",
         "tags": [
           "ai"
+        ]
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "description": "The alerts, newest first (CORE-009).",
+        "operationId": "list_alerts",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          },
+          {
+            "description": "Only this monitor's.",
+            "in": "query",
+            "name": "monitor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Monitor Id"
+            }
+          },
+          {
+            "description": "Only those seen, or only those not seen.",
+            "in": "query",
+            "name": "seen",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seen"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Alerts",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/api/alerts/seen": {
+      "post": {
+        "description": "Marks alerts as seen. Ids that don't exist, or were seen before, change nothing.",
+        "operationId": "mark_alerts_seen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertsSeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsSeenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Alerts Seen",
+        "tags": [
+          "alerts"
+        ]
+      }
+    },
+    "/api/aois": {
+      "get": {
+        "description": "Areas of interest, all or those of a case.",
+        "operationId": "list_aois",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Aois",
+        "tags": [
+          "geo"
+        ]
+      },
+      "post": {
+        "description": "Draws an area. While it is active, the collector stores the aircraft in it (GEO-001).",
+        "operationId": "create_aoi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AoiIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Aoi",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/aois/{aoi_id}": {
+      "delete": {
+        "description": "Deletes an area. The positions collected in it stay.",
+        "operationId": "delete_aoi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "title": "Aoi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Aoi",
+        "tags": [
+          "geo"
+        ]
+      },
+      "patch": {
+        "description": "Renames, redraws, switches on or off an area.",
+        "operationId": "update_aoi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "title": "Aoi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AoiPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AoiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Aoi",
+        "tags": [
+          "geo"
         ]
       }
     },
@@ -10525,6 +13584,110 @@
         "summary": "Create Capture",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/copies/{sha256}": {
+      "get": {
+        "description": "The known copies of an image or video, ranked by earliest verified date, with the account that posted each (INV-010). Computed on each call.",
+        "operationId": "get_copies",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopiesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Copies",
+        "tags": [
+          "fusion"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/copies/{sha256}/account": {
+      "post": {
+        "description": "Adds the account that posted a copy to the graph and links it to the media (INV-010), each statement citing the run and evidence that name it. Repeating it adds nothing new.",
+        "operationId": "add_copy_account",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToGraphIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Copy Account",
+        "tags": [
+          "fusion"
         ]
       }
     },
@@ -11991,6 +15154,59 @@
         ]
       }
     },
+    "/api/cases/{case_id}/recipes": {
+      "post": {
+        "description": "Start a recipe as one job (CORE-013). Follow it like any job; job lists carry its steps in recipe_run.",
+        "operationId": "start_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/cases/{case_id}/timeline": {
       "get": {
         "description": "Every media item of the case with its time claims, their evidence and trust, and the best estimate they leave (MV-018). Computed on each call.",
@@ -12289,6 +15505,53 @@
         "summary": "List Pivots",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/entities/{entity_id}/recipes": {
+      "get": {
+        "description": "Recipes that can start from this entity or one of its values, each with the input that starts it.",
+        "operationId": "list_entity_recipes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecipePivotOut"
+                  },
+                  "title": "Response List Entity Recipes Api Entities  Entity Id  Recipes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Entity Recipes",
+        "tags": [
+          "recipes"
         ]
       }
     },
@@ -12647,6 +15910,160 @@
         ]
       }
     },
+    "/api/geo/collector": {
+      "get": {
+        "description": "Whether the collector runs, which sources answer, and how much is stored.",
+        "operationId": "get_collector",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Collector",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/positions": {
+      "get": {
+        "description": "The aircraft in a box at one moment, now unless told otherwise.",
+        "operationId": "get_positions",
+        "parameters": [
+          {
+            "description": "`west,south,east,north` in degrees.",
+            "in": "query",
+            "name": "bbox",
+            "required": true,
+            "schema": {
+              "title": "Bbox",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Positions",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/geo/tracks": {
+      "get": {
+        "description": "Where an aircraft was, oldest point first. The last 24 hours unless told otherwise.",
+        "operationId": "get_track",
+        "parameters": [
+          {
+            "description": "The ICAO address.",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "aircraft",
+              "enum": [
+                "aircraft"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Track",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
     "/api/geoint/candidates/{candidate_id}/confirm": {
       "post": {
         "description": "Confirm a location: it enters the graph as an `HdGeolocation` of the subject's media entity\n(`entity_id`), citing `evidence_sha256` or the subject (GEO-012). The agent stops: its jobs in\nflight are cancelled.",
@@ -12702,7 +16119,7 @@
     },
     "/api/geoint/candidates/{candidate_id}/confirm-with-bundle": {
       "post": {
-        "description": "Confirm a location with a verification bundle (GEO-012, 05 \u00a72.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.",
+        "description": "Confirm a location with a verification bundle (GEO-012, 05 \u00a72.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes and what the operator marked for each clue (UI-008), and the `HdGeolocation` cites the manifest. All of it happens or none of it. 409 while a clue of the place isn't marked. The agent stops, as with `confirm`.",
         "operationId": "confirm_with_bundle",
         "parameters": [
           {
@@ -12748,6 +16165,111 @@
           }
         },
         "summary": "Confirm With Bundle",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/candidates/{candidate_id}/marks": {
+      "get": {
+        "description": "What the operator marked on a place so far (UI-008), one item per clue that has anything marked.",
+        "operationId": "list_marks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckMarks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Marks",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/candidates/{candidate_id}/marks/{clue_id}": {
+      "put": {
+        "description": "Save what the operator marked for one clue of a place, in place of what was there. A mark doesn't decide the clue and doesn't change the place's score. 404 for a clue the place isn't judged on, 409 once the place is confirmed or the investigation closed.",
+        "operationId": "save_mark",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "clue_id",
+            "required": true,
+            "schema": {
+              "title": "Clue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckMarkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckMarkView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Mark",
         "tags": [
           "geoint"
         ]
@@ -14038,6 +17560,102 @@
         ]
       }
     },
+    "/api/jobs/{job_id}/recipe": {
+      "get": {
+        "description": "Where a recipe's job is: its steps, and what it asks with every option.",
+        "operationId": "get_recipe_run",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recipe Run",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
+    "/api/jobs/{job_id}/recipe/answer": {
+      "post": {
+        "description": "Answer a recipe that waits for a choice; its next step starts at once.",
+        "operationId": "answer_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Recipe",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/jobs/{job_id}/results": {
       "get": {
         "operationId": "job_results",
@@ -14336,6 +17954,219 @@
         ]
       }
     },
+    "/api/monitor-kinds": {
+      "get": {
+        "description": "Which tools can be watched, and what a monitor on each reports.",
+        "operationId": "list_monitor_kinds",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorKindsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Monitor Kinds",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors": {
+      "get": {
+        "description": "The monitors of every case, or of one (CORE-008), by name.",
+        "operationId": "list_monitors",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Monitors",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "post": {
+        "description": "Watches something: a tool with one input, run again every `every_s` seconds. Its first check starts at once and records what is there now. Refuses what a job would refuse, and a tool that `GET /monitor-kinds` doesn't list.",
+        "operationId": "create_monitor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Monitor",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors/{monitor_id}": {
+      "delete": {
+        "description": "Deletes a monitor. Its alerts and the jobs of its checks stay in the case.",
+        "operationId": "delete_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Monitor",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "patch": {
+        "description": "Renames, reschedules, pauses (`active: false`) or resumes a monitor. A resumed one forgets its failures and is due at once. The tool and its input can't change.",
+        "operationId": "update_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Monitor",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/monitors/{monitor_id}/check": {
+      "post": {
+        "description": "Makes a monitor due now; the worker starts the check within a minute. 409 when it is paused, a check is running or the case is archived.",
+        "operationId": "check_monitor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "monitor_id",
+            "required": true,
+            "schema": {
+              "title": "Monitor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Check Monitor",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
     "/api/notes/{note_id}": {
       "delete": {
         "operationId": "delete_note",
@@ -14418,6 +18249,32 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/recipes": {
+      "get": {
+        "description": "Every server-side recipe with its steps, its input form and whether it can start now (CORE-013).",
+        "operationId": "list_recipes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeOut"
+                  },
+                  "title": "Response List Recipes Api Recipes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Recipes",
+        "tags": [
+          "recipes"
         ]
       }
     },
@@ -14679,6 +18536,143 @@
         "summary": "Get Thumb",
         "tags": [
           "fusion"
+        ]
+      }
+    },
+    "/api/watches": {
+      "get": {
+        "description": "Watched aircraft, all or those of a case, each with what was last seen of it.",
+        "operationId": "list_watches",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Watches",
+        "tags": [
+          "geo"
+        ]
+      },
+      "post": {
+        "description": "Watches an aircraft wherever it is (GEO-001). 409 when it is watched there already.",
+        "operationId": "create_watch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Watch",
+        "tags": [
+          "geo"
+        ]
+      }
+    },
+    "/api/watches/{watch_id}": {
+      "delete": {
+        "description": "Stops watching. The positions collected stay.",
+        "operationId": "delete_watch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "title": "Watch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Watch",
+        "tags": [
+          "geo"
+        ]
+      },
+      "patch": {
+        "description": "Relabels, switches on or off a watch.",
+        "operationId": "update_watch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "watch_id",
+            "required": true,
+            "schema": {
+              "title": "Watch Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Update Watch",
+        "tags": [
+          "geo"
         ]
       }
     }
