@@ -1,0 +1,40 @@
+# W1.9 (GEO-005, 13 §6.9): one place from above at several dates, from the same source and account as
+# geo_cdse. One of the geolocation agent's tools (13 §6). Results and evidence only; nothing goes to
+# the graph.
+name = "geo_satellite_history"
+version = "1.0.0"
+kind = "api"
+title = "Satellite pictures over time"
+inputs = []
+outputs = ["SentinelRender"]
+source_key = "cdse"
+enabled_by_default = true
+# Set once, for both adapters: this one reads geo_cdse's variables (config_from).
+requires = ["HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_ID", "HEIMDALL_ADAPTER__GEO_CDSE__CLIENT_SECRET"]
+config_from = "geo_cdse"
+
+[rate_limit]
+# The same source as geo_cdse, so the same limit.
+rate = 1
+per_seconds = 1
+burst = 4
+concurrency = 2
+
+[timeouts]
+run_s = 600
+
+[egress]
+default_route = "direct"
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+stac_url = "https://stac.dataspace.copernicus.eu/v1"
+token_url = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+process_url = "https://sh.dataspace.copernicus.eu/process/v1"
+client_id = ""
+client_secret = ""
+max_px = 2048
+max_bytes = 60000000
