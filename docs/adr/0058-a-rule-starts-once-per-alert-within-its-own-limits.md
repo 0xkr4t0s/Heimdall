@@ -13,7 +13,7 @@ A monitor tells the operator that something is new. What the operator does next 
 
 ## Decision
 - **A rule belongs to a case** and names a kind of alert, optionally one monitor, which changes it looks at (new, changed, gone), what to start, and where each field comes from. It is made switched off. Turning it on makes it listen from that moment: what was raised before starts nothing, and neither does an alert older than a day.
-- **It can listen to alerts that say what changed.** Today that is the kind `changes`; W3.7 and W3.8 add theirs to `LISTENS_TO`. An alert about a rule is never one of them.
+- **It can listen to alerts that say what changed.** Today that is the kind `changes`, which every monitor raises; a later kind (areas, W3.7) is added to `LISTENS_TO`. An alert about a rule is never one of them.
 - **Once per alert is a unique key, not a check.** Every pair of rule and alert ends as one row of `rule_start` (`started`, `skipped`, `limit` or `failed`), written in the transaction that writes the job and holds the rule's lock. A crash leaves both or neither. An alert that names several new things starts the rule on the first that has every value it needs, and the row says how many were left out.
 - **Three limits, all required:** what one start may spend on hosted AI, starts a day, and an amount a day. A day is a UTC day, as for the caps of AI-011. A running start counts at the most it may still spend, one that has ended at what it did spend. What is over a limit isn't made up for later: by then it is no longer new.
 - **The budget is held where money is spent.** A recipe's job carries `max_cost_micros`, which the spend ledger reads before each hosted call. The agent's investigation gets its amount as the budget of AI-012, which now also bounds an investigation that runs in rounds. A model without a price is refused in both, because its cost can't be counted.
@@ -33,7 +33,7 @@ A monitor tells the operator that something is new. What the operator does next 
 - **Running the rules in `raise`.** An alert would then fail with the rule, and be started inside whatever transaction raised it.
 
 ## Consequences
-- A rule on the agent is of use only for alerts whose results name a picture or a video. None of today's watched tools does so for what it finds; followed channels (W3.8) will.
+- A rule on the agent is of use only for alerts whose results name a picture or a video. None of today's watched tools does so: the evidence they name is a page or a record, which the agent refuses. Followed channels (W3.8) save photos, but list them apart from the post's evidence, so a source for them has to be added to `rules::values` before a rule can place them.
 - Whoever raises an alert from a job must put the `job_id` in its payload, or a rule could start from work a rule started. `heimdall_monitors::alerts` says so.
 - Both limits in dollars are checked before a call with an estimate of its prompt, so the last call can go over by its answer, as with every cap of AI-011.
 - Deleting a monitor deletes the rules on it. Listening to every monitor instead would widen them.
