@@ -20,7 +20,7 @@ use crate::check::{self, Notes};
 use crate::pictures::{self, Picture};
 use crate::reply::ChallengeReply;
 use crate::text::{clip, defuse, one_line};
-use crate::{Limits, Room};
+use crate::{Limits, Room, session};
 
 /// How serious a contradiction can be, and what it takes off the score. The score's other parts are
 /// about 0 to 1 each, so one decisive contradiction outweighs what one firm clue adds.
@@ -63,7 +63,7 @@ fn basis(state: &GeointState, c: &CandidateView) -> String {
     sha256_hex(json!([c.id, c.supports, c.contradicts, clues]).to_string())
 }
 
-fn is_challenge(step: &StepView) -> bool {
+pub(crate) fn is_challenge(step: &StepView) -> bool {
     step.kind == "runtime" && step.payload.get("event").and_then(Value::as_str) == Some("challenge")
 }
 
@@ -95,7 +95,7 @@ fn read(given: &[Value], refs: &Refs<'_>, pictures: &[Picture], notes: &mut Note
         }
         let mut clue_ids: Vec<String> = Vec::new();
         for name in check::array(item, "clues") {
-            match name.as_str().and_then(|n| refs.clue(n)) {
+            match name.as_str().and_then(|n| refs.clue(n)).map(|c| c.id) {
                 Some(id) if !clue_ids.contains(&id) => clue_ids.push(id),
                 Some(_) => {}
                 None => notes.drop("clue_ref", &name.to_string(), format!("no such clue, in {text}")),
@@ -133,7 +133,7 @@ fn read(given: &[Value], refs: &Refs<'_>, pictures: &[Picture], notes: &mut Note
 async fn ask(
     ctx: &dyn RunContext,
     state: &GeointState,
-    toolbox: &ToolBox,
+    toolbox: Option<&ToolBox>,
     results: &[ToolResult],
     limits: &Limits,
     at: usize,
@@ -154,9 +154,13 @@ async fn ask(
         one_line(&candidate.label, 300),
         if why.is_empty() { "(no reason given)" } else { &why }
     );
+    // A conversation names the subject by its hash like any picture; here it is `subject`.
+    let named = pictures::label(subject, "");
+    let ours = |text: String| text.replace(&named, pictures::SUBJECT);
+    let investigation = ours(briefing::investigation(&refs, toolbox, pictures.first()));
     let values = BTreeMap::from([
-        ("candidate".to_owned(), room.take(&defuse(&about))),
-        ("investigation".to_owned(), room.take(&briefing::investigation(&refs, toolbox, pictures.first()))),
+        ("candidate".to_owned(), room.take(&ours(defuse(&about)))),
+        ("investigation".to_owned(), room.take(&investigation)),
         (
             "results".to_owned(),
             room.take(&briefing::results(&[], results, subject, &pictures, &labels, None)),
@@ -189,14 +193,17 @@ async fn ask(
 
 /// Challenges the best candidate, if there is one that wasn't challenged on the same basis. Returns
 /// its id once it was. Never fails for the model's sake: the shortlist stands without a challenge.
+///
+/// `toolbox` is what a round has left. Without one it is a session that asks: what the challenge finds
+/// goes back into the conversation, so it gets no text from outside either ([`session::own_words`]).
 pub(crate) async fn run(
     ctx: &dyn RunContext,
     investigation_id: &str,
     round: i64,
-    toolbox: &ToolBox,
+    toolbox: Option<&ToolBox>,
     limits: &Limits,
 ) -> Result<Option<String>, AdapterError> {
-    if !limits.challenge || toolbox.input_tokens_left <= 0 {
+    if !limits.challenge || toolbox.is_some_and(|t| t.input_tokens_left <= 0) {
         return Ok(None);
     }
     let state = ctx.read_geoint(investigation_id, crate::MAX_STEPS).await?;
@@ -208,7 +215,12 @@ pub(crate) async fn run(
     let (mut results, fresh) = crate::tool_results(&state.steps);
     results.extend(fresh);
     ctx.progress(75.0, "asking what speaks against the best candidate").await?;
-    let answer = ask(ctx, &state, toolbox, &results, limits, at, candidate).await;
+    let answer = if toolbox.is_some() {
+        ask(ctx, &state, toolbox, &results, limits, at, candidate).await
+    } else {
+        let (own, results) = session::own_words(&state, results);
+        ask(ctx, &own, toolbox, &results, limits, at, &own.candidates[at]).await
+    };
     if ctx.cancelled().is_set() {
         return Ok(None);
     }

@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 use crate::briefing::Refs;
-use crate::check::{self, Notes};
+use crate::check::{self, Named, Notes};
 use crate::pages::Page;
 use crate::text::{clip, one_line};
 
@@ -241,6 +241,117 @@ fn clue(lead: &Lead, cap: f64) -> ClueIn {
     clue
 }
 
+/// What became of leads that share a lookup.
+#[derive(Debug, Default)]
+pub(crate) struct Settled {
+    /// One entry per lead, for the trail.
+    pub told: Vec<Value>,
+    pub clue_ids: Vec<String>,
+    pub candidate_ids: Vec<String>,
+}
+
+impl Settled {
+    fn tell(&mut self, leads: &[Lead], outcome: &str, ids: &[String]) {
+        self.told.extend(leads.iter().map(|l| {
+            json!({"id": l.id, "place": l.place, "page": l.page, "title": l.title,
+                   "outcome": outcome, "candidate_ids": ids})
+        }));
+    }
+
+    pub(crate) fn step(self, round: i64) -> Map<String, Value> {
+        let payload = [
+            ("event", json!("leads")),
+            ("round", json!(round)),
+            ("leads", json!(self.told)),
+            ("clue_ids", json!(self.clue_ids)),
+            ("candidate_ids", json!(self.candidate_ids)),
+        ];
+        payload.into_iter().map(|(k, v)| (k.to_owned(), v)).collect()
+    }
+}
+
+/// Adds the places `result` found for `leads`, which all asked for it.
+pub(crate) async fn add(
+    ctx: &dyn RunContext,
+    investigation_id: &str,
+    state: &GeointState,
+    leads: Vec<Lead>,
+    ai: BTreeMap<String, String>,
+    result: &ToolResult,
+    cap: f64,
+) -> Result<Settled, AdapterError> {
+    let g = ctx.geoint()?;
+    let mut out = Settled::default();
+    if result.status != ToolStatus::Succeeded {
+        out.tell(&leads, &format!("the lookup was {}: {}", result.status, result.detail), &[]);
+        return Ok(out);
+    }
+    let found = spots(result);
+    if found.is_empty() {
+        out.tell(&leads, "no such place found", &[]);
+        return Ok(out);
+    }
+    let (gone, leads): (Vec<Lead>, Vec<Lead>) =
+        leads.into_iter().partition(|l| clue_of(state, l).is_some_and(|c| c.status == "rejected"));
+    out.tell(&gone, "the operator rejected this lead", &[]);
+    let Some(best) = leads.iter().max_by(|a, b| a.confidence.total_cmp(&b.confidence)).cloned() else {
+        return Ok(out);
+    };
+
+    // The clues' ids are known only once they are added, and that waits until a place is new.
+    let known = |name: &str| {
+        let lead = leads.iter().find(|l| l.id == name)?;
+        let id = clue_of(state, lead).map_or_else(|| format!("lead {}", lead.id), |c| c.id.clone());
+        Some(Named { id, summary: String::new() })
+    };
+    #[allow(clippy::cast_precision_loss)] // at most MAX_PLACES
+    let share = best.confidence.min(cap) / found.len() as f64;
+    let several = if found.len() > 1 {
+        format!(" The name fits {} places; this is one of them.", found.len())
+    } else {
+        String::new()
+    };
+    let given: Vec<Value> = found
+        .iter()
+        .map(|s| {
+            let why = format!(
+                "Web lead: {:?} ({}) says {:?}. {}{several}",
+                best.title, best.page, best.quote, best.reasoning
+            );
+            json!({"label": if s.name.is_empty() { &best.place } else { &s.name },
+                   "lat": s.at.0, "lon": s.at.1, "radius_m": s.radius_m.round(), "confidence": share,
+                   "supports": leads.iter().map(|l| &l.id).collect::<Vec<_>>(), "reasoning": why})
+        })
+        .collect();
+    let mut notes = Notes::default();
+    let mut places = check::places(&given, &Refs { state }, &known, 1.0, MAX_PLACES, &mut notes);
+    if places.is_empty() {
+        let why = notes.0.first().map_or("nothing to add", |d| d.why.as_str());
+        out.tell(&leads, why, &[]);
+        return Ok(out);
+    }
+    let new: Vec<&Lead> = leads.iter().filter(|l| clue_of(state, l).is_none()).collect();
+    if !new.is_empty() {
+        let ids = g.add_clues(investigation_id, new.iter().map(|l| clue(l, cap)).collect(), &ai).await?;
+        let named: BTreeMap<String, &String> =
+            new.iter().map(|l| format!("lead {}", l.id)).zip(&ids).collect();
+        for id in places.iter_mut().flat_map(|p| p.supports.iter_mut()) {
+            if let Some(real) = named.get(id.as_str()) {
+                (*real).clone_into(id);
+            }
+        }
+        out.clue_ids.extend(ids);
+    }
+    let mut meta = ai;
+    meta.insert("lead".to_owned(), best.page.clone());
+    meta.insert("lead_title".to_owned(), best.title.clone());
+    meta.insert("lead_evidence".to_owned(), best.evidence_sha256.clone());
+    let ids = g.add_candidates(investigation_id, places, &meta).await?;
+    out.tell(&leads, "added", &ids);
+    out.candidate_ids.extend(ids);
+    Ok(out)
+}
+
 /// Adds the places found for earlier leads. True when there were leads to settle.
 ///
 /// Leads that name the same place stand behind one candidate. A run that was lost halfway finds its
@@ -253,7 +364,6 @@ pub async fn settle(
     results: &[ToolResult],
     cap: f64,
 ) -> Result<bool, AdapterError> {
-    let g = ctx.geoint()?;
     let done = settled(&state.steps);
     let mut groups: Vec<(Vec<Lead>, BTreeMap<String, String>, &ToolResult)> = Vec::new();
     for (lead, ai) in recorded(&state.steps).into_iter().filter(|(l, _)| !done.contains(&l.id)) {
@@ -271,84 +381,13 @@ pub async fn settle(
         return Ok(false);
     }
 
-    let (mut clue_ids, mut candidate_ids, mut told) = (Vec::new(), Vec::new(), Vec::new());
+    let mut out = Settled::default();
     for (leads, ai, result) in groups {
-        let mut tell = |leads: &[Lead], outcome: &str, ids: &[String]| {
-            told.extend(leads.iter().map(|l| {
-                json!({"id": l.id, "place": l.place, "page": l.page, "title": l.title,
-                       "outcome": outcome, "candidate_ids": ids})
-            }));
-        };
-        if result.status != ToolStatus::Succeeded {
-            tell(&leads, &format!("the lookup was {}: {}", result.status, result.detail), &[]);
-            continue;
-        }
-        let found = spots(result);
-        if found.is_empty() {
-            tell(&leads, "no such place found", &[]);
-            continue;
-        }
-        let (gone, leads): (Vec<Lead>, Vec<Lead>) =
-            leads.into_iter().partition(|l| clue_of(state, l).is_some_and(|c| c.status == "rejected"));
-        tell(&gone, "the operator rejected this lead", &[]);
-        let Some(best) = leads.iter().max_by(|a, b| a.confidence.total_cmp(&b.confidence)).cloned() else {
-            continue;
-        };
-
-        // The clues' ids are known only once they are added, and that waits until a place is new.
-        let known = |name: &str| {
-            let lead = leads.iter().find(|l| l.id == name)?;
-            Some(clue_of(state, lead).map_or_else(|| format!("lead {}", lead.id), |c| c.id.clone()))
-        };
-        #[allow(clippy::cast_precision_loss)] // at most MAX_PLACES
-        let share = best.confidence.min(cap) / found.len() as f64;
-        let several = if found.len() > 1 {
-            format!(" The name fits {} places; this is one of them.", found.len())
-        } else {
-            String::new()
-        };
-        let given: Vec<Value> = found
-            .iter()
-            .map(|s| {
-                let why = format!(
-                    "Web lead: {:?} ({}) says {:?}. {}{several}",
-                    best.title, best.page, best.quote, best.reasoning
-                );
-                json!({"label": if s.name.is_empty() { &best.place } else { &s.name },
-                       "lat": s.at.0, "lon": s.at.1, "radius_m": s.radius_m.round(), "confidence": share,
-                       "supports": leads.iter().map(|l| &l.id).collect::<Vec<_>>(), "reasoning": why})
-            })
-            .collect();
-        let mut notes = Notes::default();
-        let mut places = check::places(&given, &Refs { state }, &known, 1.0, MAX_PLACES, &mut notes);
-        if places.is_empty() {
-            let why = notes.0.first().map_or("nothing to add", |d| d.why.as_str());
-            tell(&leads, why, &[]);
-            continue;
-        }
-        let new: Vec<&Lead> = leads.iter().filter(|l| clue_of(state, l).is_none()).collect();
-        if !new.is_empty() {
-            let ids = g.add_clues(investigation_id, new.iter().map(|l| clue(l, cap)).collect(), &ai).await?;
-            let named: BTreeMap<String, &String> =
-                new.iter().map(|l| format!("lead {}", l.id)).zip(&ids).collect();
-            for id in places.iter_mut().flat_map(|p| p.supports.iter_mut()) {
-                if let Some(real) = named.get(id.as_str()) {
-                    (*real).clone_into(id);
-                }
-            }
-            clue_ids.extend(ids);
-        }
-        let mut meta = ai;
-        meta.insert("lead".to_owned(), best.page.clone());
-        meta.insert("lead_title".to_owned(), best.title.clone());
-        meta.insert("lead_evidence".to_owned(), best.evidence_sha256.clone());
-        let ids = g.add_candidates(investigation_id, places, &meta).await?;
-        tell(&leads, "added", &ids);
-        candidate_ids.extend(ids);
+        let one = add(ctx, investigation_id, state, leads, ai, result, cap).await?;
+        out.told.extend(one.told);
+        out.clue_ids.extend(one.clue_ids);
+        out.candidate_ids.extend(one.candidate_ids);
     }
-    let payload = json!({"event": "leads", "round": round, "leads": told, "clue_ids": clue_ids,
-                         "candidate_ids": candidate_ids});
-    let Value::Object(payload) = payload else { return Ok(true) };
-    g.add_step(investigation_id, StepKind::Runtime, payload).await?;
+    ctx.geoint()?.add_step(investigation_id, StepKind::Runtime, out.step(round)).await?;
     Ok(true)
 }

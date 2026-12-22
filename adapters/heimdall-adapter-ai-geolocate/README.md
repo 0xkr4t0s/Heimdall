@@ -1,11 +1,14 @@
 # heimdall-adapter-ai-geolocate
 
-The adapter `ai_geolocate` (cards MG.7b and MG.7c; GEO-011, GEO-013, GEO-014, GEO-023, GEO-024): the vision agent of the geolocation
+The adapter `ai_geolocate` (cards MG.7b, MG.7c and U1c; GEO-011, GEO-013, GEO-014, GEO-023, GEO-024, AI-012): the vision agent of the geolocation
 workbench. One run is one round of an investigation, started by the agent runtime (`heimdall-agent`)
 with `{investigation_id, round}`. The round reads the investigation, shows the model the picture, what
 the last tool calls returned and the loaded skills, checks everything the model answers, writes clues,
 candidates and a trail step, and ends with tool calls or a reason to stop. How it works and why:
 [docs/13 §4.3 to §4.5](../../docs/13-geolocation.md).
+
+With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as one conversation with the
+model instead (`src/session.rs`, docs/13 §4.7). Rounds are the default.
 
 There is no Python adapter of this name, so there is nothing to compare it with: it is listed in
 `heimdall_adapters::WITHOUT_REFERENCE`, and its prompts in `heimdall-ai`'s parity test.
@@ -22,11 +25,12 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/pages.rs` | The web pages searches found, each once, and whether a quote is on one |
 | `src/leads.rs` | Web leads: checked against their page, looked up, and added as candidates a round later |
 | `src/challenge.rs` | The challenge pass and what a contradiction weighs |
+| `src/session.rs` | The investigation as one conversation: its opening, its own tools, and which words may be told in it |
 | `src/facts.rs` | A finished `geo_overpass` or `geo_overture` search as facts for the solver |
 | `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
 | `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
 
-The prompts are `geolocate_triage.v1.md`, `geolocate_round.v2.md` and `geolocate_challenge.v1.md` in
+The prompts are `geolocate_triage.v1.md`, `geolocate_round.v3.md`, `geolocate_session.v1.md` and `geolocate_challenge.v1.md` in
 `crates/heimdall-ai/prompts/`. A changed prompt is a new version file. They name the clue types, scene tags and constraint kinds in
 prose; a test holds them to the lists in `heimdall-geoint-types`.
 
@@ -43,7 +47,7 @@ be a `triage` or `round` step, because a retry reads those as the round's own.
 ## Off switches
 
 `HEIMDALL_ADAPTER__AI_GEOLOCATE__LEADS=false` and `HEIMDALL_ADAPTER__AI_GEOLOCATE__CHALLENGE=false`, for
-comparing runs with and without them.
+comparing runs with and without them. They hold for both shapes.
 
 ## Tests
 
@@ -58,3 +62,6 @@ export HEIMDALL_AI__ANTHROPIC_API_KEY=...        # and HEIMDALL_GEOINT__EXTRA_SK
 HEIMDALL_LIVE_PHOTOS=/path/to/photos \
   cargo test -p heimdall-worker --test geolocate -- --ignored --nocapture live_rounds
 ```
+
+For sessions add `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session`, the model's price in `HEIMDALL_AI__PRICES`, and
+`HEIMDALL_GEOINT__SESSION_MAX_USD` for what one photo may cost.
