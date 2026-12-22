@@ -93,6 +93,10 @@ ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, adap
                                                -- the AI spend ledger (AI-011): one row per ctx.llm call
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
+helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_at, last_connected_at null)
+                                               -- the paired local helper, one row at most (NFR-013, 06 §11):
+                                               --   its public key, and Heimdall's key pair for it, sealed
+                                               --   under HEIMDALL_SECRETS_KEY
 ```
 `noisy_actions` (migration `0003`, M1.10) is the per-case switch for actions visible to third parties (06 §4), off by default.
 `ai_usage` (migration `0011`, MG.13) is written by `ctx.llm` before each provider call with an estimate of the prompt (`pending`), and settled with the provider's own token counts after; the caps per case and per UTC day are sums over it, so they hold across worker restarts, and a call cut off by a dying worker stays counted at its estimate. `model` is the model that answered. `image_tokens` is our estimate of the pictures' share of `input_tokens` (the provider counts them together). `input_tokens` is in tokens at the plain input price: Claude's cache writes count twice, cache reads at the fraction the model bills them ([ADR-0010](adr/0010-llm-provider-abstraction.md)). `cost_micros` is US dollars × 10⁶ by the price table at the time of the call, null when the model had no price; local-model rows have `hosted` false and no cost. Its foreign keys are `SET NULL`: what was spent stays on record when a case or job is gone.

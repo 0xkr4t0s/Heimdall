@@ -5,6 +5,7 @@ import type {
   AdapterOut,
   AiStatus,
   AiUsageOut,
+  HelperOut,
   CaseOut,
   EvidenceOut,
   InboxOut,
@@ -184,6 +185,14 @@ export const aiUsage: AiUsageOut = {
   blocked: null,
 }
 
+export const noHelper: HelperOut = {
+  paired: null,
+  connected: false,
+  actions: [],
+  pairing_expires_at: null,
+  problem: null,
+}
+
 export function makeInbox(overrides: Partial<InboxOut> = {}): InboxOut {
   const waiting = overrides.waiting ?? []
   const running = overrides.running ?? []
@@ -241,6 +250,7 @@ export const handlers = [
   http.get(api("/recipes"), () => HttpResponse.json([])),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/helper"), () => HttpResponse.json(noHelper)),
   http.get(api("/ai/usage"), () => HttpResponse.json(aiUsage)),
   http.get(api("/cases/:id/ai/usage"), () =>
     HttpResponse.json({ ...aiUsage, case: aiUsage.day })
