@@ -1,0 +1,36 @@
+# MG.5c (GEO-017, 13 §6.4): street-level photos near a point, from Mapillary (API v4). Off until the
+# operator sets a client token. Photos are run results and evidence; nothing goes to the graph.
+name = "geo_streetlevel"
+version = "1.0.0"
+kind = "api"
+title = "Street-level photos (Mapillary)"
+inputs = []
+outputs = ["StreetLevelImage"]
+source_key = "mapillary"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__GEO_STREETLEVEL__ACCESS_TOKEN"]
+
+[rate_limit]
+# 11-data-sources: Mapillary allows 10,000 searches and 60,000 image lookups a minute per token. One
+# run is at most 12 searches plus two requests per captured photo, so this stays far below that.
+rate = 5
+per_seconds = 1
+burst = 5
+concurrency = 2
+
+[timeouts]
+run_s = 300
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+endpoint = "https://graph.mapillary.com"
+search_limit = 1000         # photos asked for per search; a full answer makes the search narrow
+max_captures = 20           # the most photos one run may capture, whatever the input asks for
+max_answer_bytes = 5000000
+max_image_bytes = 30000000  # a 360° photo at its original size is several MB
