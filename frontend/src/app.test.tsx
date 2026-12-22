@@ -7,11 +7,10 @@ import { aiStatus, api, makeEvidence, me, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 describe("app shell (UI-001)", () => {
-  it("sends / to the case list when signed in", async () => {
-    const { router } = await renderApp("/")
-    await waitFor(() => expect(router.state.location.pathname).toBe("/cases"))
+  it("opens on what waits when signed in", async () => {
+    await renderApp("/")
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Cases" })
+      await screen.findByRole("heading", { level: 1, name: "Waiting for you" })
     ).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "Adapter health" })

@@ -7,6 +7,7 @@ import type {
   AiUsageOut,
   CaseOut,
   EvidenceOut,
+  InboxOut,
   JobOut,
   NoteOut,
 } from "@/api/gen/types.gen"
@@ -183,9 +184,27 @@ export const aiUsage: AiUsageOut = {
   blocked: null,
 }
 
+export function makeInbox(overrides: Partial<InboxOut> = {}): InboxOut {
+  const waiting = overrides.waiting ?? []
+  const running = overrides.running ?? []
+  const finished = overrides.finished ?? []
+  return {
+    waiting,
+    waiting_total: waiting.length,
+    running,
+    running_total: running.length,
+    finished,
+    finished_total: finished.length,
+    since: "2026-10-02T09:00:00Z",
+    computed_at: "2026-10-03T09:00:00Z",
+    ...overrides,
+  }
+}
+
 /** Default handlers: a signed-in operator with one open case and nothing else. Tests override per case. */
 export const handlers = [
   http.get(api("/auth/me"), () => HttpResponse.json(me)),
+  http.get(api("/inbox"), () => HttpResponse.json(makeInbox())),
   http.get(api("/cases"), () =>
     HttpResponse.json({ items: [makeCase()], next_cursor: null })
   ),

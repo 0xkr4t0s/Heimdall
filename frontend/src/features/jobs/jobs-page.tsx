@@ -79,7 +79,7 @@ export function JobsPage({ caseId }: { caseId: string }) {
   )
 }
 
-const RECIPE_TITLE: Record<string, string> = {
+export const RECIPE_TITLE: Record<string, string> = {
   reverse_video_search: "Reverse video search",
   reverse_image_search: "Reverse image search",
 }
