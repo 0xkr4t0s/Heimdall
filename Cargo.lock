@@ -1949,6 +1949,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-censys"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-crtsh"
 version = "0.1.0"
 dependencies = [
@@ -1980,6 +1994,22 @@ dependencies = [
  "pretty_assertions",
  "serde",
  "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "heimdall-adapter-ti-pdns-virustotal"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "time",
  "tokio",
 ]
 
@@ -2058,8 +2088,10 @@ dependencies = [
  "heimdall-adapter-revimg-google-lens",
  "heimdall-adapter-revimg-yandex",
  "heimdall-adapter-sdk",
+ "heimdall-adapter-ti-censys",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
+ "heimdall-adapter-ti-pdns-virustotal",
  "heimdall-adapter-ti-rdap",
  "heimdall-adapter-web-search",
  "heimdall-browser",

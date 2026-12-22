@@ -57,6 +57,57 @@ describe("result views", () => {
     ).toBeInTheDocument()
   })
 
+  it("shows a past address with the day it was seen (TI-001)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("PassiveDnsHit", {
+          domain: "harbour.example.com",
+          ip_address: "8.8.4.4",
+          seen_at: "2020-09-07T09:35:48+00:00",
+          resolver: "VirusTotal",
+        })}
+      />
+    )
+    expect(screen.getByText("harbour.example.com")).toBeInTheDocument()
+    expect(screen.getByText("8.8.4.4")).toBeInTheDocument()
+    expect(screen.getByText("Seen 2020-09-07 · VirusTotal")).toBeInTheDocument()
+  })
+
+  it("lists what runs on an address by port (TI-002)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("HostReport", {
+          ip: "8.8.4.4",
+          asn: "AS64500",
+          network: "Example Hosting Ltd",
+          location: null,
+          operating_system: null,
+          names: ["mail.example.com"],
+          labels: [],
+          services: [
+            {
+              port: 443,
+              transport: "tcp",
+              protocol: "HTTP",
+              software: ["nginx 1.24.0"],
+              certificate_sha256: null,
+              scanned_at: "2026-12-21T04:05:06Z",
+            },
+          ],
+        })}
+      />
+    )
+    expect(
+      screen.getByText("Example Hosting Ltd · AS64500")
+    ).toBeInTheDocument()
+    expect(screen.getByText("443/tcp").nextSibling).toHaveTextContent(
+      "HTTP · nginx 1.24.0 · seen 2026-12-21"
+    )
+    expect(screen.queryByText("Location")).not.toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView

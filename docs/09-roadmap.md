@@ -415,6 +415,8 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
 
+**Status (2026-12-22), W2.14, passive DNS and host lookups:** built, waiting for keys (TI-001, TI-002). `ti_pdns_virustotal` gives the addresses a domain has had and the domains an address has had; `ti_censys` gives the services, programs and network of an address. Both are pivots in the graph view and off until their key is set; a free account is enough for each. No key was at hand: the answers they are tested on are written by hand. Open: the two live canaries and recorded answers (each crate's README lists what to check).
+
 ### W3 — Watch over time
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |

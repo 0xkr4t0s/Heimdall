@@ -84,8 +84,10 @@ catalogue! {
     media_transcribe => heimdall_adapter_media_transcribe,
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
+    ti_censys => heimdall_adapter_ti_censys,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
+    ti_pdns_virustotal => heimdall_adapter_ti_pdns_virustotal,
     ti_rdap => heimdall_adapter_ti_rdap,
     web_search => heimdall_adapter_web_search,
 }
@@ -105,6 +107,8 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_weather",           // W1.3
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_censys",             // W2.14
+    "ti_pdns_virustotal",    // W2.14
 ];
 
 /// An adapter as the registry, API and runner hold it.

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 401,
+    "status": "Unauthorized",
+    "message": "Access credentials are invalid"
+  }
+}
