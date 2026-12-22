@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE holder(id) AS (\n               SELECT st.entity_id\n               FROM graph.import i\n               JOIN graph.import_statement l ON l.import_id = i.id\n               JOIN graph.statement st ON st.id = l.statement_id\n               WHERE i.case_id = $1 AND i.kind = $2 AND i.undone_at IS NULL AND st.retracted_at IS NULL\n             UNION\n               SELECT e.merged_into FROM graph.entity e JOIN holder ON e.id = holder.id\n               WHERE e.merged_into IS NOT NULL\n           )\n           SELECT id AS \"id!\" FROM holder",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7044017a8f8e0e64151e481c44611fb03299db8b98e097adc9579dac461ac86b"
+}

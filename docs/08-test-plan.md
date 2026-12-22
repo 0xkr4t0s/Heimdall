@@ -787,6 +787,16 @@ New in Rust, so there are no Python fixtures; the rules are 03 §11. Every liste
 - INV-006, around it: the nightly job (`heimdall-worker` `tests/worker.rs`), the commands (`heimdall-cli` `tests/commands.rs`), and the screens (`frontend/src/features/entities/sanctions.test.tsx`), where "no list loaded" never reads as "no match".
 - Live: `cargo test -p heimdall-sanctions -- --ignored live` reads the two indexes, over the `direct` route of `HEIMDALL_EGRESS__ROUTES` when that is set (a machine behind a proxy). Checked on 2026-12-22, with a load of both lists: 30 known people and companies in several spellings were found or rightly not found, and 33 of 300 made-up ones got a match, most with a PEP of a similar name.
 
+### Critical test cases, the reference shelf (card Q6)
+
+In `heimdall-sanctions`, `tests/reference.rs`, on Postgres with a loopback publisher; the rules are 03 §12. Every name is invented.
+
+- INV-011, loading: nothing is fetched before the operator's first load; a dataset is asked for once a week; a refresh writes and deletes only what changed; unknown schemata are skipped; an unreadable line or a file without anything in it keeps the old edition and says why; two refreshes never run at once; an index from another publisher is read, and a name that could leave the download folder is refused.
+- INV-011, matching: a match has its facts and its links with direction, role, dates and the other end's page; a record that may be a person or a firm is found for both; a domain isn't looked for; an empty shelf says that nothing was searched; the answers fit `data/openapi.json`; nothing is written to the graph.
+- INV-011, adding: the record, its links and their other ends enter the case, every value citing one file whose provenance names the edition; a second time adds nothing; a neighbour meets what is there; the case overview leaves them out; undoing the imports leaves the case as it was; of 250 links 200 come and 50 are counted; unknown cases, datasets and records are 404.
+- Around it: the nightly job (`heimdall-worker` `tests/worker.rs`), the commands (`heimdall-cli` `tests/commands.rs`) and the screens (`frontend/src/features/entities/reference-shelf.test.tsx`).
+- Live: `cargo test -p heimdall-sanctions -- --ignored live` reads the index. Checked on 2026-12-22 with the whole Offshore Leaks: 21 of 22 known names were found (the other isn't in the dataset), and 49 of 300 made-up ones got a match, most of them common names that are in it.
+
 ### Critical test cases, `heimdall-adapter-geo-weather` (card W1.3)
 
 New in Rust, so there are no Python fixtures; the rules are 13 §6.7. The archive is a scripted server with made-up weather, and with three answers recorded from the real one on 2026-12-22 (the Valencia flood of 29 October 2024, a refused date, the daily limit).

@@ -62,6 +62,9 @@ pub async fn dispatch(
         Command::Datasets(DatasetsCommand::Refresh { source: DatasetSource::Opensanctions }) => {
             datasets::refresh(console, &settings(environ)?).await
         }
+        Command::Datasets(DatasetsCommand::Refresh { source: DatasetSource::Reference }) => {
+            datasets::refresh_reference(console, &settings(environ)?).await
+        }
         Command::Datasets(DatasetsCommand::Status) => datasets::status(console, &settings(environ)?).await,
         Command::Search(SearchCommand::Reindex) => {
             evidence::search_reindex(console, &settings(environ)?).await

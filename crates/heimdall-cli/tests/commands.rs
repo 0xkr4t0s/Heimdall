@@ -211,6 +211,7 @@ async fn datasets_are_refreshed_and_listed() {
             Reply::status(200).body(index.to_string()),
         ),
         ("http://data.example.org/entities.ftm.json".to_owned(), Reply::status(200).body(file)),
+        ("http://files.example.net/leaks/index.json".to_owned(), Reply::status(200).body(index.to_string())),
     ])
     .await
     .unwrap();
@@ -225,7 +226,11 @@ async fn datasets_are_refreshed_and_listed() {
     let (code, out, _) = run(&["datasets", "status"], &environ, "").await;
     assert_eq!(
         (code, out.as_str()),
-        (0, "no dataset loaded: run `heimdall datasets refresh opensanctions`\n")
+        (
+            0,
+            "no dataset loaded: run `heimdall datasets refresh opensanctions` or `heimdall datasets refresh \
+             reference`\n"
+        )
     );
 
     // The second collection isn't there: the first is loaded all the same, and the exit code says it.
@@ -244,6 +249,21 @@ async fn datasets_are_refreshed_and_listed() {
     environ.push(("HEIMDALL_SANCTIONS__DATASETS".to_owned(), r#"["sanctions"]"#.to_owned()));
     let (code, out, _) = run(&["datasets", "refresh", "opensanctions"], &environ, "").await;
     assert_eq!((code, out.as_str()), (0, "sanctions: version 20261222-test is the newest\n"));
+
+    // INV-011: the reference shelf is loaded by its own word, from wherever its index is.
+    environ.push((
+        "HEIMDALL_REFERENCE__DATASETS".to_owned(),
+        r#"[{"name": "leaks", "url": "http://files.example.net/leaks/index.json"}]"#.to_owned(),
+    ));
+    let (code, out, err) = run(&["datasets", "refresh", "reference"], &environ, "").await;
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert!(
+        out.ends_with("leaks: version 20261222-test loaded: 1 records, 0 links (1 written, 0 removed)\n"),
+        "{out}"
+    );
+    let (_, out, _) = run(&["datasets", "status"], &environ, "").await;
+    let shelf = out.lines().find(|l| l.starts_with("reference leaks: version 20261222-test, 1 records"));
+    assert!(shelf.is_some() && out.lines().count() == 2, "{out}");
     tdb.drop().await;
 }
 

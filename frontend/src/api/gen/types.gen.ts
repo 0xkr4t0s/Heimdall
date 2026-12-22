@@ -2007,6 +2007,38 @@ export type CasePatch = {
 };
 
 /**
+ * CaseReferenceOut
+ *
+ * The people and organisations of a case against the reference shelf.
+ */
+export type CaseReferenceOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Datasets
+     */
+    datasets: Array<ReferenceDataset>;
+    /**
+     * Items
+     */
+    items: Array<ReferencedEntity>;
+    /**
+     * Searched
+     *
+     * People and organisations looked at, the last changed first.
+     */
+    searched: number;
+    /**
+     * Total
+     *
+     * All of them in the case.
+     */
+    total: number;
+};
+
+/**
  * CaseSanctionsOut
  *
  * The people and organisations of a case that may be on a loaded list.
@@ -4236,6 +4268,42 @@ export type EntityRef = {
      * Schema
      */
     schema: string;
+};
+
+/**
+ * EntityReferenceOut
+ *
+ * One entity against the reference shelf.
+ */
+export type EntityReferenceOut = {
+    /**
+     * Cut Short
+     *
+     * More names were similar than are compared.
+     */
+    cut_short: boolean;
+    /**
+     * Datasets
+     */
+    datasets: Array<ReferenceDataset>;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Matches
+     */
+    matches: Array<ReferenceMatch>;
+    /**
+     * Searched
+     *
+     * False for something that is neither a person nor an organisation.
+     */
+    searched: boolean;
+    /**
+     * Total
+     */
+    total: number;
 };
 
 /**
@@ -9714,6 +9782,293 @@ export type RecipeTool = {
 };
 
 /**
+ * ReferenceAddedOut
+ *
+ * What adding a record did.
+ */
+export type ReferenceAddedOut = {
+    /**
+     * Created
+     *
+     * Entities new to the case.
+     */
+    created: number;
+    /**
+     * Entity Id
+     *
+     * The entity the record is in the case now.
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * Import Id
+     *
+     * The import, which can be undone.
+     */
+    import_id: string;
+    /**
+     * Links
+     *
+     * Links copied.
+     */
+    links: number;
+    /**
+     * Links Left Out
+     *
+     * Links not copied: beyond 200, or without their other end.
+     */
+    links_left_out: number;
+    /**
+     * Merged
+     */
+    merged: number;
+    /**
+     * Statements
+     */
+    statements: number;
+    /**
+     * Suggested
+     *
+     * Pairs left for the operator to decide.
+     */
+    suggested: number;
+};
+
+/**
+ * ReferenceDataset
+ *
+ * A dataset of the reference shelf.
+ */
+export type ReferenceDataset = {
+    /**
+     * Checked At
+     *
+     * When the publisher was last found to have nothing newer.
+     */
+    checked_at: string;
+    /**
+     * Last Error
+     *
+     * Why the last refresh failed; the older edition stays in use.
+     */
+    last_error: string | null;
+    /**
+     * Links
+     */
+    links: number;
+    /**
+     * Loaded At
+     */
+    loaded_at: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Published On
+     *
+     * The day this edition was published.
+     */
+    published_on: string | null;
+    /**
+     * Publisher
+     */
+    publisher: string | null;
+    /**
+     * Records
+     */
+    records: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * ReferenceLink
+ *
+ * What the dataset says between a match and other records.
+ */
+export type ReferenceLink = {
+    /**
+     * End Date
+     */
+    end_date: string | null;
+    /**
+     * Label
+     *
+     * The dataset's words for it, such as `director of`.
+     */
+    label: string;
+    /**
+     * Others
+     */
+    others: Array<ReferenceOther>;
+    /**
+     * Outgoing
+     *
+     * The match is what the relationship starts from: the owner, the director.
+     */
+    outgoing: boolean;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Start Date
+     */
+    start_date: string | null;
+};
+
+/**
+ * ReferenceMatch
+ *
+ * A record that may be the person or organisation of the case.
+ */
+export type ReferenceMatch = {
+    /**
+     * Adjustments
+     */
+    adjustments: Array<SanctionsAdjustment>;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Dataset
+     */
+    dataset: string;
+    /**
+     * Id
+     *
+     * The dataset's id.
+     */
+    id: string;
+    /**
+     * Identifiers
+     *
+     * Identifiers both have.
+     */
+    identifiers: Array<string>;
+    /**
+     * In Case
+     *
+     * The entity it is in the case, when it was added.
+     */
+    in_case: string | null;
+    /**
+     * Links
+     *
+     * The first ten; none in the answer for a case.
+     */
+    links: Array<ReferenceLink>;
+    /**
+     * Links Total
+     */
+    links_total: number;
+    /**
+     * Name
+     */
+    name: SanctionsNameFit | null;
+    /**
+     * Properties
+     *
+     * The record's values by FollowTheMoney property.
+     */
+    properties: {
+        [key: string]: Array<string>;
+    };
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Score
+     *
+     * 0 to 1.
+     */
+    score: number;
+    /**
+     * Source Url
+     *
+     * Its page at the publisher.
+     */
+    source_url: string | null;
+};
+
+/**
+ * ReferenceOther
+ *
+ * The record at the other end of a link.
+ */
+export type ReferenceOther = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Source Url
+     *
+     * Its page at the publisher.
+     */
+    source_url: string | null;
+};
+
+/**
+ * ReferenceRecordIn
+ *
+ * The record to add.
+ */
+export type ReferenceRecordIn = {
+    /**
+     * Dataset
+     */
+    dataset: string;
+    /**
+     * Record
+     *
+     * The dataset's id.
+     */
+    record: string;
+};
+
+/**
+ * ReferencedEntity
+ *
+ * An entity of the case with its best matches.
+ */
+export type ReferencedEntity = {
+    /**
+     * Cut Short
+     */
+    cut_short: boolean;
+    entity: SanctionsSubject;
+    /**
+     * Matches
+     */
+    matches: Array<ReferenceMatch>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
  * RejectOut
  */
 export type RejectOut = {
@@ -14596,6 +14951,53 @@ export type StartRecipeResponses = {
 
 export type StartRecipeResponse = StartRecipeResponses[keyof StartRecipeResponses];
 
+export type GetCaseReferenceData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/cases/{case_id}/reference';
+};
+
+export type GetCaseReferenceResponses = {
+    /**
+     * Successful Response
+     */
+    200: CaseReferenceOut;
+};
+
+export type GetCaseReferenceResponse = GetCaseReferenceResponses[keyof GetCaseReferenceResponses];
+
+export type AddReferenceRecordData = {
+    body: ReferenceRecordIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/reference/records';
+};
+
+export type AddReferenceRecordResponses = {
+    /**
+     * Successful Response
+     */
+    201: ReferenceAddedOut;
+};
+
+export type AddReferenceRecordResponse = AddReferenceRecordResponses[keyof AddReferenceRecordResponses];
+
 export type GetCaseSanctionsData = {
     body?: never;
     path: {
@@ -15258,6 +15660,32 @@ export type ListEntityRecipesResponses = {
 };
 
 export type ListEntityRecipesResponse = ListEntityRecipesResponses[keyof ListEntityRecipesResponses];
+
+export type GetEntityReferenceData = {
+    body?: never;
+    path: {
+        /**
+         * Entity Id
+         */
+        entity_id: string;
+    };
+    query?: {
+        /**
+         * Min Score
+         */
+        min_score?: number;
+    };
+    url: '/api/entities/{entity_id}/reference';
+};
+
+export type GetEntityReferenceResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntityReferenceOut;
+};
+
+export type GetEntityReferenceResponse = GetEntityReferenceResponses[keyof GetEntityReferenceResponses];
 
 export type GetEntitySanctionsData = {
     body?: never;

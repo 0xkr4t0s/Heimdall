@@ -60,6 +60,17 @@ pub(super) fn import_ids(batch: &Batch, case_id: &str, sha256: &str, source: Opt
     batch.entities.iter().map(|e| import_id(case_id, &namespace, &e.id)).collect()
 }
 
+/// The id [`super::load`] gives an entity that files loaded under `source` know as `id`, when the case
+/// doesn't have it yet: the one its strong identifier gives it, else one made from the source and `id`.
+pub fn id_under_source(case_id: &str, source: &str, id: &str, schema: &str, props: &Props) -> String {
+    let strong = clean_props(schema, props, Some(&mut |_| {})).ok().and_then(|values| {
+        let props = group_props(values.into_iter().map(|v| (v.prop, v.value)));
+        heimdall_ftm::strong_key(schema, &props).ok().flatten()?;
+        heimdall_ftm::entity_id(case_id, schema, &props).ok()
+    });
+    strong.unwrap_or_else(|| import_id(case_id, &format!("source:{source}"), id))
+}
+
 fn is_reference(entity: &BatchEntity, prop: &str) -> bool {
     entity.schema.get(prop).is_some_and(|p| p.prop_type == PropertyType::Entity && !p.stub)
 }

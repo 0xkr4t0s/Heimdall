@@ -14,9 +14,11 @@ use axum::extract::FromRef;
 use axum::http::Request;
 use heimdall_adapter_sdk::testing::{Reply, ScriptedServer, SeenRequest};
 use heimdall_core::config::Settings;
+use heimdall_evidence::FilesystemBlobStore;
 use heimdall_ftm::Props;
 use heimdall_graph::service::{Source as Stated, WriteOptions, write_entity};
 use heimdall_sanctions::load::refresh_from;
+use heimdall_sanctions::reference::{self, ReferenceState};
 use heimdall_sanctions::source::Source;
 use heimdall_sanctions::{Refreshed, SanctionsError, Which};
 use heimdall_store::Database;
@@ -70,6 +72,7 @@ impl Publisher {
                 };
                 let index = json!({
                     "name": dataset, "title": format!("List of {dataset}"), "version": version,
+                    "publisher": {"name": "Example Press"}, "last_export": "2026-12-13T17:48:51",
                     "resources": [
                         {"name": "names.txt", "url": format!("{BASE}/names.txt"), "checksum": "x", "size": 1},
                         {"name": "entities.ftm.json", "url": format!("{BASE}/artifacts/{dataset}/{version}/entities.ftm.json"),
@@ -122,6 +125,7 @@ pub fn settings(dir: &Path, proxy: &str, datasets: &[&str]) -> Settings {
         ("HEIMDALL_EVIDENCE_DIR", dir.join("evidence").to_string_lossy().into_owned()),
         ("HEIMDALL_SANCTIONS__URL", BASE.to_owned()),
         ("HEIMDALL_SANCTIONS__DATASETS", json!(datasets).to_string()),
+        ("HEIMDALL_REFERENCE__DATASETS", json!(datasets).to_string()),
         ("HEIMDALL_EGRESS__ROUTES", json!({"direct": {"proxy": proxy}}).to_string()),
     ];
     Settings::from_vars(vars.map(|(k, v)| (k.to_owned(), v))).unwrap()
@@ -131,6 +135,34 @@ impl World {
     pub async fn refresh(&self, db: &Database, which: Which) -> Result<Vec<Refreshed>, SanctionsError> {
         let source = Source::from_settings(&self.settings)?.with_first_delay(Duration::from_millis(1));
         refresh_from(db, &self.settings, &source, which, &|_| {}).await
+    }
+
+    /// Brings the reference shelf up to date, with the settings' datasets.
+    pub async fn shelve(
+        &self,
+        db: &Database,
+        which: Which,
+    ) -> Result<Vec<reference::Refreshed>, SanctionsError> {
+        let source = Source::from_settings(&self.settings)?.with_first_delay(Duration::from_millis(1));
+        reference::load::refresh_from(db, &self.settings, &source, which, &|_| {}).await
+    }
+
+    /// The store of the case files.
+    pub fn store(&self) -> FilesystemBlobStore {
+        FilesystemBlobStore::new(self.dir.path().join("evidence")).unwrap()
+    }
+
+    /// Asks the routes of the shelf; with a body it is a POST.
+    pub async fn ask(&self, db: &Database, uri: &str, body: Option<Value>) -> (u16, Value) {
+        let state = ReferenceState { db: db.clone(), store: self.store() };
+        let app: Router = Router::new().nest("/api", reference::router(state));
+        let request = match body {
+            Some(body) => Request::post(uri)
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string())),
+            None => Request::get(uri).body(Body::empty()),
+        };
+        answer(app, request.unwrap()).await
     }
 
     /// How often the file of a collection was asked for.
@@ -195,7 +227,11 @@ impl FromRef<State> for Database {
 
 pub async fn get(db: &Database, uri: &str) -> (u16, Value) {
     let app: Router = Router::new().nest("/api", heimdall_sanctions::router()).with_state(State(db.clone()));
-    let response = app.oneshot(Request::get(uri).body(Body::empty()).unwrap()).await.unwrap();
+    answer(app, Request::get(uri).body(Body::empty()).unwrap()).await
+}
+
+async fn answer(app: Router, request: Request<Body>) -> (u16, Value) {
+    let response = app.oneshot(request).await.unwrap();
     let status = response.status().as_u16();
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     (status, serde_json::from_slice(&body).unwrap())
@@ -234,6 +270,12 @@ fn check(document: &Value, schema: &Value, value: &Value, at: &str) {
         }
         "object" => {
             let fields = value.as_object().unwrap();
+            if let Some(each) = schema.get("additionalProperties") {
+                for (name, v) in fields {
+                    check(document, each, v, &format!("{at}.{name}"));
+                }
+                return;
+            }
             for name in schema["required"].as_array().unwrap() {
                 assert!(fields.contains_key(name.as_str().unwrap()), "{at}: no {name}");
             }

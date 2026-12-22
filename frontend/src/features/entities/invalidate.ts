@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 
 // Queries a merge, undo or split, or a finished job, can change (GRAPH-003/004, GRAPH-006, GRAPH-011,
-// INV-006).
+// INV-006, INV-011).
 const GRAPH_QUERIES = new Set([
   "getEntity",
   "listEntities",
@@ -16,6 +16,8 @@ const GRAPH_QUERIES = new Set([
   "getEntitySanctions",
   "explore",
   "exploreCounts",
+  "getCaseReference",
+  "getEntityReference",
 ])
 
 export function invalidateGraph(queryClient: QueryClient) {

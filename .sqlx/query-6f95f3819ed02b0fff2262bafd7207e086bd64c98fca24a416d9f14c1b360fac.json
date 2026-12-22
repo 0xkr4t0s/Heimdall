@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, schema, caption FROM graph.entity WHERE id = $1",
+  "query": "SELECT id, schema, caption, properties FROM reference.record WHERE dataset_id = $1 AND id = ANY($2::varchar[]) ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Varchar",
         "origin": {
           "Table": {
-            "table": "graph.entity",
+            "table": "reference.record",
             "name": "id"
           }
         }
@@ -20,7 +20,7 @@
         "type_info": "Varchar",
         "origin": {
           "Table": {
-            "table": "graph.entity",
+            "table": "reference.record",
             "name": "schema"
           }
         }
@@ -31,22 +31,35 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "graph.entity",
+            "table": "reference.record",
             "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "properties",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "reference.record",
+            "name": "properties"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "Int2",
+        "VarcharArray"
       ]
     },
     "nullable": [
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "f35113681e141cee9e41db75687036c1eeb58ec918d63d217c702dabf7c3a3ad"
+  "hash": "6f95f3819ed02b0fff2262bafd7207e086bd64c98fca24a416d9f14c1b360fac"
 }

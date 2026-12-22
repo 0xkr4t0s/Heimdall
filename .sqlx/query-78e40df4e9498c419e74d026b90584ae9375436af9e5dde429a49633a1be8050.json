@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO reference.dataset (name, title, publisher, version, published_on, file_url, checksum, layout, records, links, loaded_at, checked_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, 0, $9, $9) ON CONFLICT (name) DO UPDATE SET title = excluded.title, publisher = excluded.publisher, version = excluded.version, published_on = excluded.published_on, file_url = excluded.file_url, checksum = excluded.checksum, layout = excluded.layout, loaded_at = excluded.loaded_at, checked_at = excluded.checked_at, last_error = NULL RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "reference.dataset",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Varchar",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "78e40df4e9498c419e74d026b90584ae9375436af9e5dde429a49633a1be8050"
+}

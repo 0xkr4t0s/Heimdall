@@ -1,6 +1,6 @@
 [package]
 name = "heimdall-sanctions"
-description = "Layer 3: sanctions and PEP screening (INV-006): the OpenSanctions collections loaded into Postgres, and a local matcher that scores a case's people and companies against them."
+description = "Layer 3: sanctions and PEP screening (INV-006) and the reference shelf (INV-011): public datasets loaded into Postgres, and a local matcher that scores a case's people and companies against them."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

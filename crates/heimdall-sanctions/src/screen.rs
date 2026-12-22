@@ -19,11 +19,11 @@ use crate::score::{Adjustment, NameFit, Profile, fit, identifier};
 
 /// Matches given for one entity asked about by itself, and for each entity of a case.
 pub const MAX_MATCHES: usize = 25;
-const MAX_CASE_MATCHES: usize = 3;
+pub(crate) const MAX_CASE_MATCHES: usize = 3;
 /// People and companies of a case one screening looks at, the last changed first.
 pub const MAX_CASE_ENTITIES: usize = 300;
 /// Rows compared for one entity; a name of very common words has more that share two of them.
-const MAX_CANDIDATES: i64 = 5000;
+pub(crate) const MAX_CANDIDATES: i64 = 5000;
 /// Designations given with a match.
 const MAX_LISTINGS: usize = 20;
 /// Names of an entity, and words of a name, that candidates are looked up by.
@@ -127,8 +127,18 @@ pub async fn datasets(conn: &mut PgConnection) -> Result<Vec<Dataset>> {
 }
 
 /// The schemata of people and organisations.
-fn screened_schemata() -> Vec<String> {
+pub(crate) fn screened_schemata() -> Vec<String> {
     model().schemata().filter(|s| kind_of(s).is_some()).map(|s| s.name.clone()).collect()
+}
+
+/// The entity (or the one it was merged into) and its case.
+pub(crate) async fn subject(conn: &mut PgConnection, entity_id: &str) -> Result<(Subject, String)> {
+    let root = root_of(conn, entity_id).await?;
+    let row = sqlx::query!("SELECT id, schema, caption, case_id FROM graph.entity WHERE id = $1", root)
+        .fetch_optional(&mut *conn)
+        .await?
+        .ok_or_else(|| GraphError::new(404, "entity not found"))?;
+    Ok((Subject { id: row.id, schema: row.schema, caption: row.caption }, row.case_id))
 }
 
 /// One entity (or the one it was merged into) against the lists. `None` when it is something
@@ -138,11 +148,7 @@ pub async fn screen_entity(
     entity_id: &str,
     min_score: f64,
 ) -> Result<Option<Screened>> {
-    let root = root_of(conn, entity_id).await?;
-    let entity = sqlx::query_as!(Subject, "SELECT id, schema, caption FROM graph.entity WHERE id = $1", root)
-        .fetch_optional(&mut *conn)
-        .await?
-        .ok_or_else(|| GraphError::new(404, "entity not found"))?;
+    let entity = subject(conn, entity_id).await?.0;
     let mut profiles = profiles(conn, std::slice::from_ref(&entity)).await?;
     let Some(profile) = profiles.remove(&entity.id) else { return Ok(None) };
     let screening = screen(conn, &entity.schema, &profile, min_score, MAX_MATCHES).await?;
@@ -157,26 +163,7 @@ pub async fn screen_case(
     min_score: f64,
     loaded: bool,
 ) -> Result<Option<CaseScreening>> {
-    if sqlx::query_scalar!("SELECT id FROM core.case WHERE id = $1", case_id)
-        .fetch_optional(&mut *conn)
-        .await?
-        .is_none()
-    {
-        return Ok(None);
-    }
-    // As the entity list has them: without those merged away or known only from AI proposals.
-    let mut entities = sqlx::query_as!(
-        Subject,
-        "SELECT e.id, e.schema, e.caption FROM graph.entity e \
-         WHERE e.case_id = $1 AND e.merged_into IS NULL AND e.schema = ANY($2::varchar[]) \
-           AND EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL \
-                       AND (st.ai_status IS NULL OR st.ai_status = 'accepted')) \
-         ORDER BY e.updated_at DESC, e.id",
-        case_id,
-        &screened_schemata(),
-    )
-    .fetch_all(&mut *conn)
-    .await?;
+    let Some(mut entities) = case_entities(conn, case_id).await? else { return Ok(None) };
     let mut out = CaseScreening { total: entities.len(), ..CaseScreening::default() };
     entities.truncate(if loaded { MAX_CASE_ENTITIES } else { 0 });
     out.screened = entities.len();
@@ -197,9 +184,37 @@ pub async fn screen_case(
     Ok(Some(out))
 }
 
+/// The people and organisations of a case, the last changed first; `None` when there is no such case.
+pub(crate) async fn case_entities(conn: &mut PgConnection, case_id: &str) -> Result<Option<Vec<Subject>>> {
+    if sqlx::query_scalar!("SELECT id FROM core.case WHERE id = $1", case_id)
+        .fetch_optional(&mut *conn)
+        .await?
+        .is_none()
+    {
+        return Ok(None);
+    }
+    // As the entity list has them: without those merged away or known only from AI proposals.
+    let entities = sqlx::query_as!(
+        Subject,
+        "SELECT e.id, e.schema, e.caption FROM graph.entity e \
+         WHERE e.case_id = $1 AND e.merged_into IS NULL AND e.schema = ANY($2::varchar[]) \
+           AND EXISTS (SELECT 1 FROM graph.statement st WHERE st.entity_id = e.id AND st.retracted_at IS NULL \
+                       AND (st.ai_status IS NULL OR st.ai_status = 'accepted')) \
+         ORDER BY e.updated_at DESC, e.id",
+        case_id,
+        &screened_schemata(),
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(Some(entities))
+}
+
 /// What the entities (roots) say about themselves, merged ones included: live values, and of the
 /// AI's proposals only the accepted ones. Entities of other kinds are left out.
-async fn profiles(conn: &mut PgConnection, entities: &[Subject]) -> Result<HashMap<String, Profile>> {
+pub(crate) async fn profiles(
+    conn: &mut PgConnection,
+    entities: &[Subject],
+) -> Result<HashMap<String, Profile>> {
     let mut out: HashMap<String, Profile> = HashMap::new();
     for entity in entities {
         if let Some(kind) = model().get(&entity.schema).and_then(kind_of) {
@@ -266,15 +281,15 @@ async fn profiles(conn: &mut PgConnection, entities: &[Subject]) -> Result<HashM
 
 /// What the candidates of a profile are looked up by.
 #[derive(Debug, Default, PartialEq)]
-struct Lookup {
+pub(crate) struct Lookup {
     /// Any one of these is enough: the whole name, or a name of one word by its sound.
-    any: Vec<String>,
+    pub any: Vec<String>,
     /// One key of each side is needed; the keys of a side are joined by a space, which no key has.
-    left: Vec<String>,
-    right: Vec<String>,
+    pub left: Vec<String>,
+    pub right: Vec<String>,
 }
 
-fn lookup(profile: &Profile) -> Lookup {
+pub(crate) fn lookup(profile: &Profile) -> Lookup {
     let mut any = BTreeSet::new();
     let mut pairs = BTreeSet::new();
     for name in profile.names.iter().chain(&profile.weak_names) {
@@ -302,6 +317,17 @@ fn lookup(profile: &Profile) -> Lookup {
     }
     let (left, right) = pairs.into_iter().unzip();
     Lookup { any: any.into_iter().collect(), left, right }
+}
+
+/// The schemata an entity is compared with. A person is never a company; an entity that is only known to
+/// be one or the other fits both.
+pub(crate) fn comparable(schema: &str, mine: Kind) -> Vec<String> {
+    let any_kind = schema == "LegalEntity";
+    model()
+        .schemata()
+        .filter(|s| kind_of(s).is_some_and(|kind| any_kind || kind == mine || s.name == "LegalEntity"))
+        .map(|s| s.name.clone())
+        .collect()
 }
 
 /// A listed entity while it is compared: its rows in the collections put together.
@@ -340,13 +366,7 @@ async fn screen(
     if keys.any.is_empty() && identifiers.is_empty() {
         return Ok(Screening::default());
     }
-    // A person is never a company; an entity that is only known to be one or the other fits both.
-    let any_kind = schema == "LegalEntity";
-    let schemata: Vec<String> = model()
-        .schemata()
-        .filter(|s| kind_of(s).is_some_and(|kind| any_kind || kind == mine.kind || s.name == "LegalEntity"))
-        .map(|s| s.name.clone())
-        .collect();
+    let schemata = comparable(schema, mine.kind);
     // The sure hits have a limit of their own, so that common words can't crowd them out.
     let rows = sqlx::query!(
         r#"WITH sure AS (

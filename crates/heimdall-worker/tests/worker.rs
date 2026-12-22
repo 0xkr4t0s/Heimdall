@@ -877,6 +877,18 @@ async fn inv006_the_sanctions_task_waits_for_the_first_load() {
     let (version, error) = row().await.unwrap();
     assert_eq!(version, "v1");
     assert!(error.is_some());
+
+    // The reference shelf goes with it, week by week, and its failure is its own (INV-011).
+    let shelved = "INSERT INTO reference.dataset \
+                   (name, title, version, file_url, checksum, layout, records, links, loaded_at, checked_at) \
+                   VALUES ('icij_offshoreleaks', 'Leaks', 'v1', '', '', 1, 0, 0, now(), now() - interval '8 days')";
+    sqlx::query(shelved).execute(env.deps.db.pool()).await.unwrap();
+    run(&env.deps).await.unwrap();
+    let error: Option<String> = sqlx::query_scalar("SELECT last_error FROM reference.dataset")
+        .fetch_one(env.deps.db.pool())
+        .await
+        .unwrap();
+    assert!(error.is_some());
     env.db.drop().await;
 }
 

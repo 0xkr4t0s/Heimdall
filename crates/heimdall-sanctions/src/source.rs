@@ -1,4 +1,5 @@
-//! OpenSanctions' bulk data: a small index per collection, and the file of entities it names.
+//! Bulk data as OpenSanctions publishes it, and others in its form: a small index per dataset, and the
+//! file of entities it names.
 
 use std::io::Read;
 use std::path::Path;
@@ -36,15 +37,26 @@ pub struct Published {
     /// SHA-1, lower-case hex.
     pub checksum: String,
     pub size: u64,
+    pub publisher: Option<String>,
+    /// The day it was published, `YYYY-MM-DD`.
+    pub published_on: Option<String>,
 }
 
 #[derive(Deserialize)]
 struct Index {
     #[serde(default)]
     title: String,
+    publisher: Option<Publisher>,
+    last_export: Option<String>,
+    updated_at: Option<String>,
     version: Option<String>,
     #[serde(default)]
     resources: Vec<Resource>,
+}
+
+#[derive(Deserialize)]
+struct Publisher {
+    name: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -65,7 +77,12 @@ pub struct Source {
 
 impl Source {
     pub fn from_settings(settings: &Settings) -> Result<Self> {
-        let route = route_for(settings, &settings.sanctions.route)?;
+        Self::over(settings, &settings.sanctions.route)
+    }
+
+    /// The same over another egress route.
+    pub fn over(settings: &Settings, route: &str) -> Result<Self> {
+        let route = route_for(settings, route)?;
         let options = HttpClientOptions { timeout: TIMEOUT, ..HttpClientOptions::default() };
         let client = build_http_client(&route, &options)?;
         let base = settings.sanctions.url.trim_end_matches('/').to_owned();
@@ -89,15 +106,19 @@ impl Source {
         if dataset.is_empty()
             || !dataset.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
         {
-            let message = "HEIMDALL_SANCTIONS__DATASETS holds OpenSanctions dataset names, such as sanctions";
+            let message = format!("{dataset:?} is not a dataset name: those are like icij_offshoreleaks");
             return Err(AdapterError::not_configured(message).into());
         }
-        let url = format!("{}/datasets/latest/{dataset}/index.json", self.base);
-        check_public_url(&url)?;
+        self.published_at(dataset, &format!("{}/datasets/latest/{dataset}/index.json", self.base)).await
+    }
+
+    /// Reads the index of a dataset at `url`, which may be another publisher's.
+    pub async fn published_at(&self, dataset: &str, url: &str) -> Result<Published> {
+        check_public_url(url)?;
         let mut delay = self.first_delay;
         let mut attempt = 1;
         let body = loop {
-            match self.index_once(&url).await {
+            match self.index_once(url).await {
                 Ok(body) => break body,
                 Err(e) if attempt < ATTEMPTS && e.retryable() => {}
                 Err(e) => return Err(e.into()),
@@ -126,15 +147,31 @@ impl Source {
         }
         check_public_url(&url)?;
         let title = if index.title.is_empty() { dataset.to_owned() } else { index.title };
-        Ok(Published { title, version, url, checksum, size })
+        let published_on = index
+            .last_export
+            .or(index.updated_at)
+            .and_then(|at| at.get(..10).map(str::to_owned))
+            .filter(|day| day.bytes().all(|b| b.is_ascii_digit() || b == b'-'));
+        let publisher = index.publisher.and_then(|p| p.name).filter(|name| !name.is_empty());
+        Ok(Published { title, version, url, checksum, size, publisher, published_on })
+    }
+
+    /// Who is asked, for messages.
+    fn who(&self, url: &str) -> String {
+        if url.starts_with(&self.base) {
+            return "OpenSanctions".to_owned();
+        }
+        let host = reqwest::Url::parse(url).ok().and_then(|u| u.host_str().map(str::to_owned));
+        host.unwrap_or_else(|| "the publisher".to_owned())
     }
 
     async fn index_once(&self, url: &str) -> std::result::Result<Vec<u8>, AdapterError> {
-        let mut response = answered(self.client.get(url).send().await)?;
+        let who = self.who(url);
+        let mut response = answered(&who, self.client.get(url).send().await)?;
         let mut body = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(failed)? {
+        while let Some(chunk) = response.chunk().await.map_err(|e| failed(&who, e))? {
             if body.len() + chunk.len() > MAX_INDEX_BYTES {
-                return Err(AdapterError::parse_error("OpenSanctions' index is larger than expected"));
+                return Err(AdapterError::parse_error(format!("the index of {who} is larger than expected")));
             }
             body.extend_from_slice(&chunk);
         }
@@ -192,14 +229,15 @@ impl Source {
         if *have > 0 {
             request = request.header(RANGE, format!("bytes={have}-"));
         }
-        let mut response = answered(request.send().await)?;
+        let who = self.who(&file.url);
+        let mut response = answered(&who, request.send().await)?;
         if *have > 0 && response.status() != StatusCode::PARTIAL_CONTENT {
             // It sends the whole file again.
             out.set_len(0).await?;
             tokio::io::AsyncSeekExt::seek(out, std::io::SeekFrom::Start(0)).await?;
             *have = 0;
         }
-        while let Some(chunk) = response.chunk().await.map_err(failed)? {
+        while let Some(chunk) = response.chunk().await.map_err(|e| failed(&who, e))? {
             *have += chunk.len() as u64;
             if *have > file.size {
                 return Err(SanctionsError::Data(format!("{FILE} is larger than its published size")));
@@ -210,27 +248,28 @@ impl Source {
     }
 }
 
-fn failed(e: reqwest::Error) -> AdapterError {
+fn failed(who: &str, e: reqwest::Error) -> AdapterError {
     if e.is_timeout() {
-        AdapterError::timeout("OpenSanctions didn't answer in time")
+        AdapterError::timeout(format!("{who} didn't answer in time"))
     } else {
-        AdapterError::source_unavailable(format!("OpenSanctions: {}", e.without_url()))
+        AdapterError::source_unavailable(format!("{who}: {}", e.without_url()))
     }
 }
 
 fn answered(
+    who: &str,
     result: std::result::Result<reqwest::Response, reqwest::Error>,
 ) -> std::result::Result<reqwest::Response, AdapterError> {
-    let response = result.map_err(failed)?;
+    let response = result.map_err(|e| failed(who, e))?;
     let status = response.status();
     if status == StatusCode::TOO_MANY_REQUESTS {
-        return Err(AdapterError::rate_limited("OpenSanctions answered 429", None));
+        return Err(AdapterError::rate_limited(format!("{who} answered 429"), None));
     }
     if status.is_server_error() {
-        return Err(AdapterError::source_unavailable(format!("OpenSanctions answered {status}")));
+        return Err(AdapterError::source_unavailable(format!("{who} answered {status}")));
     }
     if !status.is_success() {
-        return Err(AdapterError::parse_error(format!("OpenSanctions answered {status}")));
+        return Err(AdapterError::parse_error(format!("{who} answered {status}")));
     }
     Ok(response)
 }

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { usePaletteSelection } from "@/features/command-palette/selection"
 import { EntityCrossCaseLinks } from "@/features/entities/cross-case-matches"
 import { EntityResolution } from "@/features/entities/entity-resolution"
+import { EntityReference } from "@/features/entities/reference-shelf"
 import { EntitySanctions } from "@/features/entities/sanctions"
 import { propLabel, schemaLabel } from "./model"
 import { EntityRecipes } from "@/features/recipes/entity-recipes"
@@ -133,6 +134,11 @@ export function EntityPanel({
           />
           <EntityCrossCaseLinks entityId={entityId} />
           <EntitySanctions entityId={entityId} />
+          <EntityReference
+            caseId={caseId}
+            entityId={entityId}
+            onOpen={onOpen}
+          />
           <EntityRecipes
             caseId={caseId}
             entityId={entityId}

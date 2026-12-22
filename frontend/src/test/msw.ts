@@ -297,6 +297,25 @@ export const handlers = [
       cut_short: false,
     })
   ),
+  http.get(api("/cases/:id/reference"), ({ params }) =>
+    HttpResponse.json({
+      case_id: params.id,
+      datasets: [],
+      items: [],
+      searched: 0,
+      total: 0,
+    })
+  ),
+  http.get(api("/entities/:id/reference"), ({ params }) =>
+    HttpResponse.json({
+      entity_id: params.id,
+      searched: false,
+      datasets: [],
+      matches: [],
+      total: 0,
+      cut_short: false,
+    })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),
