@@ -157,6 +157,31 @@ describe("layer features", () => {
     expect(line.coordinates[1][1]).toBeCloseTo(50, 6)
   })
 
+  it("draws the hits of a country-wide search by name, kind and length", () => {
+    const hit = {
+      rank: 1,
+      lat: 49.62,
+      lon: 6.13,
+      name: "Ligne 10",
+      feature: "segment: standard_gauge",
+      length_m: 233.7,
+      url: "https://www.openstreetmap.org/way/7",
+    }
+    const sources = layerSources([
+      result("geo_overture", [hit, { ...hit, name: null, length_m: null }]),
+    ])
+    const drawn = layerFeatures(sources, null, all, colors)
+    expect(drawn.map((f) => f.properties)).toMatchObject([
+      {
+        layer: "hits",
+        title: "Ligne 10, standard gauge",
+        detail: "234 m, Overture Maps",
+        url: hit.url,
+      },
+      { layer: "hits", title: "standard gauge", detail: "Overture Maps" },
+    ])
+  })
+
   it("names a hit by its tags, and what was clicked, with https links only", () => {
     expect(hitName({ building: "yes" })).toBe("building")
     expect(hitName({})).toBe("Unnamed object")
