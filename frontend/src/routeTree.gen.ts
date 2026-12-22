@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAdaptersRouteImport } from './routes/_app/adapters'
+import { Route as AppExploreRouteImport } from './routes/_app/explore'
 import { Route as AppMapRouteImport } from './routes/_app/map'
 import { Route as AppMonitorsRouteImport } from './routes/_app/monitors'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
@@ -21,6 +22,7 @@ import { Route as AppCasesIndexRouteImport } from './routes/_app/cases/index'
 import { Route as AppCasesCaseIdRouteImport } from './routes/_app/cases/$caseId'
 import { Route as AppCasesCaseIdIndexRouteImport } from './routes/_app/cases/$caseId/index'
 import { Route as AppCasesCaseIdEvidenceRouteImport } from './routes/_app/cases/$caseId/evidence'
+import { Route as AppCasesCaseIdExploreRouteImport } from './routes/_app/cases/$caseId/explore'
 import { Route as AppCasesCaseIdGraphRouteImport } from './routes/_app/cases/$caseId/graph'
 import { Route as AppCasesCaseIdIncidentsRouteImport } from './routes/_app/cases/$caseId/incidents'
 import { Route as AppCasesCaseIdJobsRouteImport } from './routes/_app/cases/$caseId/jobs'
@@ -52,6 +54,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAdaptersRoute = AppAdaptersRouteImport.update({
   id: '/adapters',
   path: '/adapters',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExploreRoute = AppExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMapRoute = AppMapRouteImport.update({
@@ -92,6 +99,11 @@ const AppCasesCaseIdIndexRoute = AppCasesCaseIdIndexRouteImport.update({
 const AppCasesCaseIdEvidenceRoute = AppCasesCaseIdEvidenceRouteImport.update({
   id: '/evidence',
   path: '/evidence',
+  getParentRoute: () => AppCasesCaseIdRoute,
+} as any)
+const AppCasesCaseIdExploreRoute = AppCasesCaseIdExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => AppCasesCaseIdRoute,
 } as any)
 const AppCasesCaseIdGraphRoute = AppCasesCaseIdGraphRouteImport.update({
@@ -168,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
   '/monitors': typeof AppMonitorsRoute
   '/search': typeof AppSearchRoute
@@ -175,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/cases/': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
+  '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
   '/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
   '/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
@@ -193,6 +207,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/adapters': typeof AppAdaptersRoute
+  '/explore': typeof AppExploreRoute
   '/map': typeof AppMapRoute
   '/monitors': typeof AppMonitorsRoute
   '/search': typeof AppSearchRoute
@@ -200,6 +215,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/cases': typeof AppCasesIndexRoute
   '/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
+  '/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
   '/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
   '/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
@@ -220,6 +236,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/adapters': typeof AppAdaptersRoute
+  '/_app/explore': typeof AppExploreRoute
   '/_app/map': typeof AppMapRoute
   '/_app/monitors': typeof AppMonitorsRoute
   '/_app/search': typeof AppSearchRoute
@@ -228,6 +245,7 @@ export interface FileRoutesById {
   '/_app/cases/$caseId': typeof AppCasesCaseIdRouteWithChildren
   '/_app/cases/': typeof AppCasesIndexRoute
   '/_app/cases/$caseId/evidence': typeof AppCasesCaseIdEvidenceRoute
+  '/_app/cases/$caseId/explore': typeof AppCasesCaseIdExploreRoute
   '/_app/cases/$caseId/graph': typeof AppCasesCaseIdGraphRoute
   '/_app/cases/$caseId/incidents': typeof AppCasesCaseIdIncidentsRoute
   '/_app/cases/$caseId/jobs': typeof AppCasesCaseIdJobsRoute
@@ -249,6 +267,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/adapters'
+    | '/explore'
     | '/map'
     | '/monitors'
     | '/search'
@@ -256,6 +275,7 @@ export interface FileRouteTypes {
     | '/cases/$caseId'
     | '/cases/'
     | '/cases/$caseId/evidence'
+    | '/cases/$caseId/explore'
     | '/cases/$caseId/graph'
     | '/cases/$caseId/incidents'
     | '/cases/$caseId/jobs'
@@ -274,6 +294,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/adapters'
+    | '/explore'
     | '/map'
     | '/monitors'
     | '/search'
@@ -281,6 +302,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cases'
     | '/cases/$caseId/evidence'
+    | '/cases/$caseId/explore'
     | '/cases/$caseId/graph'
     | '/cases/$caseId/incidents'
     | '/cases/$caseId/jobs'
@@ -300,6 +322,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/adapters'
+    | '/_app/explore'
     | '/_app/map'
     | '/_app/monitors'
     | '/_app/search'
@@ -308,6 +331,7 @@ export interface FileRouteTypes {
     | '/_app/cases/$caseId'
     | '/_app/cases/'
     | '/_app/cases/$caseId/evidence'
+    | '/_app/cases/$caseId/explore'
     | '/_app/cases/$caseId/graph'
     | '/_app/cases/$caseId/incidents'
     | '/_app/cases/$caseId/jobs'
@@ -357,6 +381,13 @@ declare module '@tanstack/react-router' {
       path: '/adapters'
       fullPath: '/adapters'
       preLoaderRoute: typeof AppAdaptersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/explore': {
+      id: '/_app/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof AppExploreRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/map': {
@@ -413,6 +444,13 @@ declare module '@tanstack/react-router' {
       path: '/evidence'
       fullPath: '/cases/$caseId/evidence'
       preLoaderRoute: typeof AppCasesCaseIdEvidenceRouteImport
+      parentRoute: typeof AppCasesCaseIdRoute
+    }
+    '/_app/cases/$caseId/explore': {
+      id: '/_app/cases/$caseId/explore'
+      path: '/explore'
+      fullPath: '/cases/$caseId/explore'
+      preLoaderRoute: typeof AppCasesCaseIdExploreRouteImport
       parentRoute: typeof AppCasesCaseIdRoute
     }
     '/_app/cases/$caseId/graph': {
@@ -511,6 +549,7 @@ declare module '@tanstack/react-router' {
 
 interface AppCasesCaseIdRouteChildren {
   AppCasesCaseIdEvidenceRoute: typeof AppCasesCaseIdEvidenceRoute
+  AppCasesCaseIdExploreRoute: typeof AppCasesCaseIdExploreRoute
   AppCasesCaseIdGraphRoute: typeof AppCasesCaseIdGraphRoute
   AppCasesCaseIdIncidentsRoute: typeof AppCasesCaseIdIncidentsRoute
   AppCasesCaseIdJobsRoute: typeof AppCasesCaseIdJobsRoute
@@ -527,6 +566,7 @@ interface AppCasesCaseIdRouteChildren {
 
 const AppCasesCaseIdRouteChildren: AppCasesCaseIdRouteChildren = {
   AppCasesCaseIdEvidenceRoute: AppCasesCaseIdEvidenceRoute,
+  AppCasesCaseIdExploreRoute: AppCasesCaseIdExploreRoute,
   AppCasesCaseIdGraphRoute: AppCasesCaseIdGraphRoute,
   AppCasesCaseIdIncidentsRoute: AppCasesCaseIdIncidentsRoute,
   AppCasesCaseIdJobsRoute: AppCasesCaseIdJobsRoute,
@@ -548,6 +588,7 @@ const AppCasesCaseIdRouteWithChildren = AppCasesCaseIdRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAdaptersRoute: typeof AppAdaptersRoute
+  AppExploreRoute: typeof AppExploreRoute
   AppMapRoute: typeof AppMapRoute
   AppMonitorsRoute: typeof AppMonitorsRoute
   AppSearchRoute: typeof AppSearchRoute
@@ -561,6 +602,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdaptersRoute: AppAdaptersRoute,
+  AppExploreRoute: AppExploreRoute,
   AppMapRoute: AppMapRoute,
   AppMonitorsRoute: AppMonitorsRoute,
   AppSearchRoute: AppSearchRoute,

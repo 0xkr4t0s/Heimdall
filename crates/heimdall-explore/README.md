@@ -1,6 +1,6 @@
 # heimdall-explore
 
-One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets. The Explorer screen over it is card Q2b.
+One typed query over the entity graph, for one case or all (card Q2a, GRAPH-011, [ADR-0056](../../docs/adr/0056-one-typed-query-over-the-graph.md)): a page of a table, counts by any property, and saved sets. The Explorer screen over it is `frontend/src/features/explore/` (card Q2b).
 
 | Module | Holds |
 |--------|-------|
