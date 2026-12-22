@@ -241,17 +241,6 @@ fn geo012_layers_match_their_recorded_hashes_and_cover_every_iso_code() {
         .map(|n| lay.manifest[n]["bytes"].as_u64().unwrap())
         .sum();
     assert!(total < 30_000_000); // the bundle stays well under the 30 MB the plan allows
-    // The bundled files are the reference's, byte for byte, while the reference exists.
-    let data = format!("{}/data", env!("CARGO_MANIFEST_DIR"));
-    let reference = format!("{}/../../backend/heimdall/geoint/data", env!("CARGO_MANIFEST_DIR"));
-    if std::path::Path::new(&reference).exists() {
-        for f in std::fs::read_dir(&data).unwrap() {
-            let name = f.unwrap().file_name();
-            let ours = std::fs::read(format!("{data}/{}", name.to_string_lossy())).unwrap();
-            let theirs = std::fs::read(format!("{reference}/{}", name.to_string_lossy())).unwrap();
-            assert!(ours == theirs, "{name:?} differs from the reference's");
-        }
-    }
 }
 
 #[test]
@@ -1127,16 +1116,11 @@ fn geo012_passes_run_in_parallel() {
 // ---------- combined ----------
 
 /// A whole investigation, pinned: roles, conflicts, the space, each elimination and the ranking with
-/// its score parts. The file is the reference's golden file (`tests/unit/geoint_solver_golden.json`),
-/// copied; a change to the solver that moves any of it updates the file on purpose.
+/// its score parts. The file is the Python solver's golden file; a change to the solver that moves any of it updates the file on purpose.
 #[test]
 fn geo012_golden_combined_case() {
     let dir = env!("CARGO_MANIFEST_DIR");
     let text = std::fs::read_to_string(format!("{dir}/tests/fixtures/geoint_solver_golden.json")).unwrap();
-    let reference = format!("{dir}/../../backend/tests/unit/geoint_solver_golden.json");
-    if let Ok(theirs) = std::fs::read_to_string(&reference) {
-        assert_eq!(text, theirs, "the copy has drifted from the reference's golden file");
-    }
     let golden: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(golden["version"], 1);
     let d = Options::default();

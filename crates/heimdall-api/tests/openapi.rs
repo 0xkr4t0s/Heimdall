@@ -1,78 +1,27 @@
-//! The OpenAPI document against the frozen `frontend/src/api/openapi.json` (docs/08 §8, card R21):
-//! the merged document is the frozen one without the routes no crate on `main` serves yet, and those
-//! are exactly the ones `data/not_mounted.json` names. Plus 08 §3: every route the document lists,
-//! other than sign-in and health, needs a session (Python's `test_08_every_non_public_route_needs_sign_in`).
+//! The OpenAPI document against the committed `frontend/src/api/openapi.json`, which the frontend's
+//! client is generated from (docs/08 §8): they are the same, so a route change needs `npm run
+//! gen:api`. Plus 08 §3: every route the document lists, other than sign-in and health, needs a
+//! session (Python's `test_08_every_non_public_route_needs_sign_in`).
 #![allow(clippy::unwrap_used)]
 
 mod common;
 
-use std::collections::BTreeSet;
-
-use heimdall_api::openapi::{DOCUMENT, NOT_MOUNTED, merge, parts};
+use heimdall_api::openapi::{DOCUMENT, merge, parts};
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 
-fn frozen() -> Value {
-    serde_json::from_str(include_str!("../../../frontend/src/api/openapi.json")).unwrap()
-}
-
-fn schema_refs(value: &Value, found: &mut BTreeSet<String>) {
-    match value {
-        Value::Object(map) => {
-            if let Some(r) = map.get("$ref").and_then(Value::as_str)
-                && let Some(name) = r.strip_prefix("#/components/schemas/")
-            {
-                found.insert(name.to_owned());
-            }
-            map.values().for_each(|v| schema_refs(v, found));
-        }
-        Value::Array(items) => items.iter().for_each(|v| schema_refs(v, found)),
-        _ => {}
-    }
-}
-
 #[test]
-fn merged_document_is_the_frozen_one_without_the_routes_still_to_come() {
-    let served = DOCUMENT.as_ref().unwrap().clone();
-    let mut expected = frozen();
-    let not_mounted: BTreeSet<&str> = NOT_MOUNTED.iter().map(|(p, _)| p.as_str()).collect();
-    let paths = expected["paths"].as_object_mut().unwrap();
-    for path in &not_mounted {
-        assert!(paths.remove(*path).is_some(), "{path} is not in the frozen document");
-    }
-    // The schemas the remaining paths reach, and only those.
-    let mut reached = BTreeSet::new();
-    schema_refs(&expected["paths"], &mut reached);
-    let all = expected["components"]["schemas"].clone();
-    let mut todo: Vec<String> = reached.iter().cloned().collect();
-    while let Some(name) = todo.pop() {
-        let mut more = BTreeSet::new();
-        schema_refs(&all[&name], &mut more);
-        for m in more {
-            if reached.insert(m.clone()) {
-                todo.push(m);
-            }
+fn the_document_is_the_one_the_frontend_is_generated_from() {
+    let committed: Value =
+        serde_json::from_str(include_str!("../../../frontend/src/api/openapi.json")).unwrap();
+    let served = DOCUMENT.as_ref().unwrap();
+    for part in ["paths", "components"] {
+        let (served, committed) = (&served[part], &committed[part]);
+        for (name, item) in committed.as_object().unwrap() {
+            assert_eq!(&served[name], item, "{part}: {name}");
         }
     }
-    let schemas = expected["components"]["schemas"].as_object_mut().unwrap();
-    schemas.retain(|name, _| reached.contains(name));
-    assert_eq!(served["openapi"], expected["openapi"]);
-    assert_eq!(served["info"], expected["info"]);
-    let served_paths: BTreeSet<&String> = served["paths"].as_object().unwrap().keys().collect();
-    let expected_paths: BTreeSet<&String> = expected["paths"].as_object().unwrap().keys().collect();
-    assert_eq!(served_paths, expected_paths);
-    for (path, item) in expected["paths"].as_object().unwrap() {
-        assert_eq!(&served["paths"][path], item, "{path}");
-    }
-    // A crate's part may carry a schema only its own unmounted routes use; every schema served must
-    // still be the frozen one, and every schema the served paths reach must be there.
-    let served_schemas = served["components"]["schemas"].as_object().unwrap();
-    for (name, schema) in served_schemas {
-        assert_eq!(schema, &all[name], "schema {name}");
-    }
-    for name in &reached {
-        assert!(served_schemas.contains_key(name), "schema {name} is missing");
-    }
+    assert_eq!(*served, committed);
 }
 
 #[test]

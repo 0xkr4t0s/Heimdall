@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "preview": "vite preview",
-    "gen:api": "(cd ../backend && uv run heimdall openapi) > src/api/openapi.json && openapi-ts",
+    "gen:api": "(cd .. && cargo run --quiet --locked -p heimdall-cli -- openapi) > src/api/openapi.json && openapi-ts",
     "e2e": "playwright test"
   },
   "dependencies": {

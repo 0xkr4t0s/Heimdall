@@ -26,7 +26,7 @@ reference discovers, with the same version, kind, `requires`, config and config 
 ## Parity
 
 `scripts/rust_parity/adapters_fixtures.py` writes `tests/fixtures/catalogue.json` from the reference
-(see its docstring for the command; `backend.yml` reruns it with `--check`).
+(in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)).
 
 ## Where it differs from the reference
 

@@ -24,8 +24,7 @@ does.
 
 ## Parity
 
-`scripts/rust_parity/demo_geolocate_fixtures.py` (command in its docstring; `backend.yml` reruns it
-with `--check`) writes `tests/fixtures/`: the input schema and pydantic's verdict on 83 raw inputs,
+`scripts/rust_parity/demo_geolocate_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: the input schema and pydantic's verdict on 83 raw inputs,
 214 `script` configs (the default script, the rounds as `model_dump(mode="json")` writes them, or the
 `InvalidInput` text), 80 `fill` cases and 170 rounds on the Python test kit (investigation writes,
 results, summary or error). `--fuzz N --seed S --out DIR` writes a bigger set;

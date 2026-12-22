@@ -5,10 +5,10 @@
 //! `heimdall-ai`, `heimdall-cases`, `heimdall-evidence`, `heimdall-geoint`, `heimdall-agent` and
 //! `heimdall-browser`) and the part this crate
 //! holds (`data/openapi.json`: the health route, and the routes of `heimdall-graph`, `heimdall-jobs`,
-//! `heimdall-fusion` and `heimdall-maps`, which export none of their own yet), cut from the frozen
-//! `frontend/src/api/openapi.json` by `scripts/rust_parity/api_fixtures.py`. The routes no crate on
-//! `main` serves yet ([`NOT_MOUNTED`]) are left out; the test `tests/openapi.rs` holds the merged
-//! document to the frozen one minus those.
+//! `heimdall-fusion`, `heimdall-maps` and [`crate::case_ai`], which export none of their own yet). A
+//! new or changed route is described in its crate's part (or in `data/openapi.json`); then
+//! `npm run gen:api` in `frontend/` writes the merged document to `frontend/src/api/openapi.json`,
+//! which `tests/openapi.rs` holds it to.
 
 use std::sync::LazyLock;
 
@@ -23,15 +23,6 @@ use crate::paths::{DOCS_PATH, OAUTH2_REDIRECT_PATH, OPENAPI_PATH};
 
 /// The document's title (`FastAPI(title=...)`).
 pub const TITLE: &str = "Heimdall API";
-
-/// The frozen document's paths that no crate on `main` serves yet, with the card that brings each.
-pub static NOT_MOUNTED: LazyLock<Vec<(String, String)>> = LazyLock::new(|| {
-    let value: Value = serde_json::from_str(include_str!("../data/not_mounted.json")).unwrap_or(Value::Null);
-    value
-        .as_object()
-        .map(|m| m.iter().map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_owned())).collect())
-        .unwrap_or_default()
-});
 
 /// The parts the document is merged from, by who holds them.
 pub fn parts() -> Vec<(&'static str, Value)> {

@@ -1622,6 +1622,208 @@
     ]
    }
   },
+  "/api/cases/{case_id}/ai/summary": {
+   "get": {
+    "description": "The newest case summary, and a summary job still running, if any.",
+    "operationId": "latest_summary",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LatestSummary"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Latest Summary",
+    "tags": [
+     "ai"
+    ]
+   },
+   "post": {
+    "description": "Summarise the case's current findings → job (one `ai_summary` run, recipe `case_summary`).\nEvery point cites the statements and notes behind it (AI-002). 409 when the case's\n`llm_policy` is `disabled`.",
+    "operationId": "summarise_case",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/CaseInput"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Summarise Case",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/cases/{case_id}/ai/suggestions": {
+   "get": {
+    "description": "The newest suggestions, each with whether its adapter is on now and the job started from it\nsince, if any; and a suggestions job still running.",
+    "operationId": "latest_suggestions",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LatestSuggestions"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Latest Suggestions",
+    "tags": [
+     "ai"
+    ]
+   },
+   "post": {
+    "description": "Suggest the next adapter runs → job (one `ai_suggest` run, recipe `pivot_suggestions`). The\nmodel chooses among the case's pivots that haven't run yet. 409 when the case's `llm_policy` is\n`disabled`.",
+    "operationId": "suggest_next_steps",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/CaseInput"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Suggest Next Steps",
+    "tags": [
+     "ai"
+    ]
+   }
+  },
   "/api/fusion/{job_id}": {
    "get": {
     "description": "The search job's hits from every engine and frame, grouped by page and by thumbnail and\nranked by the MV-005 score with its breakdown. Computed on each call, so it reflects the\nresults so far while the job runs. `entity_ids` lists the group's pages already in the graph.",
@@ -2466,6 +2668,126 @@
     "title": "CaptureIn",
     "type": "object"
    },
+   "CaseCitation": {
+    "description": "What one cited reference stands for (AI-002): a statement of an entity, with the evidence\nitem it came from when it has one, or a note.",
+    "properties": {
+     "caption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caption"
+     },
+     "entity_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity Id"
+     },
+     "evidence_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Evidence Sha256"
+     },
+     "note_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Id"
+     },
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Accepted AI values: the passage of the evidence they cite",
+      "title": "Quote"
+     },
+     "ref": {
+      "description": "The briefing reference the model cited (F12, N3)",
+      "title": "Ref",
+      "type": "string"
+     },
+     "source": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The adapter, `operator`, or `ai` for accepted AI values",
+      "title": "Source"
+     },
+     "statement_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Statement Id"
+     },
+     "text": {
+      "description": "The fact as the model read it",
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ref",
+     "text",
+     "entity_id",
+     "caption",
+     "statement_id",
+     "note_id",
+     "evidence_sha256",
+     "source",
+     "quote"
+    ],
+    "title": "CaseCitation",
+    "type": "object"
+   },
+   "CaseInput": {
+    "properties": {
+     "focus": {
+      "default": "",
+      "description": "Optional: a question or angle to concentrate on, e.g. who runs the domain",
+      "maxLength": 500,
+      "title": "Focus",
+      "type": "string"
+     }
+    },
+    "title": "CaseInput",
+    "type": "object"
+   },
    "CrossCaseEntity": {
     "properties": {
      "entity": {
@@ -3140,6 +3462,236 @@
     "title": "FusionSettings",
     "type": "object"
    },
+   "GeneratedSuggestions": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "dropped": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Dropped",
+      "type": "array"
+     },
+     "entities": {
+      "title": "Entities",
+      "type": "integer"
+     },
+     "entities_total": {
+      "title": "Entities Total",
+      "type": "integer"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "notes": {
+      "title": "Notes",
+      "type": "integer"
+     },
+     "notes_total": {
+      "title": "Notes Total",
+      "type": "integer"
+     },
+     "options": {
+      "description": "Runs on offer the model chose from",
+      "title": "Options",
+      "type": "integer"
+     },
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt"
+     },
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "suggestions": {
+      "items": {
+       "$ref": "#/components/schemas/NextStepOut"
+      },
+      "title": "Suggestions",
+      "type": "array"
+     },
+     "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "provider",
+     "model",
+     "prompt",
+     "focus",
+     "options",
+     "entities",
+     "entities_total",
+     "notes",
+     "notes_total",
+     "truncated",
+     "suggestions",
+     "dropped",
+     "job_id",
+     "run_id",
+     "created_at"
+    ],
+    "title": "GeneratedSuggestions",
+    "type": "object"
+   },
+   "GeneratedSummary": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "dropped": {
+      "description": "Points and citations left out, and why",
+      "items": {
+       "type": "string"
+      },
+      "title": "Dropped",
+      "type": "array"
+     },
+     "entities": {
+      "description": "Entities the model read",
+      "title": "Entities",
+      "type": "integer"
+     },
+     "entities_total": {
+      "title": "Entities Total",
+      "type": "integer"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "job_id": {
+      "title": "Job Id",
+      "type": "string"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "notes": {
+      "description": "Notes the model read",
+      "title": "Notes",
+      "type": "integer"
+     },
+     "notes_total": {
+      "title": "Notes Total",
+      "type": "integer"
+     },
+     "open_questions": {
+      "items": {
+       "$ref": "#/components/schemas/SummaryPoint"
+      },
+      "title": "Open Questions",
+      "type": "array"
+     },
+     "prompt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prompt"
+     },
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "run_id": {
+      "title": "Run Id",
+      "type": "string"
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/SummarySection"
+      },
+      "title": "Sections",
+      "type": "array"
+     },
+     "truncated": {
+      "description": "The case holds more than the model read",
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "provider",
+     "model",
+     "prompt",
+     "focus",
+     "entities",
+     "entities_total",
+     "notes",
+     "notes_total",
+     "truncated",
+     "sections",
+     "open_questions",
+     "dropped",
+     "job_id",
+     "run_id",
+     "created_at"
+    ],
+    "title": "GeneratedSummary",
+    "type": "object"
+   },
    "GraphEdge": {
     "properties": {
      "directed": {
@@ -3661,6 +4213,72 @@
     "title": "JobPage",
     "type": "object"
    },
+   "LatestSuggestions": {
+    "properties": {
+     "latest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeneratedSuggestions"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The newest suggestions for the case, if any"
+     },
+     "pending_job_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A suggestions job still queued or running",
+      "title": "Pending Job Id"
+     }
+    },
+    "required": [
+     "latest",
+     "pending_job_id"
+    ],
+    "title": "LatestSuggestions",
+    "type": "object"
+   },
+   "LatestSummary": {
+    "properties": {
+     "latest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeneratedSummary"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The newest summary of the case, if any"
+     },
+     "pending_job_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A summary job still queued or running",
+      "title": "Pending Job Id"
+     }
+    },
+    "required": [
+     "latest",
+     "pending_job_id"
+    ],
+    "title": "LatestSummary",
+    "type": "object"
+   },
    "MapConfig": {
     "properties": {
      "attribution": {
@@ -3790,6 +4408,119 @@
      "undone_at"
     ],
     "title": "MergeOut",
+    "type": "object"
+   },
+   "NextStepOut": {
+    "properties": {
+     "adapter": {
+      "title": "Adapter",
+      "type": "string"
+     },
+     "caption": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caption"
+     },
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/CaseCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "enabled": {
+      "description": "The adapter is on now",
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+     },
+     "input": {
+      "additionalProperties": true,
+      "description": "The job input that starts it",
+      "title": "Input",
+      "type": "object"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "noisy": {
+      "title": "Noisy",
+      "type": "boolean"
+     },
+     "off_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Off Reason"
+     },
+     "started_job_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "A job started with this input since the suggestion",
+      "title": "Started Job Id"
+     },
+     "started_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started Status"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "adapter",
+     "title",
+     "kind",
+     "value",
+     "input",
+     "entity_id",
+     "caption",
+     "noisy",
+     "why",
+     "citations",
+     "enabled",
+     "off_reason",
+     "started_job_id",
+     "started_status"
+    ],
+    "title": "NextStepOut",
     "type": "object"
    },
    "PivotOut": {
@@ -4451,6 +5182,48 @@
      "created_at"
     ],
     "title": "SuggestionOut",
+    "type": "object"
+   },
+   "SummaryPoint": {
+    "properties": {
+     "citations": {
+      "items": {
+       "$ref": "#/components/schemas/CaseCitation"
+      },
+      "title": "Citations",
+      "type": "array"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "citations"
+    ],
+    "title": "SummaryPoint",
+    "type": "object"
+   },
+   "SummarySection": {
+    "properties": {
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/SummaryPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "points"
+    ],
+    "title": "SummarySection",
     "type": "object"
    },
    "ValidationError": {

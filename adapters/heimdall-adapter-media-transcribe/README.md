@@ -19,7 +19,7 @@ run through the SDK's tool kit; nothing leaves the host.
 
 ## Parity
 
-The generator (command in its docstring; `backend.yml` reruns it with `--check`) runs the Python
+The generator (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) runs the Python
 adapter against `fake_tool.sh`, installed as `ffprobe`, `ffmpeg` and `heimdall-transcribe` in a case
 directory. It replays the version line, ffprobe's answer, ffmpeg's progress lines and whether it
 writes the WAV, the engine's lines, stderr and exit codes, and logs every call with its arguments,

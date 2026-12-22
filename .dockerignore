@@ -1,5 +1,6 @@
 # Keep the build context to sources only: no host dependencies, build output or secrets.
 .git
+target
 **/node_modules
 **/.venv
 **/__pycache__

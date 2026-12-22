@@ -1,15 +1,16 @@
 """Build the solver's bundled layers (13 §5.4, GEO-012): countries and biomes.
 
-Run from backend/ when a source is updated:
+Run from the repository root when a source is updated:
 
-    uv run --with pyshp python ../scripts/build_geoint_data.py \
+    uv run --no-project --python 3.12 --with pyshp --with shapely==2.2.0 \
+        python scripts/build_geoint_data.py \
         --countries ne_10m_admin_0_countries.geojson \
         --subunits ne_10m_admin_0_map_subunits.geojson \
         --disputed ne_10m_admin_0_disputed_areas.geojson \
         --ecoregions Ecoregions2017.shp
 
 It reads local files only; download them first from the URLs in SOURCES (docs/11-data-sources.md).
-It writes `heimdall/geoint/data/{countries,biomes}[_coarse].wkb.gz` and `layers.json` (sources,
+It writes `crates/heimdall-solver/data/{countries,biomes}[_coarse].wkb.gz` and `layers.json` (sources,
 input hashes, the country codes of every polygon, the biome of every polygon, output hashes).
 
 Countries: Natural Earth admin-0 at 1:10m, one polygon per unit, with ISO 3166-1 alpha-2 codes.
@@ -266,7 +267,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for name in ("countries", "subunits", "disputed", "ecoregions"):
         ap.add_argument(f"--{name}", type=Path, required=True)
-    ap.add_argument("--out", type=Path, default=Path("heimdall/geoint/data"))
+    ap.add_argument("--out", type=Path, default=Path("crates/heimdall-solver/data"))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 

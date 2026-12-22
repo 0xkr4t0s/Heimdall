@@ -126,22 +126,6 @@ fn prompts_match_python() {
     assert!(ops > 50, "{ops}");
 }
 
-#[test]
-fn shipped_prompts_are_the_python_files() {
-    let backend = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../backend/heimdall/ai/prompts");
-    if !backend.exists() {
-        return; // the Python reference is gone (R26)
-    }
-    for (file, text) in heimdall_ai::prompts::SHIPPED {
-        assert_eq!(std::fs::read_to_string(backend.join(file)).unwrap(), text, "{file}");
-    }
-    let count = std::fs::read_dir(&backend)
-        .unwrap()
-        .filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "md"))
-        .count();
-    assert_eq!(count, heimdall_ai::prompts::SHIPPED.len());
-}
-
 // --- guard ----------------------------------------------------------------------------------------
 
 fn png(kind: &str) -> Vec<u8> {

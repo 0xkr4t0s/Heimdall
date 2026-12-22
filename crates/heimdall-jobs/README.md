@@ -15,7 +15,7 @@ Layer 4 of the Rust backend (card R18, [ADR-0043](../../docs/adr/0043-rust-backe
 
 ## How parity is proven
 
-`scripts/rust_parity/jobs_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; `--check` in `backend.yml`) writes:
+`scripts/rust_parity/jobs_fixtures.py` (run from `backend/` on Python 3.12 with the test Postgres and Redis; in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes:
 
 - `tests/fixtures/adapters.json`: 13 test adapters (manifest, input schema, config hash, queue), built again in `tests/common/mod.rs`. Six are scripted: their input's `script` is a list of context calls (progress, result, capture, entity, fail, crash, needs_human, request_cancel, tool_version).
 - `tests/fixtures/pure.json`: `job_status` (420 cases), the retry rule (216), `input_loc`, `covers` (300), the canary state machine (36 sequences) and events as the stream writes them. `tests/parity.rs` reads it.

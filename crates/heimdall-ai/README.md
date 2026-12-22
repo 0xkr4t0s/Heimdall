@@ -24,7 +24,7 @@ Not here: extraction, summaries and suggestions start and read jobs (R18); the p
 
 ## Checking it against Python
 
-`scripts/rust_parity/ai_fixtures.py` runs the Python AI code and writes `tests/fixtures/` (`--check` runs in `backend.yml`):
+`scripts/rust_parity/ai_fixtures.py` runs the Python AI code and writes `tests/fixtures/` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)):
 
 - `prompts.json`: the shipped prompts loaded and rendered, and 42 prompt directories (hand-written and random: names, versions, markers, placeholders, Python whitespace, bad UTF-8) through `versions`, `load` and `render`.
 - `guard.json`: the secrets found for 54 environments (proxy and URL passwords as `urlsplit` reads them, secret-looking names) and prompt checks.

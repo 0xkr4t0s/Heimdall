@@ -17,9 +17,9 @@ docker compose -f deploy/docker-compose.yml up -d --build          # the `migrat
 docker compose -f deploy/docker-compose.yml exec api heimdall create-operator   # prints the TOTP secret and otpauth URI
 open http://127.0.0.1:8080
 ```
-Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, then run the canaries from the checkout: `python scripts/run_canaries.py` (needs `uv` and `cd backend && uv run playwright install chromium` once). Results show on the **Adapter health** page.
+Then, in the UI under **Settings → Adapters**, check that the adapters you expect are enabled, then run the canaries from the checkout: `python3 scripts/run_canaries.py` (what the host needs: §3). Results show on the **Adapter health** page.
 
-AI (optional, [ADR-0010](adr/0010-llm-provider-abstraction.md)): for the Claude API, either enter the key in Settings or set `HEIMDALL_AI__ANTHROPIC_API_KEY`. Entering it in Settings needs `HEIMDALL_SECRETS_KEY` in `deploy/.env` (`docker compose run --rm api heimdall secrets-key` prints one); the key is then stored encrypted and can only be replaced or removed, never shown ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). Keep `HEIMDALL_SECRETS_KEY`: without it, or with a different one, the stored key can't be read and has to be entered again. To run `heimdall ai-eval` from a checkout with the environment's key, read it without echoing so it stays out of shell history: `read -rsp 'Key: ' HEIMDALL_AI__ANTHROPIC_API_KEY && export HEIMDALL_AI__ANTHROPIC_API_KEY`. For a local model, run Ollama where the containers can reach it, pull the chat and embedding models (`ollama pull llama3.1:8b`, `ollama pull nomic-embed-text`, or whatever `HEIMDALL_AI__OLLAMA_MODEL` / `HEIMDALL_AI__OLLAMA_EMBED_MODEL` name), and set `HEIMDALL_AI__OLLAMA_URL`. Heimdall asks Ollama for a context of `HEIMDALL_AI__OLLAMA_NUM_CTX` tokens (default 32768, prompt and output together); case summaries and suggestions shrink their case file to fit, and a prompt that still wouldn't fit is refused rather than cut. Raise it if the machine has the memory for a larger context. For tasks that look at images (the geolocation workbench, AI-008) on `local_only` cases, also pull a vision model (e.g. `ollama pull qwen2.5vl:7b`) and set `HEIMDALL_AI__OLLAMA_VISION_MODEL`; without it those tasks fail with "not configured" on local cases, and nothing is sent. To keep AI spend bounded (AI-011), set caps in Settings under AI, Spend caps: tokens or US dollars, per case and per day (the day runs from midnight UTC); dollars need the model's price per million tokens, entered beside them. Defaults can come from `HEIMDALL_AI__CAP_CASE_TOKENS`, `HEIMDALL_AI__CAP_DAY_TOKENS`, `HEIMDALL_AI__CAP_CASE_USD`, `HEIMDALL_AI__CAP_DAY_USD` and `HEIMDALL_AI__PRICES`; limits saved in Settings replace them whole. Caps count Claude API calls only. When one is reached, AI runs fail with `SpendCapReached` before anything is sent, and the case's Summary card says so; raise the cap to go on. Then run `heimdall ai-check` (and `--policy local_only --embed`). Settings shows which providers are ready; each case picks its policy on its overview.
+AI (optional, [ADR-0010](adr/0010-llm-provider-abstraction.md)): for the Claude API, either enter the key in Settings or set `HEIMDALL_AI__ANTHROPIC_API_KEY`. Entering it in Settings needs `HEIMDALL_SECRETS_KEY` in `deploy/.env` (`docker compose run --rm api heimdall secrets-key` prints one); the key is then stored encrypted and can only be replaced or removed, never shown ([ADR-0028](adr/0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)). Keep `HEIMDALL_SECRETS_KEY`: without it, or with a different one, the stored key can't be read and has to be entered again. To run the AI eval from a checkout (`cargo run --release -p heimdall-cli -- ai-eval`) with the environment's key, read it without echoing so it stays out of shell history: `read -rsp 'Key: ' HEIMDALL_AI__ANTHROPIC_API_KEY && export HEIMDALL_AI__ANTHROPIC_API_KEY`. For a local model, run Ollama where the containers can reach it, pull the chat and embedding models (`ollama pull llama3.1:8b`, `ollama pull nomic-embed-text`, or whatever `HEIMDALL_AI__OLLAMA_MODEL` / `HEIMDALL_AI__OLLAMA_EMBED_MODEL` name), and set `HEIMDALL_AI__OLLAMA_URL`. Heimdall asks Ollama for a context of `HEIMDALL_AI__OLLAMA_NUM_CTX` tokens (default 32768, prompt and output together); case summaries and suggestions shrink their case file to fit, and a prompt that still wouldn't fit is refused rather than cut. Raise it if the machine has the memory for a larger context. For tasks that look at images (the geolocation workbench, AI-008) on `local_only` cases, also pull a vision model (e.g. `ollama pull qwen2.5vl:7b`) and set `HEIMDALL_AI__OLLAMA_VISION_MODEL`; without it those tasks fail with "not configured" on local cases, and nothing is sent. To keep AI spend bounded (AI-011), set caps in Settings under AI, Spend caps: tokens or US dollars, per case and per day (the day runs from midnight UTC); dollars need the model's price per million tokens, entered beside them. Defaults can come from `HEIMDALL_AI__CAP_CASE_TOKENS`, `HEIMDALL_AI__CAP_DAY_TOKENS`, `HEIMDALL_AI__CAP_CASE_USD`, `HEIMDALL_AI__CAP_DAY_USD` and `HEIMDALL_AI__PRICES`; limits saved in Settings replace them whole. Caps count Claude API calls only. When one is reached, AI runs fail with `SpendCapReached` before anything is sent, and the case's Summary card says so; raise the cap to go on. Then run `heimdall ai-check` (and `--policy local_only --embed`). Settings shows which providers are ready; each case picks its policy on its overview.
 
 Geolocation agent ([13 §4.2](13-geolocation.md), MG.7a): an investigation's rounds and tool calls are ordinary jobs, and whichever worker ends one of them starts what comes next; the `ai` worker also checks running investigations at start-up and once a minute, so after a crash or restart they carry on by themselves. `HEIMDALL_GEOINT__AUTO_TOOLS` (a JSON list of adapter names, `*` at the end for a prefix) sets which tools run without asking; set it in `deploy/.env` so the API and every worker read the same list. `HEIMDALL_GEOINT__AGENT_ADAPTER` names the adapter that runs a round (default `ai_geolocate`, MG.7b); `demo_geolocate` plays a script without a model, for trying the loop. An investigation that waits says why in its trail (`runtime` steps) and in `agent.wait`.
 
@@ -27,12 +27,13 @@ Map ([13 §8](13-geolocation.md#8-map)): fetch the basemap once, through the egr
 
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex` or `web_search`; optionally the engine's start URL, for `web_search` `https://html.duckduckgo.com/html/`). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
-Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python scripts/run_canaries.py geo_streetview`): it keeps its screenshots in the test's temporary directory. If it fails, or interface is left in a picture, fix the `sources.google` section of `backend/heimdall/adapters/geo_streetview/selectors.yaml` as in §5 (bump `version`, `heimdall selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
+Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python3 scripts/run_canaries.py geo_streetview`). If it fails, or interface is left in a picture, fix the `sources.google` section of `adapters/heimdall-adapter-geo-streetview/selectors.yaml` as in §5 (bump `version`, then `cargo run -p heimdall-cli -- selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
 ## 3. Daily operation
 
 - The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.
-- Canaries run nightly from the host's crontab. The engine canaries open a headed browser, so give them a display:
+- Canaries are Rust tests, built and run on the host from the checkout. The host needs `python3`, the Rust toolchain (rustup; `rust-toolchain.toml` pins the version), cmake, a C++ compiler and libmagic's headers (Debian: `build-essential cmake pkg-config libmagic-dev`), the tools the media and username canaries start (ffmpeg, ExifTool, Tesseract, yt-dlp, Maigret, Sherlock; a canary whose tool is missing fails and says so), and the Chromium of the pinned Playwright driver: `npx playwright-core@1.65.2 install chromium`. The first run compiles for several minutes.
+- They run nightly from the host's crontab. The engine canaries open a headed browser, so give them a display:
   ```
   30 3 * * * cd /path/to/Heimdall && xvfb-run -a python3 scripts/run_canaries.py >/dev/null
   ```
@@ -46,13 +47,40 @@ Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm 
 git pull
 docker compose -f deploy/docker-compose.yml build
 docker compose -f deploy/docker-compose.yml up -d    # migrations run automatically
-python scripts/run_canaries.py
+python3 scripts/run_canaries.py
 ```
 After the update that brings global search (M2.9, migration `0005`), index the text of evidence captured before it once: `docker compose -f deploy/docker-compose.yml exec api heimdall search reindex` (safe to re-run).
 
-Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run the canaries (`cd backend && uv run pytest -m live --force-enable-socket heimdall/adapters/media_ingest`).
+Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run its canary (`python3 scripts/run_canaries.py media_ingest`).
 
 The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
+
+### 4.1 Switching from the Python backend
+
+Only for an instance that ran the Python backend (before 2026-12-22, commit `03de00c` and earlier). `deploy/.env`, the evidence, the browser profiles, the sign-in and keys entered in Settings carry over as they are. The database is taken over in place: the new binary records the schema it finds and runs only what came after it.
+
+```bash
+# 1. On the old checkout, let jobs finish, then bring the database to the last Python revision and back it up.
+git checkout 03de00c
+docker compose -f deploy/docker-compose.yml build
+docker compose -f deploy/docker-compose.yml up -d --wait      # applies the last Python migrations
+scripts/backup.sh --with-profiles
+docker compose -f deploy/docker-compose.yml down              # keeps the volumes
+
+# 2. On the new checkout, build the Rust images and take the database over.
+git checkout main && git pull
+docker compose -f deploy/docker-compose.yml build
+docker compose -f deploy/docker-compose.yml run --rm migrate heimdall db adopt
+docker compose -f deploy/docker-compose.yml up -d --wait
+docker compose -f deploy/docker-compose.yml exec api heimdall db status
+docker compose -f deploy/docker-compose.yml exec api heimdall verify --all
+```
+
+- `heimdall db adopt` refuses a database that isn't at the last Python revision (`0011`) and changes nothing then: do step 1 first. Running it twice is harmless.
+- Without it, `up` stops at the `migrate` service with `this database was built by the Python backend`.
+- The first Rust build takes a while (it compiles the workspace and GEOS); later ones reuse the build cache.
+- The old images (`heimdall-backend:dev` and the old `heimdall-browser:dev`) can go once the new stack has run for a while: `docker image prune`.
+- **Going back:** `down`, `git checkout 03de00c`, `build`, then restore the backup of step 1 with `scripts/restore.sh <snapshot-id> --with-profiles`. The Python backend must not run on an adopted database. Anything captured after the switch is not in that backup.
 
 ## 5. A broken adapter (canary red, or many failures)
 
@@ -95,6 +123,7 @@ scripts/restore.sh <snapshot-id|latest> [--yes] [--with-profiles]
 - It asks you to type the compose project name unless `--yes` is given.
 - `deploy/.env` is never overwritten: the backed-up copy goes to `deploy/.env.restored`. On a new machine, copy it to `deploy/.env` and copy the password file back before restoring.
 - `COMPOSE_PROJECT=<name>` targets another compose project (default `heimdall`).
+- A backup made while the Python backend ran holds a database `heimdall migrate` refuses, so the script stops when it starts the stack. The database and evidence are restored by then: run the `db adopt` step of §4.1, then `up -d` and `heimdall verify --all`.
 
 Monthly restore test: `scripts/backup-restore-smoke.sh` builds a throwaway compose project, adds a case and an evidence file, backs it up into its own repository, deletes the blob and adds a case, restores, and checks that the blob is back, the later case is gone and verification passes. It uses port 8080, so stop the main stack first. Record the result in `docs/ops-log.md`.
 
@@ -111,20 +140,22 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `db migrate|adopt|status`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `profiles list|add|recycle`, `selectors-lock`, `openapi`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
-Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
+Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cargo test --workspace`; `cargo run -p heimdall-cli -- api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
 End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose project (`heimdall-e2e`) on port 8080, seeds a throwaway operator, runs Playwright against it and removes its volumes. Stop the main stack first, since both use port 8080. It needs `deploy/.env`. The first run also needs `npx playwright install chromium` in `frontend/`.
 
 | Command | Purpose |
 |---------|---------|
-| `heimdall migrate` | Apply DB migrations |
+| `heimdall migrate` (`heimdall db migrate`) | Apply DB migrations |
+| `heimdall db status` | Which migrations are applied and pending, and whether the Python backend built the database |
+| `heimdall db adopt` | Take over a database the Python backend built (§4.1) |
 | `heimdall create-operator` / `reset-totp` | Account management |
 | `heimdall verify --all \| --case <id> \| --sha256 <h>` | Evidence integrity + audit chain |
 | `heimdall secrets-key` | Print a new `HEIMDALL_SECRETS_KEY`, which encrypts keys entered in Settings (ADR-0028) |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
-| `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
+| `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6). Runs from a checkout, where the corpus is: `cargo run --release -p heimdall-cli -- ai-eval` |
 | `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
@@ -132,4 +163,4 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall egress check` | Test each egress route; show the exit country |
 | `heimdall profiles list\|add\|recycle` | Browser profiles |
 | `heimdall datasets refresh opensanctions` | Refresh the sanctions data |
-| `python scripts/run_canaries.py [adapter…]` | Live canaries |
+| `python3 scripts/run_canaries.py [adapter…]` | Live canaries |

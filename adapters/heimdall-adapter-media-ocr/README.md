@@ -21,8 +21,7 @@ environment (`OMP_THREAD_LIMIT=1`); its version and installed languages are aske
 
 ## Parity
 
-`scripts/rust_parity/media_ocr_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`. Runs use `tests/fixtures/fake-tesseract`, a shell script whose
+`scripts/rust_parity/media_ocr_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`. Runs use `tests/fixtures/fake-tesseract`, a shell script whose
 version, language listing, exit code, stderr and TSV come from files the case puts in the scratch
 directory, and which keeps its arguments and a copy of the image it was given. So the fixtures don't
 depend on the installed Tesseract; real Tesseract is what `tests/adapter.rs` runs.

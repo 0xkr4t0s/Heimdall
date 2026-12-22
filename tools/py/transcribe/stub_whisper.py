@@ -1,7 +1,7 @@
 """A stand-in for faster-whisper and ctranslate2, and the cases both engines are run on.
 
-The parity generator (`scripts/rust_parity/transcribe_fixtures.py`) runs the Python reference engine
-on these cases and writes what it printed; `test_transcribe.py` runs `heimdall_transcribe.py` on the
+The parity generator (in the history, see `scripts/rust_parity/README.md`) ran the Python reference
+engine on these cases and wrote what it printed; `test_transcribe.py` runs `heimdall_transcribe.py` on the
 same cases and must print the same. The stand-in records what the engine asked of the library (the
 model's options, the transcription's options, the audio it was handed), so the comparison also covers
 how the CLI drives faster-whisper, not only what it prints.

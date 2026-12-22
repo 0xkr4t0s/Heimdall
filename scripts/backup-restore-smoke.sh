@@ -29,7 +29,14 @@ seeded="$(printf '%s\n%s\n' "$password" "$password" |
   "${compose[@]}" exec -T api heimdall create-operator --username restore-test 2>/dev/null)"
 secret="$(sed -n 's/^ *secret: *//p' <<<"$seeded")"
 [[ -n "$secret" ]] || fail "could not seed the operator"
-code="$(cd "$root/backend" && uv run python -c "import pyotp,sys; print(pyotp.TOTP(sys.argv[1]).now())" "$secret")"
+# The current TOTP code (RFC 6238: SHA-1, 30 s, 6 digits); the secret goes in on stdin.
+code="$(python3 -c '
+import base64, hashlib, hmac, struct, sys, time
+key = base64.b32decode(sys.stdin.read().strip())
+digest = hmac.new(key, struct.pack(">Q", int(time.time()) // 30), hashlib.sha1).digest()
+at = digest[-1] & 15
+print(f"{(struct.unpack(">I", digest[at:at + 4])[0] & 0x7FFFFFFF) % 10**6:06d}")
+' <<<"$secret")"
 
 base="http://127.0.0.1:8080/api"
 jar="$work/cookies"
