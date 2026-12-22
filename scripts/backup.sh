@@ -32,8 +32,10 @@ trap 'rm -rf "$stage"' EXIT
 mkdir "$stage/db" "$stage/env"
 
 # Database first: blobs are written before the rows that reference them, so every blob the dump
-# references already exists when the evidence volume is read afterwards.
-"${compose[@]}" exec -T postgres pg_dump -U postgres -d heimdall -Fc >"$stage/db/heimdall.dump"
+# references already exists when the evidence volume is read afterwards. The sanctions lists are public
+# data that can be loaded again (`heimdall datasets refresh opensanctions`).
+"${compose[@]}" exec -T postgres pg_dump -U postgres -d heimdall -Fc \
+  --exclude-table-data='sanctions.*' >"$stage/db/heimdall.dump"
 [[ -s "$stage/db/heimdall.dump" ]] || { echo "database dump is empty" >&2; exit 1; }
 cp "$root/deploy/.env" "$stage/env/.env"
 

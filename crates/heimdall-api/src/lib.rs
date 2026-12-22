@@ -9,13 +9,13 @@
 //!   so a request without a session is a 401 before it can be a 422. `heimdall-ai` and
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
-//!   `heimdall-timeline`, `heimdall-inbox`, `heimdall-report`, `heimdall-recipes`,
-//!   `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser hand-off of
-//!   `heimdall-browser` are nested under `/api` inside this crate's, beside its own case summary and
-//!   suggestion routes ([`case_ai`]), and so are the Settings routes of `heimdall-helper-link`. The
-//!   live view's WebSocket (`heimdall-browser`) checks the session itself, the local helper's
-//!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
-//!   its own tokens and no session; all three are mounted outside it.
+//!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
+//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-mcp` and the browser
+//!   hand-off of `heimdall-browser` are nested under `/api` inside this crate's, beside its own case
+//!   summary and suggestion routes ([`case_ai`]), and so are the Settings routes of
+//!   `heimdall-helper-link`. The live view's WebSocket (`heimdall-browser`) checks the session itself,
+//!   the local helper's (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint
+//!   (`heimdall-mcp`) takes its own tokens and no session; all three are mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
 //!   `/api/...` catch-all's 404, HEAD refused, Starlette's trailing-slash redirect, and the SPA
@@ -113,6 +113,7 @@ pub fn routes(state: AppState) -> Router {
         }))
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
+        .merge(heimdall_sanctions::router::<AppState>())
         .merge(heimdall_collector::router::<AppState>(CollectorState {
             db: state.db.clone(),
             redis: state.redis.clone(),

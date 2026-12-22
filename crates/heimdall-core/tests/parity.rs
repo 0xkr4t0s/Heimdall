@@ -44,8 +44,8 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     });
     let map_dir = settings.map_dir().to_string_lossy().into_owned();
     let mut values = serde_json::to_value(settings).unwrap();
-    // Newer than the reference (EVD-006, CORE-009, GEO-001), so Python's dump has no such sections.
-    for name in ["timestamp", "alerts", "collector"] {
+    // Newer than the reference (EVD-006, CORE-009, GEO-001, INV-006), so Python's dump has no such sections.
+    for name in ["timestamp", "alerts", "collector", "sanctions"] {
         values.as_object_mut().unwrap().remove(name);
     }
     // So are a session's budget (AI-012) and the agent of case investigations (AI-009).

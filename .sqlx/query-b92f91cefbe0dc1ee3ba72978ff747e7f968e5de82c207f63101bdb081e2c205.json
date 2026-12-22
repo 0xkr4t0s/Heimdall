@@ -1,0 +1,124 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (l.entity_id, l.id) l.entity_id, l.id, l.authority, l.program, l.reason, l.status,\n                  l.start_date, l.end_date, l.source_url\n           FROM sanctions.listing l JOIN sanctions.dataset d ON d.name = l.dataset\n           WHERE l.entity_id = ANY($1::varchar[])\n           ORDER BY l.entity_id, l.id, l.dataset DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "authority",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "authority"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "program",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "program"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "start_date",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "end_date",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "end_date"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.listing",
+            "name": "source_url"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "b92f91cefbe0dc1ee3ba72978ff747e7f968e5de82c207f63101bdb081e2c205"
+}
