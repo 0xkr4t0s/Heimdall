@@ -513,7 +513,18 @@ describe("Case Map tab (GEO-003 part)", () => {
     const asked: URL[] = []
     serve({
       tracking: {
-        watches: [makeWatch()],
+        // A watched ship isn't an aircraft, and ships aren't drawn yet.
+        watches: [
+          makeWatch(),
+          makeWatch({
+            id: "W2",
+            kind: "vessel",
+            id_type: "mmsi",
+            identifier: "250000001",
+            label: "The ferry",
+            aircraft: null,
+          }),
+        ],
         areas: [makeArea()],
         points: [0.4, 0.38, 0.02, 0.01].map((h) => makePoint(ago(h))),
         positions: [makePosition("abc123"), makePosition("4ca87c")],
@@ -534,6 +545,7 @@ describe("Case Map tab (GEO-003 part)", () => {
     expect(
       within(section).getByRole("link", { name: "adsb.lol" })
     ).toHaveAttribute("href", "https://adsb.lol")
+    expect(within(section).queryByText("The ferry")).toBeNull()
     const box = asked.find((u) => u.pathname.endsWith("/positions"))!
     expect(box.searchParams.get("bbox")).toBe("-10,50,0,60")
     expect(box.searchParams.get("at")).toBeNull()

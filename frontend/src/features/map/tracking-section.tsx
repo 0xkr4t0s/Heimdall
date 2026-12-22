@@ -466,12 +466,11 @@ function WatchThis({ caseId, icao24 }: { caseId: string; icao24: string }) {
 
 type AircraftId = Exclude<WatchIn["id_type"], "mmsi">
 
-const ID_TYPE: Record<AircraftId, { label: string; example: string }> =
-  {
-    registration: { label: "Registration", example: "G-KELS" },
-    callsign: { label: "Callsign", example: "DLH7YA" },
-    icao24: { label: "ICAO address", example: "4ca87c" },
-  }
+const ID_TYPE: Record<AircraftId, { label: string; example: string }> = {
+  registration: { label: "Registration", example: "G-KELS" },
+  callsign: { label: "Callsign", example: "DLH7YA" },
+  icao24: { label: "ICAO address", example: "4ca87c" },
+}
 
 function WatchForm({ caseId, onDone }: { caseId: string; onDone: () => void }) {
   const queryClient = useQueryClient()

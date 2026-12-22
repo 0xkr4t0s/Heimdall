@@ -94,6 +94,7 @@ export function makeWatch(over: Partial<WatchOut> = {}): WatchOut {
       first_seen: seen,
       last_seen: seen,
     },
+    vessel: null,
     ...over,
   }
 }
@@ -139,13 +140,26 @@ export function makeCollector(over: Partial<CollectorOut> = {}): CollectorOut {
         resting_until: null,
       },
     ],
+    ships: {
+      enabled: true,
+      source: null,
+      connected: false,
+      stale: false,
+      active_watches: 0,
+      credits: [],
+    },
     settings: {
       poll_s: 30,
       sources: ["adsb.lol"],
       retention_days: 90,
       sample_s: 300,
     },
-    storage: { positions_bytes: 0, samples_bytes: 0 },
+    storage: {
+      positions_bytes: 0,
+      samples_bytes: 0,
+      vessel_positions_bytes: 0,
+      vessel_samples_bytes: 0,
+    },
     ...over,
   }
 }

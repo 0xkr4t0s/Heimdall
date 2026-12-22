@@ -346,7 +346,8 @@ async fn ti006_a_changed_record_is_reported_and_a_type_without_an_answer_is_not(
     assert_eq!(
         alerts[0]["payload"]["changes"],
         json!([{"change": "changed", "title": "A records of a.example", "url": null, "evidence_sha256": null,
-                "fields": [{"field": "values", "before": ["192.0.2.1"], "after": []}]}])
+                "fields": [{"field": "values", "before": ["192.0.2.1"], "after": []}],
+                "values": {"domain": "a.example", "rrtype": "A", "values": []}}])
     );
     env.test.drop().await;
 }
