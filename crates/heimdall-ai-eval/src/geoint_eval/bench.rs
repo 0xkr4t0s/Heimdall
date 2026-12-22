@@ -205,6 +205,7 @@ impl Bench {
             tiles: Some(Arc::new(TileService::new((*settings).clone(), redis))),
             skills: Some(Arc::new(move || Ok(pack.clone()))),
             agent: Arc::new(runtime.clone()),
+            recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
         };
         let bench = Self { parts, db, deps, runtime, real, environ, skills, _dir: dir };
         match bench.save_overrides().await {

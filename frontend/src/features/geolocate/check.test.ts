@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import type { CandidateView, ClueView } from "@/api/gen/types.gen"
+import type {
+  CandidateView,
+  CheckMarkView,
+  ClueView,
+} from "@/api/gen/types.gen"
 import {
-  checkNote,
   closeUp,
   comparedRegions,
   distanceM,
@@ -10,6 +13,9 @@ import {
   NOTHING_CHECKED,
   offersFor,
   placeClues,
+  rejectReason,
+  savedCheck,
+  toSave,
   type Mark,
 } from "./check"
 import type { Bbox } from "./model"
@@ -31,7 +37,7 @@ const candidate = (over: Partial<CandidateView> = {}) =>
     contradicts: [],
     ...over,
   }) as CandidateView
-const mark = (verdict: Mark["verdict"], against: string | null = "Quay") => ({
+const mark = (verdict: Mark["verdict"], against: string | null = "quay") => ({
   verdict,
   against,
 })
@@ -57,18 +63,25 @@ describe("the clues of a place (UI-008)", () => {
   })
 })
 
-describe("the note of a check", () => {
+describe("why a place was ruled out", () => {
+  const nameOf = (sha256: string) =>
+    ({ quay: "Quay", view: "Street view" })[sha256]
+
   it("names every clue under its mark, and the picture when it wasn't the last one", () => {
     const clues = [clue("A"), clue("B"), clue("C", { summary: "Ends here." })]
     const marks = {
-      A: mark("same", "Street view"),
+      A: mark("same", "view"),
       B: mark("same", null),
       C: mark("different"),
     }
-    expect(checkNote("Looks right", clues, marks, "Quay")).toBe(
-      "Looks right. Same: Clue A (compared with Street view); Clue B (without a picture). Different: Ends here."
+    expect(rejectReason("Looks wrong", clues, marks, "quay", nameOf)).toBe(
+      "Looks wrong. Same: Clue A (compared with Street view); Clue B (without a picture). Different: Ends here."
     )
-    expect(checkNote("", [], {}, null)).toBe("")
+    // Compared with a picture that isn't on offer any more.
+    expect(
+      rejectReason("", clues.slice(2), { C: mark("same", "x") }, null, nameOf)
+    ).toBe("Same: Ends here (compared with another picture).")
+    expect(rejectReason("", [], {}, null, nameOf)).toBe("")
   })
 
   it("never exceeds what the API takes and never drops a mark", () => {
@@ -80,15 +93,87 @@ describe("the note of a check", () => {
       Object.fromEntries(clues.map((c) => [c.id, mark("cant_tell")]))
     const own = "x".repeat(800)
     const some = many(12)
-    const short = checkNote(own, some, marksOf(some), "Quay")
+    const short = rejectReason(own, some, marksOf(some), "quay", nameOf)
     expect(short.length).toBeLessThanOrEqual(2000)
     expect(short.match(/…/g)).toHaveLength(12)
     // 200 is the most a place can have: 100 for it, 100 against it.
     const most = many(200)
-    const numbers = checkNote(own, most, marksOf(most), "Quay")
+    const numbers = rejectReason(own, most, marksOf(most), "quay", nameOf)
     expect(numbers.length).toBeLessThanOrEqual(2000)
     expect(numbers).toContain("by their number")
     expect(numbers.endsWith("199; 200.")).toBe(true)
+  })
+})
+
+describe("a check that is saved and gone on with", () => {
+  const box: Bbox = [0, 0, 0.5, 0.5]
+  const saved = (over: Partial<CheckMarkView>): CheckMarkView => ({
+    candidate_id: "K1",
+    clue_id: "A",
+    verdict: null,
+    reference_sha256: null,
+    regions: {},
+    marked_at: null,
+    updated_at: "2026-12-22T08:00:00Z",
+    ...over,
+  })
+
+  it("saves what a clue was judged against, or is being compared with", () => {
+    const place = {
+      ...NOTHING_CHECKED,
+      reference: "view",
+      marks: { A: mark("same") },
+      regions: { A: { view: box }, B: { view: box, s: box }, C: { s: box } },
+    }
+    // Judged on the quay; looked at in the street view since.
+    expect(toSave(place, "A")).toEqual({
+      verdict: "same",
+      reference_sha256: "quay",
+      regions: { view: box },
+    })
+    expect(toSave(place, "B").reference_sha256).toBe("view")
+    expect(toSave(place, "C")).toEqual({
+      verdict: null,
+      reference_sha256: null,
+      regions: { s: box },
+    })
+    expect(toSave(place, "D")).toEqual({
+      verdict: null,
+      reference_sha256: null,
+      regions: {},
+    })
+  })
+
+  it("goes on with the marks, the regions and the picture compared last", () => {
+    const items = [
+      saved({
+        clue_id: "B",
+        verdict: "same",
+        reference_sha256: "quay",
+        // Later than the other, though its text sorts before it.
+        updated_at: "2026-12-22T09:00:00.5Z",
+      }),
+      saved({ verdict: "cant_tell", updated_at: "2026-12-22T09:00:00Z" }),
+      // Only a region of the subject: says nothing about what it is compared with.
+      saved({
+        clue_id: "C",
+        regions: { s: box },
+        updated_at: "2026-12-22T10:00:00Z",
+      }),
+    ]
+    const place = savedCheck({ ...NOTHING_CHECKED, note: "typed" }, items)
+    expect(place).toEqual({
+      marks: { A: mark("cant_tell", null), B: mark("same") },
+      regions: { A: {}, B: {}, C: { s: box } },
+      reference: "quay",
+      note: "typed",
+    })
+    // Judged without a picture last; and one picked in this tab stays.
+    expect(savedCheck(NOTHING_CHECKED, [items[1]]).reference).toBeNull()
+    expect(savedCheck(NOTHING_CHECKED, [items[2]]).reference).toBeUndefined()
+    expect(
+      savedCheck({ ...NOTHING_CHECKED, reference: "view" }, items).reference
+    ).toBe("view")
   })
 })
 
@@ -100,7 +185,7 @@ describe("what the bundle cuts", () => {
   it("is around the clues marked on both pictures", () => {
     const place = {
       ...NOTHING_CHECKED,
-      referenceBoxes: { r1: { A: [0, 0, 0.5, 0.5] as Bbox }, r2: {} },
+      regions: { A: { r1: [0, 0, 0.5, 0.5] as Bbox } },
     }
     expect(comparedRegions(clues, place, "s", "r1")).toEqual({
       subject: a,
@@ -116,7 +201,7 @@ describe("what the bundle cuts", () => {
   it("leaves out clues of a frame, and takes a region drawn for the check over the clue's own", () => {
     const place = {
       ...NOTHING_CHECKED,
-      subjectBoxes: { B: [0.6, 0.6, 0.7, 0.7] as Bbox },
+      regions: { B: { s: [0.6, 0.6, 0.7, 0.7] as Bbox } },
     }
     const framed = [clue("A", { bbox: a, frame_sha256: "f" }), clues[1]]
     expect(comparedRegions(framed, place, "s", null)).toEqual({

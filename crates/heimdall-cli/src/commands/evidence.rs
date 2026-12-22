@@ -3,6 +3,7 @@
 use heimdall_core::config::Settings;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::service::{index_text, verify_all, verify_blob};
+use heimdall_monitors::integrity as alerts;
 use heimdall_store::audit::verify_chain;
 
 use super::{runtime_db, settings};
@@ -16,7 +17,8 @@ fn blob_store(settings: &Settings) -> Result<FilesystemBlobStore, CliError> {
         .map_err(|e| CliError::failed(format!("evidence directory {}: {e}", settings.evidence_dir.display())))
 }
 
-/// `heimdall verify --all | --sha256 HASH`: exit 1 when a blob or the chain fails.
+/// `heimdall verify --all | --sha256 HASH`: exit 1 when a blob or the chain fails, which also raises
+/// an alert (CORE-009).
 pub async fn verify(
     all: bool,
     sha256: Option<&str>,
@@ -38,6 +40,7 @@ pub async fn verify(
             Some(h) => vec![verify_blob(&mut tx, &store, h).await.map_err(CliError::failed)?],
             None => verify_all(&mut tx, &store).await.map_err(CliError::failed)?,
         };
+        alerts::raise_for_blobs(&mut tx, &outcomes).await.map_err(CliError::failed)?;
         for o in &outcomes {
             let line = format!(
                 "{} {} {}",
@@ -50,6 +53,7 @@ pub async fn verify(
         }
         if all {
             let chain = verify_chain(&mut tx).await.map_err(CliError::failed)?;
+            alerts::raise_for_chain(&mut tx, &chain).await.map_err(CliError::failed)?;
             let mut line =
                 format!("audit chain: {} ({} rows)", if chain.ok { "ok" } else { "BROKEN" }, chain.checked);
             if !chain.ok {

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 
@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { readUntilResumed } from "@/features/inbox/resumed"
 import { useJobEvents } from "./use-job-events"
 
 type Connection = "connecting" | "connected" | "disconnected" | "error"
@@ -30,6 +31,7 @@ export function HandoffPage({
   runId: string
 }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const job = useQuery(getJobOptions({ path: { job_id: jobId } }))
   const live = useJobEvents(jobId, caseId)
   const run = job.data?.runs.find((r) => r.id === runId)
@@ -39,6 +41,7 @@ export function HandoffPage({
     ...resumeRunMutation(),
     onSuccess: () => {
       toast.success("Resuming the job")
+      void readUntilResumed(queryClient, runId)
       void navigate({ to: "/cases/$caseId/jobs", params: { caseId } })
     },
     onError: (e) => toast.error(errorMessage(e)),

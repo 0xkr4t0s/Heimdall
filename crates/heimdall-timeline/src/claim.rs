@@ -1,6 +1,7 @@
 //! Time claims (docs/03 §7): what one source says about when a media item was made, read from what
 //! the case already holds. Pure: rows in, claims out.
 
+use heimdall_fusion::copies::{CRAWL_DATED, CopyDate, DIRECT, DateKind, MediaCopy, NO_PLATFORM};
 use heimdall_geoint_types::constraint::{Constraint, TimeRangeValue};
 use heimdall_geoint_types::datetime::PyDateTime;
 use heimdall_graph::routes::output::pydantic_time;
@@ -220,12 +221,6 @@ pub fn capture(sha256: &str, captured_at: OffsetDateTime, origin: &str, from: Pr
 
 // --- upload ---------------------------------------------------------------------------------------
 
-/// yt-dlp's extractor for pages it has no platform support for: the date is the page's own.
-const NO_PLATFORM: [&str; 2] = ["generic", "html5"];
-
-/// `media_ingest`'s platform for a plain link to a file, served as its owner keeps it.
-const DIRECT: &str = "direct";
-
 /// The platform an item was downloaded from, from its `MediaItem` result; `None` for an upload or a
 /// plain link.
 pub fn platform(item: &Value) -> Option<&str> {
@@ -263,10 +258,48 @@ pub fn upload(result_id: &str, item: &Value, from: Provenance) -> Option<Claim> 
     Some(claim)
 }
 
-// --- first seen -----------------------------------------------------------------------------------
+/// When a post that shows the same picture was made: `date` is the platform's time of it or the time
+/// in its number.
+pub fn posted(copy: &MediaCopy, date: &CopyDate) -> Claim {
+    let origin = &date.origin;
+    let mut claim = Claim::new(
+        format!("post:{}", copy.key),
+        Kind::Upload,
+        Relation::Before,
+        Trust::Medium,
+        vec![Span::until(date.until)],
+    );
+    let platform = copy.account.as_ref().map(|a| a.service.as_str()).or(copy.domain.as_deref());
+    let platform = platform.unwrap_or("The platform");
+    claim.reason = if date.kind == DateKind::PostId {
+        format!(
+            "The number in the post's address holds the time {platform} gave it. A search engine found the \
+                 same picture there."
+        )
+    } else {
+        format!(
+            "{platform} dates the post, not the person who posted it. A search engine found the same \
+                 picture there."
+        )
+    };
+    claim.source = match &copy.account {
+        Some(account) => format!("{platform}, posted by {}", account.username),
+        None => platform.to_owned(),
+    };
+    claim.stated = Some(date.stated.clone());
+    claim.zone = Some(if date.from == Some(date.until) { Zone::Explicit } else { Zone::Unknown });
+    claim.evidence_sha256.clone_from(&origin.evidence_sha256);
+    claim.evidence_deleted = origin.evidence_deleted;
+    claim.url = Some(copy.url.clone());
+    claim.from = Provenance {
+        adapter: Some(origin.adapter.clone()),
+        run_id: Some(origin.run_id.clone()),
+        job_id: Some(origin.job_id.clone()),
+    };
+    claim
+}
 
-/// Engines whose date is when their crawler saw the picture, not a date on the page.
-const CRAWL_DATED: [&str; 1] = ["tineye"];
+// --- first seen -----------------------------------------------------------------------------------
 
 /// The page of an exact match that a reverse search dated.
 #[derive(Debug, Clone, PartialEq)]

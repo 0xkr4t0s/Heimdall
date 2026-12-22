@@ -1,0 +1,211 @@
+import * as React from "react"
+import { Link } from "@tanstack/react-router"
+import { ExternalLinkIcon } from "lucide-react"
+
+import type { AlertOut } from "@/api/gen/types.gen"
+import { Time } from "@/components/time"
+import { Button } from "@/components/ui/button"
+import { shortHash } from "@/lib/format"
+import { cn } from "@/lib/utils"
+import {
+  SEVERITY,
+  changesOf,
+  filesOf,
+  jobOf,
+  reasonOf,
+  unnamed,
+  valueText,
+  type Change,
+} from "./model"
+
+const SHOWN = 5
+
+const CHANGE: Record<Change["change"], string> = {
+  new: "New",
+  changed: "Changed",
+  gone: "Gone",
+}
+
+/** One alert (CORE-009): what happened, in which case, and what to look at. */
+export function AlertCard({
+  alert,
+  pending,
+  onSeen,
+}: {
+  alert: AlertOut
+  pending: boolean
+  onSeen: () => void
+}) {
+  const job = jobOf(alert)
+
+  return (
+    <li
+      aria-label={alert.title}
+      className="flex flex-col gap-2.5 rounded-xl border bg-card px-5 py-4"
+    >
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex min-w-0 flex-1 basis-80 flex-col">
+          <h3
+            className={cn(
+              "text-base break-words",
+              alert.seen_at ? "font-normal" : "font-semibold"
+            )}
+          >
+            {alert.title}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            <span
+              className={
+                alert.severity === "critical"
+                  ? "font-semibold text-destructive"
+                  : undefined
+              }
+            >
+              {SEVERITY[alert.severity]}
+            </span>
+            {" · "}
+            <Time value={alert.ts} />
+            {alert.times > 1 ? ` · raised ${alert.times} times` : null}
+            {alert.case_id ? (
+              <>
+                {" · "}
+                <Link
+                  to="/cases/$caseId"
+                  params={{ caseId: alert.case_id }}
+                  className="text-accent-foreground hover:underline"
+                >
+                  {alert.case_title}
+                </Link>
+              </>
+            ) : null}
+            {alert.case_id && job ? (
+              <>
+                {" · "}
+                <Link
+                  to="/cases/$caseId/jobs/$jobId"
+                  params={{ caseId: alert.case_id, jobId: job }}
+                  className="text-accent-foreground hover:underline"
+                >
+                  Open the check
+                </Link>
+              </>
+            ) : null}
+          </p>
+        </div>
+        {alert.seen_at ? null : (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={pending}
+            onClick={onSeen}
+          >
+            Mark as seen
+          </Button>
+        )}
+      </div>
+      <AlertBody alert={alert} />
+      {alert.push_error && !alert.pushed_at ? (
+        <p className="text-sm text-muted-foreground">
+          Not sent to your webhook yet: {alert.push_error}
+        </p>
+      ) : null}
+    </li>
+  )
+}
+
+/** What an alert tells: why a monitor stopped, the damaged files, or what changed. */
+export function AlertBody({ alert }: { alert: AlertOut }) {
+  const [all, setAll] = React.useState(false)
+  const changes = changesOf(alert)
+  const files = filesOf(alert)
+  const reason = reasonOf(alert)
+  const more = unnamed(alert)
+  const shown = all ? changes : changes.slice(0, SHOWN)
+  return (
+    <>
+      {reason ? <p className="break-words">{reason}</p> : null}
+      {files.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {files.map((f) => (
+            <li key={f.sha256} className="flex flex-wrap gap-x-2">
+              <span className="font-mono text-sm">{shortHash(f.sha256)}</span>
+              <span className="text-text-secondary">{f.detail}</span>
+              {f.cases.map((c) => (
+                <Link
+                  key={c.id}
+                  to="/cases/$caseId/evidence"
+                  params={{ caseId: c.id }}
+                  search={{ sha: f.sha256 }}
+                  className="text-accent-foreground hover:underline"
+                >
+                  {c.title}
+                </Link>
+              ))}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {shown.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {shown.map((c, i) => (
+            <ChangeRow key={i} change={c} />
+          ))}
+        </ul>
+      ) : null}
+      {changes.length > SHOWN && !all ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start"
+          onClick={() => setAll(true)}
+        >
+          Show {changes.length - SHOWN} more
+        </Button>
+      ) : null}
+      {more > 0 && (all || changes.length <= SHOWN) ? (
+        <p className="text-sm text-muted-foreground">
+          And {more} more in the check's results.
+        </p>
+      ) : null}
+    </>
+  )
+}
+
+function ChangeRow({ change }: { change: Change }) {
+  return (
+    <li className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="w-16 shrink-0 text-sm text-muted-foreground">
+          {CHANGE[change.change]}
+        </span>
+        {change.url && /^https?:/i.test(change.url) ? (
+          <a
+            href={change.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="flex min-w-0 items-center gap-1 text-accent-foreground hover:underline"
+          >
+            <span className="truncate">{change.title}</span>
+            <ExternalLinkIcon
+              className="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
+          </a>
+        ) : (
+          <span className="truncate">{change.title}</span>
+        )}
+      </span>
+      {change.fields.map((f) => (
+        <span
+          key={f.field}
+          className="pl-[4.5rem] text-sm break-words text-text-secondary"
+        >
+          {f.field.replaceAll("_", " ")}: {valueText(f.before)}, now{" "}
+          <span className="font-medium text-foreground">
+            {valueText(f.after)}
+          </span>
+        </span>
+      ))}
+    </li>
+  )
+}

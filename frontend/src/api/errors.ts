@@ -12,7 +12,12 @@ export class ApiError extends Error {
   readonly problem: ProblemDetails
 
   constructor(status: number, problem: ProblemDetails) {
-    super(problem.detail ?? problem.title ?? `Request failed (${status})`)
+    super(
+      problem.detail ??
+        problem.title ??
+        // No status: no answer came at all.
+        (status ? `Request failed (${status})` : "The server can't be reached")
+    )
     this.name = "ApiError"
     this.status = status
     this.problem = problem

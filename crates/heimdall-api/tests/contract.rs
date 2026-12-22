@@ -134,6 +134,7 @@ async fn replays_the_python_api_recording() {
         tiles: Some(tile_service),
         skills: None,
         agent: Arc::new(NoAgent),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     });
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

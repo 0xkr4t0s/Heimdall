@@ -3,7 +3,12 @@ import {
   resumeAgentMutation,
   withdrawOutsideToolsMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { CaseOut, InvestigationView, ToolOffer } from "@/api/gen/types.gen"
+import type {
+  CaseOut,
+  InvestigationView,
+  ToolCall,
+  ToolOffer,
+} from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,32 +64,7 @@ export function OutsideTools({
           {held.length === 1 ? "a tool that sends" : "tools that send"} this to
           services on the internet:
         </p>
-        <ul aria-label="Waiting calls" className="flex flex-col gap-2">
-          {held.map((call) => (
-            <li
-              key={call.id}
-              className="flex gap-2.5 rounded-lg border bg-card p-2.5"
-            >
-              {inputEvidence(call.input).map((sha) => (
-                <img
-                  key={sha}
-                  src={evidenceUrl(sha, inv.case_id)}
-                  alt="Picture this call sends"
-                  className="size-14 shrink-0 rounded-md bg-media object-contain"
-                />
-              ))}
-              <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-                <span className="font-medium">
-                  {toolName(call.tool, toolTitles)}
-                </span>
-                {call.reason ? <span>{call.reason}</span> : null}
-                <span className="text-xs break-words text-muted-foreground">
-                  {describeInput(call.input).join(" · ")}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <HeldCalls calls={held} caseId={inv.case_id} toolTitles={toolTitles} />
         <p className="text-sm text-text-secondary">
           Allowing holds for the rest of this investigation, without asking
           again{outside.length ? ", for these tools: " : "."}
@@ -164,5 +144,45 @@ export function OutsideTools({
         </>
       )}
     </div>
+  )
+}
+
+/** What each call that waits for the answer would send, with its picture. */
+export function HeldCalls({
+  calls,
+  caseId,
+  toolTitles,
+}: {
+  calls: ToolCall[]
+  caseId: string
+  toolTitles: Record<string, string>
+}) {
+  return (
+    <ul aria-label="Waiting calls" className="flex flex-col gap-2">
+      {calls.map((call) => (
+        <li
+          key={call.id}
+          className="flex gap-2.5 rounded-lg border bg-card p-2.5"
+        >
+          {inputEvidence(call.input).map((sha) => (
+            <img
+              key={sha}
+              src={evidenceUrl(sha, caseId)}
+              alt="Picture this call sends"
+              className="size-14 shrink-0 rounded-md bg-media object-contain"
+            />
+          ))}
+          <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+            <span className="font-medium">
+              {toolName(call.tool, toolTitles)}
+            </span>
+            {call.reason ? <span>{call.reason}</span> : null}
+            <span className="text-xs break-words text-muted-foreground">
+              {describeInput(call.input).join(" · ")}
+            </span>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

@@ -209,7 +209,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W2.13 | `heimdall-fusion` | G3 |
 | W2.14, W2.15 | two adapter crates each, one thread per crate | G3 |
 | W3.1, W3.2, W3.7, W3.8 | a new crate, `heimdall-monitors` | G3; W3.2 and W3.8 after W3.1; W3.7 after W3.1 and W3.4 |
-| W3.3, W3.4 | a new crate, `heimdall-collector` | G3; W3.4 after W3.3 |
+| W3.3, W3.4 | a new crate, `heimdall-collector` (W3.3 also `heimdall-adapter-geo-opensky`) | G3; W3.4 after W3.3 |
 | W3.5 | frontend | W3.3 |
 | W3.6 | `heimdall-adapter-geo-gdelt`, plus its layer in the frontend | G3 |
 | X.1 | frontend | now |
@@ -305,7 +305,7 @@ Reqs: TI-001…005, TI-007. **Exit:** the `domain_pivot` recipe produces a domai
 
 ## M5 — Geospatial
 
-Collector process · `geo_adsblol` / `geo_airplaneslive` / `geo_adsbfi` with fallback · `geo_aisstream` · OpenSky history · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
+Collector process · adsb.lol / airplanes.live / adsb.fi with fallback · aisstream · OpenSky history (`geo_opensky`) · map UI with time slider and tracks · Copernicus STAC search plus Sentinel Hub rendering · before/after compare · GDELT (plus ACLED if accessible) layers.
 Reqs: GEO-001…006, GEO-008. **Exit:** define an AOI → live aircraft and vessels appear within 2 min → tracks replay on the time slider → a Sentinel-2 scene for the AOI renders, and a before/after comparison is saved as evidence.
 
 ## M6 — Monitoring, forensics, reporting
@@ -357,11 +357,11 @@ Chosen by the owner on 2026-12-22 ([ADR-0052](adr/0052-interface-upgraded-screen
 | V3a ∥ | What waits for the operator, across cases, in one read: runs that need a person, investigations that wait, with the reason, proposals to review grouped by the run that made them, open merge suggestions; also what is running now and what ended since a given time, failures included. Each item names its case, what is asked and since when, and carries the ids its action needs. Computed on read, no table. **Done** (2026-12-22): `GET /api/inbox` ([07 §2](07-api-spec.md)), rules in the crate's README | UI-007 | a new crate, `heimdall-inbox` (layer 5) | — | Opus 5.6 medium | — |
 | V3b | The "Waiting for you" screen (board 1) as the first screen after sign-in: the list with the chosen item's detail and its action beside it, worked by keyboard, with Later to put an item at the end until the next visit; the count on the rail and in the page title, with each page named in the title; a browser notification only when the operator turns it on; an empty state that says what is running | UI-007 | frontend | V2, V3a | Opus 5.6 high | — |
 | V4a | The "Check a location" screen (board 2), opened from the shortlist, from Confirm location and from V3b: the subject and a reference side by side and large, each clue as a matched pair of close-ups marked Same, Different or Can't tell, the agent's reasoning closed until it is opened. Confirm works once every clue of the place is marked; a place without clues is confirmed as today. The marks are sent in the confirmation's note until V4b. **Done** (2026-12-22): [13 §11.3](13-geolocation.md#113-the-check-screen-v4a) | UI-008, GEO-012 | frontend | V2 | Opus 5.6 high | — |
-| V4b | The marks kept as data: one per clue and candidate, with the region on each picture, saved as they are made so a check can be left and resumed; the verification bundle's manifest lists them (version 2; version 1 still reads); a mark never changes the solver's score | UI-008, GEO-012, EVD-001 | `heimdall-geoint`, then its use in the frontend | V4a | Opus 5.6 high | migration 0025 |
+| V4b | The marks kept as data: one per clue and candidate, with the region on each picture, saved as they are made so a check can be left and resumed; the verification bundle's manifest lists them (version 2; version 1 still reads); a mark never changes the solver's score. **Done** (2026-12-22): [13 §11.3](13-geolocation.md#113-the-check-screen-v4a) | UI-008, GEO-012, EVD-001 | `heimdall-geoint`, then its use in the frontend | V4a | Opus 5.6 high | migration 0025 |
 
 **Order.** V1 and V3a start now and share no files. V2 follows V1, because both touch many of the same components. V3b and V4a then run side by side; V4b is last.
 
-**Beside other cards.** W1.1 reads the manifest that V4b extends: whichever merges second makes the report show the marks. V4a leaves the trail and the agent bar alone, because U1b and U1c change what they show.
+**Beside other cards.** W1.1 reads the manifest that V4b extends; the report shows the marks since V4b. V4a leaves the trail and the agent bar alone, because U1b and U1c change what they show.
 
 **Proposed, not chosen yet.** Nine more cards, in this order: evidence opened in a side panel, evidence as thumbnails (two), tools offered on the thing they act on, readable results for every tool, proposals beside their source, a case overview that answers the case's question, a view for long agent runs, a one-line case header. They get rows here when the owner picks them.
 
@@ -468,7 +468,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.1 | Investigation agent design (docs only): `docs/15-investigation-agent.md` and its ADR; the plan step approved once, what replaces clues, constraints and the solver for non-spatial questions, findings as graph proposals, the challenge pass, budget and spend, what of MG.7a is reused; rows for W2.2 and W2.3 | AI-009 | MG done | W2-A | Fable 5.2 high | ADR-0038 |
 | W2.2 | Investigation agent runtime: schema and service, the round and tool-job runtime reused, `ai_investigate` with plan and round prompts, plan approval API, recipes as plan steps, challenge pass; nothing runs before the plan is approved | AI-009 | W2.1, W2.4 | W2-B | Fable 5.2 high | migration 0015 |
 | W2.3 | Investigation agent workspace: goal entry, plan review with edit and approve, trail, budget and spend, hand-off to the Proposals tab | AI-009 | W2.2 | W2-C | Fable 5.2 medium | — |
-| W2.4 | Server-side recipes: the recipes of 07 §3 made real (named chains with post-steps and `waiting_for_input`); first `username_sweep`, `domain_pivot`, `new_video` | CORE-013 | — | W2-A | Fable 5.2 medium | migration 0016 (if needed), ADR-0039 |
+| W2.4 | Server-side recipes: the recipes of 07 §3 made real (named chains with post-steps and `waiting_for_input`); first `username_sweep`, `domain_pivot`, `new_video`. **Done** (2026-12-22): `heimdall-recipes` ([07 §3](07-api-spec.md#3-recipes)); W2.14 fills the passive DNS and address steps of `domain_pivot` without a change to it | CORE-013 | — | W2-A | Fable 5.2 medium | migration 0016, ADR-0039 |
 | W2.5 | Translation `ai_translate`: OCR text, transcripts, page text and fields translated through `ctx.llm` as derived text evidence, searchable beside the original | AI-010 | — | W2-A | Opus 5.5 medium | — |
 | W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
 | W2.7 | Avatar capture and perceptual hashing; merge suggestions for accounts sharing an avatar | INV-003 | — | W2-A | Opus 5.5 medium | — |
@@ -477,7 +477,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.10 | Company lookup: Companies House, GLEIF, OpenCorporates when a key is set; FtM companies, officers and ownership | INV-005 | — | W2-A | Fable 5.2 medium | — |
 | W2.11 | Sanctions and PEP screening: bulk loader and local matcher for OpenSanctions (sanctions and PEP collections only; size on disk in the PR), scheduled refresh, scored matches | INV-006 | — | W2-A | Fable 5.2 medium | migration 0014 |
 | W2.12 | Social profile capture `capture_social_profile` with per-platform extractors by selector file (two platforms first) | INV-007 | — | W2-A | Fable 5.2 medium | — |
-| W2.13 | First-uploader finder: copies ranked by earliest verified date from fused results and platform metadata; the earliest account as a `UserAccount` linked to the media; feeds the timeline | INV-010 | — | W2-A | Fable 5.2 medium | — |
+| W2.13 | First-uploader finder: copies ranked by earliest verified date from fused results and platform metadata; the earliest account as a `UserAccount` linked to the media; feeds the timeline. **Done** (2026-12-22): `heimdall_fusion::copies` and two routes, claims on the timeline, and a list in the Timeline tab; X, TikTok and Instagram posts are dated by their number without a request; no migration ([03 §9](03-data-model.md#9-copies-and-who-posted-them-first)) | INV-010 | — | W2-A | Fable 5.2 medium | — |
 | W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
@@ -486,9 +486,9 @@ The investigation agent, and the people and infrastructure lookups.
 
 | WP | Work | Reqs | Depends | Start | Model | Reserved |
 |----|------|------|---------|-------|-------|----------|
-| W3.1 | Monitors and alerts engine: scheduled re-runs, result diffing on stable keys, alerts table and inbox, optional webhook, shared rate limits, pause and backoff; the weekly integrity alert moves onto it | CORE-008, CORE-009 | — | W3-A | Fable 5.2 high | migration 0017, ADR-0041 |
+| W3.1 | Monitors and alerts engine: scheduled re-runs, result diffing on stable keys, alerts table and inbox, optional webhook, shared rate limits, pause and backoff; the weekly integrity alert moves onto it. **Built** (2026-12-22): `heimdall-monitors`, the Monitors screen, alerts in the "waiting for you" list; W3.2 adds a row to `WATCHES`. Left: one push to the owner's real webhook | CORE-008, CORE-009 | — | W3-A | Fable 5.2 high | migration 0017, ADR-0041 |
 | W3.2 | Certificate and DNS monitors on `ti_crtsh` and `ti_dns`; whether Censys's free monitoring fits, recorded in 11 | TI-006 | W3.1 | W3-B | Opus 5.5 medium | — |
-| W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
+| W3.3 | Collector process and flight tracking: the three ADS-B sources with fallback, positions as a time series with retention and downsampling, OpenSky history; storage per day stated. **Built** (2026-12-22: `heimdall-collector`, `geo_opensky`, ADR-0053; to be checked against the real services, and OpenSky with the operator's account) | GEO-001, GEO-008, NFR-010 | — | W3-A | Fable 5.2 medium | migration 0018 |
 | W3.4 | Ship tracking: a persistent aisstream connection with reconnect and backoff, positions and static data | GEO-002 | W3.3 | W3-B | Fable 5.2 medium | migration 0020 (if needed) |
 | W3.5 | Tracks and time slider on the shared map | GEO-003 (rest) | W3.3 | W3-B | Fable 5.2 medium | — |
 | W3.6 | Conflict event layer `geo_gdelt` (and ACLED if the owner's account allows). **Built** (Rust, checked live; without ACLED, whose API needs an institution's account) | GEO-006 | — | W3-A | Opus 5.5 medium | — |

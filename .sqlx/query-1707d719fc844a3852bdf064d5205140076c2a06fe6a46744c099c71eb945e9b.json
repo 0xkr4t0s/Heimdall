@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_id FROM graph.statement WHERE case_id = $1 AND prop = 'contentHash' AND value = $2 AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1707d719fc844a3852bdf064d5205140076c2a06fe6a46744c099c71eb945e9b"
+}
