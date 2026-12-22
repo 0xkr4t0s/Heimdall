@@ -12,6 +12,7 @@ publish.workspace = true
 axum.workspace = true
 heimdall-core.workspace = true
 heimdall-evidence.workspace = true
+heimdall-ftm.workspace = true
 heimdall-fusion.workspace = true
 heimdall-geoint-types.workspace = true
 heimdall-graph.workspace = true

@@ -32,6 +32,225 @@
           "timeline"
         ]
       }
+    },
+    "/api/cases/{case_id}/incidents": {
+      "get": {
+        "description": "The case's incidents: its `Event` entities, with how many images and videos each has (MV-019).",
+        "operationId": "list_incidents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Incidents",
+        "tags": [
+          "incidents"
+        ]
+      },
+      "post": {
+        "description": "A new incident: an `Event` entity the operator states, with its first images and videos.",
+        "operationId": "create_incident",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Incident",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/incidents/{event_id}": {
+      "get": {
+        "description": "One incident: its images and videos with their confirmed locations and time claims (MV-019). Computed on each call.",
+        "operationId": "get_incident",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Incident",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/incidents/{event_id}/media": {
+      "post": {
+        "description": "Adds images and videos of the case to the incident. One that is already there stays as it is.",
+        "operationId": "add_incident_media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentMediaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Add Incident Media",
+        "tags": [
+          "incidents"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/incidents/{event_id}/media/{sha256}": {
+      "delete": {
+        "description": "Takes an image or video off the incident. The item itself stays in the case.",
+        "operationId": "remove_incident_media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Remove Incident Media",
+        "tags": [
+          "incidents"
+        ]
+      }
     }
   },
   "components": {
@@ -446,6 +665,434 @@
           "case_id",
           "items",
           "computed_at"
+        ]
+      },
+      "IncidentSummary": {
+        "title": "IncidentSummary",
+        "type": "object",
+        "description": "One event of the case.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string",
+            "description": "`Event`, or a schema that extends it."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "media": {
+            "title": "Media",
+            "type": "integer",
+            "description": "Its images and videos."
+          },
+          "located": {
+            "title": "Located",
+            "type": "integer",
+            "description": "How many of them have a confirmed location."
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "entity_id",
+          "schema",
+          "name",
+          "media",
+          "located",
+          "updated_at"
+        ]
+      },
+      "IncidentsOut": {
+        "title": "IncidentsOut",
+        "type": "object",
+        "description": "The incidents of a case, those with media first, then by their newest change.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentSummary"
+            },
+            "description": "At most 500."
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "How many incidents the case has."
+          }
+        },
+        "required": [
+          "case_id",
+          "items",
+          "total"
+        ]
+      },
+      "ConfirmedLocation": {
+        "title": "ConfirmedLocation",
+        "type": "object",
+        "description": "A location the operator confirmed for a media item, one of its frames or a crop of it.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string",
+            "description": "The `HdGeolocation`."
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "accuracy_m": {
+            "title": "Accuracy M",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "title": "Method",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmed_at": {
+            "title": "Confirmed At",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As the graph states it; may be only a date."
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` when the case has no such investigation."
+          },
+          "evidence_sha256": {
+            "title": "Evidence Sha256",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the location cites, while the case has it."
+          },
+          "subject_sha256": {
+            "title": "Subject Sha256",
+            "type": "string",
+            "description": "The picture that was located: the media item, or a frame or crop of it."
+          }
+        },
+        "required": [
+          "entity_id",
+          "name",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "method",
+          "confirmed_at",
+          "investigation_id",
+          "evidence_sha256",
+          "subject_sha256"
+        ]
+      },
+      "IncidentMedia": {
+        "title": "IncidentMedia",
+        "type": "object",
+        "description": "An image or video of an incident.",
+        "properties": {
+          "media": {
+            "$ref": "#/components/schemas/MediaTimeline"
+          },
+          "locations": {
+            "title": "Locations",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedLocation"
+            },
+            "description": "Newest first."
+          },
+          "apart_from": {
+            "title": "Apart From",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other media items (SHA-256) that can't be from the same moment, by the best estimates."
+          }
+        },
+        "required": [
+          "media",
+          "locations",
+          "apart_from"
+        ]
+      },
+      "OtherDocument": {
+        "title": "OtherDocument",
+        "type": "object",
+        "description": "A document an event cites that is no image or video of the case.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "schema",
+          "caption"
+        ]
+      },
+      "IncidentTogether": {
+        "title": "IncidentTogether",
+        "type": "object",
+        "description": "When all media items of an incident can be from the same moment. Empty: never.",
+        "properties": {
+          "best": {
+            "title": "Best",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSpan"
+            },
+            "description": "From each item's best estimate."
+          },
+          "firm": {
+            "title": "Firm",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeSpan"
+            },
+            "description": "From the estimates without low-trust claims."
+          }
+        },
+        "required": [
+          "best",
+          "firm"
+        ]
+      },
+      "IncidentOut": {
+        "title": "IncidentOut",
+        "type": "object",
+        "description": "One event with its images and videos.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start_date": {
+            "title": "Start Date",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The event's own dates and places, as the graph states them."
+          },
+          "end_date": {
+            "title": "End Date",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "date": {
+            "title": "Date",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "location": {
+            "title": "Location",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "media": {
+            "title": "Media",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncidentMedia"
+            },
+            "description": "Sorted as the case's timeline is."
+          },
+          "other_documents": {
+            "title": "Other Documents",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OtherDocument"
+            }
+          },
+          "together": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncidentTogether"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` with fewer than two media items."
+          },
+          "spread_m": {
+            "title": "Spread M",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Metres between the two confirmed locations that are farthest apart; `null` with fewer than two."
+          },
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "case_id",
+          "entity_id",
+          "schema",
+          "name",
+          "summary",
+          "start_date",
+          "end_date",
+          "date",
+          "location",
+          "media",
+          "other_documents",
+          "together",
+          "spread_m",
+          "computed_at"
+        ]
+      },
+      "IncidentIn": {
+        "title": "IncidentIn",
+        "type": "object",
+        "description": "A new incident.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "summary": {
+            "title": "Summary",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media": {
+            "title": "Media",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "default": [],
+            "description": "Images and videos of the case, by SHA-256."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "IncidentMediaIn": {
+        "title": "IncidentMediaIn",
+        "type": "object",
+        "description": "Images and videos to add to an incident.",
+        "properties": {
+          "media": {
+            "title": "Media",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "description": "By SHA-256; a frame or crop stands for its original."
+          }
+        },
+        "required": [
+          "media"
         ]
       }
     }

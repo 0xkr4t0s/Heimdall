@@ -268,3 +268,13 @@ A **claim** is one source's word. Its `relation` says what it means: `at` (made 
 **The estimate.** Claims are applied from the most trusted to the least, and among equals in the order of the table; each one narrows the time left. A claim that would leave nothing is set aside (`used` = false). Any two claims that have no moment in common name each other in `conflicts_with`, whether set aside or not. `best` is what is left after all claims, and `firm` after those of high and medium trust. `basis` lists the claims an estimate rests on, and its trust is the lowest among them. Items are sorted by the latest moment of `best`, then the earliest.
 
 **Evidence.** A claim cites the live evidence item that shows it, and the run, job, investigation or clue it was read from. When that evidence was deleted the claim stays and says so (`evidence_deleted`).
+
+## 8. Incidents
+
+The incident view (MV-019, `heimdall_timeline::incident`) shows the images and videos of one event together. An **incident** is an `Event` entity, or one of a schema that extends it (`HdConflictEvent`, `Trip`), whoever wrote it. Entities known only from AI proposals are left out, and a merged event shows as the one it was merged into. No table or schema was added for it.
+
+- **Its media** are the documents the event's `proof` property names whose `contentHash` is an image or video of the case. A frame or crop stands for its original, as in §7. Adding an item states `proof` as the operator, citing the item, and creates its `Image` or `Video` entity if the case has none; removing it retracts every such statement. What else the event cites, and media deleted since, are listed as other documents.
+- **Its places** are the live `HdGeolocation` entities whose `subject` stands for the item, a frame or a crop of it. Several investigations can each have confirmed one. An investigation that was confirmed again adds its new position beside the old one, so a latitude is read with the longitude of the same write, the newest first. GPS in the file is not a confirmed location and isn't shown here.
+- **Its times** are the item's timeline (§7).
+- **Together:** `together` is the time that all items' estimates have in common, once from `best` and once from `firm`; empty means that they can't be from one moment, which is no contradiction for an event that lasted. `apart_from` names the pairs whose `best` estimates have nothing in common. `spread_m` is the distance between the two confirmed locations that are farthest apart. Videos are not aligned with each other.
+- The event's own `date`, `startDate`, `endDate` and `location` are shown as stated and compared with nothing.

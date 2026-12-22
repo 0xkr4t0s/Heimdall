@@ -2581,6 +2581,7 @@ dependencies = [
  "axum",
  "heimdall-core",
  "heimdall-evidence",
+ "heimdall-ftm",
  "heimdall-fusion",
  "heimdall-geoint-types",
  "heimdall-graph",
