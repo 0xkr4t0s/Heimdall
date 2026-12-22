@@ -1382,6 +1382,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ai-scene-change"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ai-suggest"
 version = "0.1.0"
 dependencies = [
@@ -2253,6 +2270,7 @@ dependencies = [
  "futures",
  "heimdall-adapter-ai-extract",
  "heimdall-adapter-ai-geolocate",
+ "heimdall-adapter-ai-scene-change",
  "heimdall-adapter-ai-suggest",
  "heimdall-adapter-ai-summary",
  "heimdall-adapter-browser-warmup",
@@ -2400,6 +2418,7 @@ dependencies = [
  "heimdall-evidence",
  "heimdall-geoint",
  "heimdall-geoint-types",
+ "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
  "heimdall-solver",

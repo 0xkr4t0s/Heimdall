@@ -1,0 +1,34 @@
+# Q10a (GEO-031, AI-002, 13 §6.10): what changed between two satellite pictures of one place.
+name = "ai_scene_change"
+version = "1.0.0"
+kind = "ai"
+title = "What changed between two satellite pictures (AI)"
+inputs = []
+outputs = ["SceneChange"]
+source_key = "llm"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# One token per model call, shared by every ai adapter run (source_key "llm").
+rate = 1
+per_seconds = 2
+burst = 2
+concurrency = 2
+
+[timeouts]
+# One model call, up to the provider's own timeout (HEIMDALL_AI__TIMEOUT_S, 300 s).
+run_s = 600
+
+[egress]
+# Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).
+default_route = "direct"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+sure = 0.5          # "changed" needs one change the model is at least this sure of, 0 to 1
+max_hidden = 0.5    # "no visible change" needs at most this share of the place hidden in either picture
+prompt_version = 0  # 0: the latest scene_change.vN.md

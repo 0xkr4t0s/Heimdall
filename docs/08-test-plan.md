@@ -152,6 +152,14 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - Baseline: `baseline.json` in the corpus directory, written by `--update-baseline`: the figures, the model, prompts and skills behind them, the budget and a SHA-256 of the photos, positions and reference chains. It is stored only for a whole-corpus run with nothing switched off, no failed photo and no call without a recording, and not for a run that fails the gate unless `--accept-regression` is given. A run on another corpus, budget or outside-tools setting isn't compared and fails the gate.
 - CI runs the two-photo smoke corpus (`crates/heimdall-ai-eval/geoint_corpus/`) through the real runtime, tools and solver with a scripted model and no network. The baseline on the real corpus is the operator's to run ([10 §10](10-runbook.md)).
 
+### 6.2 Changes between satellite pictures (GEO-031)
+
+`crates/heimdall-ai-eval/scene_corpus/` holds eleven pairs of Sentinel-2 pictures with known answers: a factory built, a port after an explosion, a town burnt, a ship aground, land won from the sea; a harvest, snow and two days apart; and three under cloud. An answer is right when its verdict is one the pair allows and, for a change, when one it is sure of has its middle where the change happened.
+
+- CI checks the pairs and the scoring with a scripted model, and that the shipped prompt takes what the adapter gives it (`heimdall-ai-eval`, `tests/scene_change.rs`).
+- With a real model, from a checkout: `HEIMDALL_AI__ANTHROPIC_API_KEY=… cargo test -p heimdall-ai-eval --test scene_change -- --ignored --nocapture live_pairs`. It makes eleven calls with two pictures each, prints every answer with its tokens, and fails with the list of wrong ones. `HEIMDALL_SCENE_PAIRS=harvest,snow` asks only those. Run it before a change of the prompt, the model or `shown.rs` merges.
+- Left: the first run. The Claude API refuses the project's key from the cloud, so it is the operator's to start.
+
 ## 7. CI pipeline
 
 `lint → unit → contract → integration → (e2e on label/nightly)`. Any failure blocks merging. The workflows are `rust.yml` (§8), `frontend.yml` (the generated API client against `heimdall openapi`, lint, types, unit tests, build; the e2e job builds the images and runs `scripts/e2e-smoke.sh`) and `tools-py.yml` (the Python that remains).
@@ -865,6 +873,16 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - GEO-005 compare: the saved picture has the earlier one on the left whatever the input's order, and its `transform` names both by hash; pictures of another area, of the same moment, undated, not drawn by Heimdall or not in the case are refused and leave nothing. `heimdall-jobs/tests/queue.rs` checks that an adapter reads a capture's `transform` back, and `heimdall-adapters` that both sides agree on the picture's `op`.
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
+
+### Critical test cases, `heimdall-adapter-ai-scene-change` (card Q10a)
+
+`tests/adapter.rs`, with a scripted model. The check on real pairs is in §6.2.
+
+- GEO-031, AI-002: a change names both pictures by hash, says what each shows and lies in the right place on the map; the earlier picture is "before" whatever the input's order; model and prompt version are in the result.
+- GEO-031: `no_visible_change` and `cant_tell` are results, not errors. Changes that can't be tied to both pictures, changes the model isn't sure of and an all-clear over hidden ground end in `cant_tell`, never in `no_visible_change`.
+- The scale in the prompt is that of the ground, also when the picture is enlarged or shrunk (`src/shown.rs`); neither the place nor the scene's name is in it.
+- Both pictures get the same tone curve, and a cloudy one doesn't keep the other dark.
+- Pictures of another area, moment or style, undated ones and a model that can't take pictures are refused before any call; pictures without common ground cost none.
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
