@@ -21,6 +21,7 @@ use super::values::{Taken, take};
 use super::{Action, Begun, Starter, Work, usd};
 use crate::alerts::{self, AlertKind, NewAlert, raise};
 use crate::engine::launch;
+use crate::looks::{self, LOOKERS};
 use crate::{Error, Result};
 
 /// An alert older than this starts nothing: after a longer stop its news is no longer new.
@@ -218,6 +219,10 @@ impl Rules<'_> {
                 let details = json!({"alert_id": alert_id, "start_id": start_id, "job_id": job_id,
                     "investigation_id": investigation_id, "max_usd": usd(rule.run_micros)});
                 record(&mut tx, "system", "rule.start", &rule.case_id, &rule.id, details).await?;
+            }
+            // Said nowhere but in the rule's own list.
+            Outcome::Skipped(_) if rule.recipe.as_deref().is_some_and(|r| LOOKERS.contains(&r)) => {
+                looks::release(&mut tx, alert_id).await?;
             }
             Outcome::Limit(why) | Outcome::Failed(why) if !told => tell(&mut tx, &rule, why).await?,
             _ => {}

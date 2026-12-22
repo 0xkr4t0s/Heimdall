@@ -33,6 +33,8 @@ other, and it needs this one's search, renders and account.
   not used.
 - **The token lives in the adapter value**, which the catalogue builds once per process, so all runs
   of a worker share it. `geo_satellite_history` keeps its own.
+- **`watch` isn't in the schema.** `heimdall-monitors` sets it: the search covers the last 30 days up to
+  today, whatever dates the input has (GEO-031).
 - Radar is orthorectified, which doubles its cost.
 - **One account, two adapters.** `history.toml` has `config_from = "geo_cdse"`, so it reads
   `HEIMDALL_ADAPTER__GEO_CDSE__*`.

@@ -14,6 +14,7 @@ import {
   changesOf,
   filesOf,
   jobOf,
+  lookOf,
   reasonOf,
   ruleOf,
   unnamed,
@@ -161,11 +162,22 @@ export function AlertBody({ alert }: { alert: AlertOut }) {
   const changes = changesOf(alert)
   const files = filesOf(alert)
   const reason = reasonOf(alert)
+  const look = lookOf(alert)
   const more = unnamed(alert)
   const shown = all ? changes : changes.slice(0, SHOWN)
   return (
     <>
       {reason ? <p className="break-words">{reason}</p> : null}
+      {look?.summary ? <p className="break-words">{look.summary}</p> : null}
+      {look && alert.case_id ? (
+        <Link
+          to="/cases/$caseId/jobs/$jobId"
+          params={{ caseId: alert.case_id, jobId: look.job_id }}
+          className="w-fit text-accent-foreground hover:underline"
+        >
+          {look.since ? "See before and after" : "Open the comparison"}
+        </Link>
+      ) : null}
       {files.length ? (
         <ul className="flex flex-col gap-1.5">
           {files.map((f) => (

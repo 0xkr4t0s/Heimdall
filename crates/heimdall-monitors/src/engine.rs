@@ -22,6 +22,7 @@ use time::OffsetDateTime;
 
 use crate::alerts::{self, AlertKind, NewAlert, raise};
 use crate::diff::{Change, ChangeKind, Known, diff, distinct, in_words};
+use crate::looks;
 use crate::media::{self, Media, MediaRecipe, media_key};
 use crate::schedule::{ALERT_AFTER, backoff, next_due, pauses};
 use crate::store::{check_request, record, state_key};
@@ -435,8 +436,8 @@ async fn succeeded(
         alerts::clear(conn, &state_key(&m.id)).await?;
     }
     if m.last_ok_at.is_some() && !news.changes.is_empty() {
-        raise(
-            conn,
+        let alert = raise(
+            &mut *conn,
             NewAlert {
                 kind: AlertKind::Changes,
                 severity: severity(&m.severity),
@@ -448,6 +449,7 @@ async fn succeeded(
             },
         )
         .await?;
+        looks::hold(conn, &m.id, alert).await?;
     }
     Ok(())
 }

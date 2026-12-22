@@ -496,7 +496,7 @@ Finds features of one kind near others over a whole country ("rail bridges over 
 
 ### 6.10 What changed between two satellite pictures (`ai_scene_change`, GEO-031)
 
-The case's vision model compares two pictures that `geo_cdse` or `geo_satellite_history` drew of one area in one style, and says what is different on the ground and where. It is run as a job, isn't one of the agent's tools, captures nothing and writes nothing to the graph. The site watch (Q10b) will run it for each new scene.
+The case's vision model compares two pictures that `geo_cdse` or `geo_satellite_history` drew of one area in one style, and says what is different on the ground and where. It is run as a job, isn't one of the agent's tools, captures nothing and writes nothing to the graph. The site watch ([§6.11](#611-watching-a-place-site_watch-geo-031)) runs it for each new scene.
 
 - **Input.** `before_sha256` and `after_sha256`, in either order. Date, area and scale come from what was recorded when the pictures were captured. Pictures of another area, of the same moment or in another style are refused before the model is asked.
 - **Output.** One `SceneChange` with a `verdict`:
@@ -512,6 +512,18 @@ The case's vision model compares two pictures that `geo_cdse` or `geo_satellite_
 - **What the model is told.** The two dates, the latitude to the degree (for the season), the style, and the finest detail on the ground: 10 m for Sentinel-2 and Sentinel-1, 20 m for `swir`, coarser for a picture of a wide area. Buildings, earthworks, clearings and large ships show at that size; cars and single houses don't. It isn't told where the place is.
 - **What it sees.** Both pictures at one size, small ones enlarged, brightened by one curve. The evidence stays as it was.
 - **Cost.** One call with two pictures. None when the two have almost no ground in common.
+
+### 6.11 Watching a place (`site_watch`, GEO-031)
+
+"Watch this place" on the case map makes two things that also work on their own: a monitor on `geo_cdse` (CORE-008) and a rule on that monitor (CORE-016) that starts the recipe `site_watch` with the time of each new picture. Sentinel-2 only: `ai_scene_change` compares optical pictures.
+
+- **The monitor.** Each check searches the last 30 days up to today, with at most 60% cloud over the whole scene, 110 km across, when made from the map. One pass over the place is one result, however many tiles it comes as and however often it is processed again. A picture that reaches the catalogue late is news if it was taken at most 14 days before the last good check.
+- **The recipe.** It finds the new scene, draws it and the last clear one over the place on one frame (`geo_satellite_history`, which needs the Copernicus account), and has them compared (§6.10).
+- **The last clear picture.** After a comparison it is the new picture of that one, unless more than 20% of the place was hidden in it or the verdict was `cant_tell`; then it stays what it was. So a cloudy day is never what the next picture is compared with, and what changed under the clouds is found by the next clear one. A place without an earlier comparison takes the newest scene of the 90 days before with at most 20% cloud that covers the whole place. Comparisons count as earlier ones when box and style are the same.
+- **What the operator hears.** A new picture alone is no news: while the rule is on, the monitor's alert is raised as seen, so it is neither in the inbox nor pushed. When the recipe ends, its verdict goes on that alert (`look`, [03 §4](03-data-model.md)). `changed` brings it up as new and pushes it. So does a picture that couldn't be compared, as a warning with the reason. `no_visible_change`, `cant_tell` and "nothing clear to compare it with yet" stay seen and are listed under the monitor. When the rule reaches its limit for the day, the rule's own alert says so, and an alert the rule can take no time from comes up as new.
+- **Known.** A change seen through part of the clouds can be told twice, because the next picture is compared with the same earlier one. Several passes found by one check are compared once, with the newest. With the rule off or deleted, every new picture is an alert.
+- **From outside.** An AI assistant connected over MCP is neither offered this recipe nor can it start it, because it spends the operator's AI budget ([06 §12](06-security-opsec.md)).
+- **Cost.** Two pictures at Sentinel Hub and one call to the model for each new picture. The map's form sets what a comparison may cost ($0.50 unless changed) and allows four a day.
 
 ## 7. Data model
 

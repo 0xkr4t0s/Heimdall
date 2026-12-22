@@ -7,7 +7,11 @@ import type { RecipeBrief } from "@/api/gen/types.gen"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isOverheadJob } from "@/features/map/overhead"
 import { OverheadView } from "@/features/map/overhead-view"
-import { recipeRun, waitsForChoice } from "@/features/recipes/model"
+import {
+  RECIPE_TITLE,
+  recipeRun,
+  waitsForChoice,
+} from "@/features/recipes/model"
 import { RecipeSteps } from "@/features/recipes/recipe-steps"
 import { StartedByRule } from "@/features/rules/started-by"
 import { SATELLITE_TITLE, satelliteJob } from "@/features/satellite/model"
@@ -57,7 +61,7 @@ export function JobPage({
         : isOverheadJob(data)
           ? "Overhead search results"
           : satellite
-            ? SATELLITE_TITLE[satellite]
+            ? (RECIPE_TITLE[data.recipe ?? ""] ?? SATELLITE_TITLE[satellite])
             : "Job"
 
   // The card says who started it by itself.

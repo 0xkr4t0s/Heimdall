@@ -11,6 +11,7 @@ Monitors, alerts and rules. Monitors and alerts (card W3.1, CORE-008, CORE-009, 
 | `engine` | `Engine::tick(now)`: settles the checks that ended, starts the ones due. The default worker calls it every minute |
 | `media` | The photos and videos of new posts, on their way to the `new_video` recipe (CORE-015, [ADR-0042](../../docs/adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)); `MediaRecipe`, the hook `heimdall-worker` fills. Migration `0019` |
 | `alerts` | `raise`, `clear`, `list`, `unseen`, `mark_seen` |
+| `looks` | What a rule's recipe saw of the alert that started it (GEO-031): `hold` keeps such an alert from the operator, `write` puts the verdict on it |
 | `integrity` | The alerts of the integrity check (EVD-005) and the audit chain (CORE-006) |
 | `push` | `push_alerts`: the optional webhook, every minute |
 | `rules` | `store` (the rules and their starts), `values` (what is taken from an alert, pure), `engine` (`Rules::tick(now)`, every minute), and `Starter`, which `heimdall-worker` fills |
@@ -18,7 +19,7 @@ Monitors, alerts and rules. Monitors and alerts (card W3.1, CORE-008, CORE-009, 
 
 ## Watching one more adapter
 
-1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result. If a run emits too much or too little to compare, give the adapter a switch that emits a result for comparing (`switches`, as `ti_crtsh` and `ti_dns` have) and name the input fields it makes useless (`unused`). If the source gives only a part of what it has, name the date of a result (`dated`).
+1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result. If a run emits too much or too little to compare, give the adapter a switch that emits a result for comparing (`switches`, as `geo_cdse`, `ti_crtsh` and `ti_dns` have) and name the input fields it makes useless (`unused`). If the source gives only a part of what it has, name the date of a result (`dated`).
 2. Add a result to `result_of` in `tests/watch.rs`, made from the adapter's own type, so a renamed field fails there.
 
 If its results have photos or videos, name the field that lists them in `media`: `[{kind, url, sha256, left_out}]`, as `capture_channel` writes it. Its monitors can then search and geolocate new ones.
@@ -35,6 +36,10 @@ Nothing else changes: the API, the form and the worker read the table. Choose th
 
 1. Give its payload `changes` with the fields of `diff::Change` (`change`, `title`, `url`, `evidence_sha256`, `values`), and `counts` if it names only some.
 2. Add the kind to `rules::LISTENS_TO`, and to the enums of `data/openapi.json` here and in `heimdall-inbox`.
+
+## A recipe that looks before the operator is told
+
+A new satellite picture is no news until someone has looked at it. While an active rule on the monitor itself starts a recipe of `looks::LOOKERS`, the monitor's alert is raised as seen. The rule hears it all the same. When the recipe ends, `heimdall-worker` calls `looks::write`, and `changed` or `failed` makes the alert unseen again, with a new time and the push due. The recipe has to end in a verdict every time, or its alerts stay unheard.
 
 ## What the engine does
 

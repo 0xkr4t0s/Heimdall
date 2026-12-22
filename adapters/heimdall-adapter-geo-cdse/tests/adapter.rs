@@ -554,6 +554,25 @@ fn an_input_dumps_to_what_reads_back_the_same() {
     }
 }
 
+#[test]
+fn geo031_a_monitor_s_check_looks_at_the_last_days_whatever_dates_it_has() {
+    let before = time::OffsetDateTime::now_utc().date();
+    let old = json!({"bbox": AREA, "date_from": "2020-01-01", "date_to": "2020-01-02", "watch": true});
+    let read = CdseInput::validate(&old).unwrap();
+    let after = time::OffsetDateTime::now_utc().date();
+    let CdseInput::Search(check) = &read else { panic!("{read:?}") };
+    assert!(check.date_to == before || check.date_to == after, "{}", check.date_to);
+    assert_eq!((check.date_to - check.date_from).whole_days(), 30);
+    // The run says it was a check, so that its input read again is still one.
+    let dumped = read.dump().unwrap();
+    assert_eq!(dumped["watch"], true);
+    assert!(CdseInput::validate(&json!({"bbox": AREA, "watch": true})).is_ok());
+    assert!(CdseInput::json_schema()["properties"].get("watch").is_none());
+    assert_eq!(CdseInput::validate(&json!({"bbox": AREA, "watch": false})).unwrap_err().len(), 2);
+    let drawn = json!({"mode": "render", "bbox": AREA, "scene_id": S2, "watch": true});
+    assert_eq!(CdseInput::validate(&drawn).unwrap_err()[0].loc, ["mode".into()]);
+}
+
 // ---------- manifest ----------
 
 #[test]

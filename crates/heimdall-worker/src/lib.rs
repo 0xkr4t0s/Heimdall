@@ -19,6 +19,7 @@ pub mod cron;
 pub mod error;
 pub mod integrity;
 pub mod queues;
+pub mod site_watch;
 pub mod wiring;
 pub mod worker;
 
