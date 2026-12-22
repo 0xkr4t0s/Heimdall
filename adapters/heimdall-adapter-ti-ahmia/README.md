@@ -30,11 +30,12 @@ it is on, all citing that answer. No listed page is opened: `capture_onion`
 | `src/input.rs` | The input and its schema |
 | `src/parse.rs` | The form's hidden fields and the results of a page (pure; reads a page in one pass) |
 | `src/lib.rs` | The run |
-| `tests/fixtures/` | Written by hand, see its `README.md` |
+| `tests/fixtures/` | Recorded and hand-written pages, see its `README.md` |
 
-## Not checked live
+## Not checked over Tor
 
-Neither Tor nor Ahmia could be reached when this was built. With a Tor client on the host, run the
-canary (`HEIMDALL_ADAPTER__TI_AHMIA__TOR_PROXY=socks5h://127.0.0.1:9050 cargo test -p
-heimdall-adapter-ti-ahmia -- --ignored`), then record real pages over the hand-written fixtures and
-check that the hidden field, the result list and its descriptions are read as they are here.
+On 2026-12-22 the adapter ran once against `https://ahmia.fi`, which serves the same pages as the
+onion service: all 100 results of a search were read, and those pages are now the recorded fixtures.
+Tor itself couldn't be reached. With a Tor client on the host, run the canary
+(`HEIMDALL_ADAPTER__TI_AHMIA__TOR_PROXY=socks5h://127.0.0.1:9050 cargo test -p
+heimdall-adapter-ti-ahmia -- --ignored`).

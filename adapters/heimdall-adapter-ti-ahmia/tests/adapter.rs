@@ -89,7 +89,47 @@ fn ti004_ahmias_results_give_a_page_and_its_onion_service_each() {
         (hits[2].description.as_deref(), hits[2].last_seen.as_deref()),
         (None, Some("2026-11-30 00:00:00"))
     );
-    assert!(parse_results(&fixture("no_results.html"), "ahmia", Some(AHMIA), 50).is_empty());
+}
+
+#[test]
+fn ti004_ahmias_recorded_pages_are_read() {
+    let field = |name: &str, value: &str| Some(vec![(name.to_owned(), value.to_owned())]);
+    assert_eq!(form_fields(&fixture("recorded_start.html")), field("865f6c", "3efe4e"));
+    let hits = parse_results(&fixture("recorded_results.html"), "ahmia", Some(AHMIA), 50);
+    let titles: Vec<_> = hits.iter().map(|h| h.title.as_deref().unwrap()).collect();
+    assert_eq!(
+        titles,
+        [
+            "Debian mirror hierarchy",
+            "Index of /sf-download-mirror/Debian/",
+            "Index of /sf-download-mirror/Debian/",
+            "Unnecessarily complicating your Debian mirror setup for fun and frustration - DebConf 23",
+            "Index of /debian Debian Archive",
+            "Running Debian on a Smartphone - Debian Reunion Hamburg 2023",
+        ]
+    );
+    let service = "2s4yqjx5ul6okpp3f2gaunr2syex5jgbfpfvhxxbbjwnrsvbk5v3qbid.onion";
+    assert_eq!(hits[4].onion_address, service);
+    // Ahmia doesn't encode the address it links to, whose second parameter is its own.
+    assert_eq!(hits[4].url, format!("http://{service}/debian/?C=N&O=D"));
+    assert_eq!(hits[4].last_seen.as_deref(), Some("Dec. 1, 2026, 11 a.m."));
+    // "No description provided" and "None" are no descriptions.
+    let described: Vec<_> = hits.iter().filter_map(|h| h.description.as_deref()).collect();
+    assert_eq!(described, ["Debian Reunion Hamburg 2023"]);
+    assert!(parse_results(&fixture("recorded_no_results.html"), "ahmia", Some(AHMIA), 50).is_empty());
+}
+
+#[test]
+fn ti004_the_address_ahmia_links_to_is_taken_as_it_is() {
+    let read = |href: &str| {
+        let hits = parse_results(&format!("<a href=\"{href}\">x</a>"), "ahmia", Some(AHMIA), 50);
+        hits.into_iter().map(|h| h.url).collect::<Vec<_>>()
+    };
+    let page = format!("http://{MARKET}/a%20b?x=1%262&y=2");
+    let link = |term: &str| format!("/search/redirect?search_term={term}&redirect_url={page}");
+    assert_eq!(read(&link("ledger")), [page.as_str()]);
+    // An address among the search terms isn't the page.
+    assert_eq!(read(&link(&format!("http://{FORUM}/"))), [page.as_str()]);
 }
 
 #[test]
@@ -204,7 +244,7 @@ async fn ti004_tor_going_down_ends_the_run_with_nothing_kept() {
 
 #[tokio::test]
 async fn an_empty_answer_is_a_result_and_a_changed_site_is_an_error() {
-    let server = serve(|r| ahmia(r, "no_results.html")).await;
+    let server = serve(|r| ahmia(r, "recorded_no_results.html")).await;
     let ctx = context(&server, "");
     let summary = run(&ctx, json!({"query": "zzzz"})).await.unwrap();
     assert_eq!((summary.message.as_str(), summary.evidence), ("0 pages on 0 onion services for 'zzzz'", 1));

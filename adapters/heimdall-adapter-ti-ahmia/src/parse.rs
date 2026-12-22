@@ -18,6 +18,8 @@ const MAX_DESCRIPTION_CHARS: usize = 1000;
 const MAX_URL_CHARS: usize = 2000;
 /// Hidden fields sent back with a search. Ahmia's form has one or two.
 const MAX_FIELDS: usize = 10;
+/// What Ahmia writes in place of a description it hasn't got.
+const NO_DESCRIPTION: [&str; 2] = ["No description provided", "None"];
 
 /// One page a search engine listed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -193,8 +195,11 @@ pub fn form_fields(html: &str) -> Option<Vec<(String, String)>> {
 }
 
 /// The page a link leads to and the onion service it is on: the link itself, or, for a link that
-/// stays with the engine (`/search/redirect?…&redirect_url=http://….onion/`), an address in one of
-/// its parameters. `None` for a link that leads to neither, or only to the engine's own service.
+/// stays with the engine, an address in one of its parameters. `None` for a link that leads to
+/// neither, or only to the engine's own service.
+///
+/// Ahmia writes `/search/redirect?search_term=…&redirect_url=http://….onion/?a=1&b=2`: the address
+/// comes last and as it is, not percent-encoded, so its own `&` and `%20` belong to it.
 fn onion_target(href: &str, own: Option<&str>) -> Option<(String, String)> {
     let page = |url: &str| {
         let url = strip(url);
@@ -206,6 +211,11 @@ fn onion_target(href: &str, own: Option<&str>) -> Option<(String, String)> {
         (own != Some(address.as_str())).then(|| (url.to_owned(), address))
     };
     page(href).or_else(|| {
+        if let Some((_, url)) = href.split_once("&redirect_url=")
+            && ["http://", "https://"].iter().any(|scheme| url.starts_with(scheme))
+        {
+            return page(url);
+        }
         let query = urlsplit(href).ok()?.query;
         parse_qsl(&query).iter().find_map(|(_, value)| page(value))
     })
@@ -266,7 +276,8 @@ pub fn parse_results(html: &str, engine: &str, own: Option<&str>, max: usize) ->
                 if let (Some(at), Some(from)) = (current, paragraph.take())
                     && hits[at].description.is_none()
                 {
-                    hits[at].description = words(&html[from..tag.start], MAX_DESCRIPTION_CHARS);
+                    hits[at].description = words(&html[from..tag.start], MAX_DESCRIPTION_CHARS)
+                        .filter(|text| !NO_DESCRIPTION.contains(&text.as_str()));
                 }
             }
             (_, false) if tag.raw.contains("data-timestamp") => {
