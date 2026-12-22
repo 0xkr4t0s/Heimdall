@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.entity_set_member (set_id, entity_id) SELECT $1, unnest($2::varchar[]) ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7393e3d855faf7991d981f0cc2e6f70e606e345277dd59c4ea21c30009c5fad9"
+}

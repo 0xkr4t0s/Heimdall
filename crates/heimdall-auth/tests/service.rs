@@ -388,3 +388,41 @@ async fn reset_totp_replaces_the_secret_and_ends_sessions() {
     tx.rollback().await.unwrap();
     env.drop().await;
 }
+
+#[tokio::test]
+async fn nfr013_a_confirming_code_is_fresh_and_used_up() {
+    let Some(mut env) = Env::new().await else { return };
+    let operator = service::CurrentOperator {
+        id: env.operator_id.clone(),
+        username: "operator".into(),
+        csrf_token: String::new(),
+        token_hash: String::new(),
+    };
+    let codes = [env.code(NOW), env.code(NOW + 30.0)];
+    // The code the operator just signed in with doesn't confirm anything.
+    env.login("operator", PASSWORD, &codes[0], NOW).await.unwrap();
+    let mut answers = Vec::new();
+    for code in [&codes[0], &codes[1], &codes[1], "123", "٠١٢٣٤٥", "", "000000x"] {
+        let mut tx = env.db.begin().await.unwrap();
+        let attempt = service::Confirm {
+            operator: &operator,
+            totp_code: code,
+            client: &env.client,
+            max_failures: 5,
+            window_s: 900,
+            now: Some(NOW),
+        };
+        answers.push(match service::confirm_totp(&mut tx, &mut env.redis, attempt).await {
+            Ok(()) => 200,
+            Err(AuthError::Refused { status, .. }) => status,
+            Err(e) => panic!("{e}"),
+        });
+        tx.commit().await.unwrap();
+    }
+    // The good code cleared the first failure; five more reach the limit, which sign-in shares.
+    assert_eq!(answers, [422, 200, 422, 422, 422, 422, 422]);
+    assert_eq!(env.audit("auth.confirm_failed").await.len(), 6);
+    let next = env.code(NOW + 60.0);
+    assert_eq!(status(env.login("operator", PASSWORD, &next, NOW + 60.0).await), 429);
+    env.drop().await;
+}

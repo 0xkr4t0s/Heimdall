@@ -49,6 +49,14 @@ Fires seen by satellite ([11](11-data-sources.md#fires)): get a free map key at 
 
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python3 scripts/run_canaries.py geo_streetview`). If it fails, or interface is left in a picture, fix the `sources.google` section of `adapters/heimdall-adapter-geo-streetview/selectors.yaml` as in §5 (bump `version`, then `cargo run -p heimdall-cli -- selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
+Local helper (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)): a program on this computer that starts sealed containers for Heimdall. It needs Docker 28 or newer, the Rust toolchain to install it, and `HEIMDALL_SECRETS_KEY` in `deploy/.env`.
+
+1. `cargo install --path tools/helper --locked`, then `heimdall-helper test`. The first run builds two small images and downloads what they are built on. Every line should say `ok`.
+2. In **Settings → Local helper**, press **Pair a helper** and enter an authenticator code. Run `heimdall-helper pair` and paste the code Settings shows.
+3. `heimdall-helper run`, or let the system start it at login (`tools/helper/README.md` has both files). Settings then says **Connected**.
+
+Its limits are in `config.toml` in its folder (`~/Library/Application Support/heimdall-helper`, or `~/.config/heimdall-helper` on Linux); restart it after a change. After an update of Heimdall, install it again and restart it. To end the pairing, press **Disconnect** in Settings or run `heimdall-helper disconnect`. After restoring a backup on another computer, or with a new `HEIMDALL_SECRETS_KEY`, disconnect on both sides and pair again.
+
 ## 3. Daily operation
 
 - The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.
