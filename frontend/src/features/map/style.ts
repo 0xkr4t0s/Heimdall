@@ -1,11 +1,13 @@
 import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps"
 import type {
   LayerSpecification,
+  LineLayerSpecification,
   SourceSpecification,
   StyleSpecification,
 } from "maplibre-gl"
 
 import type { MapConfig } from "@/api/gen/types.gen"
+import { HATCH_PREFIX, MARK_PREFIX, NAME_SEP } from "./marks"
 
 // The MapLibre style for Heimdall's map (docs/13-geolocation.md §8). Everything it references comes
 // from the API: the PMTiles basemap, label glyphs, sprites and cached imagery tiles. The UI makes no
@@ -19,7 +21,9 @@ export const PICTURE_SOURCE = "picture"
 export const OVERLAY_LAYERS = [
   "overlay-areas",
   "overlay-lines",
+  "overlay-lines-dashed",
   "overlay-points",
+  "overlay-marks",
 ]
 
 /** A picture laid on the map, such as a heat layer. */
@@ -143,12 +147,17 @@ export function buildStyle(
       paint: { "raster-fade-duration": 0 },
     })
   }
+  const linePaint: LineLayerSpecification["paint"] = {
+    "line-color": ["coalesce", ["get", "color"], tokens.accent],
+    "line-width": ["coalesce", ["get", "lineWidth"], 1.5],
+  }
   sources[OVERLAY_SOURCE] = {
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
   }
-  // Areas under lines under points. A feature's own properties style it (`color`, `fillOpacity`,
-  // `radius`, `strokeColor`, `strokeWidth`), so the workspace can colour candidates by status.
+  // Areas under lines under points under marks. A feature's own properties style it (`color`,
+  // `fillOpacity`, `radius`, `strokeColor`, `strokeWidth`). `mark` draws a point as a state mark,
+  // `dashed` an outline that isn't checked and `hatch` an area that is ruled out (marks.ts).
   style.push(
     {
       id: "overlay-areas",
@@ -167,20 +176,46 @@ export function buildStyle(
       },
     },
     {
+      id: "overlay-hatch",
+      type: "fill",
+      source: OVERLAY_SOURCE,
+      filter: ["==", ["get", "hatch"], true],
+      paint: {
+        "fill-pattern": ["image", ["concat", HATCH_PREFIX, ["get", "color"]]],
+        "fill-opacity": 0.45,
+      },
+    },
+    {
       id: "overlay-lines",
       type: "line",
       source: OVERLAY_SOURCE,
-      filter: ["!=", ["geometry-type"], "Point"],
-      paint: {
-        "line-color": ["coalesce", ["get", "color"], tokens.accent],
-        "line-width": ["coalesce", ["get", "lineWidth"], 1.5],
-      },
+      filter: [
+        "all",
+        ["!=", ["geometry-type"], "Point"],
+        ["!=", ["get", "dashed"], true],
+      ],
+      paint: linePaint,
+    },
+    {
+      id: "overlay-lines-dashed",
+      type: "line",
+      source: OVERLAY_SOURCE,
+      filter: [
+        "all",
+        ["!=", ["geometry-type"], "Point"],
+        ["==", ["get", "dashed"], true],
+      ],
+      paint: { ...linePaint, "line-dasharray": [3, 2] },
     },
     {
       id: "overlay-points",
       type: "circle",
       source: OVERLAY_SOURCE,
-      filter: ["==", ["geometry-type"], "Point"],
+      filter: [
+        "all",
+        ["==", ["geometry-type"], "Point"],
+        ["!", ["has", "mark"]],
+      ],
       paint: {
         "circle-radius": ["coalesce", ["get", "radius"], 6],
         "circle-color": ["coalesce", ["get", "color"], tokens.accent],
@@ -190,6 +225,32 @@ export function buildStyle(
           tokens.canvas,
         ],
         "circle-stroke-width": ["coalesce", ["get", "strokeWidth"], 2],
+      },
+    },
+    {
+      id: "overlay-marks",
+      type: "symbol",
+      source: OVERLAY_SOURCE,
+      filter: ["has", "mark"],
+      layout: {
+        "icon-image": [
+          "image",
+          [
+            "concat",
+            MARK_PREFIX,
+            ["get", "mark"],
+            NAME_SEP,
+            ["to-string", ["coalesce", ["get", "selected"], false]],
+            NAME_SEP,
+            ["get", "color"],
+            NAME_SEP,
+            tokens.canvas,
+          ],
+        ],
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true,
+        // Drawn in the order they come, so the caller decides what is on top.
+        "symbol-z-order": "source",
       },
     }
   )
