@@ -1,4 +1,4 @@
-//! The `heimdall` command line (card R22, docs/02 §5.1 layer 7), ported from
+//! The `heimdall` command line (card R22, docs/02 §5.1 layer 8), ported from
 //! `backend/heimdall/cli.py` (Typer). One binary for every process and maintenance command.
 //!
 //! The commands keep the Python names, options and output lines, so `deploy/` and the runbook

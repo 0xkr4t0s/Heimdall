@@ -45,6 +45,7 @@ heimdall-collector = { path = "crates/heimdall-collector" }
 heimdall-inbox = { path = "crates/heimdall-inbox" }
 heimdall-helper-link = { path = "crates/heimdall-helper-link" }
 heimdall-recipes = { path = "crates/heimdall-recipes" }
+heimdall-mcp = { path = "crates/heimdall-mcp" }
 heimdall-agent = { path = "crates/heimdall-agent" }
 heimdall-monitors = { path = "crates/heimdall-monitors" }
 heimdall-report = { path = "crates/heimdall-report" }

@@ -32,6 +32,7 @@ pub mod leads;
 pub mod pages;
 pub mod pictures;
 pub mod reply;
+pub mod session;
 pub mod text;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -114,6 +115,8 @@ struct Limits {
     /// The off switches of 13 §4.4 and §4.5.
     leads: bool,
     challenge: bool,
+    /// A conversation in place of rounds (13 §4.7).
+    session: bool,
     max_leads: usize,
     lead_confidence: f64,
     pages: usize,
@@ -130,6 +133,15 @@ fn switch(ctx: &dyn RunContext, key: &str) -> Result<bool, AdapterError> {
     value
         .and_then(|v| v.as_bool().or_else(|| read(v.as_str()?)))
         .ok_or_else(|| AdapterError::not_configured(format!("ai_geolocate: {key} is not true or false")))
+}
+
+/// Whether new investigations run as a session.
+fn shape(ctx: &dyn RunContext) -> Result<bool, AdapterError> {
+    match ctx.config().get("shape").and_then(Value::as_str).map(str::trim) {
+        Some("rounds") => Ok(false),
+        Some("session") => Ok(true),
+        _ => Err(AdapterError::not_configured("ai_geolocate: shape is not \"rounds\" or \"session\"")),
+    }
 }
 
 fn share(ctx: &dyn RunContext, key: &str) -> Result<f64, AdapterError> {
@@ -163,6 +175,7 @@ impl Limits {
             triage_confidence: share(ctx, "triage_confidence")?,
             leads: switch(ctx, "leads")?,
             challenge: switch(ctx, "challenge")?,
+            session: shape(ctx)?,
             max_leads: size("max_leads")?,
             lead_confidence: share(ctx, "lead_confidence")?,
             pages: size("max_pages")?,
@@ -371,9 +384,9 @@ impl Round<'_> {
         let values = BTreeMap::from([
             (
                 "investigation".to_owned(),
-                room.take(&briefing::investigation(&self.refs(), self.toolbox, subject)),
+                room.take(&briefing::investigation(&self.refs(), Some(self.toolbox), subject)),
             ),
-            ("tools".to_owned(), room.take(&briefing::tools(self.toolbox))),
+            ("tools".to_owned(), room.take(&briefing::tools(self.toolbox, self.limits.tool_calls))),
             ("catalogue".to_owned(), room.take(&briefing::catalogue(&catalogue, &[]))),
         ]);
         let version = version(self.ctx, "triage_version")?;
@@ -461,8 +474,9 @@ impl Round<'_> {
         let labels = pictures::labels(subject_sha, &results);
         let catalogue = self.ctx.skills()?.catalogue().await?;
         let mut room = self.room().await?;
-        let investigation = room.take(&briefing::investigation(&refs, self.toolbox, self.pictures.first()));
-        let tools = room.take(&briefing::tools(self.toolbox));
+        let investigation =
+            room.take(&briefing::investigation(&refs, Some(self.toolbox), self.pictures.first()));
+        let tools = room.take(&briefing::tools(self.toolbox, self.limits.tool_calls));
         let web = pages::listing(self.pages, self.limits.pages, self.limits.page_chars);
         let found =
             room.take(&briefing::results(self.fresh, self.older, subject_sha, self.pictures, &labels, web));
@@ -494,13 +508,11 @@ impl Round<'_> {
         let clue_ids = if clues.add.is_empty() {
             Vec::new()
         } else {
-            g.add_clues(id, clues.add, &reply.provenance).await?
+            g.add_clues(id, clues.add.clone(), &reply.provenance).await?
         };
-        let mut named = clues.known;
-        named.extend(clues.names.into_iter().zip(clue_ids.iter().cloned()));
-        let clue_id =
-            |name: &str| refs.clue(name).or_else(|| named.get(&name.trim().to_lowercase()).cloned());
-        let places = check::places(&data.places, &refs, &clue_id, 1.0, self.limits.candidates, &mut notes);
+        let named = clues.named(&clue_ids);
+        let find = |name: &str| refs.clue(name).or_else(|| named.get(&name.trim().to_lowercase()).cloned());
+        let places = check::places(&data.places, &refs, &find, 1.0, self.limits.candidates, &mut notes);
         let mut calls = self.calls(&data.tool_calls, &mut notes);
         let leads = self.leads(&data.leads, &mut calls, &mut notes);
         let skills = check::skill_ids(&data.skills, &catalogue, &mut notes);
@@ -623,7 +635,10 @@ async fn close(
     if !challenge::is_last(done, &toolbox) {
         return Ok(None);
     }
-    challenge::run(ctx, id, input.round, &toolbox, limits).await
+    if toolbox.input_tokens_left <= 0 {
+        return Ok(None);
+    }
+    challenge::run(ctx, id, input.round, Some(&toolbox), limits).await
 }
 
 /// Adds the places found for web leads. True when there were any to settle.
@@ -664,7 +679,9 @@ impl Adapter for AiGeolocate {
 
         // This round already said what it wants, in a run that was lost before it could end it.
         let own = |s: &&StepView| {
-            is_round(s) && s.payload.get("round").and_then(Value::as_i64) == Some(input.round)
+            is_round(s)
+                && !session::wrote(s)
+                && s.payload.get("round").and_then(Value::as_i64) == Some(input.round)
         };
         if let Some(step) = state.steps.iter().rev().find(own) {
             let done = step.payload.get("done").and_then(Value::as_str).map(str::to_owned);
@@ -687,6 +704,9 @@ impl Adapter for AiGeolocate {
         }
         if hand_over(ctx, id, &state).await? {
             state = ctx.read_geoint(id, MAX_STEPS).await?;
+        }
+        if session::holds(ctx, &state, &limits).await? {
+            return session::run(ctx, &input, &limits, state).await;
         }
         if settle_leads(ctx, &input, &limits, &state).await? {
             state = ctx.read_geoint(id, MAX_STEPS).await?;
