@@ -373,6 +373,7 @@ impl Runner {
                 citations: citations.as_ref(),
                 on_invalid: if reporting { Some(&mut report) } else { None },
                 resolve: op.get("resolve").and_then(Value::as_bool).unwrap_or(true),
+                ..WriteOptions::default()
             },
         )
         .await?;

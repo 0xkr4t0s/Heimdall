@@ -169,7 +169,10 @@ async fn geo015_runs_equal_pythons() {
         let requests: Vec<Value> = server
             .requests()
             .iter()
-            .map(|r| json!({"method": r.method, "url": real(&r.target), "form": form(r)}))
+            .map(|r| {
+                json!({"method": r.method, "url": real(&r.target), "user_agent": r.header("user-agent"),
+                       "form": form(r)})
+            })
             .collect();
         assert_eq!(Value::Array(requests), case["requests"], "{label}");
         let captures: Vec<Value> = ctx

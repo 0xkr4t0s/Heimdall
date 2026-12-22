@@ -1,0 +1,35 @@
+# W2.15 (TI-003): the known data breaches an email address is in, from Have I Been Pwned.
+name = "ti_hibp"
+version = "1.0.0"
+kind = "api"
+title = "Data breaches of an email address (Have I Been Pwned)"
+inputs = ["EmailAddress"]
+outputs = ["HdBreach", "LegalEntity", "UnknownLink"]
+source_key = "hibp"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__TI_HIBP__API_KEY"]
+
+[rate_limit]
+# 11-data-sources: the smallest plan allows 10 requests a minute; one token per address.
+rate = 1
+per_seconds = 7
+burst = 1
+concurrency = 1
+
+[timeouts]
+run_s = 120
+
+[egress]
+default_route = "vpn"  # the address is the subject under investigation
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+EmailAddress = "email"
+
+[config]
+endpoint = "https://haveibeenpwned.com/api/v3"
+client_name = "Heimdall"  # the API refuses requests whose User-Agent doesn't name the application
+max_bytes = 5000000

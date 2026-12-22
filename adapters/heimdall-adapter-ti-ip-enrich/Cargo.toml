@@ -1,0 +1,24 @@
+[package]
+name = "heimdall-adapter-ti-ip-enrich"
+description = "Adapter ti_ip_enrich (card W2.14, TI-001, TI-002): an IP address's reverse DNS, announcing network, hosting provider and estimated location."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+heimdall-ftm.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true
