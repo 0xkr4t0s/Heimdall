@@ -29,6 +29,7 @@ heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
 heimdall-store.workspace = true
 heimdall-timeline.workspace = true
+heimdall-inbox.workspace = true
 redis.workspace = true
 serde.workspace = true
 serde_json.workspace = true

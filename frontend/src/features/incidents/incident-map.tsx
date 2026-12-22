@@ -133,7 +133,7 @@ function markerElement(
   )
   element.setAttribute("aria-pressed", String(at >= 0))
   element.className = cn(
-    "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-full border-2 px-1.5 text-[13px] font-semibold tabular-nums",
+    "flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-full border-2 px-1.5 text-sm font-semibold tabular-nums",
     at >= 0
       ? "z-10 border-card bg-primary text-primary-foreground ring-2 ring-primary"
       : "border-card bg-success text-card"

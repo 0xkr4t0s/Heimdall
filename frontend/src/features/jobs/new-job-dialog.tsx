@@ -96,7 +96,7 @@ export function NewJobDialog({
                   id="job-adapter"
                   value={selected?.name}
                   onChange={(e) => setName(e.target.value)}
-                  className="h-9 rounded-md border border-input bg-transparent px-2.5 text-sm"
+                  className="h-9 rounded-md border border-input bg-transparent px-2.5 text-base"
                 >
                   {enabled.map((a) => (
                     <option key={a.name} value={a.name}>
@@ -107,6 +107,7 @@ export function NewJobDialog({
               </Field>
               {selected ? (
                 <SchemaForm
+                  key={selected.name}
                   schema={selected.input_schema}
                   values={values}
                   errors={fieldErrors}
@@ -116,7 +117,7 @@ export function NewJobDialog({
             </>
           )}
           {create.isError && !Object.keys(fieldErrors).length ? (
-            <p className="text-sm text-destructive">
+            <p className="text-base text-destructive">
               {errorMessage(create.error)}
             </p>
           ) : null}

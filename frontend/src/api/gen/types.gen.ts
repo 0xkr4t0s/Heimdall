@@ -278,6 +278,132 @@ export type AiUsageOut = {
 };
 
 /**
+ * Aircraft
+ *
+ * What the ADS-B services say an aircraft is.
+ */
+export type Aircraft = {
+    /**
+     * Callsign
+     *
+     * The last one it used.
+     */
+    callsign: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Icao24
+     *
+     * Six hex digits in lower case, with a `~` in front when it is not an ICAO address.
+     */
+    icao24: string;
+    /**
+     * Last Seen
+     */
+    last_seen: string;
+    /**
+     * Military
+     */
+    military: boolean;
+    /**
+     * Registration
+     */
+    registration: string | null;
+    /**
+     * Type Code
+     *
+     * ICAO type designator, like `A320`.
+     */
+    type_code: string | null;
+};
+
+/**
+ * AircraftPosition
+ *
+ * The last position of an aircraft before a moment.
+ */
+export type AircraftPosition = {
+    /**
+     * Alt Baro Ft
+     *
+     * Barometric altitude in feet; `null` on the ground.
+     */
+    alt_baro_ft: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Gs Kt
+     *
+     * Ground speed in knots.
+     */
+    gs_kt: number | null;
+    /**
+     * Icao24
+     *
+     * Six hex digits in lower case, with a `~` in front when it is not an ICAO address.
+     */
+    icao24: string;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...
+     */
+    method: string | null;
+    /**
+     * Military
+     */
+    military: boolean;
+    /**
+     * On Ground
+     */
+    on_ground: boolean;
+    /**
+     * Registration
+     */
+    registration: string | null;
+    /**
+     * Source
+     *
+     * The service that gave it.
+     */
+    source: string;
+    /**
+     * Squawk
+     */
+    squawk: string | null;
+    /**
+     * Track Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    track_deg: number | null;
+    /**
+     * Ts
+     *
+     * When the position was received.
+     */
+    ts: string;
+    /**
+     * Type Code
+     *
+     * ICAO type designator, like `A320`.
+     */
+    type_code: string | null;
+};
+
+/**
  * AnthropicKeyIn
  */
 export type AnthropicKeyIn = {
@@ -287,6 +413,110 @@ export type AnthropicKeyIn = {
      * Write-only: never returned or logged
      */
     api_key: string;
+};
+
+/**
+ * AoiIn
+ *
+ * A new area of interest. It has to fit in a circle of 250 nautical miles.
+ */
+export type AoiIn = {
+    /**
+     * Active
+     */
+    active?: boolean;
+    /**
+     * Case Id
+     */
+    case_id?: string | null;
+    /**
+     * Geometry
+     *
+     * A GeoJSON `Polygon` in longitude and latitude.
+     */
+    geometry: {
+        [key: string]: unknown;
+    };
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * AoiOut
+ *
+ * An area of interest (GEO-001).
+ */
+export type AoiOut = {
+    /**
+     * Active
+     *
+     * The collector asks about it.
+     */
+    active: boolean;
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Geometry
+     *
+     * A GeoJSON `Polygon` in longitude and latitude.
+     */
+    geometry: {
+        [key: string]: unknown;
+    };
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * AoiPatch
+ *
+ * Changes to an area; what is left out stays.
+ */
+export type AoiPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Geometry
+     */
+    geometry?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
+ * AoisOut
+ *
+ * Areas of interest, oldest first.
+ */
+export type AoisOut = {
+    /**
+     * Items
+     */
+    items: Array<AoiOut>;
 };
 
 /**
@@ -1127,6 +1357,96 @@ export type ClueView = {
 };
 
 /**
+ * CollectorOut
+ *
+ * How the collector is doing (GEO-001, NFR-010).
+ */
+export type CollectorOut = {
+    /**
+     * Active Areas
+     */
+    active_areas: number;
+    /**
+     * Active Watches
+     */
+    active_watches: number;
+    /**
+     * Heartbeat
+     */
+    heartbeat: string | null;
+    /**
+     * Last Answer
+     */
+    last_answer: string | null;
+    /**
+     * Running
+     *
+     * It wrote its heartbeat in the last two minutes.
+     */
+    running: boolean;
+    settings: CollectorSettingsOut;
+    /**
+     * Sources
+     *
+     * Empty before the first round.
+     */
+    sources: Array<FlightSource>;
+    /**
+     * Stale
+     *
+     * Something is watched and no source has answered for five minutes.
+     */
+    stale: boolean;
+    storage: CollectorStorage;
+};
+
+/**
+ * CollectorSettingsOut
+ *
+ * The collector's settings.
+ */
+export type CollectorSettingsOut = {
+    /**
+     * Poll S
+     */
+    poll_s: number;
+    /**
+     * Retention Days
+     *
+     * How long every position is kept.
+     */
+    retention_days: number;
+    /**
+     * Sample S
+     *
+     * One position per interval of this many seconds is kept for good.
+     */
+    sample_s: number;
+    /**
+     * Sources
+     *
+     * In the order they are tried.
+     */
+    sources: Array<string>;
+};
+
+/**
+ * CollectorStorage
+ *
+ * Bytes on disk, indexes included.
+ */
+export type CollectorStorage = {
+    /**
+     * Positions Bytes
+     */
+    positions_bytes: number;
+    /**
+     * Samples Bytes
+     */
+    samples_bytes: number;
+};
+
+/**
  * ConfirmedLocation
  *
  * A location the operator confirmed for a media item, one of its frames or a crop of it.
@@ -1594,6 +1914,44 @@ export type FeedbackIn = {
      * Text
      */
     text: string;
+};
+
+/**
+ * FlightSource
+ *
+ * How one ADS-B service is doing.
+ */
+export type FlightSource = {
+    /**
+     * Error
+     *
+     * The last failure, until an answer comes.
+     */
+    error: string | null;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Last Ok
+     */
+    last_ok: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Resting Until
+     *
+     * It is not asked before this.
+     */
+    resting_until: string | null;
+    /**
+     * Url
+     *
+     * Its home page, to credit it with.
+     */
+    url: string;
 };
 
 /**
@@ -2307,6 +2665,503 @@ export type ImportProblem = {
      * Message
      */
     message: string;
+};
+
+/**
+ * InboxAbout
+ *
+ * What a job or run works on, from its input.
+ */
+export type InboxAbout = {
+    /**
+     * Evidence
+     *
+     * The first evidence item the input names.
+     */
+    evidence: InboxEvidence | null;
+    /**
+     * Evidence Total
+     *
+     * How many different evidence items the input names.
+     */
+    evidence_total: number;
+    /**
+     * Text
+     *
+     * The query, username, domain or address it looks up.
+     */
+    text: string | null;
+};
+
+/**
+ * InboxCase
+ */
+export type InboxCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxEntity
+ */
+export type InboxEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * InboxEvidence
+ *
+ * An evidence item, with its original name when it has one.
+ */
+export type InboxEvidence = {
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * InboxFailure
+ *
+ * A run that failed, and why.
+ */
+export type InboxFailure = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Error Message
+     *
+     * At most 500 characters.
+     */
+    error_message: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+};
+
+/**
+ * InboxFinishedJob
+ *
+ * A job that ended.
+ */
+export type InboxFinishedJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Failures
+     */
+    failures: Array<InboxFailure>;
+    /**
+     * Finished At
+     */
+    finished_at: string;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Results
+     */
+    results: number;
+    /**
+     * Status
+     */
+    status: 'succeeded' | 'partial' | 'failed' | 'cancelled';
+};
+
+/**
+ * InboxInvestigation
+ *
+ * An investigation whose agent waits (docs/13 §4.2).
+ */
+export type InboxInvestigation = {
+    case: InboxCase;
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Held Calls
+     */
+    held_calls: number;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Leading
+     */
+    leading: InboxLeading | null;
+    /**
+     * Open Candidates
+     *
+     * Candidates neither confirmed, rejected nor ruled out.
+     */
+    open_candidates: number;
+    /**
+     * Reason
+     *
+     * Null only when the stored state can't be read.
+     */
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed' | null;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tools
+     *
+     * `outside_tools`: the tools the held calls would run.
+     */
+    tools: Array<string>;
+};
+
+/**
+ * InboxLeading
+ *
+ * The best place still open.
+ */
+export type InboxLeading = {
+    /**
+     * Candidate Id
+     */
+    candidate_id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Score
+     */
+    score: number | null;
+};
+
+/**
+ * InboxMerge
+ *
+ * An open merge suggestion (GRAPH-003).
+ */
+export type InboxMerge = {
+    a: InboxEntity;
+    b: InboxEntity;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'merge';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Suggestion Id
+     */
+    suggestion_id: string;
+};
+
+/**
+ * InboxOut
+ */
+export type InboxOut = {
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Finished
+     */
+    finished: Array<InboxFinishedJob>;
+    /**
+     * Finished Total
+     */
+    finished_total: number;
+    /**
+     * Running
+     */
+    running: Array<InboxRunningInvestigation | InboxRunningJob>;
+    /**
+     * Running Total
+     */
+    running_total: number;
+    /**
+     * Since
+     *
+     * From when `finished` lists jobs.
+     */
+    since: string;
+    /**
+     * Waiting
+     */
+    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
+    /**
+     * Waiting Total
+     *
+     * All that waits; a list holds at most 200 items of a kind.
+     */
+    waiting_total: number;
+};
+
+/**
+ * InboxProposals
+ *
+ * The open AI proposals of one run (AI-002).
+ */
+export type InboxProposals = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'proposals';
+    /**
+     * Proposal Ids
+     */
+    proposal_ids: Array<string>;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Schemas
+     *
+     * How many of the proposed entities have each schema.
+     */
+    schemas: {
+        [key: string]: number;
+    };
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Statements
+     */
+    statements: number;
+};
+
+/**
+ * InboxRun
+ *
+ * A run stopped at something only a person can pass (UI-003).
+ */
+export type InboxRun = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Expires At
+     *
+     * When the run gives up.
+     */
+    expires_at: string | null;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     *
+     * Set when the geolocation agent started the job.
+     */
+    investigation_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'run';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * InboxRunningInvestigation
+ *
+ * An investigation whose agent is working; its rounds and tool calls are not listed as jobs.
+ */
+export type InboxRunningInvestigation = {
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Phase
+     */
+    phase: 'idle' | 'round' | 'tools';
+    /**
+     * Round
+     */
+    round: number;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxRunningJob
+ *
+ * A job that is queued or running.
+ */
+export type InboxRunningJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'job';
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Runs Ended
+     */
+    runs_ended: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running';
 };
 
 /**
@@ -3312,6 +4167,32 @@ export type Polygon = {
      * Type
      */
     type: 'Polygon';
+};
+
+/**
+ * PositionsOut
+ *
+ * The aircraft in a box at one moment (GEO-001).
+ */
+export type PositionsOut = {
+    /**
+     * At
+     */
+    at: string;
+    /**
+     * Items
+     */
+    items: Array<AircraftPosition>;
+    /**
+     * Sampled
+     *
+     * Taken from the samples, because the positions of that time are gone.
+     */
+    sampled: boolean;
+    /**
+     * Truncated
+     */
+    truncated: boolean;
 };
 
 /**
@@ -4500,6 +5381,116 @@ export type ToolOffer = {
 };
 
 /**
+ * TrackOut
+ *
+ * An aircraft's track, oldest point first (GEO-001).
+ */
+export type TrackOut = {
+    /**
+     * Aircraft
+     *
+     * `null` when it was never seen.
+     */
+    aircraft: Aircraft | null;
+    /**
+     * From
+     */
+    from: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft';
+    /**
+     * Points
+     */
+    points: Array<TrackPoint>;
+    /**
+     * Sampled
+     *
+     * The window holds more positions than one answer, so there is one per sampling interval.
+     */
+    sampled: boolean;
+    /**
+     * To
+     */
+    to: string;
+    /**
+     * Truncated
+     *
+     * It holds more than that, too; the newest are here.
+     */
+    truncated: boolean;
+};
+
+/**
+ * TrackPoint
+ *
+ * Where an aircraft was at one moment.
+ */
+export type TrackPoint = {
+    /**
+     * Alt Baro Ft
+     *
+     * Barometric altitude in feet; `null` on the ground.
+     */
+    alt_baro_ft: number | null;
+    /**
+     * Callsign
+     */
+    callsign: string | null;
+    /**
+     * Gs Kt
+     *
+     * Ground speed in knots.
+     */
+    gs_kt: number | null;
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lon
+     */
+    lon: number;
+    /**
+     * Method
+     *
+     * How the position was made: `adsb_icao`, `mlat`, `tisb_other`, ...
+     */
+    method: string | null;
+    /**
+     * On Ground
+     */
+    on_ground: boolean;
+    /**
+     * Source
+     *
+     * The service that gave it.
+     */
+    source: string;
+    /**
+     * Squawk
+     */
+    squawk: string | null;
+    /**
+     * Track Deg
+     *
+     * Course over the ground, degrees from true north.
+     */
+    track_deg: number | null;
+    /**
+     * Ts
+     *
+     * When the position was received.
+     */
+    ts: string;
+};
+
+/**
  * UsageTotals
  */
 export type UsageTotals = {
@@ -4660,6 +5651,112 @@ export type Wait = {
      * Tools
      */
     tools?: Array<string>;
+};
+
+/**
+ * WatchIn
+ *
+ * An aircraft to watch, by ICAO address, registration or callsign.
+ */
+export type WatchIn = {
+    /**
+     * Active
+     */
+    active?: boolean;
+    /**
+     * Case Id
+     */
+    case_id?: string | null;
+    /**
+     * Id Type
+     */
+    id_type: 'icao24' | 'registration' | 'callsign';
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Label
+     */
+    label?: string;
+};
+
+/**
+ * WatchOut
+ *
+ * A watched aircraft (GEO-001).
+ */
+export type WatchOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Aircraft
+     *
+     * The aircraft seen last under this identifier.
+     */
+    aircraft: Aircraft | null;
+    /**
+     * Case Id
+     */
+    case_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Id Type
+     */
+    id_type: 'icao24' | 'registration' | 'callsign';
+    /**
+     * Identifier
+     */
+    identifier: string;
+    /**
+     * Kind
+     */
+    kind: 'aircraft';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * WatchPatch
+ *
+ * Changes to a watch; what is left out stays.
+ */
+export type WatchPatch = {
+    /**
+     * Active
+     */
+    active?: boolean | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+};
+
+/**
+ * WatchesOut
+ *
+ * Watched aircraft, oldest first.
+ */
+export type WatchesOut = {
+    /**
+     * Items
+     */
+    items: Array<WatchOut>;
 };
 
 /**
@@ -4921,6 +6018,85 @@ export type GetAiUsageResponses = {
 };
 
 export type GetAiUsageResponse = GetAiUsageResponses[keyof GetAiUsageResponses];
+
+export type ListAoisData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/aois';
+};
+
+export type ListAoisResponses = {
+    /**
+     * Successful Response
+     */
+    200: AoisOut;
+};
+
+export type ListAoisResponse = ListAoisResponses[keyof ListAoisResponses];
+
+export type CreateAoiData = {
+    body: AoiIn;
+    path?: never;
+    query?: never;
+    url: '/api/aois';
+};
+
+export type CreateAoiResponses = {
+    /**
+     * Successful Response
+     */
+    201: AoiOut;
+};
+
+export type CreateAoiResponse = CreateAoiResponses[keyof CreateAoiResponses];
+
+export type DeleteAoiData = {
+    body?: never;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}';
+};
+
+export type DeleteAoiResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteAoiResponse = DeleteAoiResponses[keyof DeleteAoiResponses];
+
+export type UpdateAoiData = {
+    body: AoiPatch;
+    path: {
+        /**
+         * Aoi Id
+         */
+        aoi_id: string;
+    };
+    query?: never;
+    url: '/api/aois/{aoi_id}';
+};
+
+export type UpdateAoiResponses = {
+    /**
+     * Successful Response
+     */
+    200: AoiOut;
+};
+
+export type UpdateAoiResponse = UpdateAoiResponses[keyof UpdateAoiResponses];
 
 export type LoginData = {
     body: LoginIn;
@@ -6590,6 +7766,84 @@ export type AddToGraphResponses = {
 
 export type AddToGraphResponse = AddToGraphResponses[keyof AddToGraphResponses];
 
+export type GetCollectorData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/geo/collector';
+};
+
+export type GetCollectorResponses = {
+    /**
+     * Successful Response
+     */
+    200: CollectorOut;
+};
+
+export type GetCollectorResponse = GetCollectorResponses[keyof GetCollectorResponses];
+
+export type GetPositionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Bbox
+         *
+         * `west,south,east,north` in degrees.
+         */
+        bbox: string;
+        /**
+         * At
+         */
+        at?: string | null;
+    };
+    url: '/api/geo/positions';
+};
+
+export type GetPositionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PositionsOut;
+};
+
+export type GetPositionsResponse = GetPositionsResponses[keyof GetPositionsResponses];
+
+export type GetTrackData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Id
+         *
+         * The ICAO address.
+         */
+        id: string;
+        /**
+         * Kind
+         */
+        kind?: 'aircraft';
+        /**
+         * From
+         */
+        from?: string | null;
+        /**
+         * To
+         */
+        to?: string | null;
+    };
+    url: '/api/geo/tracks';
+};
+
+export type GetTrackResponses = {
+    /**
+     * Successful Response
+     */
+    200: TrackOut;
+};
+
+export type GetTrackResponse = GetTrackResponses[keyof GetTrackResponses];
+
 export type ConfirmCandidateData = {
     body: CandidateConfirm;
     path: {
@@ -7214,6 +8468,38 @@ export type HealthResponses = {
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
 
+export type GetInboxData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Since
+         *
+         * List the jobs that ended after this time; the last 24 hours when left out.
+         */
+        since?: string | null;
+    };
+    url: '/api/inbox';
+};
+
+export type GetInboxErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetInboxError = GetInboxErrors[keyof GetInboxErrors];
+
+export type GetInboxResponses = {
+    /**
+     * Successful Response
+     */
+    200: InboxOut;
+};
+
+export type GetInboxResponse = GetInboxResponses[keyof GetInboxResponses];
+
 export type GetJobData = {
     body?: never;
     path: {
@@ -7686,3 +8972,82 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
+
+export type ListWatchesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/watches';
+};
+
+export type ListWatchesResponses = {
+    /**
+     * Successful Response
+     */
+    200: WatchesOut;
+};
+
+export type ListWatchesResponse = ListWatchesResponses[keyof ListWatchesResponses];
+
+export type CreateWatchData = {
+    body: WatchIn;
+    path?: never;
+    query?: never;
+    url: '/api/watches';
+};
+
+export type CreateWatchResponses = {
+    /**
+     * Successful Response
+     */
+    201: WatchOut;
+};
+
+export type CreateWatchResponse = CreateWatchResponses[keyof CreateWatchResponses];
+
+export type DeleteWatchData = {
+    body?: never;
+    path: {
+        /**
+         * Watch Id
+         */
+        watch_id: string;
+    };
+    query?: never;
+    url: '/api/watches/{watch_id}';
+};
+
+export type DeleteWatchResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteWatchResponse = DeleteWatchResponses[keyof DeleteWatchResponses];
+
+export type UpdateWatchData = {
+    body: WatchPatch;
+    path: {
+        /**
+         * Watch Id
+         */
+        watch_id: string;
+    };
+    query?: never;
+    url: '/api/watches/{watch_id}';
+};
+
+export type UpdateWatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: WatchOut;
+};
+
+export type UpdateWatchResponse = UpdateWatchResponses[keyof UpdateWatchResponses];

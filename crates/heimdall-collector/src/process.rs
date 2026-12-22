@@ -119,7 +119,7 @@ pub async fn run_collector(
     let collector = &settings.collector;
     tracing::info!(
         module = "collector",
-        sources = ?collector.flight_sources,
+        sources = ?collector.flight_sources.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
         poll_s = collector.poll_s,
         "collector.started"
     );

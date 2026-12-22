@@ -44,8 +44,9 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     });
     let map_dir = settings.map_dir().to_string_lossy().into_owned();
     let mut values = serde_json::to_value(settings).unwrap();
-    // Newer than the reference (EVD-006), so Python's dump has no such section.
+    // Newer than the reference (EVD-006, GEO-001), so Python's dump has no such sections.
     values.as_object_mut().unwrap().remove("timestamp");
+    values.as_object_mut().unwrap().remove("collector");
     let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();
     auto_tools.retain(|tool| !TOOLS_WITHOUT_REFERENCE.contains(&text(tool)));
     // The default model has moved on since the reference was frozen.

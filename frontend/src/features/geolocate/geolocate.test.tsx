@@ -400,7 +400,9 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     expect(screen.getByRole("region", { name: "Map" })).toBeInTheDocument()
     const trail = screen.getByRole("region", { name: "Trail" })
     expect(
-      within(media).getByRole("button", { name: "Clue: Blue sign, Accepted" })
+      within(media).getByRole("button", {
+        name: "Clue: Blue sign, Checked by you",
+      })
     ).toBeInTheDocument()
     expect(
       within(trail).getByText("Opened the investigation")
@@ -448,7 +450,9 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     await user.click(within(form).getByRole("button", { name: "Add clue" }))
 
     expect(
-      await screen.findByRole("button", { name: "Clue: Blue sign, Accepted" })
+      await screen.findByRole("button", {
+        name: "Clue: Blue sign, Checked by you",
+      })
     ).toBeInTheDocument()
     expect(be.sent.clue).toEqual([
       {
@@ -484,7 +488,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     })
   })
 
-  it("accepts and rejects clues, and marks the agent's as AI drafts", async () => {
+  it("accepts and rejects clues, and says which are the agent's", async () => {
     const be = backend({
       clues: [
         clue({
@@ -498,16 +502,16 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     const user = userEvent.setup()
     await renderApp(PAGE)
     const clues = await screen.findByRole("list", { name: "Clues" })
-    expect(within(clues).getByText("AI draft")).toBeInTheDocument()
-    expect(within(clues).getByText("Proposed")).toBeInTheDocument()
+    expect(within(clues).getByText("From the agent")).toBeInTheDocument()
+    expect(within(clues).getByText("Not checked")).toBeInTheDocument()
     await user.click(
       within(clues).getByRole("button", { name: "Accept clue: Cyrillic" })
     )
-    expect(await within(clues).findByText("Accepted")).toBeInTheDocument()
+    expect(await within(clues).findByText("Checked by you")).toBeInTheDocument()
     await user.click(
       within(clues).getByRole("button", { name: "Reject clue: Cyrillic" })
     )
-    expect(await within(clues).findByText("Rejected")).toBeInTheDocument()
+    expect(await within(clues).findByText("Ruled out")).toBeInTheDocument()
     expect(be.sent.decide).toEqual([
       { id: "C9", status: "accepted" },
       { id: "C9", status: "rejected" },
@@ -549,7 +553,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
       },
     ])
     // The new candidate opens: status in words, its supporting clue, and the decision buttons.
-    expect(within(list).getByText("Proposed")).toBeInTheDocument()
+    expect(within(list).getByText("Not checked")).toBeInTheDocument()
     expect(within(list).getByText("Good to")).toBeInTheDocument()
     expect(
       within(list).getByRole("button", { name: "Blue sign" })
@@ -566,7 +570,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Confirm location" })
     )
-    expect(await within(list).findByText("Confirmed")).toBeInTheDocument()
+    expect(await within(list).findByText("Checked by you")).toBeInTheDocument()
     expect(be.sent.bundle).toEqual([
       {
         id: "K1",
@@ -669,7 +673,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
       await screen.findByRole("button", { name: "click ai candidate" })
     )
     const list = screen.getByRole("list", { name: "Candidates" })
-    expect(within(list).getByText("AI draft")).toBeInTheDocument()
+    expect(within(list).getByText("From the agent")).toBeInTheDocument()
     expect(within(list).getByText("#1")).toBeInTheDocument()
     expect(within(list).getAllByText(/0\.72/)).toHaveLength(2)
     expect(within(list).getByText("Tram and tiles")).toBeInTheDocument()
@@ -700,7 +704,7 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
       await screen.findByRole("button", { name: /Ruled out\s*1/ })
     )
     const out = screen.getByRole("list", { name: "Ruled out candidates" })
-    expect(within(out).getByText("Rejected")).toBeInTheDocument()
+    expect(within(out).getByText("Ruled out")).toBeInTheDocument()
     expect(be.sent.reject).toEqual([{ id: "K-AI" }])
   })
 

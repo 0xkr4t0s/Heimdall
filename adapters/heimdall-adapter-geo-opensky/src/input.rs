@@ -116,7 +116,7 @@ impl AdapterInput for OpenskyInput {
                 },
                 "from": {
                     "type": "string", "format": "date-time", "title": "From",
-                    "description": "At most 30 days ago",
+                    "description": "At most 30 days ago, with a time zone: 2026-12-20T08:00:00Z",
                 },
                 "to": {
                     "anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}],

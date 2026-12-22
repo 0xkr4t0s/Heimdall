@@ -27,7 +27,7 @@ export function Segmented<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-8 rounded-[7px] px-3 text-sm",
+              "h-8 rounded-[7px] px-3 text-base",
               on
                 ? "bg-card font-semibold text-foreground shadow-[0_0_0_1px_var(--border)]"
                 : "text-muted-foreground"

@@ -6,13 +6,15 @@ import { getJobOptions } from "@/api/gen/@tanstack/react-query.gen"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isOverheadJob } from "@/features/map/overhead"
 import { OverheadView } from "@/features/map/overhead-view"
+import { SATELLITE_TITLE, satelliteJob } from "@/features/satellite/model"
+import { SatelliteView } from "@/features/satellite/satellite-view"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { ResultsView } from "@/features/search/results-view"
 import { VideoWorkspace } from "@/features/search/video-workspace"
 import { JobCard } from "./jobs-page"
 
 /** One job: the video workspace for keyframes, results for a reverse search, the heat
- * layer for an overhead search, else its runs. */
+ * layer for an overhead search, the pictures for a satellite job, else its runs. */
 export function JobPage({
   caseId,
   jobId,
@@ -26,6 +28,7 @@ export function JobPage({
 }) {
   const job = useQuery(getJobOptions({ path: { job_id: jobId } }))
   const data = job.data
+  const satellite = data ? satelliteJob(data) : null
   const title = !data
     ? "Job"
     : isKeyframesJob(data)
@@ -34,7 +37,9 @@ export function JobPage({
         ? "Reverse search results"
         : isOverheadJob(data)
           ? "Overhead search results"
-          : "Job"
+          : satellite
+            ? SATELLITE_TITLE[satellite]
+            : "Job"
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,7 +47,7 @@ export function JobPage({
         <Link
           to="/cases/$caseId/jobs"
           params={{ caseId }}
-          className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
+          className="w-fit text-sm text-muted-foreground hover:text-foreground"
         >
           Jobs
         </Link>
@@ -62,6 +67,8 @@ export function JobPage({
         <ResultsView job={data} />
       ) : isOverheadJob(data) ? (
         <OverheadView job={data} />
+      ) : satellite ? (
+        <SatelliteView job={data} />
       ) : (
         <JobCard job={data} caseId={caseId} defaultOpen />
       )}

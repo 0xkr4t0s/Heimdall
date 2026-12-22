@@ -40,6 +40,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-graph", heimdall_graph::routes::openapi()),
         ("heimdall-timeline", heimdall_timeline::routes::openapi()),
         ("heimdall-collector", heimdall_collector::routes::openapi()),
+        ("heimdall-inbox", heimdall_inbox::routes::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]

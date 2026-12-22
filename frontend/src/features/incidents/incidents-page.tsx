@@ -118,7 +118,7 @@ export function IncidentsPage({
               ))}
             </ul>
             {total > items.length ? (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {items.length} of {total} events. The others are in the graph.
               </p>
             ) : null}
@@ -185,7 +185,7 @@ function IncidentLink({
         )}
       >
         <span className="break-words">{incident.name}</span>
-        <span className="text-[13px] font-normal text-muted-foreground">
+        <span className="text-sm font-normal text-muted-foreground">
           {media === 0
             ? "No media"
             : `${media} ${media === 1 ? "item" : "items"}, ${located} located`}
@@ -239,7 +239,7 @@ function IncidentView({
             </p>
           ))}
           {statedLines(data).map((line) => (
-            <p key={line} className="text-[13px] text-muted-foreground">
+            <p key={line} className="text-sm text-muted-foreground">
               {line}
             </p>
           ))}
@@ -265,7 +265,7 @@ function IncidentView({
         <IncidentMediaView caseId={caseId} incident={data} />
       )}
       {data.other_documents.length > 0 ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Also cited, without an image or video in this case:{" "}
           {data.other_documents.map((d, i) => (
             <React.Fragment key={d.entity_id}>
@@ -347,7 +347,7 @@ function IncidentMediaView({
               onSelect={selectFromMap}
             />
           ) : config.isError ? (
-            <p className="p-4 text-sm text-destructive">
+            <p className="p-4 text-base text-destructive">
               Couldn't load the map settings.
             </p>
           ) : (
@@ -377,7 +377,7 @@ function IncidentMediaView({
                   <span
                     data-sha={sha}
                     className={cn(
-                      "flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-[13px] font-semibold tabular-nums",
+                      "flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1 text-sm font-semibold tabular-nums",
                       m.locations.length > 0
                         ? "bg-success text-card"
                         : "bg-secondary text-secondary-foreground"
@@ -400,7 +400,7 @@ function IncidentMediaView({
         </ul>
         {together && domain && together.best.length > 0 ? (
           <div className={cn(ROW, "items-center border-t px-5 py-2")}>
-            <span className="text-[13px] font-medium md:pl-7">
+            <span className="text-sm font-medium md:pl-7">
               Possible for all of them
             </span>
             <Lane
@@ -440,7 +440,7 @@ function MediaDetails({
     onError: (e) => toast.error(errorMessage(e)),
   })
   return (
-    <div className="flex min-w-0 flex-col items-start gap-1.5 text-[13px] md:pl-7">
+    <div className="flex min-w-0 flex-col items-start gap-1.5 text-sm md:pl-7">
       {item.locations.map((location) => (
         <PlaceLine
           key={location.entity_id}
@@ -452,7 +452,7 @@ function MediaDetails({
         />
       ))}
       {apart ? (
-        <span className="flex gap-1.5 text-warning">
+        <span className="flex gap-1.5 font-medium text-foreground">
           <TriangleAlertIcon
             aria-hidden="true"
             className="mt-0.5 size-3.5 shrink-0"
