@@ -2,9 +2,13 @@
 
 use std::collections::BTreeSet;
 
+use heimdall_adapter_sdk::adapter::LocPart as InputLoc;
 use heimdall_adapter_sdk::{AdapterInput, InputError};
+use heimdall_http::problem::LocPart;
 use serde::Serialize;
 use serde_json::{Value, json};
+
+use crate::dossier::block::{Block, MAX_BLOCKS, read_blocks};
 
 pub const MAX_TITLE: usize = 300;
 pub const MAX_OPENING: usize = 20_000;
@@ -28,9 +32,20 @@ pub enum EvidencePick {
     Some(BTreeSet<String>),
 }
 
+/// A dossier as it was when its export was asked for, so that what is written meanwhile waits for the
+/// next one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DossierPick {
+    pub id: String,
+    pub revision: i32,
+    /// Also the evidence that what is shown rests on, not only the evidence shown.
+    pub cited: bool,
+    pub blocks: Vec<Block>,
+}
+
 /// The job input. In JSON a choice is `"all"` (evidence also `"cited"`) or a list of ids; an empty
 /// list is none.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct ExportInput {
     /// The report's title; empty for the case's.
     pub title: String,
@@ -39,6 +54,8 @@ pub struct ExportInput {
     pub entities: Pick,
     pub evidence: EvidencePick,
     pub notes: Pick,
+    /// The export of a dossier: what its blocks show, and none of the three choices above.
+    pub dossier: Option<DossierPick>,
 }
 
 impl Default for ExportInput {
@@ -49,11 +66,23 @@ impl Default for ExportInput {
             entities: Pick::All,
             evidence: EvidencePick::Cited,
             notes: Pick::All,
+            dossier: None,
         }
     }
 }
 
 impl ExportInput {
+    pub fn of_dossier(title: String, dossier: DossierPick) -> Self {
+        Self {
+            title,
+            opening: String::new(),
+            entities: Pick::Some(BTreeSet::new()),
+            evidence: EvidencePick::Some(BTreeSet::new()),
+            notes: Pick::Some(BTreeSet::new()),
+            dossier: Some(dossier),
+        }
+    }
+
     /// Nothing is held back: every entity, item and note.
     pub fn is_whole_case(&self) -> bool {
         self.entities == Pick::All && self.evidence == EvidencePick::All && self.notes == Pick::All
@@ -113,6 +142,34 @@ fn text(
     }
 }
 
+fn read_dossier(value: &Value, errors: &mut Vec<InputError>) -> Option<DossierPick> {
+    let id = value.get("id").and_then(Value::as_str);
+    let revision = value.get("revision").and_then(Value::as_i64).and_then(|n| i32::try_from(n).ok());
+    let cited = match value.get("evidence").and_then(Value::as_str) {
+        Some("shown") => Some(false),
+        Some("cited") => Some(true),
+        _ => None,
+    };
+    let (Some(id), Some(revision), Some(cited)) = (id, revision, cited) else {
+        errors.push(InputError::at("dossier", "Input should be a dossier"));
+        return None;
+    };
+    let blocks = value.get("blocks").unwrap_or(&Value::Null);
+    match read_blocks(blocks, &["dossier".into(), "blocks".into()]) {
+        Ok(blocks) => Some(DossierPick { id: id.to_owned(), revision, cited, blocks }),
+        Err(found) => {
+            errors.extend(found.into_iter().map(|e| {
+                let loc = e.loc.into_iter().map(|part| match part {
+                    LocPart::Key(name) => InputLoc::from(name.as_str()),
+                    LocPart::Index(n) => InputLoc::from(usize::try_from(n).unwrap_or(usize::MAX)),
+                });
+                InputError::new(loc.collect(), e.msg)
+            }));
+            None
+        }
+    }
+}
+
 impl AdapterInput for ExportInput {
     fn validate(raw: &Value) -> Result<Self, Vec<InputError>> {
         let Some(object) = raw.as_object() else {
@@ -121,6 +178,13 @@ impl AdapterInput for ExportInput {
         let mut errors = Vec::new();
         let title = text(object, "title", MAX_TITLE, &mut errors);
         let opening = text(object, "opening", MAX_OPENING, &mut errors);
+        if let Some(raw) = object.get("dossier") {
+            let dossier = read_dossier(raw, &mut errors);
+            return match dossier {
+                Some(dossier) if errors.is_empty() => Ok(Self::of_dossier(title, dossier)),
+                _ => Err(errors),
+            };
+        }
         let mut pick = |field: &str| match object.get(field) {
             None => Pick::All,
             Some(Value::String(s)) if s == "all" => Pick::All,
@@ -153,7 +217,7 @@ impl AdapterInput for ExportInput {
         if none(&entities) && none(&notes) && no_evidence {
             return Err(vec![InputError::new(Vec::new(), "nothing was chosen to export")]);
         }
-        Ok(Self { title, opening, entities, evidence, notes })
+        Ok(Self { title, opening, entities, evidence, notes, dossier: None })
     }
 
     fn json_schema() -> Value {
@@ -167,6 +231,16 @@ impl AdapterInput for ExportInput {
                 "entities": {"anyOf": [{"const": "all"}, ids(MAX_IDS)], "default": "all"},
                 "evidence": {"anyOf": [{"enum": ["all", "cited"]}, ids(MAX_IDS)], "default": "cited"},
                 "notes": {"anyOf": [{"const": "all"}, ids(MAX_IDS)], "default": "all"},
+                "dossier": {
+                    "type": "object",
+                    "required": ["id", "revision", "evidence", "blocks"],
+                    "properties": {
+                        "id": {"type": "string"},
+                        "revision": {"type": "integer"},
+                        "evidence": {"enum": ["shown", "cited"]},
+                        "blocks": {"type": "array", "maxItems": MAX_BLOCKS, "items": {"type": "object"}},
+                    },
+                },
             },
         })
     }
@@ -182,7 +256,7 @@ impl Serialize for ExportInput {
             Pick::All => json!("all"),
             Pick::Some(ids) => json!(ids),
         };
-        json!({
+        let mut out = json!({
             "title": self.title,
             "opening": self.opening,
             "entities": pick(&self.entities),
@@ -192,8 +266,16 @@ impl Serialize for ExportInput {
                 EvidencePick::Some(ids) => json!(ids),
             },
             "notes": pick(&self.notes),
-        })
-        .serialize(s)
+        });
+        if let Some(d) = &self.dossier {
+            out["dossier"] = json!({
+                "id": d.id,
+                "revision": d.revision,
+                "evidence": if d.cited { "cited" } else { "shown" },
+                "blocks": d.blocks.iter().map(Block::to_json).collect::<Vec<_>>(),
+            });
+        }
+        out.serialize(s)
     }
 }
 
@@ -220,6 +302,20 @@ mod tests {
         let stored = input.dump().unwrap();
         assert_eq!(stored["entities"], json!(["e1", "e2"]));
         assert_eq!(ExportInput::validate(&stored).unwrap(), input);
+    }
+
+    #[test]
+    fn a_dossier_reads_back_and_brings_nothing_else() {
+        let raw = json!({"title": "T", "entities": "all", "dossier": {"id": "d", "revision": 3, "evidence": "cited",
+            "blocks": [{"id": "b", "kind": "entity", "entity": "e1"}]}});
+        let input = ExportInput::validate(&raw).unwrap();
+        assert_eq!(input.entities, Pick::Some(BTreeSet::new()));
+        assert!(!input.is_whole_case());
+        assert_eq!(ExportInput::validate(&input.dump().unwrap()).unwrap(), input);
+        let mut bad = raw;
+        bad["dossier"]["blocks"][0]["kind"] = json!("chain");
+        let errors = ExportInput::validate(&bad).unwrap_err();
+        assert!(errors[0].to_string().starts_with("dossier.blocks.0.kind: "), "{}", errors[0]);
     }
 
     #[test]

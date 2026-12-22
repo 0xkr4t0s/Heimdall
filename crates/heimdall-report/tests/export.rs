@@ -33,6 +33,9 @@ use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
 use tower::ServiceExt;
 
+#[path = "export/dossier.rs"]
+mod dossier;
+
 const HOSTILE: &str = "Ada <script>alert(1)</script> & \"Co\"";
 
 struct Env {

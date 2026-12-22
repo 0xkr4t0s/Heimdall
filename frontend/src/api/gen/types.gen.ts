@@ -2505,6 +2505,1020 @@ export type CrossCaseList = {
 };
 
 /**
+ * DossierBlock
+ *
+ * What a block shows, not what that is today
+ */
+export type DossierBlock = ({
+    kind: 'text';
+} & DossierText) | ({
+    kind: 'entity';
+} & DossierEntity) | ({
+    kind: 'set';
+} & DossierSet) | ({
+    kind: 'map';
+} & DossierMap) | ({
+    kind: 'evidence';
+} & DossierEvidence) | ({
+    kind: 'timeline';
+} & DossierTimeline);
+
+/**
+ * DossierBundle
+ *
+ * A verification bundle, as its manifest says
+ */
+export type DossierBundle = {
+    /**
+     * Challenge
+     */
+    challenge: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Left Out
+     *
+     * Role and reason
+     */
+    left_out: Array<[
+        string,
+        string
+    ]>;
+    /**
+     * Manifest Sha256
+     */
+    manifest_sha256: string;
+    /**
+     * Marks
+     */
+    marks: Array<DossierMark>;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * Parts
+     *
+     * Role and hash
+     */
+    parts: Array<[
+        string,
+        string
+    ]>;
+    /**
+     * Subject Sha256
+     */
+    subject_sha256: string | null;
+};
+
+/**
+ * DossierChange
+ *
+ * One difference since the block was put in or marked as seen
+ */
+export type DossierChange = {
+    /**
+     * Added
+     */
+    added: Array<string>;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * More
+     *
+     * Something else is different that is too long to be told
+     */
+    more: boolean;
+    /**
+     * Removed
+     */
+    removed: Array<string>;
+};
+
+/**
+ * DossierColumn
+ */
+export type DossierColumn = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     *
+     * The property
+     */
+    name: string;
+};
+
+/**
+ * DossierEntity
+ *
+ * One entity with its values. A confirmed location shown whole brings its verification bundle
+ */
+export type DossierEntity = {
+    /**
+     * Entity
+     */
+    entity: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * Props
+     */
+    props?: Array<string> | null;
+};
+
+/**
+ * DossierEntityNow
+ */
+export type DossierEntityNow = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Location
+     */
+    location: DossierLocation | null;
+    /**
+     * Props
+     */
+    props: Array<DossierProp>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Whole
+     *
+     * Every property is shown, not a choice of them
+     */
+    whole: boolean;
+};
+
+/**
+ * DossierEvidence
+ *
+ * One evidence item
+ */
+export type DossierEvidence = {
+    /**
+     * Caption
+     */
+    caption?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * DossierEvidenceNow
+ */
+export type DossierEvidenceNow = {
+    /**
+     * Archive Urls
+     */
+    archive_urls: {
+        [key: string]: unknown;
+    };
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
+ * DossierExportIn
+ */
+export type DossierExportIn = {
+    /**
+     * Evidence
+     *
+     * `shown`: the files of evidence blocks and of the bundles of confirmed locations. `cited`: also the files that what is shown rests on, and what they were made from
+     */
+    evidence?: 'shown' | 'cited';
+};
+
+/**
+ * DossierListed
+ */
+export type DossierListed = {
+    /**
+     * Blocks
+     *
+     * How many
+     */
+    blocks: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Exported At
+     *
+     * The start of its last finished export
+     */
+    exported_at: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * DossierLive
+ */
+export type DossierLive = {
+    /**
+     * Blocks
+     *
+     * In their order, without the text blocks
+     */
+    blocks: Array<DossierLiveBlock>;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+};
+
+/**
+ * DossierLiveBlock
+ *
+ * What a live block shows now, and what changed
+ */
+export type DossierLiveBlock = ({
+    kind: 'entity';
+} & DossierLiveEntity) | ({
+    kind: 'set';
+} & DossierLiveSet) | ({
+    kind: 'map';
+} & DossierLiveMap) | ({
+    kind: 'evidence';
+} & DossierLiveEvidence) | ({
+    kind: 'timeline';
+} & DossierLiveTimeline);
+
+/**
+ * DossierLiveEntity
+ */
+export type DossierLiveEntity = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'entity';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierEntityNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveEvidence
+ */
+export type DossierLiveEvidence = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'evidence';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierEvidenceNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveMap
+ */
+export type DossierLiveMap = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'map';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierMapNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveSet
+ */
+export type DossierLiveSet = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'set';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierSetNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLiveTimeline
+ */
+export type DossierLiveTimeline = {
+    /**
+     * Changes
+     */
+    changes: Array<DossierChange>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'timeline';
+    /**
+     * More Changes
+     *
+     * Differences beside those in `changes`
+     */
+    more_changes: number;
+    /**
+     * Now
+     *
+     * None when it can't be shown
+     */
+    now: DossierTimelineNow | null;
+    /**
+     * Placed At
+     */
+    placed_at: string | null;
+    /**
+     * Problem
+     *
+     * Why it can't be shown or can't be exported
+     */
+    problem: string | null;
+};
+
+/**
+ * DossierLocation
+ *
+ * A confirmed location
+ */
+export type DossierLocation = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: string | null;
+    /**
+     * Bundles
+     *
+     * Newest first
+     */
+    bundles: Array<DossierBundle>;
+    /**
+     * Confirmed At
+     */
+    confirmed_at: string | null;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Investigation
+     */
+    investigation: string | null;
+    /**
+     * Latitude
+     */
+    latitude: string;
+    /**
+     * Longitude
+     */
+    longitude: string;
+    /**
+     * Method
+     */
+    method: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Subject
+     *
+     * The entity of the located media
+     */
+    subject: string | null;
+};
+
+/**
+ * DossierMap
+ *
+ * The entities of a set that have coordinates, on a map
+ */
+export type DossierMap = {
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'map';
+    set: ExploreSet;
+    /**
+     * View
+     */
+    view?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * DossierMapNow
+ */
+export type DossierMapNow = {
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Places
+     *
+     * At most 500
+     */
+    places: Array<DossierPlace>;
+    /**
+     * Total
+     *
+     * Entities of the set with coordinates, shown or not
+     */
+    total: number;
+    /**
+     * View
+     */
+    view: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * DossierMark
+ *
+ * What the operator marked for one clue
+ */
+export type DossierMark = {
+    /**
+     * Against
+     *
+     * The clue speaks against the place
+     */
+    against: boolean;
+    /**
+     * Reference Sha256
+     */
+    reference_sha256: string | null;
+    /**
+     * Subject Sha256
+     */
+    subject_sha256: string | null;
+    /**
+     * Summary
+     */
+    summary: string;
+    /**
+     * Verdict
+     */
+    verdict: string;
+};
+
+/**
+ * DossierNamed
+ */
+export type DossierNamed = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * DossierNew
+ */
+export type DossierNew = {
+    /**
+     * Blocks
+     */
+    blocks?: Array<DossierBlock>;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * DossierOut
+ */
+export type DossierOut = {
+    /**
+     * Blocks
+     */
+    blocks: Array<DossierBlock>;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revision
+     *
+     * Goes up with every change
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * DossierPlace
+ */
+export type DossierPlace = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     *
+     * The type as people read it
+     */
+    kind: string;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+};
+
+/**
+ * DossierProp
+ */
+export type DossierProp = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Name
+     *
+     * The property
+     */
+    name: string;
+    /**
+     * Values
+     */
+    values: Array<DossierValue>;
+};
+
+/**
+ * DossierSave
+ */
+export type DossierSave = {
+    /**
+     * Blocks
+     */
+    blocks: Array<DossierBlock>;
+    /**
+     * Revision
+     *
+     * The one this was made from
+     */
+    revision: number;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * DossierSet
+ *
+ * A table of the entities of a set
+ */
+export type DossierSet = {
+    /**
+     * Columns
+     *
+     * Properties, beside the name and type
+     */
+    columns?: Array<string>;
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'set';
+    /**
+     * Limit
+     *
+     * Rows
+     */
+    limit?: number;
+    set: ExploreSet;
+    /**
+     * Sort
+     */
+    sort?: Array<ExploreSort>;
+};
+
+/**
+ * DossierSetNow
+ */
+export type DossierSetNow = {
+    /**
+     * Columns
+     */
+    columns: Array<DossierColumn>;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Rows
+     */
+    rows: Array<DossierEntityNow>;
+    /**
+     * Total
+     *
+     * All of the set, listed or not
+     */
+    total: number;
+};
+
+/**
+ * DossierSource
+ *
+ * Who says a value, and from what
+ */
+export type DossierSource = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * First Seen
+     */
+    first_seen: string;
+    /**
+     * Model
+     *
+     * The model, for a value an AI proposed and the operator accepted
+     */
+    model: string | null;
+    /**
+     * Origin
+     */
+    origin: string;
+};
+
+/**
+ * DossierText
+ *
+ * The operator's own words. `# `, `## ` and `### ` open a heading, `- ` a line of a list, an empty line a paragraph, and `**` stands around bold text. Everything else is itself
+ */
+export type DossierText = {
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'text';
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * DossierTimeline
+ *
+ * When images and videos of the case were made (MV-018)
+ */
+export type DossierTimeline = {
+    /**
+     * Heading
+     */
+    heading?: string;
+    /**
+     * Id
+     *
+     * Kept while the block is; leave it out for a new block
+     */
+    id?: string;
+    /**
+     * Kind
+     */
+    kind: 'timeline';
+    /**
+     * Media
+     */
+    media?: Array<string> | null;
+};
+
+/**
+ * DossierTimelineNow
+ */
+export type DossierTimelineNow = {
+    /**
+     * Gone
+     *
+     * Of the files named, those the timeline doesn't have any more
+     */
+    gone: Array<string>;
+    /**
+     * Heading
+     */
+    heading: string;
+    /**
+     * Items
+     *
+     * At most 200
+     */
+    items: Array<MediaTimeline>;
+    /**
+     * Total
+     */
+    total: number;
+};
+
+/**
+ * DossierValue
+ */
+export type DossierValue = {
+    /**
+     * Entity
+     */
+    entity: DossierNamed | null;
+    /**
+     * Sources
+     */
+    sources: Array<DossierSource>;
+    /**
+     * Text
+     *
+     * Of a value that names an entity, that entity's id
+     */
+    text: string;
+};
+
+/**
  * DrivingSide
  */
 export type DrivingSide = {
@@ -4109,6 +5123,12 @@ export type ExportOut = {
  * ExportResult
  */
 export type ExportResult = {
+    /**
+     * Dossier Id
+     *
+     * The dossier it is of; left out for an export of chosen things
+     */
+    dossier_id?: string;
     /**
      * Entities
      */
@@ -10249,6 +11269,76 @@ export type ListCrossCaseMatchesResponses = {
 
 export type ListCrossCaseMatchesResponse = ListCrossCaseMatchesResponses[keyof ListCrossCaseMatchesResponses];
 
+export type ListDossiersData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/dossiers';
+};
+
+export type ListDossiersErrors = {
+    /**
+     * No such case.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDossiersError = ListDossiersErrors[keyof ListDossiersErrors];
+
+export type ListDossiersResponses = {
+    /**
+     * Response List Dossiers
+     *
+     * Successful Response
+     */
+    200: Array<DossierListed>;
+};
+
+export type ListDossiersResponse = ListDossiersResponses[keyof ListDossiersResponses];
+
+export type CreateDossierData = {
+    body: DossierNew;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/dossiers';
+};
+
+export type CreateDossierErrors = {
+    /**
+     * No such case.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateDossierError = CreateDossierErrors[keyof CreateDossierErrors];
+
+export type CreateDossierResponses = {
+    /**
+     * Successful Response
+     */
+    201: DossierOut;
+};
+
+export type CreateDossierResponse = CreateDossierResponses[keyof CreateDossierResponses];
+
 export type ListEntitiesData = {
     body?: never;
     path: {
@@ -11103,6 +12193,229 @@ export type GetTimelineResponses = {
 };
 
 export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
+
+export type DeleteDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type DeleteDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteDossierError = DeleteDossierErrors[keyof DeleteDossierErrors];
+
+export type DeleteDossierResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteDossierResponse = DeleteDossierResponses[keyof DeleteDossierResponses];
+
+export type GetDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type GetDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDossierError = GetDossierErrors[keyof GetDossierErrors];
+
+export type GetDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierOut;
+};
+
+export type GetDossierResponse = GetDossierResponses[keyof GetDossierResponses];
+
+export type SaveDossierData = {
+    body: DossierSave;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}';
+};
+
+export type SaveDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * It was changed since that revision.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveDossierError = SaveDossierErrors[keyof SaveDossierErrors];
+
+export type SaveDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierOut;
+};
+
+export type SaveDossierResponse = SaveDossierResponses[keyof SaveDossierResponses];
+
+export type SeeDossierBlockData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+        /**
+         * Block Id
+         */
+        block_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}/blocks/{block_id}/seen';
+};
+
+export type SeeDossierBlockErrors = {
+    /**
+     * No such dossier, or no such live block in it.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SeeDossierBlockError = SeeDossierBlockErrors[keyof SeeDossierBlockErrors];
+
+export type SeeDossierBlockResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierLiveBlock;
+};
+
+export type SeeDossierBlockResponse = SeeDossierBlockResponses[keyof SeeDossierBlockResponses];
+
+export type ExportDossierData = {
+    body?: DossierExportIn;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: never;
+    url: '/api/dossiers/{dossier_id}/export';
+};
+
+export type ExportDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * The case is archived.
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportDossierError = ExportDossierErrors[keyof ExportDossierErrors];
+
+export type ExportDossierResponses = {
+    /**
+     * Successful Response
+     */
+    202: ExportStarted;
+};
+
+export type ExportDossierResponse = ExportDossierResponses[keyof ExportDossierResponses];
+
+export type LiveDossierData = {
+    body?: never;
+    path: {
+        /**
+         * Dossier Id
+         */
+        dossier_id: string;
+    };
+    query?: {
+        /**
+         * Block
+         *
+         * Only these blocks, by id
+         */
+        block?: Array<string>;
+    };
+    url: '/api/dossiers/{dossier_id}/live';
+};
+
+export type LiveDossierErrors = {
+    /**
+     * No such dossier.
+     */
+    404: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LiveDossierError = LiveDossierErrors[keyof LiveDossierErrors];
+
+export type LiveDossierResponses = {
+    /**
+     * Successful Response
+     */
+    200: DossierLive;
+};
+
+export type LiveDossierResponse = LiveDossierResponses[keyof LiveDossierResponses];
 
 export type MergeEntitiesData = {
     body: MergeIn;

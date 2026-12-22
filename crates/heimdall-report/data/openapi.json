@@ -79,6 +79,423 @@
           }
         }
       }
+    },
+    "/api/cases/{case_id}/dossiers": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "List Dossiers",
+        "operationId": "list_dossiers",
+        "description": "The case's dossiers, last changed first (CORE-017).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DossierListed"
+                  },
+                  "title": "Response List Dossiers"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such case."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Create Dossier",
+        "operationId": "create_dossier",
+        "description": "A new dossier. A block that shows nothing of the case is refused where it stands.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierNew"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such case."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dossiers/{dossier_id}": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Get Dossier",
+        "operationId": "get_dossier",
+        "description": "The dossier as it was written: what its blocks show, not what that is today.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Save Dossier",
+        "operationId": "save_dossier",
+        "description": "Saves the title and all the blocks. A block that keeps its id and still shows the same thing keeps what it is compared with; a new or changed one is looked at now.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "409": {
+            "description": "It was changed since that revision."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Delete Dossier",
+        "operationId": "delete_dossier",
+        "description": "Deletes the dossier. Its exports stay evidence of the case.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dossiers/{dossier_id}/live": {
+      "get": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Live Dossier",
+        "operationId": "live_dossier",
+        "description": "What the live blocks show today, and what changed since each was put in.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "block",
+            "required": false,
+            "description": "Only these blocks, by id",
+            "schema": {
+              "title": "Block",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierLive"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dossiers/{dossier_id}/blocks/{block_id}/seen": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "See Dossier Block",
+        "operationId": "see_dossier_block",
+        "description": "Compares the block from now on with what it shows now, which is the answer.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_id",
+            "required": true,
+            "schema": {
+              "title": "Block Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossierLiveBlock"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dossier, or no such live block in it."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dossiers/{dossier_id}/export": {
+      "post": {
+        "tags": [
+          "report"
+        ],
+        "summary": "Export Dossier",
+        "operationId": "export_dossier",
+        "description": "Freezes what every block shows now and starts the export (CORE-017, CORE-011): the report and ZIP of `POST /cases/{case_id}/export`, with only what the dossier shows. A block that can't be shown refuses it, at `blocks.<n>`.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossier_id",
+            "required": true,
+            "schema": {
+              "title": "Dossier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossierExportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportStarted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such dossier."
+          },
+          "409": {
+            "description": "The case is archived."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -285,6 +702,11 @@
           },
           "timestamp": {
             "$ref": "#/components/schemas/ExportStamp"
+          },
+          "dossier_id": {
+            "title": "Dossier Id",
+            "type": "string",
+            "description": "The dossier it is of; left out for an export of chosen things"
           }
         }
       },
@@ -363,6 +785,1633 @@
             "title": "Zip Available",
             "type": "boolean",
             "description": "The ZIP is still evidence of the case"
+          }
+        }
+      },
+      "DossierText": {
+        "title": "DossierText",
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "description": "The operator's own words. `# `, `## ` and `### ` open a heading, `- ` a line of a list, an empty line a paragraph, and `**` stands around bold text. Everything else is itself",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "maxLength": 50000
+          }
+        }
+      },
+      "DossierEntity": {
+        "title": "DossierEntity",
+        "type": "object",
+        "required": [
+          "kind",
+          "entity"
+        ],
+        "description": "One entity with its values. A confirmed location shown whole brings its verification bundle",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "entity"
+            ]
+          },
+          "entity": {
+            "title": "Entity",
+            "type": "string"
+          },
+          "props": {
+            "title": "Props",
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Only these properties; all of them when left out",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierSet": {
+        "title": "DossierSet",
+        "type": "object",
+        "required": [
+          "kind",
+          "set"
+        ],
+        "description": "A table of the entities of a set",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "set"
+            ]
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "columns": {
+            "title": "Columns",
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string"
+            },
+            "description": "Properties, beside the name and type"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreSort"
+            }
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50,
+            "description": "Rows"
+          }
+        }
+      },
+      "DossierMap": {
+        "title": "DossierMap",
+        "type": "object",
+        "required": [
+          "kind",
+          "set"
+        ],
+        "description": "The entities of a set that have coordinates, on a map",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "map"
+            ]
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "set": {
+            "$ref": "#/components/schemas/ExploreSet"
+          },
+          "view": {
+            "title": "View",
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "West, south, east, north; around the places when left out. West is over east across the antimeridian. What lies outside isn't shown",
+                "items": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierEvidence": {
+        "title": "DossierEvidence",
+        "type": "object",
+        "required": [
+          "kind",
+          "sha256"
+        ],
+        "description": "One evidence item",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "evidence"
+            ]
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          }
+        }
+      },
+      "DossierTimeline": {
+        "title": "DossierTimeline",
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "description": "When images and videos of the case were made (MV-018)",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "maxLength": 26,
+            "description": "Kept while the block is; leave it out for a new block"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string",
+            "maxLength": 300,
+            "default": ""
+          },
+          "media": {
+            "title": "Media",
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "description": "These files; every one of the case when left out",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierBlock": {
+        "title": "DossierBlock",
+        "description": "What a block shows, not what that is today",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/DossierText"
+          },
+          {
+            "$ref": "#/components/schemas/DossierEntity"
+          },
+          {
+            "$ref": "#/components/schemas/DossierSet"
+          },
+          {
+            "$ref": "#/components/schemas/DossierMap"
+          },
+          {
+            "$ref": "#/components/schemas/DossierEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DossierTimeline"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/DossierText",
+            "entity": "#/components/schemas/DossierEntity",
+            "set": "#/components/schemas/DossierSet",
+            "map": "#/components/schemas/DossierMap",
+            "evidence": "#/components/schemas/DossierEvidence",
+            "timeline": "#/components/schemas/DossierTimeline"
+          }
+        }
+      },
+      "DossierNew": {
+        "title": "DossierNew",
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "blocks": {
+            "title": "Blocks",
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            },
+            "default": []
+          }
+        }
+      },
+      "DossierSave": {
+        "title": "DossierSave",
+        "type": "object",
+        "required": [
+          "revision",
+          "title",
+          "blocks"
+        ],
+        "properties": {
+          "revision": {
+            "title": "Revision",
+            "type": "integer",
+            "description": "The one this was made from"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "blocks": {
+            "title": "Blocks",
+            "type": "array",
+            "maxItems": 300,
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            }
+          }
+        }
+      },
+      "DossierOut": {
+        "title": "DossierOut",
+        "type": "object",
+        "required": [
+          "id",
+          "case_id",
+          "title",
+          "revision",
+          "created_at",
+          "updated_at",
+          "blocks"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer",
+            "description": "Goes up with every change"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "blocks": {
+            "title": "Blocks",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierBlock"
+            }
+          }
+        }
+      },
+      "DossierListed": {
+        "title": "DossierListed",
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "blocks",
+          "created_at",
+          "updated_at",
+          "exported_at"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "blocks": {
+            "title": "Blocks",
+            "type": "integer",
+            "description": "How many"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "exported_at": {
+            "title": "Exported At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The start of its last finished export"
+          }
+        }
+      },
+      "DossierExportIn": {
+        "title": "DossierExportIn",
+        "type": "object",
+        "properties": {
+          "evidence": {
+            "title": "Evidence",
+            "type": "string",
+            "enum": [
+              "shown",
+              "cited"
+            ],
+            "default": "shown",
+            "description": "`shown`: the files of evidence blocks and of the bundles of confirmed locations. `cited`: also the files that what is shown rests on, and what they were made from"
+          }
+        }
+      },
+      "DossierNamed": {
+        "title": "DossierNamed",
+        "type": "object",
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          }
+        }
+      },
+      "DossierSource": {
+        "title": "DossierSource",
+        "type": "object",
+        "required": [
+          "evidence_sha256",
+          "origin",
+          "adapter",
+          "model",
+          "first_seen"
+        ],
+        "description": "Who says a value, and from what",
+        "properties": {
+          "evidence_sha256": {
+            "title": "Evidence Sha256",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "adapter": {
+            "title": "Adapter",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "title": "Model",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model, for a value an AI proposed and the operator accepted"
+          },
+          "first_seen": {
+            "title": "First Seen",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DossierValue": {
+        "title": "DossierValue",
+        "type": "object",
+        "required": [
+          "text",
+          "entity",
+          "sources"
+        ],
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string",
+            "description": "Of a value that names an entity, that entity's id"
+          },
+          "entity": {
+            "title": "Entity",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierNamed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            }
+          }
+        }
+      },
+      "DossierProp": {
+        "title": "DossierProp",
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "values"
+        ],
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "The property"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "values": {
+            "title": "Values",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierValue"
+            }
+          }
+        }
+      },
+      "DossierMark": {
+        "title": "DossierMark",
+        "type": "object",
+        "required": [
+          "summary",
+          "against",
+          "verdict",
+          "subject_sha256",
+          "reference_sha256"
+        ],
+        "description": "What the operator marked for one clue",
+        "properties": {
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "against": {
+            "title": "Against",
+            "type": "boolean",
+            "description": "The clue speaks against the place"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "title": "Subject Sha256",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_sha256": {
+            "title": "Reference Sha256",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierBundle": {
+        "title": "DossierBundle",
+        "type": "object",
+        "required": [
+          "manifest_sha256",
+          "subject_sha256",
+          "label",
+          "note",
+          "marks",
+          "challenge",
+          "parts",
+          "left_out"
+        ],
+        "description": "A verification bundle, as its manifest says",
+        "properties": {
+          "manifest_sha256": {
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "subject_sha256": {
+            "title": "Subject Sha256",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "marks": {
+            "title": "Marks",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierMark"
+            }
+          },
+          "challenge": {
+            "title": "Challenge",
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parts": {
+            "title": "Parts",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Role and hash"
+          },
+          "left_out": {
+            "title": "Left Out",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Role and reason"
+          }
+        }
+      },
+      "DossierLocation": {
+        "title": "DossierLocation",
+        "type": "object",
+        "required": [
+          "entity_id",
+          "name",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "method",
+          "confirmed_at",
+          "investigation",
+          "subject",
+          "bundles"
+        ],
+        "description": "A confirmed location",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "string"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "string"
+          },
+          "accuracy_m": {
+            "title": "Accuracy M",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "title": "Method",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmed_at": {
+            "title": "Confirmed At",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "investigation": {
+            "title": "Investigation",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject": {
+            "title": "Subject",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity of the located media"
+          },
+          "bundles": {
+            "title": "Bundles",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierBundle"
+            },
+            "description": "Newest first"
+          }
+        }
+      },
+      "DossierEntityNow": {
+        "title": "DossierEntityNow",
+        "type": "object",
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind",
+          "whole",
+          "props",
+          "location"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "description": "The type as people read it"
+          },
+          "whole": {
+            "title": "Whole",
+            "type": "boolean",
+            "description": "Every property is shown, not a choice of them"
+          },
+          "props": {
+            "title": "Props",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierProp"
+            }
+          },
+          "location": {
+            "title": "Location",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierColumn": {
+        "title": "DossierColumn",
+        "type": "object",
+        "required": [
+          "name",
+          "label"
+        ],
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "The property"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        }
+      },
+      "DossierSetNow": {
+        "title": "DossierSetNow",
+        "type": "object",
+        "required": [
+          "heading",
+          "columns",
+          "rows",
+          "total"
+        ],
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "columns": {
+            "title": "Columns",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierColumn"
+            }
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierEntityNow"
+            }
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "All of the set, listed or not"
+          }
+        }
+      },
+      "DossierPlace": {
+        "title": "DossierPlace",
+        "type": "object",
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "description": "The type as people read it"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "accuracy_m": {
+            "title": "Accuracy M",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            }
+          }
+        }
+      },
+      "DossierMapNow": {
+        "title": "DossierMapNow",
+        "type": "object",
+        "required": [
+          "heading",
+          "places",
+          "total",
+          "view"
+        ],
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "places": {
+            "title": "Places",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierPlace"
+            },
+            "description": "At most 500"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "Entities of the set with coordinates, shown or not"
+          },
+          "view": {
+            "title": "View",
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DossierEvidenceNow": {
+        "title": "DossierEvidenceNow",
+        "type": "object",
+        "required": [
+          "caption",
+          "sha256",
+          "name",
+          "mime",
+          "size",
+          "captured_at",
+          "source_url",
+          "archive_urls"
+        ],
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "captured_at": {
+            "title": "Captured At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archive_urls": {
+            "title": "Archive Urls",
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "DossierTimelineNow": {
+        "title": "DossierTimelineNow",
+        "type": "object",
+        "required": [
+          "heading",
+          "items",
+          "total",
+          "gone"
+        ],
+        "properties": {
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaTimeline"
+            },
+            "description": "At most 200"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "gone": {
+            "title": "Gone",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Of the files named, those the timeline doesn't have any more"
+          }
+        }
+      },
+      "DossierChange": {
+        "title": "DossierChange",
+        "type": "object",
+        "required": [
+          "label",
+          "added",
+          "removed",
+          "more"
+        ],
+        "description": "One difference since the block was put in or marked as seen",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "added": {
+            "title": "Added",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean",
+            "description": "Something else is different that is too long to be told"
+          }
+        }
+      },
+      "DossierLiveEntity": {
+        "title": "DossierLiveEntity",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "entity"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierEntityNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
+      "DossierLiveSet": {
+        "title": "DossierLiveSet",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "set"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierSetNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
+      "DossierLiveMap": {
+        "title": "DossierLiveMap",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "map"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierMapNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
+      "DossierLiveEvidence": {
+        "title": "DossierLiveEvidence",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "evidence"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierEvidenceNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
+      "DossierLiveTimeline": {
+        "title": "DossierLiveTimeline",
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "now": {
+            "title": "Now",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierTimelineNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown"
+          },
+          "problem": {
+            "title": "Problem",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported"
+          },
+          "placed_at": {
+            "title": "Placed At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "title": "Changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            }
+          },
+          "more_changes": {
+            "title": "More Changes",
+            "type": "integer",
+            "description": "Differences beside those in `changes`"
+          }
+        }
+      },
+      "DossierLiveBlock": {
+        "title": "DossierLiveBlock",
+        "description": "What a live block shows now, and what changed",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/DossierLiveEntity"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveSet"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveMap"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveEvidence"
+          },
+          {
+            "$ref": "#/components/schemas/DossierLiveTimeline"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "entity": "#/components/schemas/DossierLiveEntity",
+            "set": "#/components/schemas/DossierLiveSet",
+            "map": "#/components/schemas/DossierLiveMap",
+            "evidence": "#/components/schemas/DossierLiveEvidence",
+            "timeline": "#/components/schemas/DossierLiveTimeline"
+          }
+        }
+      },
+      "DossierLive": {
+        "title": "DossierLive",
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "computed_at",
+          "blocks"
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "computed_at": {
+            "title": "Computed At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "blocks": {
+            "title": "Blocks",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DossierLiveBlock"
+            },
+            "description": "In their order, without the text blocks"
           }
         }
       }
