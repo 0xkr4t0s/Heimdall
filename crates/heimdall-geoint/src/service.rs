@@ -23,7 +23,7 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use heimdall_adapter_sdk::pystr;
 use heimdall_ftm::Props;
 use heimdall_geoint_types::{
-    AgentState, Budget, CandidateIn, CandidateScore, CandidateView, ClueIn, ClueView, GeointState,
+    AgentState, Budget, CandidateIn, CandidateScore, CandidateView, Challenge, ClueIn, ClueView, GeointState,
     InvestigationView, PyDateTime, SolverFacts, SolverSummary, StepView, Usage,
 };
 use heimdall_graph::GraphError;
@@ -594,9 +594,9 @@ fn writable(inv: &Investigation, w: &Writer) -> Result<()> {
     Ok(())
 }
 
-/// Appends to the trail. `inv` must come from [`locked`] in this transaction. A `tool_result`
-/// whose payload has a `solver` key (`SolverFacts`: what a tool found that the solver needs) makes
-/// the solver run again.
+/// Appends to the trail. `inv` must come from [`locked`] in this transaction. A `tool_result` or
+/// `runtime` step whose payload has a `solver` key (`SolverFacts`: what a tool or the challenge pass
+/// found that the solver needs) makes the solver run again.
 pub async fn add_step(
     conn: &mut PgConnection,
     inv: &mut Investigation,
@@ -606,9 +606,9 @@ pub async fn add_step(
     job_id: Option<&str>,
     live: &Live<'_>,
 ) -> Result<StepView> {
-    let solver_input = kind == "tool_result" && payload.contains_key("solver");
+    let solver_input = matches!(kind, "tool_result" | "runtime") && payload.contains_key("solver");
     if solver_input && let Some(msg) = payload.get("solver").and_then(input::solver_facts_error) {
-        return Err(GeointError::new(422, format!("tool_result solver input: {msg}")));
+        return Err(GeointError::new(422, format!("{kind} solver input: {msg}")));
     }
     let seq = sqlx::query_scalar!(
         r#"SELECT coalesce(max(seq), 0) AS "seq!" FROM geoint.step WHERE investigation_id = $1"#,
@@ -1558,28 +1558,34 @@ pub async fn reject_candidate(
 
 // ---------- solver (13 §4.1, GEO-012) ----------
 
-/// Solver input from the trail: the `solver` key of every `tool_result` step, oldest first (the
-/// newest 50 feature searches).
+/// Solver input from the trail: the `solver` key of every `tool_result` and `runtime` step, oldest
+/// first (the newest 50 feature searches, and each candidate's newest challenge, 50 at most).
 async fn solver_facts(conn: &mut PgConnection, investigation_id: &str) -> Result<Option<SolverFacts>> {
     let payloads = sqlx::query_scalar!(
         r#"SELECT payload -> 'solver' AS "solver!" FROM geoint.step
-           WHERE investigation_id = $1 AND kind = 'tool_result' AND jsonb_exists(payload, 'solver')
+           WHERE investigation_id = $1 AND kind IN ('tool_result', 'runtime') AND jsonb_exists(payload, 'solver')
            ORDER BY seq"#,
         investigation_id
     )
     .fetch_all(&mut *conn)
     .await?;
     let mut hits = Vec::new();
+    let mut challenges: Vec<Challenge> = Vec::new();
     for payload in payloads {
         let facts = serde_json::from_value::<SolverFacts>(payload)
             .map_err(|e| GeointError::Internal(format!("stored solver input: {e}")))?;
         hits.extend(facts.near_feature);
+        for challenge in facts.challenges {
+            challenges.retain(|c| c.candidate_id != challenge.candidate_id);
+            challenges.push(challenge);
+        }
     }
-    if hits.is_empty() {
+    if hits.is_empty() && challenges.is_empty() {
         return Ok(None);
     }
-    let keep = hits.split_off(hits.len().saturating_sub(50));
-    Ok(Some(SolverFacts { near_feature: keep }))
+    let near_feature = hits.split_off(hits.len().saturating_sub(50));
+    let challenges = challenges.split_off(challenges.len().saturating_sub(50));
+    Ok(Some(SolverFacts { near_feature, challenges }))
 }
 
 fn substitute<T: Clone>(rows: Vec<T>, live: &[T], id: impl Fn(&T) -> &str) -> Vec<T> {

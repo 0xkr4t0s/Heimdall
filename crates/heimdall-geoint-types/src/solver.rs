@@ -34,6 +34,41 @@ pub struct SolverFacts {
     /// Feature searches (at most 50).
     #[serde(default, deserialize_with = "lax::de_vec_max::<_, _, 50>")]
     pub near_feature: Vec<FeatureHits>,
+    /// What a challenge pass found against candidates (GEO-024, at most 50). Left out when there is
+    /// none: the reference never had it.
+    #[serde(
+        default,
+        deserialize_with = "lax::de_vec_max::<_, _, 50>",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub challenges: Vec<Challenge>,
+}
+
+/// What speaks against one candidate, as its challenge pass listed it (GEO-024, 13 §4.1). The newest
+/// one of a candidate counts.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+#[serde(deny_unknown_fields)]
+pub struct Challenge {
+    /// The candidate.
+    pub candidate_id: String,
+    /// At most 50.
+    #[serde(default, deserialize_with = "lax::de_vec_max::<_, _, 50>")]
+    pub contradictions: Vec<Contradiction>,
+}
+
+/// One thing that speaks against a candidate.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self")]
+#[serde(deny_unknown_fields)]
+pub struct Contradiction {
+    /// The clues it rests on. It doesn't count once the operator rejected all of them, or while the
+    /// score already holds every one of them against the candidate.
+    #[serde(default, deserialize_with = "lax::de_vec_max::<_, _, 100>")]
+    pub clue_ids: Vec<String>,
+    /// What it takes off the score, 0 to 1.
+    #[serde(deserialize_with = "crate::writes::de_unit")]
+    pub weight: f64,
 }
 
 str_enum! {
@@ -204,6 +239,8 @@ pub struct SolverSummary {
 crate::lax::object_only!(
     FeatureHits,
     SolverFacts,
+    Challenge,
+    Contradiction,
     SolverConstraint,
     SolverConflict,
     SolverSpace,

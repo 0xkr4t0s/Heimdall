@@ -1,5 +1,5 @@
 //! `ai_geolocate` through the real agent runtime, runner, tools and database (GEO-011, GEO-013,
-//! GEO-014): an investigation started as the API starts it, advanced by the workers that end its
+//! GEO-014, GEO-023, GEO-024): an investigation started as the API starts it, advanced by the workers that end its
 //! jobs, with a scripted model and a made-up skill. `live_rounds` does the same with the hosted
 //! model on the operator's own photos.
 #![allow(clippy::unwrap_used)]
@@ -193,11 +193,15 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
             "constraints": [{"kind": "country_in", "value": "[\"PL\"]"}, {"kind": "near_volcano", "value": "1"}]}],
         "places": [{"label": "Near Opole", "lat": 50.67, "lon": 17.92, "radius_m": 30000, "confidence": 0.6,
                     "supports": ["n1"], "contradicts": [], "reasoning": "The pole."}],
-        "tool_calls": [], "skills": [], "references": [], "work_done": true,
+        "tool_calls": [], "skills": [], "references": [], "leads": [], "work_done": true,
         "work_done_reason": "Nothing left to read.",
     });
+    let challenge = json!({"assessment": "One thing doesn't fit.", "contradictions": [
+        {"text": "No such hill there.", "clues": [], "picture": "subject", "weight": "strong"}]});
     let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
-    let model = Arc::new(FakeProvider::new([triage.to_string(), round.to_string()]).with_usage(usage));
+    let model = Arc::new(
+        FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage),
+    );
     let hosted: Arc<dyn LlmProvider> = model.clone();
     env.deps.providers = Some(Arc::new(move || {
         let hosted = hosted.clone();
@@ -219,8 +223,8 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     // What the model was asked: the photo alone, then the photo with the crop its call made.
     let asked = model.prompts();
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v1"]);
-    assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2]);
+    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v2", "geolocate_challenge.v1"]);
+    assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
     assert!(asked[1].user.contains("MADE-UP BODY") && !asked[0].user.contains("MADE-UP BODY"));
     assert!(asked[0].user.contains("test-poles@1.2.0"));
     // Outside tools stay out until the case allows noisy actions.
@@ -236,16 +240,19 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(clue["bbox"], json!([0.25, 0.25, 0.5, 0.5]));
     assert_eq!(
         clue["ai_meta"],
-        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v1"})
+        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v2"})
     );
     assert_eq!(end.candidates.len(), 2);
     let opole = end.candidates.iter().find(|c| c.label == "Near Opole").unwrap();
     assert_eq!(serde_json::to_value(opole).unwrap()["supports"], json!([end.clues[0].id]));
+    // The challenge lowered the score of the candidate that led, through the solver.
+    assert!(asked[2].user.contains("Near Opole"));
+    assert_eq!(serde_json::to_value(opole).unwrap()["score_parts"]["challenge"], json!(-0.3));
     assert_eq!(end.investigation.skills, ["test-poles@1.2.0"]);
     let used = serde_json::to_value(&end.investigation.used).unwrap();
     assert_eq!(
         (&used["rounds"], &used["tool_calls"], &used["input_tokens"], &used["output_tokens"]),
-        (&json!(2), &json!(1), &json!(2000), &json!(200))
+        (&json!(2), &json!(1), &json!(3000), &json!(300))
     );
 
     // The trail explains the round, with what was thrown away.
@@ -255,12 +262,102 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(of("tool_result")["status"], "succeeded");
     assert_eq!(of("round")["done"], "Nothing left to read.");
     assert_eq!(of("round")["dropped"][0]["what"], "constraint");
+    let challenged = steps.iter().find(|s| s["payload"]["event"] == "challenge").unwrap();
+    assert_eq!(challenged["payload"]["candidate_id"], json!(opole.id));
 
     for w in workers {
         let _ = w.stop.send(());
         w.handle.await.unwrap().unwrap();
     }
     env.db.drop().await;
+}
+
+/// A web page that names the place, through the real services and database. The searches are steps
+/// already on the trail: nothing here may reach the network.
+#[tokio::test]
+async fn geo023_a_place_a_web_page_names_becomes_a_candidate_with_that_page_as_evidence() {
+    let Some(mut env) = env(&[]).await else { return };
+    let page = "https://blog.example/tower";
+    let label = format!("W-{}", &heimdall_core::canonical::sha256_hex(page)[..8]);
+    let round = json!({
+        "assessment": "A page names the town.", "clues": [], "places": [], "tool_calls": [], "skills": [],
+        "references": [], "work_done": true, "work_done_reason": "Settled.",
+        "leads": [{"page": label, "place": "Krapkowice", "country": "PL", "quote": "tower in Krapkowice",
+                   "confidence": 0.9, "reasoning": "The same tower."}],
+    });
+    let challenge = json!({"assessment": "Thin.", "contradictions": [
+        {"text": "Only one page says so.", "clues": ["C1"], "picture": "", "weight": "weak"}]});
+    let model = Arc::new(FakeProvider::new([round.to_string(), challenge.to_string()]));
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+
+    let id = open(&env, photo(), 8).await;
+    let mut conn = env.deps.db.begin().await.unwrap();
+    let mut inv = service::locked(&mut conn, &id).await.unwrap();
+    let text = b"The old water tower in Krapkowice.".to_vec();
+    let provenance = Provenance::new("upload", "operator");
+    let text = capture_bytes(&mut conn, &env.deps.store, &inv.case_id, text, &provenance).await.unwrap();
+    let text = text.sha256.to_string();
+    let result = |call: &str, tool: &str, input: Value, results: Value| {
+        json!({"call_id": call, "round": 0, "tool": tool, "input": input, "status": "succeeded",
+               "results": results})
+    };
+    for (kind, payload) in [
+        ("triage", json!({"round": 0, "reasoning": "A tower.", "scene_tags": [], "skills": []})),
+        (
+            "tool_result",
+            result(
+                "0.1",
+                "web_search",
+                json!({"query": "tower"}),
+                json!([
+                    {"kind": "WebSearchHit", "payload": {"rank": 1, "url": page, "canonical_url": page, "title": "Tower"}},
+                    {"kind": "WebPageText", "payload": {"rank": 1, "url": page, "text_sha256": text}},
+                ]),
+            ),
+        ),
+        (
+            "tool_result",
+            result(
+                "0.2",
+                "geo_nominatim",
+                json!({"query": "Krapkowice", "limit": 3, "country_codes": ["pl"]}),
+                json!([
+                    {"kind": "NominatimPlace", "payload": {"display_name": "Krapkowice, Poland", "lat": 50.475,
+                        "lon": 17.965, "bbox": [17.9, 50.44, 18.0, 50.5]}},
+                ]),
+            ),
+        ),
+    ] {
+        let Value::Object(payload) = payload else { unreachable!() };
+        service::add_step(&mut conn, &mut inv, kind, payload, None, None, &service::Live::default())
+            .await
+            .unwrap();
+    }
+    conn.commit().await.unwrap();
+
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    assert_eq!((end.clues.len(), end.candidates.len()), (1, 1), "{trail}");
+    let clue = &end.clues[0];
+    assert_eq!((clue.evidence_sha256.as_deref(), &clue.value["page"]), (Some(text.as_str()), &json!(page)));
+    let place = serde_json::to_value(&end.candidates[0]).unwrap();
+    assert_eq!((&place["status"], &place["supports"]), (&json!("proposed"), &json!([clue.id])));
+    assert_eq!((&place["ai_meta"]["lead"], &place["ai_meta"]["lead_evidence"]), (&json!(page), &json!(text)));
+    assert_eq!(place["score_parts"]["challenge"], json!(-0.1));
+    let events: Vec<&str> = end.steps.iter().filter_map(|s| s.payload.get("event")?.as_str()).collect();
+    assert!(events.contains(&"leads") && events.contains(&"challenge"), "{events:?}");
+    assert_eq!(model.prompts().len(), 2);
+
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
 }
 
 /// `HEIMDALL_LIVE_PHOTOS=<folder> cargo test -p heimdall-worker --test geolocate -- --ignored
