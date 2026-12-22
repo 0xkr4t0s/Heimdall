@@ -14,10 +14,10 @@ const GRAPH_QUERIES = new Set([
   "listEntityCrossCaseMatches",
   "getCaseSanctions",
   "getEntitySanctions",
-  "explore",
-  "exploreCounts",
   "getCaseReference",
   "getEntityReference",
+  "explore",
+  "exploreCounts",
 ])
 
 export function invalidateGraph(queryClient: QueryClient) {
