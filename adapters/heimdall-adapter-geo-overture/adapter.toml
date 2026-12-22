@@ -1,0 +1,35 @@
+# U3 (GEO-029, 13 §6.8, ADR-0051): map features of one kind near others ("rail bridges over 100 m that
+# cross a river") over a whole country, from the public Overture Maps files, read by range request.
+name = "geo_overture"
+version = "1.0.0"
+kind = "api"
+title = "Country-wide feature search"
+inputs = []
+outputs = ["OvertureHit"]
+source_key = "overture"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: a public S3 bucket with no published limit. A run over a country is a few thousand
+# range requests, sixteen at a time; one run at a time.
+rate = 200
+per_seconds = 1
+burst = 400
+concurrency = 1
+
+[timeouts]
+run_s = 1800
+
+[egress]
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+endpoint = "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com"
+release = ""              # a data release such as 2026-12-16.0; empty takes the newest
+max_read_mb = 12000       # the most one run may read; a search that needs more is refused with the amount
+cache_mb = 2048           # parts kept on the evidence volume, least recently used go first; twice that in a run

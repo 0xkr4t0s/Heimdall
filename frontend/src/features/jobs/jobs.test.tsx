@@ -11,6 +11,31 @@ const CASE = "01K6CASE000000000000000001"
 const job = makeJob()
 const run = job.runs[0]
 
+describe("tool names (UI-009)", () => {
+  const items = [
+    job,
+    makeJob({
+      id: "01K6JOB0000000000000000002",
+      recipe: "page_capture",
+      input: {},
+      runs: [run, { ...run, id: "01K6RUN0000000000000000002" }],
+    }),
+  ]
+
+  it.each(["", "/jobs"])("shows titles, not ids, on %s", async (tab) => {
+    server.use(
+      http.get(api(`/cases/${CASE}/jobs`), () =>
+        HttpResponse.json({ items, next_cursor: null })
+      )
+    )
+    await renderApp(`/cases/${CASE}${tab}`)
+    expect(await screen.findByText("Demo echo: hello")).toBeInTheDocument()
+    // Two runs of one tool name it once, and a recipe without a name doesn't show its id.
+    expect(screen.getAllByText("Demo echo").length).toBeGreaterThan(0)
+    expect(screen.queryByText(/demo_echo|page_capture/)).toBeNull()
+  })
+})
+
 describe("jobs panel (UI-002)", () => {
   it("streams live progress and closes the stream when the job finishes", async () => {
     server.use(
@@ -19,7 +44,7 @@ describe("jobs panel (UI-002)", () => {
       )
     )
     await renderApp(`/cases/${CASE}/jobs`)
-    await screen.findByText("demo_echo")
+    await screen.findByText("Demo echo")
     const source = FakeEventSource.latest()
     expect(source.url).toBe(`/api/jobs/${job.id}/events`)
     const base = {
@@ -84,7 +109,7 @@ describe("jobs panel (UI-002)", () => {
       })
     )
     await renderApp(`/cases/${CASE}/jobs`)
-    await screen.findByText("demo_echo")
+    await screen.findByText("Demo echo")
     act(() =>
       FakeEventSource.latest().emit({
         id: 1,

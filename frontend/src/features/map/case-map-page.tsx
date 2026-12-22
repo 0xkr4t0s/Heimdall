@@ -18,6 +18,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { statusText } from "@/features/geolocate/model"
 import { shortHash } from "@/lib/format"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
@@ -37,14 +38,6 @@ import { MapView, type MapClick } from "./map-view"
 // The case Map tab (GEO-003 part, MG.8a): the locations the operator confirmed in the geolocation
 // workbench, read from the graph, and the GPS positions files carry in their own metadata (MV-007).
 // Tracks, events and the time slider come with M5. Everything on the map is also in the list.
-
-const INVESTIGATION_STATUS: Record<string, string> = {
-  open: "Open",
-  running: "Agent running",
-  waiting: "Waiting for you",
-  confirmed: "Confirmed",
-  closed: "Closed",
-}
 
 function readColors(): CaseMapColors {
   return {
@@ -346,7 +339,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                       `Investigation on ${shortHash(inv.subject_sha256)}`}
                   </Link>
                   <span className="text-[13px] text-muted-foreground">
-                    {INVESTIGATION_STATUS[inv.status] ?? inv.status}
+                    {statusText(inv)}
                   </span>
                 </li>
               ))}

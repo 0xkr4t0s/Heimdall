@@ -36,6 +36,27 @@ describe("evidence (EVD-001/002/007)", () => {
     expect(body).toContain("Content-Type: image/png")
   })
 
+  it("names the tool that made an item by its title (UI-009)", async () => {
+    server.use(
+      http.get(api(`/cases/${CASE}/evidence`), () =>
+        HttpResponse.json({
+          items: [
+            makeEvidence({
+              origin: "derived",
+              adapter: "demo_echo",
+              adapter_version: "1.0.0",
+            }),
+          ],
+          next_cursor: null,
+        })
+      )
+    )
+    await renderApp(`/cases/${CASE}/evidence`)
+    // In the list and in the item's details.
+    expect(await screen.findAllByText("Demo echo")).toHaveLength(2)
+    expect(screen.queryByText("demo_echo")).toBeNull()
+  })
+
   it("deletes only with a written reason", async () => {
     const item = makeEvidence()
     let query = ""
