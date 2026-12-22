@@ -91,7 +91,7 @@ A recipe is a named, server-defined job template that wires several adapters and
 |--------|-------|
 | `reverse_video_search` | `media_ingest` → `media_keyframes` → *(operator selects frames)* → `revimg_*` × frames → fusion |
 | `reverse_image_search` | `revimg_*` → fusion |
-| `media_inspect` | `media_metadata` → `media_ocr` → (later) forensics |
+| `media_inspect` | `media_metadata` → `media_ocr` → `media_forensics` |
 | `domain_pivot` | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*`, then IP enrichment of resolved IPs |
 | `username_sweep` | `inv_username` (Maigret + Sherlock) → avatar capture and phash |
 | `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |
