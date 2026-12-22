@@ -33,7 +33,7 @@ These documents are the **source of truth** for building Heimdall. Heimdall is b
 ## Conventions
 
 - **Requirement IDs:** `<AREA>-<NNN>`. Areas: `CORE`, `EVD`, `GRAPH`, `MV` (media verification), `TI` (threat intel), `INV` (investigations), `GEO` (geospatial), `AI`, `UI`, `NFR` (non-functional).
-- **Milestones:** M0–M2 and MG, then waves W1–W3 (the rest of M3–M6 since 2026-12-18), `any` for cards that can run at any time, M6+ for later. See [09](09-roadmap.md).
+- **Milestones:** M0–M2 and MG, then waves W1–W3 (the rest of M3–M6 since 2026-12-18), U and V for the upgrades chosen on 2026-12-22, `any` for cards that can run at any time, M6+ for later. See [09](09-roadmap.md).
 - **Port cards:** `R<n>` (platform crate) and `A<n>` (adapter crate) rewrite the backend in Rust ([ADR-0043](adr/0043-rust-backend-rewritten-bottom-up-switched-once.md)). They port what is built, so they carry no requirement IDs of their own; tests keep the IDs of the requirements they cover.
 - **Priority (MoSCoW):** **M** must, **S** should, **C** could, **W** won't (for now).
 - **Status** (in the requirements table): `planned` → `in-progress` → `done`, or `dropped` (with a reason).

@@ -25,6 +25,7 @@ heimdall-adapter-geo-compare.workspace = true
 heimdall-adapter-geo-embed.workspace = true
 heimdall-adapter-geo-nominatim.workspace = true
 heimdall-adapter-geo-overpass.workspace = true
+heimdall-adapter-geo-overture.workspace = true
 heimdall-adapter-geo-streetlevel.workspace = true
 heimdall-adapter-geo-streetview.workspace = true
 heimdall-adapter-geo-suncalc.workspace = true

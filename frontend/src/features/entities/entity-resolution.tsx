@@ -14,6 +14,7 @@ import type { EntityDetail, MergeOut } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 
 import { invalidateGraph } from "./invalidate"
 
@@ -191,6 +192,7 @@ function Split({
   onOpen?: (entityId: string) => void
 }) {
   const queryClient = useQueryClient()
+  const sourceTitle = useSourceTitle()
   const [chosen, setChosen] = React.useState<Set<number>>(new Set())
   const live = entity.statements.filter((st) => !st.retracted_at)
   const split = useMutation({
@@ -232,7 +234,7 @@ function Split({
               <span className="text-muted-foreground">{st.prop}</span>
               <span className="min-w-0 flex-1 truncate">{st.value}</span>
               <span className="text-[13px] text-muted-foreground">
-                {st.adapter ?? st.origin}
+                {sourceTitle(st.adapter ?? st.origin)}
               </span>
             </label>
           </li>

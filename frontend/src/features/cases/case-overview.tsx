@@ -19,9 +19,11 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
 import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
+import { jobTitle } from "@/features/jobs/jobs-page"
 
 import { LlmPolicyField } from "./llm-policy"
 
@@ -29,6 +31,7 @@ const section = "flex flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
 
 export function CaseOverview({ caseId }: { caseId: string }) {
   const path = { case_id: caseId }
+  const sourceTitle = useSourceTitle()
   const kase = useQuery(getCaseOptions({ path }))
   const jobs = useQuery(listJobsOptions({ path, query: { limit: 5 } }))
   const evidence = useQuery(
@@ -88,7 +91,7 @@ export function CaseOverview({ caseId }: { caseId: string }) {
                 >
                   <StatusBadge status={job.status as Status} />
                   <span className="flex-1 font-medium">
-                    {job.runs.map((r) => r.adapter).join(", ")}
+                    {jobTitle(job, sourceTitle)}
                   </span>
                   <Time
                     value={job.created_at}

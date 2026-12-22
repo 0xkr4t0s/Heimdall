@@ -227,6 +227,13 @@ describe("Case Map tab (GEO-003 part)", () => {
           status: "confirmed",
           subject_sha256: SHA,
         },
+        {
+          id: "01K6NV00000000000000000002",
+          title: "quay.png",
+          status: "waiting",
+          subject_sha256: SHA,
+          agent: { wait: { reason: "done", since: "2026-12-18T10:00:00Z" } },
+        },
       ],
     })
     const user = userEvent.setup()
@@ -267,6 +274,7 @@ describe("Case Map tab (GEO-003 part)", () => {
     expect(
       within(panel).getByRole("link", { name: "street.png" })
     ).toBeInTheDocument()
+    expect(within(panel).getByText("Ready to check")).toBeInTheDocument()
 
     const keys = () =>
       (

@@ -284,6 +284,11 @@ fn hint(tool: &str) -> &'static str {
             "Finds OpenStreetMap features in a box or polygon of at most 2,500 km\u{b2}. The solver uses the \
              hits: a candidate inside the searched area with no hit near it is ruled out."
         }
+        "geo_overture" => {
+            "Finds features near others over a whole country or a large area, such as rail bridges over 100 m \
+             that cross a river. Knows roads, railways, water, land use, buildings and common places, not every \
+             OpenStreetMap tag. The solver uses the hits as it uses those of geo_overpass."
+        }
         "geo_satellite_history" => {
             "Satellite pictures of one place at several dates, 10 m a pixel: shows when large buildings, \
              fields, quarries or shorelines changed, not cars or houses."

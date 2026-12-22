@@ -328,6 +328,8 @@ Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigat
 | U1d | Case investigations on the session: a goal or a post as the subject, a plan approved once, findings as graph proposals citing evidence, place questions through the geolocation tools | AI-009, GEO-026 | `heimdall-agent` | U1c | Opus 5.6 high | migration 0024 (if needed) |
 | U3 ∥ | `geo_overture`: features of one kind near others over a whole country or a large box ("rail bridges over 100 m that cross a river"), read by range request from the public Overture GeoParquet files through `ctx.http`, with a cap on bytes; hits with the data release as evidence and handed to the solver like `geo_overpass` hits; the source verified in 11 | GEO-029 | a new adapter crate | — | Opus 5.6 medium | ADR-0051 |
 
+**Status (2026-12-22), U1a:** done (AI-012, provider part). `Conversation` and `take_turn` in `heimdall-ai`; how to use them, and what is left to the caller, is in the crate's README. Checked against a stand-in API on loopback: Claude itself hasn't answered a conversation yet, which the first live session of U1b or U1c covers.
+
 **Status (2026-12-22), U0:** done (AI-006, AI-008, AI-011). Cache reads count at the answering model's rate (`heimdall-ai`, `claude_models`), so no price table change and no migration; pictures are fitted to `LlmProvider::image_limits`; `schema_enforcement_failed` is asked for once more, then fails as a `ParseError` that names it. The Claude API hasn't answered this build yet: the live run below covers it.
 
 **Live run, no pull request:** before U1c, the round agent and `heimdall ai-eval --update-baseline` run once on the owner's machine, where the Claude API accepts the key.
@@ -341,6 +343,25 @@ Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigat
 | W1.10 | U1d | An investigation that starts from text is part of U1d |
 | W2.1, W2.2, W2.3 | U1d | U1d brings the runtime; what is left is decided after it |
 | W2.5 | the owner's decision on the later upgrades | Translation may join a wider reading pass |
+
+## V — Interface upgrades, first block
+
+Chosen by the owner on 2026-12-22 ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)): the path from "the agent finished" to "I have checked it" gets its own screens, and marks that mislead are fixed first. One row is one thread and one pull request. **Reserved** works as in MG. The boards named below are on the [design canvas](https://claude.ai/artifact/1ejgcTBYzepbuiYfDzXAVz) (private to the owner); where a board and [12](12-ui-design.md) disagree after a card has merged, 12 wins. Names, scores and times on the boards are sample values.
+
+| WP | Work | Reqs | Lands in | Depends | Model | Reserved |
+|----|------|------|----------|---------|-------|----------|
+| V1 | Fix what misleads: a candidate's score bar shows its score, not its share of the best one; the confirm dialog doesn't offer files derived from the subject as the picture it was compared with; every screen shows a tool's title instead of its id (Jobs, Overview, Evidence, Search, entity statements), with the id kept where it helps, such as Adapter health; a waiting investigation says what it waits for ("Ready to check", "Needs an answer", "Out of budget"); an error inside one screen leaves the rail and the rest of the app working, with Try again | UI-009, GEO-012 | frontend | — | Opus 5.6 medium | — |
+| V2 | One mark per state (board 7): needs you (amber), not checked (dashed), checked by you (solid), ruled out (struck through, still readable), used the same way for clues, candidates, proposals, map layers and graph nodes, in place of "Proposed" in two colours and two labels on AI items; five text sizes (12, 13, 14, 17, 22 px) as tokens in place of the sizes written into components; neutral grey behind photos; [12 §3 and §6](12-ui-design.md) rewritten to match | UI-009, AI-002 | frontend | V1 | Opus 5.6 medium | — |
+| V3a ∥ | What waits for the operator, across cases, in one read: runs that need a person, investigations that wait, with the reason, proposals to review grouped by the run that made them, open merge suggestions; also what is running now and what ended since a given time, failures included. Each item names its case, what is asked and since when, and carries the ids its action needs. Computed on read, no table | UI-007 | a new crate, `heimdall-inbox` (layer 5) | — | Opus 5.6 medium | — |
+| V3b | The "Waiting for you" screen (board 1) as the first screen after sign-in: the list with the chosen item's detail and its action beside it, worked by keyboard, with Later to put an item at the end until the next visit; the count on the rail and in the page title, with each page named in the title; a browser notification only when the operator turns it on; an empty state that says what is running | UI-007 | frontend | V2, V3a | Opus 5.6 high | — |
+| V4a | The "Check a location" screen (board 2), opened from the shortlist, from Confirm location and from V3b: the subject and a reference side by side and large, each clue as a matched pair of close-ups marked Same, Different or Can't tell, the agent's reasoning closed until it is opened. Confirm works once every clue of the place is marked; a place without clues is confirmed as today. The marks are sent in the confirmation's note until V4b | UI-008, GEO-012 | frontend | V2 | Opus 5.6 high | — |
+| V4b | The marks kept as data: one per clue and candidate, with the region on each picture, saved as they are made so a check can be left and resumed; the verification bundle's manifest lists them (version 2; version 1 still reads); a mark never changes the solver's score | UI-008, GEO-012, EVD-001 | `heimdall-geoint`, then its use in the frontend | V4a | Opus 5.6 high | migration 0025 |
+
+**Order.** V1 and V3a start now and share no files. V2 follows V1, because both touch many of the same components. V3b and V4a then run side by side; V4b is last.
+
+**Beside other cards.** W1.1 reads the manifest that V4b extends: whichever merges second makes the report show the marks. V4a leaves the trail and the agent bar alone, because U1b and U1c change what they show.
+
+**Proposed, not chosen yet.** Nine more cards, in this order: evidence opened in a side panel, evidence as thumbnails (two), tools offered on the thing they act on, readable results for every tool, proposals beside their source, a case overview that answers the case's question, a view for long agent runs, a one-line case header. They get rows here when the owner picks them.
 
 ## Waves W1–W3 — after MG
 
@@ -425,6 +446,6 @@ Deepfake detection (MV-015) · 1:1 face comparison (INV-008) · commercial image
 
 ## Working agreement for agent tasks
 
-- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG, [section U](#u--upgrades-first-block) and the waves from the gate their row in "Where the unbuilt cards land" or section U names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
+- Pick the next card in the start order that isn't blocked: the port cards of [section R](#r--rust-backend-rewrite) first, then MG, [section U](#u--upgrades-first-block), [section V](#v--interface-upgrades-first-block) and the waves from the gate their row in "Where the unbuilt cards land", section U or section V names. Backend cards are written in Rust; the Python backend is frozen (ADR-0043). State the WP ID and requirement IDs in the branch name (`m1.5-revimg-yandex`) and the PR.
 - One WP per PR. Each PR updates requirement statuses, its row's status note here and any doc it affects. Use the migration and ADR numbers reserved in the WP's row.
 - If a WP turns out bigger than one session, split it in this file first, then build.

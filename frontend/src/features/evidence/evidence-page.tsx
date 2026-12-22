@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import {
   canGeolocate,
   GeolocateButton,
@@ -51,6 +52,7 @@ export function EvidencePage({
   initialSha?: string
 }) {
   const queryClient = useQueryClient()
+  const sourceTitle = useSourceTitle()
   const fileInput = React.useRef<HTMLInputElement>(null)
   // Until the operator picks an item, the one asked for by link (?sha=), if any.
   const [picked, setPicked] = React.useState<string | null>()
@@ -212,8 +214,11 @@ export function EvidencePage({
                         <Time value={item.captured_at} />
                       </td>
                       <td className="px-3 py-3 text-text-secondary">
-                        {item.adapter ??
-                          (item.origin === "upload" ? "You" : item.origin)}
+                        {item.adapter
+                          ? sourceTitle(item.adapter)
+                          : item.origin === "upload"
+                            ? "You"
+                            : item.origin}
                       </td>
                       <td className="px-3 py-3 font-mono text-xs text-text-secondary">
                         {shortHash(item.sha256)}
@@ -261,6 +266,7 @@ function EvidenceDetail({
   onDeleted: () => void
   refresh: () => Promise<unknown>
 }) {
+  const sourceTitle = useSourceTitle()
   const [confirm, setConfirm] = React.useState(false)
   const verify = useMutation({
     ...verifyEvidenceMutation(),
@@ -323,7 +329,7 @@ function EvidenceDetail({
           <>
             <dt className="text-muted-foreground">Captured by</dt>
             <dd>
-              {item.adapter}{" "}
+              {sourceTitle(item.adapter)}{" "}
               <span className="font-mono text-xs">{item.adapter_version}</span>
             </dd>
           </>
