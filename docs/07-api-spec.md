@@ -15,7 +15,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
     "status": 422, "detail": "frame_sha256 not found in case", "errors": [{"loc": ["frames", 0], "msg": "..."}] }
   ```
 - Long-running work is **always** a job: the endpoint returns `202 Accepted` with `{ "job_id": ... }`, and progress comes over SSE.
-- Auth: session cookie (see [06](06-security-opsec.md)). All endpoints except `/api/auth/*` and `/api/health` need it.
+- Auth: session cookie (see [06](06-security-opsec.md)). All endpoints except `/api/auth/*` and `/api/health` need it. `/api/mcp` takes its own tokens instead (§5).
 - Every state-changing endpoint writes an audit log entry.
 
 ## 2. Resource map (initial)
@@ -31,6 +31,8 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters, input, each?}`. With `each`, one run per adapter per item, each item's fields laid over `input` (e.g. frames × engines for a reverse search, MV-001); at most 100 runs a job | CORE-003 |
 | `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs, each with its validated input. `investigation_id` is set on the round and tool jobs the geolocation agent runtime started (13 §4.2), null otherwise. The job of a recipe also has `recipe_run`: its phase, steps and open question (§3) | CORE-003 |
 | `GET /api/recipes` · `POST /api/cases/{case_id}/recipes` `{recipe, input}` | The server-side recipes (§3), each with its steps, its input form (`input_schema`) and whether it can start now (`off_reason`); start one → job. 404 for an unknown recipe, 409 when no tool of its first step is on or the case is archived, 422 for an input the recipe or its first tool refuses | CORE-013 |
+| `GET/PUT /api/mcp/access` `{enabled}` · `POST /api/mcp/tokens` `{name, runs}` · `DELETE /api/mcp/tokens/{token_id}` | The MCP server's switch and tokens. The token itself is only in the answer that makes it | CORE-014 |
+| `POST /api/mcp` | The MCP server (§5), for AI assistants with an MCP token | CORE-014 |
 | `GET /api/jobs/{job_id}/recipe` · `POST /api/jobs/{job_id}/recipe/answer` `{chosen, input?}` | A recipe's job with its question's options; answer the question. `chosen` holds images of the case, among the options or not (a crop of a frame); `input` may change the fields the recipe leaves open (`engines` and `geolocate` for `new_video`). 409 when it isn't waiting, so of two answers only the first counts | CORE-013 |
 | `POST /api/jobs/{job_id}/cancel` | Cancel | CORE-005 |
 | `GET /api/jobs/{job_id}/events` | **SSE** stream of run events | CORE-003 |
@@ -162,3 +164,22 @@ Types: `job_status`, `run_status`, `progress`, `result`, `evidence`, `entity`, `
 `waiting_for_input` (`{step, title, prompt, options}`, `options` being how many) is a job-level event: a recipe asks for a choice (§3), and `GET /jobs/{job_id}/recipe` has the options. When it is answered, the next step's runs arrive as `run_status` events of the same stream.
 
 To follow a geolocation agent run: stream the events of `agent.round_job_id` while `agent.phase` is `round`, and of each running call's `job_id` while it is `tools`. Read the investigation again when one of those jobs ends, and again shortly after if it is still `running` with the same jobs: the runtime moves on just after the job's last event. The trail (`.../steps?after_seq=`) has every tool call, tool result and `runtime` step (why it waits or stopped).
+
+## 5. MCP server
+
+`POST /api/mcp` speaks the [Model Context Protocol](https://modelcontextprotocol.io) over HTTP: one JSON-RPC message per request, one JSON object as the answer. There are no sessions, event streams or batches, and other methods get 405. It serves protocol versions 2026-07-28 (`server/discover`, version and method in each request) and 2025-11-25 and 2025-06-18 (`initialize`). Rules: [06 §12](06-security-opsec.md#12-ai-assistants-over-mcp-core-014); decision: [ADR-0040](adr/0040-an-mcp-server-inside-the-api.md); setup: [10 §3](10-runbook.md#connecting-an-ai-assistant).
+
+Before a message is read: 403 with an `Origin` header, 404 while the server is off, 401 without a valid token, 413 over 256 KB. These are problem details as in §1; everything after is JSON-RPC.
+
+| Tools | What they do |
+|-------|--------------|
+| `list_cases`, `read_case`, `search_case`, `list_notes` | Cases open to hosted models, one case's overview, search in it, its notes |
+| `list_entities`, `get_entity`, `get_graph` | Entities with their statements and sources, and who is linked to whom |
+| `find_entities`, `count_entities`, `get_entity_types` | The graph query ([03 §10](03-data-model.md#10-asking-the-graph)) over one case or all that are open: a page with the values asked for, counts, and the types and properties a query can name. Without saved sets |
+| `list_evidence`, `read_evidence_text`, `view_image` | Files, their text in parts of 20,000 characters, and images as pixels without the file's metadata |
+| `get_timeline` | When the case's media was made, as far as known |
+| `list_jobs`, `get_job`, `get_job_results` | Jobs, with a wait of up to 25 s, and what they found |
+| `list_adapters`, `get_adapter`, `list_recipes` | What can be run, with input schemas |
+| `run_adapter`, `run_recipe`, `cancel_job` | Only for a token that may start jobs. `cancel_job` cancels only what an assistant started |
+
+A refusal (a tool that is off, input that doesn't fit, a case that isn't there) is a tool result with `isError`, so the model can read why.

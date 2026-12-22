@@ -127,25 +127,7 @@ fn param(path: &PathParams, name: &str) -> String {
 /// Every recipe with its steps, its input form and whether it can start now.
 async fn list_recipes(State(state): State<RecipesState>) -> Answered {
     let mut conn = state.db.acquire().await?;
-    let mut out = Vec::new();
-    for recipe in RECIPES {
-        let tools = state.recipes.tools(&mut conn, recipe).await?;
-        let off = Recipes::can_start(recipe, &tools);
-        out.push(json!({
-            "name": recipe.name(),
-            "title": recipe.title(),
-            "summary": recipe.summary(),
-            "steps": recipe.steps().iter().map(|(key, title)| json!({"key": key, "title": title})).collect::<Vec<_>>(),
-            "tools": tools.iter().map(|(reg, s)| json!({
-                "adapter": reg.name(),
-                "title": reg.adapter.meta().title,
-                "enabled": s.enabled,
-            })).collect::<Vec<_>>(),
-            "input_schema": recipe.input_schema(),
-            "enabled": off.is_none(),
-            "off_reason": off,
-        }));
-    }
+    let out = state.recipes.listing(&mut conn).await?;
     Ok(output::json(StatusCode::OK, &out))
 }
 
