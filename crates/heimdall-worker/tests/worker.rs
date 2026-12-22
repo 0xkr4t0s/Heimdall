@@ -546,6 +546,20 @@ async fn evd005_the_integrity_check_reports_bad_blobs_and_a_broken_chain() {
     env.db.drop().await;
 }
 
+#[tokio::test]
+async fn evd006_the_timestamp_task_is_off_until_configured_and_then_reports_what_is_missing() {
+    let Some(mut env) = env(&[]).await else { return };
+    let run =
+        async |deps: &Deps| heimdall_worker::worker::run_cron_task(deps, None, CronTask::StampEvidence).await;
+    run(&env.deps).await.unwrap();
+    let mut settings = (*env.deps.settings).clone();
+    settings.timestamp.url = Some("https://tsa.example/tsr".to_owned());
+    env.deps.settings = Arc::new(settings);
+    let err = run(&env.deps).await.unwrap_err().to_string();
+    assert!(err.contains("HEIMDALL_TIMESTAMP__CA_FILE"), "{err}");
+    env.db.drop().await;
+}
+
 // ---------- collector ----------
 
 #[tokio::test]
