@@ -110,8 +110,16 @@ impl Seed {
         .await;
     }
 
-    /// A job made at `at`; `""` for no investigation or end.
-    async fn job(&self, id: &str, case: &str, status: &str, at: &str, end: &str, inv: &str, input: &Value) {
+    /// A job made at `at` that ended at `end`; `""` for no end or investigation.
+    async fn job(
+        &self,
+        id: &str,
+        case: &str,
+        status: &str,
+        (at, end): (&str, &str),
+        inv: &str,
+        input: &Value,
+    ) {
         self.sql(
             "INSERT INTO jobs.job (id, case_id, status, created_at, finished_at, investigation_id, input)
              VALUES ($1, $2, $3, $4::text::timestamptz, nullif($5, '')::timestamptz, nullif($6, ''), $7::text::jsonb)",
@@ -209,7 +217,7 @@ async fn ui007_a_run_that_needs_a_person_waits_with_its_reason_and_deadline() {
     // Stopped twice: the second time counts. Another run of the same job still works.
     let input = json!({"frame_sha256": photo});
     let each = json!({"each": [{"frame_sha256": photo}, {"frame_sha256": other}]});
-    seed.job("j1", "c1", "running", "2026-12-02T09:00:00Z", "", "", &each).await;
+    seed.job("j1", "c1", "running", ("2026-12-02T09:00:00Z", ""), "", &each).await;
     seed.run("r1", "j1", "revimg_yandex", "needs_human", &input).await;
     seed.run("r2", "j1", "revimg_tineye", "running", &input).await;
     seed.run("r3", "j1", "revimg_tineye", "succeeded", &input).await;
@@ -217,11 +225,11 @@ async fn ui007_a_run_that_needs_a_person_waits_with_its_reason_and_deadline() {
     seed.asked("j1", "r1", "2026-12-02T09:20:00Z", "second page").await;
     seed.asked("j1", "r3", "2026-12-02T09:30:00Z", "another run's").await;
     // In an archived case, asked earlier, and nothing else of its job is left to do.
-    seed.job("j2", "old", "running", "2026-12-02T08:00:00Z", "", "", &none).await;
+    seed.job("j2", "old", "running", ("2026-12-02T08:00:00Z", ""), "", &none).await;
     seed.run("r4", "j2", "capture_page", "needs_human", &none).await;
     seed.asked("j2", "r4", "2026-12-02T08:01:00Z", "a check").await;
     // Being cancelled: nothing to do any more.
-    seed.job("j3", "c1", "running", "2026-12-02T07:00:00Z", "", "", &none).await;
+    seed.job("j3", "c1", "running", ("2026-12-02T07:00:00Z", ""), "", &none).await;
     seed.run("r5", "j3", "capture_page", "needs_human", &none).await;
     seed.sql("UPDATE jobs.job SET cancel_requested = true WHERE id = $1", &["j3"]).await;
 
@@ -283,12 +291,13 @@ async fn ui007_an_investigation_waits_with_its_reason_and_its_best_open_place() 
     )
     .await;
     seed.investigation("stuck", "c1", &photo, "running", &at_work).await;
-    seed.job("j1", "c1", "running", "2026-12-02T11:00:00Z", "", "stuck", &json!({})).await;
+    seed.job("j1", "c1", "running", ("2026-12-02T11:00:00Z", ""), "stuck", &json!({})).await;
     seed.run("r1", "j1", "web_search", "needs_human", &json!({"query": "quay"})).await;
     // Its rounds and tool calls aren't jobs of their own.
-    seed.job("j2", "c1", "running", "2026-12-02T11:00:00Z", "", "busy", &json!({})).await;
+    seed.job("j2", "c1", "running", ("2026-12-02T11:00:00Z", ""), "busy", &json!({})).await;
     seed.run("r2", "j2", "geo_overpass", "running", &json!({})).await;
-    seed.job("j3", "c1", "failed", "2026-12-02T11:00:00Z", "2026-12-02T11:01:00Z", "busy", &json!({})).await;
+    seed.job("j3", "c1", "failed", ("2026-12-02T11:00:00Z", "2026-12-02T11:01:00Z"), "busy", &json!({}))
+        .await;
 
     let answer = inbox(&db).await;
     assert_eq!(
@@ -331,10 +340,10 @@ async fn ui007_proposals_wait_by_run_and_merge_suggestions_one_by_one() {
     seed.photo(&page, "c1", "capture.txt").await;
     let input = json!({"evidence_sha256": page});
     let (early, late) = ("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z");
-    seed.job("j1", "c1", "succeeded", "2026-11-02T09:00:00Z", "2026-11-02T09:01:00Z", "", &input).await;
+    seed.job("j1", "c1", "succeeded", ("2026-11-02T09:00:00Z", "2026-11-02T09:01:00Z"), "", &input).await;
     seed.run("r1", "j1", "ai_extract", "succeeded", &input).await;
     for (job, run, case) in [("j0", "r0", "c2"), ("j9", "r9", "old")] {
-        seed.job(job, case, "succeeded", early, early, "", &json!({})).await;
+        seed.job(job, case, "succeeded", (early, early), "", &json!({})).await;
         seed.run(run, job, "ai_extract", "succeeded", &json!({})).await;
     }
     for (id, case, schema) in [
@@ -412,7 +421,7 @@ async fn ui007_what_ended_is_listed_since_the_time_asked_for_with_its_failures()
         ("j3", "failed", "2026-11-30T23:59:59Z"),
         ("j4", "cancelled", "2026-12-01T00:00:01Z"),
     ] {
-        seed.job(job, "c1", status, "2026-11-30T09:00:00Z", end, "", &lookup).await;
+        seed.job(job, "c1", status, ("2026-11-30T09:00:00Z", end), "", &lookup).await;
     }
     seed.run("r1", "j1", "ti_crtsh", "succeeded", &lookup).await;
     seed.run("r2", "j1", "ti_rdap", "failed", &lookup).await;
