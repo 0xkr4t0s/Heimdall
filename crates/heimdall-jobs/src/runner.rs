@@ -22,9 +22,10 @@ use heimdall_store::Database;
 use heimdall_store::audit::{self, Entry};
 use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
-use sqlx::PgConnection;
+use sqlx::{Connection, PgConnection};
 
 use crate::agent::AgentHook;
+use crate::avatars;
 use crate::context::{ContextParts, Failure, Tiles, WorkerRate, WorkerRunContext};
 use crate::error::Result;
 use crate::events::{add_event, publish_all};
@@ -32,6 +33,7 @@ use crate::geoint::{GeointRun, WorkerGeoint};
 use crate::llm::{LlmRun, ProvidersFn, WorkerLlm};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job, is_terminal_run, now};
 use crate::queue::Enqueuer;
+use crate::recipe::{Advanced, Phase, RecipeHook, StepStatus};
 use crate::service::{Staged, finalize_job};
 use crate::signals;
 use crate::skills::{SkillLoader, WorkerSkills};
@@ -87,6 +89,8 @@ pub struct Deps {
     pub skills: Option<SkillLoader>,
     /// The geolocation agent runtime (13 §4).
     pub agent: Arc<dyn AgentHook>,
+    /// The server-side recipes (07 §3), asked for the next step when a recipe's job runs dry.
+    pub recipes: Arc<dyn RecipeHook>,
 }
 
 impl Deps {
@@ -151,6 +155,19 @@ pub async fn execute_run(deps: &Deps, run_id: &str) -> Result<String> {
             lease.finish(outcome.status == "succeeded", outcome.error_class.clone(), true).await;
         }
         outcome.tool_version = version;
+    }
+    if outcome.status == "succeeded" && run.adapter == avatars::ADAPTER {
+        let linked = avatars::link_accounts(deps, &run, &job_id, &case_id).await;
+        let note = match linked {
+            Ok(note) => note,
+            Err(e) => {
+                tracing::error!(module = "jobs.avatars", run_id, error = %e, "avatars.link_failed");
+                Some("the accounts could not be compared; run the search again".to_owned())
+            }
+        };
+        if let (Some(note), Some(summary)) = (note, &mut outcome.summary) {
+            summary.message = format!("{}; {note}", summary.message);
+        }
     }
     finish(deps, run_id, &outcome).await?;
     Ok(outcome.status.to_owned())
@@ -552,7 +569,7 @@ async fn start(deps: &Deps, run_id: &str) -> Result<Option<(AdapterRun, String, 
 
 async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     let mut events: Staged = Vec::new();
-    let mut thumbs: Option<AdapterRun> = None;
+    let mut added: Vec<AdapterRun> = Vec::new();
     let mut tx = deps.db.begin().await?;
     let (mut job, mut run) = lock_job_and_run(&mut tx, run_id)
         .await?
@@ -600,12 +617,16 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         events.push((status_event(&mut tx, &run, status, &extra).await?, Some(run.adapter.clone())));
         if status == "succeeded" {
             // Fusion needs its hits' thumbnails (M1.9).
-            thumbs = add_thumbs_run(&mut tx, &deps.registry, &job, &run).await?;
-            if let Some(t) = &thumbs {
+            added.extend(add_thumbs_run(&mut tx, &deps.registry, &job, &run).await?);
+            // The avatars of the accounts it found (INV-003).
+            added.extend(avatars::add_avatar_runs(&mut tx, &deps.registry, &job, &run).await?);
+            for t in &added {
                 events.push((status_event(&mut tx, t, "queued", &[]).await?, Some(t.adapter.clone())));
             }
         }
     }
+    let mut advanced = advance_recipe(deps, &mut tx, &mut job).await?;
+    events.append(&mut advanced.events);
     events.extend(finalize_job(&mut tx, &mut job).await?);
     let requeue = run.status == "queued";
     let (attempt, queue) = (run.attempts + 1, run.queue.clone());
@@ -615,8 +636,8 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
     if requeue {
         deps.enqueuer.enqueue(run_id, &queue, attempt, outcome.retry_in_s).await?;
     }
-    if let Some(t) = &thumbs {
-        deps.enqueuer.enqueue(&t.id, &t.queue, 1, 0.0).await?;
+    for r in added.iter().chain(&advanced.runs) {
+        deps.enqueuer.enqueue(&r.id, &r.queue, 1, 0.0).await?;
     }
     advance_investigation(deps, settled).await;
     tracing::info!(
@@ -628,6 +649,48 @@ async fn finish(deps: &Deps, run_id: &str, outcome: &Outcome) -> Result<()> {
         "run.finished"
     );
     Ok(())
+}
+
+/// Once every run of a recipe's job has ended, stages its next step in the same transaction
+/// (ADR-0039). The job is locked, so of two runs that end together only the later one gets here.
+/// A fault in the recipe ends the chain, never the run that has just finished.
+async fn advance_recipe(deps: &Deps, tx: &mut PgConnection, job: &mut Job) -> Result<Advanced> {
+    if job.cancel_requested || !job.recipe_state.as_ref().is_some_and(|r| r.is_open()) {
+        return Ok(Advanced::default());
+    }
+    let going = sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM jobs.adapter_run
+                          WHERE job_id = $1 AND status IN ('queued', 'running', 'needs_human')) AS "going!""#,
+        job.id
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    if going {
+        return Ok(Advanced::default());
+    }
+    let before = job.recipe_state.clone();
+    let mut savepoint = tx.begin().await?;
+    let advanced = match deps.recipes.next(&mut savepoint, job).await {
+        Ok(advanced) => {
+            savepoint.commit().await?;
+            advanced
+        }
+        Err(e) => {
+            savepoint.rollback().await?;
+            tracing::error!(module = "jobs.runner", job_id = %job.id, error = %e, "recipe.next_failed");
+            job.recipe_state = before;
+            if let Some(recipe) = &mut job.recipe_state {
+                if let Some(step) = recipe.steps.iter_mut().find(|s| !s.status.ended()) {
+                    step.notes
+                        .push("the next step could not be worked out; the worker's log says why".to_owned());
+                }
+                recipe.close(Phase::Failed, StepStatus::Failed);
+            }
+            Advanced::default()
+        }
+    };
+    models::save_job(&mut *tx, job).await?;
+    Ok(advanced)
 }
 
 /// On worker start: makes claimable again the runs that are still queued (but not one a worker

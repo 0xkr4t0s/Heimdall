@@ -1,0 +1,11 @@
+{
+  "message": "Expected \"!\", \"&&\", \"(\", \"+\", \"-\", \".\", \"/\", \"AND NOT\", \"AND\", \"NOT\", \"OR NOT\", \"OR\", \"[\", \"\\\"\", \"\\\\\", \"{\", \"||\", [^: \\t\\r\\n\\x0C{}()\"/\\^~[\\]], or whitespace but end of input found.",
+  "status": 400,
+  "errors": [
+    {
+      "title": "Expected \"!\", \"&&\", \"(\", \"+\", \"-\", \".\", \"/\", \"AND NOT\", \"AND\", \"NOT\", \"OR NOT\", \"OR\", \"[\", \"\\\"\", \"\\\\\", \"{\", \"||\", [^: \\t\\r\\n\\x0C{}()\"/\\^~[\\]], or whitespace but end of input found.",
+      "detail": "Expected \"!\", \"&&\", \"(\", \"+\", \"-\", \".\", \"/\", \"AND NOT\", \"AND\", \"NOT\", \"OR NOT\", \"OR\", \"[\", \"\\\"\", \"\\\\\", \"{\", \"||\", [^: \\t\\r\\n\\x0C{}()\"/\\^~[\\]], or whitespace but end of input found.",
+      "status": 400
+    }
+  ]
+}

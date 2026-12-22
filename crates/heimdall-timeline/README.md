@@ -10,7 +10,7 @@ Both are new in Rust; the Python backend never had them.
 
 | Module | Holds |
 |--------|-------|
-| `claim` | One function per source that turns what is stored into a `Claim`: `capture`, `upload`, `first_seen`, `file_metadata`, `sun_window`, `scene_clues`, `imagery`. Pure |
+| `claim` | One function per source that turns what is stored into a `Claim`: `capture`, `upload`, `posted` (a post elsewhere with the same picture, from `heimdall_fusion::copies`), `first_seen`, `file_metadata`, `sun_window`, `scene_clues`, `imagery`. Pure |
 | `span` | `Span`, a closed range of time with open ends, and the set operations on sorted lists of them. Pure |
 | `estimate` | `resolve`: which claims fit together, which conflict, and the `best` and `firm` estimates. Pure |
 | `store` | `case_timeline(conn, case_id)`: reads evidence, run results and geolocation investigations, and gives the case's `MediaTimeline`s sorted by best estimate; `media_timeline(conn, case_id, sha256)` gives the one of an image, video or frame |

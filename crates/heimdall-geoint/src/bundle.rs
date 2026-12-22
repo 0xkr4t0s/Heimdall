@@ -3,14 +3,15 @@
 //!
 //! Its parts are evidence items like any other: the region of the subject the operator compared, the
 //! reference it was compared with (evidence already), the two side by side, and the investigation as
-//! it stood, with every step of its trail. A manifest lists them with their hashes; the
-//! `HdGeolocation` cites the manifest, whose hash identifies the bundle.
+//! it stood, with every step of its trail. A manifest lists them with their hashes, and what the
+//! operator marked for each clue of the place ([`crate::check`]); the `HdGeolocation` cites the
+//! manifest, whose hash identifies the bundle.
 
 use std::io::Read;
 
 use heimdall_evidence::service::{EvidenceItem, Provenance, capture_bytes, get_item};
 use heimdall_evidence::{EvidenceError, FilesystemBlobStore};
-use heimdall_geoint_types::{CandidateView, PyDateTime};
+use heimdall_geoint_types::{CandidateView, ClueView, PyDateTime};
 use heimdall_graph::routes::output::to_json;
 use heimdall_store::Database;
 use serde::Serialize;
@@ -19,13 +20,15 @@ use sha2::{Digest, Sha256};
 use sqlx::PgConnection;
 use time::OffsetDateTime;
 
+use crate::check::{self, MarkView};
 use crate::picture::{Picture, PixelBox, Region, side_by_side};
-use crate::service::{self, Confirmation, GeointError, OPERATOR, Result};
+use crate::service::{self, Confirmation, GeointError, Investigation, OPERATOR, Result};
 
 /// The manifest's `type`, by which a reader (the case export, W1.1) knows a bundle.
 pub const MANIFEST_TYPE: &str = "geolocation_verification";
-/// Raised when the manifest's shape changes in a way a reader has to know about.
-pub const MANIFEST_VERSION: i64 = 1;
+/// Raised when the manifest's shape changes in a way a reader has to know about. 2 added `marks`;
+/// everything version 1 has is as it was.
+pub const MANIFEST_VERSION: i64 = 2;
 /// What the parts' `transform` names as the tool.
 const TOOL: &str = "heimdall-geoint";
 
@@ -265,6 +268,62 @@ fn part_json(part: &Part, more: Value) -> Value {
     Value::Object(map)
 }
 
+/// What the operator marked, clue by clue, for the manifest: every clue the place is judged on, in the
+/// investigation's order. 409 while one isn't marked (UI-008).
+async fn marks_json(
+    conn: &mut PgConnection,
+    inv: &Investigation,
+    cand: &CandidateView,
+    clues: &[ClueView],
+) -> Result<Vec<Value>> {
+    let clues = check::place_clues(cand, clues);
+    let marks = check::marks_of(conn, &cand.id).await?;
+    let marked: Vec<(&ClueView, &MarkView, &str)> = clues
+        .iter()
+        .filter_map(|clue| {
+            let mark = marks.iter().find(|m| m.clue_id == clue.id)?;
+            Some((*clue, mark, mark.verdict.as_deref()?))
+        })
+        .collect();
+    let left = clues.len() - marked.len();
+    if left > 0 {
+        let what = if left == 1 { "clue isn't" } else { "clues aren't" };
+        return Err(GeointError::new(
+            409,
+            format!("{left} {what} marked yet; mark each one as same, different or can't tell first"),
+        ));
+    }
+    let mut out = Vec::new();
+    for (clue, mark, verdict) in marked {
+        // A clue read from a frame is compared on that frame.
+        let picture = clue.frame_sha256.as_ref().unwrap_or(&inv.subject_sha256);
+        let drawn = mark.regions.get(picture).map(|r| r.to_vec());
+        let reference = match &mark.reference_sha256 {
+            Some(sha256) => {
+                let item = get_item(conn, sha256, &inv.case_id).await.map_err(failed)?;
+                json!({
+                    "sha256": sha256,
+                    "name": item.and_then(|i| i.original_name),
+                    "region": mark.regions.get(sha256),
+                })
+            }
+            None => Value::Null,
+        };
+        out.push(json!({
+            "clue_id": clue.id,
+            "type": clue.clue_type,
+            "summary": clue.summary,
+            "origin": clue.origin,
+            "side": if cand.supports.contains(&clue.id) { "supports" } else { "contradicts" },
+            "verdict": verdict,
+            "marked_at": mark.marked_at,
+            "subject": {"sha256": picture, "region": drawn.or_else(|| clue.bbox.clone())},
+            "reference": reference,
+        }));
+    }
+    Ok(out)
+}
+
 /// Builds the candidate's verification bundle and confirms the candidate citing it, in one
 /// transaction: either the location is in the graph with its bundle, or nothing happened (files
 /// already written stay in the store unreferenced, as after any capture that is rolled back). The
@@ -306,6 +365,8 @@ pub async fn confirm_with_bundle(
         // It may have been deleted while the pictures were drawn.
         live(conn, &inv.case_id, &item.sha256, "reference").await?;
     }
+    let clues = service::clues_of(conn, &inv.id).await?;
+    let marks = marks_json(conn, &inv, &cand, &clues).await?;
     let capture = Capture {
         store,
         case_id: &inv.case_id,
@@ -359,6 +420,7 @@ pub async fn confirm_with_bundle(
     });
     let (latitude, longitude, radius) = service::point_and_radius(conn, &cand).await?;
     let label = req.label.as_deref().unwrap_or(&cand.label).trim();
+    let said = marks.iter().map(|m| json!({"clue_id": m["clue_id"], "verdict": m["verdict"]})).collect();
     let manifest = json!({
         "type": MANIFEST_TYPE,
         "version": MANIFEST_VERSION,
@@ -373,6 +435,7 @@ pub async fn confirm_with_bundle(
             "label": label,
         },
         "note": req.note.trim(),
+        "marks": marks,
         "challenge": challenge,
         "subject": origin(&subject),
         "parts": listed,
@@ -388,6 +451,7 @@ pub async fn confirm_with_bundle(
         label: req.label.clone(),
         note: req.note.trim().to_owned(),
         bundle: parts.iter().map(|p| json!({"role": p.role, "sha256": p.sha256, "mime": p.mime})).collect(),
+        marks: said,
     };
     let cand = service::confirm_candidate(conn, candidate_id, &how).await?;
     tx.commit().await?;

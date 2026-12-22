@@ -1,0 +1,35 @@
+# W2.14 (TI-002): what Censys saw running on an IP address.
+name = "ti_censys"
+version = "1.0.0"
+kind = "api"
+title = "Services on an address (Censys)"
+inputs = ["HdIpAddress"]
+outputs = ["HdIpAddress"]
+source_key = "censys"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__TI_CENSYS__API_TOKEN"]
+
+[rate_limit]
+# 11-data-sources: a free account runs one request at a time; one request per run, one credit each.
+rate = 1
+per_seconds = 1
+burst = 1
+concurrency = 1
+
+[timeouts]
+run_s = 120
+
+[egress]
+default_route = "vpn"  # the query names the address under investigation
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+HdIpAddress = "ip"
+
+[config]
+endpoint = "https://api.platform.censys.io/v3"
+organization_id = ""               # a paid organisation's id; empty runs on the free account's credits
+max_bytes = 20000000               # an address with many services has a long record

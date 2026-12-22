@@ -63,7 +63,9 @@ catalogue! {
     geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
     geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
+    geo_gdelt => heimdall_adapter_geo_gdelt,
     geo_nominatim => heimdall_adapter_geo_nominatim,
+    geo_opensky => heimdall_adapter_geo_opensky,
     geo_overpass => heimdall_adapter_geo_overpass,
     geo_overture => heimdall_adapter_geo_overture,
     geo_satellite_history => heimdall_adapter_geo_cdse::history,
@@ -73,6 +75,9 @@ catalogue! {
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
     geo_weather => heimdall_adapter_geo_weather,
+    inv_avatar => heimdall_adapter_inv_avatar,
+    inv_company => heimdall_adapter_inv_company,
+    inv_email => heimdall_adapter_inv_email,
     inv_phone => heimdall_adapter_inv_phone,
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
@@ -87,9 +92,14 @@ catalogue! {
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
     ti_ahmia => heimdall_adapter_ti_ahmia,
+    ti_censys => heimdall_adapter_ti_censys,
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
+    ti_hibp => heimdall_adapter_ti_hibp,
+    ti_ip_enrich => heimdall_adapter_ti_ip_enrich,
+    ti_pdns_virustotal => heimdall_adapter_ti_pdns_virustotal,
     ti_rdap => heimdall_adapter_ti_rdap,
+    ti_urlscan => heimdall_adapter_ti_urlscan,
     web_search => heimdall_adapter_web_search,
 }
 
@@ -103,14 +113,24 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_chronolocate",      // W1.3
     "geo_compare",           // W1.9
     "geo_embed",             // W1.11
+    "geo_gdelt",             // W3.6
+    "geo_opensky",           // W3.3
     "geo_overture",          // U3
     "geo_satellite_history", // W1.9
     "geo_streetlevel",       // MG.5c
     "geo_weather",           // W1.3
+    "inv_avatar",            // W2.7
+    "inv_company",           // W2.10
+    "inv_email",             // W2.8
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
     "ti_ahmia",              // W2.16
+    "ti_censys",             // W2.14
+    "ti_hibp",               // W2.15
+    "ti_ip_enrich",          // W2.14
+    "ti_pdns_virustotal",    // W2.14
+    "ti_urlscan",            // W2.15
 ];
 
 /// An adapter as the registry, API and runner hold it.

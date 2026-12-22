@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE WHEN ST_IsValid(g) THEN NULL ELSE ST_IsValidReason(g) END\n           FROM ST_GeomFromGeoJSON($1::text) g",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "st_isvalidreason",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4cbf57c4d1baa2ba0bd5a5aa72fbed27172a4d93d6560ab38b3d3c9856c09457"
+}

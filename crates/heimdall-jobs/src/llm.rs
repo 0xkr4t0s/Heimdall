@@ -54,6 +54,20 @@ pub struct WorkerLlm {
     failure: Arc<Failure>,
 }
 
+/// Why a call of [`WorkerLlm::ask`] has no answer.
+#[derive(Debug)]
+pub enum AskError {
+    /// The model or its provider. Nothing is noted for the run yet: see [`WorkerLlm::ai_error`].
+    Ai(AiError),
+    Adapter(AdapterError),
+}
+
+impl From<AdapterError> for AskError {
+    fn from(e: AdapterError) -> Self {
+        Self::Adapter(e)
+    }
+}
+
 /// Who the calls are for.
 pub struct LlmRun {
     pub case_id: String,
@@ -141,6 +155,85 @@ impl WorkerLlm {
         Ok(provider)
     }
 
+    /// One structured call of the case's model, for a caller that goes on without its answer when the
+    /// model refuses or its output isn't what `accepts` takes (the runtime's reader, AI-013).
+    pub async fn ask(
+        &self,
+        request: LlmRequest,
+        accepts: &(dyn Fn(&Value) -> bool + Send + Sync),
+    ) -> Result<LlmReply<Value>, AskError> {
+        let version = request.version.map(|v| u64::try_from(v).unwrap_or(0));
+        let rendered = self
+            .prompts
+            .load(&request.prompt, version)
+            .and_then(|p| prompts::render(&p, &request.values))
+            .map_err(|e| AdapterError::invalid_input(e.to_string()))?;
+        // Re-encoded before anything else, so an undecodable picture fails without spending a token.
+        let mut images = Vec::new();
+        if !request.images.is_empty() {
+            let limits = self.get().await?.image_limits();
+            for image in &request.images {
+                let image = prepare_image(&image.data, &image.label, limits)?;
+                images.push(image);
+            }
+        }
+        let rendered = rendered.with_images(images);
+        self.rate.acquire().await?;
+        let provider = self.get().await?; // after the wait for a token, right before anything is sent
+        if !rendered.images.is_empty() && !provider.vision() {
+            return Err(AdapterError::not_configured(format!(
+                "the case's model ({}) can't take images",
+                provider.model()
+            ))
+            .into());
+        }
+        let call = Call {
+            case_id: self.case_id.clone(),
+            job_id: Some(self.job_id.clone()),
+            run_id: Some(self.run_id.clone()),
+            adapter: self.adapter.clone(),
+            provider: provider.name().as_str().to_owned(),
+            model: provider.model().to_owned(),
+            hosted: provider.hosted(),
+        };
+        // Committed before anything is sent: refused here when a cap would be crossed (AI-011).
+        let row_id = {
+            let mut tx = self.db.begin().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
+            let row = match ledger::reserve(&mut tx, &self.ai, &call, &rendered).await {
+                Ok(row) => row,
+                Err(LedgerError::SpendCapReached(message)) => {
+                    return Err(AskError::Ai(AiError::spend_cap_reached(message)));
+                }
+                Err(e) => return Err(self.failure.internal("LedgerError", e).into()),
+            };
+            tx.commit().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
+            row
+        };
+        let schema = OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts };
+        let out = match provider.structured(&rendered, &schema, None).await {
+            Ok(out) => out,
+            Err(err) => {
+                self.after_error(row_id, &err).await?;
+                return Err(AskError::Ai(err));
+            }
+        };
+        {
+            let mut tx = self.db.begin().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
+            ledger::settle(&mut tx, &self.ai, row_id, Some(&out.provenance.model), Some(&out.usage))
+                .await
+                .map_err(|e| self.failure.internal("LedgerError", e))?;
+            tx.commit().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
+        }
+        let provenance: BTreeMap<String, String> =
+            out.provenance.as_pairs().into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        Ok(LlmReply {
+            data: out.data,
+            provenance,
+            input_tokens: out.usage.input_tokens,
+            output_tokens: out.usage.output_tokens,
+        })
+    }
+
     /// A reply that was refused, cut off or unreadable was still paid for: it stays in the
     /// ledger, with the provider's numbers when the error carries them and the estimate otherwise.
     /// A call that never reached the model (route down, timeout, rejected key) is taken back out.
@@ -191,75 +284,10 @@ impl LlmSession for WorkerLlm {
     }
 
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {
-        let version = request.version.map(|v| u64::try_from(v).unwrap_or(0));
-        let rendered = self
-            .prompts
-            .load(&request.prompt, version)
-            .and_then(|p| prompts::render(&p, &request.values))
-            .map_err(|e| AdapterError::invalid_input(e.to_string()))?;
-        // Re-encoded before anything else, so an undecodable picture fails without spending a token.
-        let mut images = Vec::new();
-        if !request.images.is_empty() {
-            let limits = self.get().await?.image_limits();
-            for image in &request.images {
-                images.push(prepare_image(&image.data, &image.label, limits)?);
-            }
-        }
-        let rendered = rendered.with_images(images);
-        self.rate.acquire().await?;
-        let provider = self.get().await?; // after the wait for a token, right before anything is sent
-        if !rendered.images.is_empty() && !provider.vision() {
-            return Err(AdapterError::not_configured(format!(
-                "the case's model ({}) can't take images",
-                provider.model()
-            )));
-        }
-        let call = Call {
-            case_id: self.case_id.clone(),
-            job_id: Some(self.job_id.clone()),
-            run_id: Some(self.run_id.clone()),
-            adapter: self.adapter.clone(),
-            provider: provider.name().as_str().to_owned(),
-            model: provider.model().to_owned(),
-            hosted: provider.hosted(),
-        };
-        // Committed before anything is sent: refused here when a cap would be crossed (AI-011).
-        let row_id = {
-            let mut tx = self.db.begin().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
-            let row = match ledger::reserve(&mut tx, &self.ai, &call, &rendered).await {
-                Ok(row) => row,
-                Err(LedgerError::SpendCapReached(message)) => {
-                    return Err(self.ai_error(AiError::spend_cap_reached(message)));
-                }
-                Err(e) => return Err(self.failure.internal("LedgerError", e)),
-            };
-            tx.commit().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
-            row
-        };
-        let accepts = |_: &Value| true; // the SDK reads the output into the adapter's type
-        let schema =
-            OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts: &accepts };
-        let out = match provider.structured(&rendered, &schema, None).await {
-            Ok(out) => out,
-            Err(err) => {
-                self.after_error(row_id, &err).await?;
-                return Err(self.ai_error(err));
-            }
-        };
-        {
-            let mut tx = self.db.begin().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
-            ledger::settle(&mut tx, &self.ai, row_id, Some(&out.provenance.model), Some(&out.usage))
-                .await
-                .map_err(|e| self.failure.internal("LedgerError", e))?;
-            tx.commit().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
-        }
-        let provenance: BTreeMap<String, String> =
-            out.provenance.as_pairs().into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
-        Ok(LlmReply {
-            data: out.data,
-            provenance,
-            input_tokens: out.usage.input_tokens,
-            output_tokens: out.usage.output_tokens,
+        // The SDK reads the output into the adapter's type.
+        self.ask(request, &|_: &Value| true).await.map_err(|e| match e {
+            AskError::Ai(e) => self.ai_error(e),
+            AskError::Adapter(e) => e,
         })
     }
 }

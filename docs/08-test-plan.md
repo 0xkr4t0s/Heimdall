@@ -38,7 +38,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - EVD-001: capturing the same bytes twice → one blob, two references if in two cases.
 - Hash checked before rename: corrupting a temp file mid-write → capture fails, no row is written.
 - Audit chain: tampering with one `audit_log` row (as superuser, in the test) → verification reports the exact break.
-- EVD-005: deleting a blob file on disk → the integrity job raises a critical alert.
+- EVD-005: deleting a blob file on disk → the integrity job raises a critical alert, which can be read at `/api/alerts`.
 - NFR-007: `scripts/backup-restore-smoke.sh` backs up a throwaway stack, deletes a blob, restores, and requires `heimdall verify --all` to pass with the blob back (monthly, and whenever the backup scripts change).
 - Export: `verify_export.py` passes on a fresh export and fails after any byte change.
 - EVD-003: a page capture of a synthetic site (served through `page.route`) stores the five bundle files; every hash in `capture.json` matches the stored bytes; the WARC parses (`warcio`) with the page, its stylesheet, images and the lazy image, and no request record carries a cookie; a real 301 from a local server shows in `headers.json` and the WARC; a failing WARC write falls back to MHTML; a challenge page is handed to the operator before the capture. (`capture_page/test_adapter.py`)
@@ -81,7 +81,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 
 ### Geo
 - GEO-002: an aisstream stub server drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs.
-- GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected.
+- GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected (`heimdall-collector`, `tests/flights.rs`).
 - GEO-007: a synthetic track entering an AOI produces exactly one alert.
 - GEO-013 (`tests/unit/test_geoint_registry.py`): Heimdall ships no skills, so these tests use fixture packages; the skill pack's own CI runs `heimdall geoint skills lint` on every real skill (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text, pinned in the pack's `skills.lock.json`). The lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; each skill directory is checked against its own lock and `--update-lock` writes it; `heimdall geoint skills lint` exits 1 on errors.
 - GEO-023 (MG.5e, `heimdall/adapters/web_search/test_adapter.py`): saved results pages parse into ranked results with title, address and snippet, out of the engine's redirect links, without adverts, repeats or unusable links; a page that says "no results" is zero results. Contract (headless Chromium, saved pages answering the engine and the result sites): one search takes one token and captures the results page (screenshot and HTML) that every result cites; no result link is followed without read mode; the challenge page goes to the operator and is not captured; the engine's refusal page fails the run as `Blocked`, not as zero results; read mode keeps only the text a page shows, as text evidence with the page as source, and writes the page to the graph with that text as proof; pages answering an error, a challenge, no text or nothing are reported and skipped; over-long text is cut and marked. Internal addresses: a result link, a redirect hop, a script's navigation, an image and a frame pointing at a local stand-in service never reach it, and the rest of the run goes on. Every input is noisy.
@@ -104,8 +104,10 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 - GEO-029 (U3, `adapters/heimdall-adapter-geo-overture/tests/adapter.rs`): see §8.
 - UI-006, GEO-010, GEO-003 (frontend, `features/geolocate/*.test.ts(x)`, `features/map/case-map.test.tsx`; MapLibre is replaced by a stand-in that shows the overlay and takes clicks): box and coordinate parsing refuse what isn't a box or a place; candidates and clue areas get the mark of their state (dashed until checked, hatched where excluded) and the operator's steps read as sentences; a clue is added from a dragged box and by keyboard alone; clues are accepted and rejected; a candidate is added from a map click, shows its supporting and contradicting clues, and is confirmed or rejected; an area is saved as a `within`/`not_within` constraint; a closed investigation is read-only; mode and budget have no controls; a live `geoint` event for the investigation refreshes it and a replayed or foreign one doesn't; **Geolocate** in Evidence and on keyframes reopens an open investigation or starts one; the case Map tab lists confirmed geolocations and evidence GPS and links them to the investigation, the graph and the evidence.
 - UI-009, AI-002 (frontend, `components/state-mark.test.tsx`, `features/map/marks.test.ts`, `features/graph/graph.test.tsx`): each state says itself in words and has its own shape, also with more exact words; AI content names its model; the image names the map style asks for are the ones the marks are drawn from; an entity with proposed values is marked in the graph's list, one that isn't in the graph yet isn't.
+- UI-007 (V3b, frontend, `features/inbox/*.test.ts(x)`, `e2e/inbox.spec.ts`): each kind of item says what is asked and why; the list is worked by keyboard, and keys that belong to a control or an open dialog are left alone; the open item stays open when others arrive above it; Later moves an item to the end, survives a reload and ends with the visit; Y answers one question and a second press too soon doesn't answer the next; a run is resumed, a budget raised, outside tools allowed or declined, a merge decided, all from the list; a paused investigation is listed apart and not counted; the count and the page's title follow an action on another screen; every route has a title; the notification is off until turned on, comes only for what is new in a hidden tab and doesn't name the case.
 - UI-006, GEO-011, GEO-012 (frontend, same files, MG.8b): the bar offers only what the runtime accepts in each state; held calls are answered in the prompt, which names what each sends; a spent budget is raised and the agent goes on; layers draw only what is switched on and read a cut result from its job; the shortlist is apart from what was ruled out, with the clue and constraint that did it; the confirm dialog sends the marked regions and the picked reference, and offers a plain confirm where the route is missing.
-- UI-008, GEO-012 (frontend, `features/geolocate/check.test.ts`, `geolocate.test.tsx`, V4a): a place with clues can't be confirmed while one is unmarked, and any mark counts; the marks, the reference and the regions of the clues marked on both pictures are what is sent; the note stays within the API's limit with 200 clues and names every mark; the reasoning and which side a clue is on aren't visible until opened; keys mark and go on, and mean nothing while typing or in a dialog; two quick marks are both kept; marks are still there after leaving; a view of another place is offered last; ruling out sends the marks and opens the next place; a close-up holds its whole region undistorted for any picture shape; a place without clues still opens the dialog.
+- UI-008, GEO-012 (frontend, `features/geolocate/check.test.ts`, `geolocate.test.tsx`, V4a): a place with clues can't be confirmed while one is unmarked, and any mark counts; the reference and the regions of the clues marked on both pictures are what is sent; the reason for ruling out stays within the API's limit with 200 clues and names every mark; the reasoning and which side a clue is on aren't visible until opened; keys mark and go on, and mean nothing while typing or in a dialog; two quick marks are both kept; marks are still there after leaving; a view of another place is offered last; ruling out sends the marks and opens the next place; a close-up holds its whole region undistorted for any picture shape; a place without clues still opens the dialog.
+- UI-008, V4b (frontend, `place-check-store.test.ts`, `check.test.ts`, `geolocate.test.tsx`; the server's side is in §8, `heimdall-geoint`): quick changes are saved one after the other and the last one wins; an older answer doesn't undo a newer mark; a reload goes on with the marks and the picture compared last; a mark that couldn't be saved is said, kept and tried again, and holds up Confirm.
 - UI-004 (X.1, `frontend/src/features/command-palette/`): the shortcut opens and closes the palette and leaves an open dialog alone; cases by title, archived ones last; entities of the open case and of others; the first item stays highlighted when hits arrive late, unless the operator moved; a pivot runs on the open entity, a blocked one says why, and the entity's own value never matches a tool; no tools for an entity of another case or an archived case.
 - GEO-028 (MG.12b, `heimdall/adapters/geo_terrain/test_adapter.py`, on synthetic terrarium tiles cut from a height function): the rendered skyline of a plateau edge matches the angle geometry gives, to 0.06° across a 100° view; at 100 km curvature and refraction lower a 1,000 m plateau to 0.18° and hide a 500 m one behind the flat ground's own horizon; a skyline traced from the true viewpoint (with pitch, a wrong heading guess and tracing noise) ranks it first among five decoys with the heading recovered, also when the heading is unknown (full circle) or the field of view is guessed wrong; a flat trace scores 0; tiles are asked for only through `ctx.map_tile` (the context has no HTTP client), each once, within the tile budget, and the evidence lists them; missing tiles count as sea level; a picture source, lossy or odd-sized tiles and over-limit input are refused; a view across the antimeridian has no seam. `tests/integration/test_map.py`: an elevation source isn't listed for the map and is never the default imagery source. Canary (live): the Matterhorn from Zermatt on the real tiles.
 
@@ -331,6 +333,8 @@ Fixtures from `scripts/rust_parity/fusion_fixtures.py`, which runs `heimdall.fus
 - Stored hits: 1,058 payloads, among them URLs built from awkward parts, are read or refused as `RevImgHit.model_validate` reads them (lax integers and datetimes, `HttpUrl` as pydantic-core parses and writes it). `domain_of` equals Python's on 83 URLs.
 - MV-004, MV-009, 06 §5 (`tests/parity.rs`, scenarios): the integration test's search end to end, thumbnail lookups (newest fetch, same bytes at two URLs, SVG and non-image copies, a missing blob, a tombstoned copy, another case's copy), two cases with the same pages, and 40 seeded random scenarios run `GET /fusion/{job_id}`, `POST /fusion/{job_id}/graph` and `GET /thumbs` on a database with Python's answers (thumbnail headers and bytes included) and leave Python's entities, statements, edges and audit rows after every write.
 - Routes against the Python API (`tests/contract.rs`): the 7 fusion exchanges of the `heimdall-contract` recording replay on `router()` with the recorded status, headers and body.
+- INV-010 (W2.13), addresses (`src/post.rs`): X, TikTok and Instagram posts from yt-dlp's own tests give the platform's time to within 90 seconds; one post has one id at every address; numbers from before the schemes and other pages give none.
+- INV-010, the case (`tests/copies.rs`, Postgres): exact, look-alike and unrelated pages; a repost whose download names the first poster; the order of verified, page-dated and undated copies and which may be earlier; crawl dates; videos compared by keyframes; the account and link that are written with their run and evidence, a second time without change, and without evidence once it is deleted; 404 and 422.
 
 ### Critical test cases, `heimdall-maps` (card R17)
 
@@ -367,6 +371,12 @@ Fixtures from `scripts/rust_parity/geoint_fixtures.py` on Python 3.12. The scena
 - GEO-013 (`tests/registry.rs`): 240 skill packs (every lint rule by hand, 120 random) give Python's lint issues, skills, catalogue, triage selections, rendered skills, reference reads, `resolve` results and lock files, or the same exception; a 1,500-pack random run also matched.
 - Request checks (`src/input.rs`): errors come in field order with extra keys after, constraint errors sit under their kind, a model's own check waits for its fields, and `SolverFacts` reports its first error.
 
+Card V4b (`tests/check.rs`, through the routes on the test database and a scratch blob store):
+
+- UI-008: a mark is kept per clue and place, and saving one leaves the score, the clues, the trail and the investigation as they were; a region alone isn't audited, a changed verdict is.
+- UI-008: what makes no sense is refused with its place in the body; a picture deleted since the mark was made isn't; a closed investigation takes no marks.
+- UI-008, GEO-012: the bundle is refused until the last clue is marked and leaves nothing behind; then it lists every mark, with a region drawn for the check over the clue's own and a frame's clue on its frame. A confirmed place's marks no longer change.
+
 Card MG.8b (`tests/bundle.rs` on the test database and a scratch blob store; the drawing is unit-tested in `src/picture.rs`):
 - GEO-012: confirming with a region and a reference captures the crop, the side-by-side, the trail and the manifest, each hashed and derived from the subject; the `HdGeolocation` and the confirming step cite the manifest; the trail ends before the confirmation.
 - A video subject or a missing or undecodable reference leaves a part out with its reason; a reference that is the subject or belongs to another case, a bad box and an already confirmed investigation are refused and leave nothing behind.
@@ -388,7 +398,7 @@ Fixtures from `scripts/rust_parity/worker_fixtures.py` on Python 3.12: `worker_s
 - CORE-003, CORE-004, ADR-0044 (`tests/worker.rs`): a queued job runs to its end; `NOTIFY` wakes an idle worker long before its poll; two workers share a queue and run 16 runs once each; `max_jobs = 1` runs never overlap; a worker leaves other queues' runs alone; a run claimed by a dead worker an hour ago runs when a worker starts; a stopping worker lets its run finish.
 - GEO-003, 13 §8 (from `test_api_asks_the_worker_through_arq`): two API misses for one tile share one worker fetch through a loopback imagery server behind the route's proxy; the kept answer serves a third ask without a fetch; an absent tile is `false`, a source error comes back as its adapter error, and with no worker the wait runs out.
 - ADR-0033: only the ai worker sweeps at start; a cron tick runs once across two workers of the queue.
-- EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL, and the collector's heartbeat with `int(30 * 4)` seconds to live.
+- EVD-005, CORE-006: the integrity check reports a missing blob and a forged audit row. Also the health line in arq's format, written at start with its TTL. (The collector's heartbeat is `heimdall-collector`'s since W3.3.)
 
 ### Critical test cases, `heimdall-agent` (card R20)
 
@@ -399,6 +409,7 @@ Fixtures from `scripts/rust_parity/agent_fixtures.py` on Python 3.12, with the t
 - Rules (`tests/rules.rs`): `matches`, `is_tool`, `is_auto`, `unique_requests`, `cut` (Python's whitespace) and `cut_result` (the length of the JSON Python writes from the stored `jsonb`, `ensure_ascii`) on about 800 hand-picked and seeded cases; 9,000 more random payloads also matched.
 
 - AI-012 (`tests/session.rs`, card U1b; a scripted model that refuses a changed history, a scripted agent and two made-up tools through the real runner and database): a session over several jobs in which each question is the one before it with more at the end; the same call twice is one job; more than 20 jobs in a turn; looking at the case's pictures and parts of them, and never at another case's; a conclusion sent back; a run killed while the model answers, one that dies right after asking for jobs and one that dies right after its conclusion, each carried on without a tool or a turn repeated; a failed turn; a run short of time; notes during a turn and after the conclusion; pause and cancel during a turn; outside tools held, allowed and declined; the budget in dollars and in minutes, raised, and a model without a price; a cut-off turn, a silent one and a full context; a changed model, a local model and a policy switched off during a turn; a picture deleted during a turn (EVD-007); messages that can't be updated; the session routes. `heimdall-worker` (`tests/session.rs`) offers every tool of the catalogue to a conversation.
+- AI-013 (`tests/guard.rs`, card U2a; the setting of `tests/session.rs` with a tool that finds a hostile page): a page that reaches the session only as quotes, its screenshot not shown, and its words gone from the conversation when it is deleted; a reader that fails, whose text is withheld and which isn't asked twice; **an agent that does all a page tells it, with a reader that was fooled too: nothing leaves, and approval, budget and releases stay as they were**; the tools a session is offered; a held call released through the route and what that covers; the approval asked for before the private details; values the operator asked about and values the investigation found itself; other evidence against the subject and its crops; pause and cancel; the calls of a round. Unit tests of `guard` (a value written in many ways, and other words that aren't it) and of `session::reader` (what is passed on, quoted, withheld and left out). The set of planted instructions is U2b's.
 
 ### Critical test cases, `heimdall-api` (card R21)
 
@@ -564,8 +575,8 @@ Fixtures from `scripts/rust_parity/geo_tiles_fixtures.py`, which runs the Python
 
 Fixtures from `scripts/rust_parity/geo_overpass_fixtures.py`, which runs the Python adapter on its test kit behind an `httpx.MockTransport` playing Overpass, and its `query` and `parse` functions on made-up features, areas and answers. The Rust runs reach a `ScriptedServer` as the proxy of `ctx.http`, since the adapter refuses loopback endpoints.
 
-- The Python tests redone (`tests/adapter.rs`): the golden three-feature query; a polygon query filters every set, latitude first; tags escaped, empty, long and control-character tags refused; areas on the sphere; an input needs exactly one area, a box inside ±180/±90 and a `near_feature`; nodes and way centres parsed, elements without a position skipped, non-answers refused; GEO-015 hits are run results with the query and the answer as evidence and no graph writes; a polygon reaches Overpass as a `poly` filter; an area over the cap is refused before any request; results cut at the cap; a query Overpass gave up on is `InvalidInput` with the answer kept; 429, 504, 502 and 400 typed; a cancel stops waiting for a slow query; the rate limit matches doc 11; the canary, ignored as live.
-- GEO-015 parity (`tests/parity.rs`): the input's JSON schema and 409 raw inputs as pydantic judges them (nested models, list and dict bounds, the box and ring checks, the one-area check); 161 answers through `json.loads` and `parse_answer` (bools and big integers as IDs and coordinates, NaN, missing centres, remarks, broken JSON); 150 queries from `build_query` and 211 ring areas compared bit for bit; 162 runs with configs, HTTP statuses, size caps and cancels give Python's form, captures (transform included), results, progress and summary or error.
+- The Python tests redone (`tests/adapter.rs`): the golden three-feature query; a polygon query filters every set, latitude first; tags escaped, empty, long and control-character tags refused; areas on the sphere; an input needs exactly one area, a box inside ±180/±90 and a `near_feature`; nodes and way centres parsed, elements without a position skipped, non-answers refused; GEO-015 hits are run results with the query and the answer as evidence and no graph writes, asked for under a User-Agent that names the software; a polygon reaches Overpass as a `poly` filter; an area over the cap is refused before any request; results cut at the cap; a query Overpass gave up on is `InvalidInput` with the answer kept; 429, 504, 502 and 400 typed; a cancel stops waiting for a slow query; the rate limit matches doc 11; the canary, ignored as live.
+- GEO-015 parity (`tests/parity.rs`): the input's JSON schema and 409 raw inputs as pydantic judges them (nested models, list and dict bounds, the box and ring checks, the one-area check); 161 answers through `json.loads` and `parse_answer` (bools and big integers as IDs and coordinates, NaN, missing centres, remarks, broken JSON); 150 queries from `build_query` and 211 ring areas compared bit for bit; 162 runs with configs, HTTP statuses, size caps and cancels give Python's User-Agent, form, captures (transform included), results, progress and summary or error.
 
 ### Critical test cases, `heimdall-adapter-geo-nominatim` (card A14)
 
@@ -670,7 +681,7 @@ Fixtures from `scripts/rust_parity/web_search_fixtures.py`, which calls the Pyth
 
 ### Critical test cases, `heimdall-adapter-ai-geolocate` (cards MG.7b, MG.7c)
 
-No reference adapter, so no parity fixtures. The skills in the tests are made up. `tests/adapter.rs` runs rounds on the SDK's test kit with a scripted model; `heimdall-worker`'s `tests/geolocate.rs` runs them through the real runtime.
+No reference adapter, so no parity fixtures. The skills in the tests are made up. `tests/adapter.rs` runs rounds on the SDK's test kit with a scripted model; `heimdall-worker`'s `tests/geolocate.rs` runs them through the real runtime, with a call to a browser tool that has no egress route: it fails and the rounds go on.
 
 - GEO-011: the reply schemas fit structured outputs (every key required, no unions); the prompts name exactly the closed lists and reply keys the code checks; triage adds guesses capped at 0.3 and no clues; a later round tells the model the clues, candidates, solver state and operator notes under short names and maps the answer back; answers outside the closed lists, repeats, rejected clues and places, and references to nothing are dropped with a reason while the rest is written; a clue read in a crop lands on the subject; tool results are given in full once, then as one line; an invalid answer, a cancel, a model without vision and a video write nothing; a round lost after its step ends as recorded without a second call; a small context gets less text and one picture.
 - GEO-013: skills asked for come first, then by scene; region-bound ones that no longer fit stay out; a clue records `skill@version` only of a loaded skill; an empty pack works; reference files load in the round after.
@@ -709,6 +720,7 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 `tests/export.rs` starts each export through the route, runs it with the job runner on the test Postgres and Redis, unpacks the ZIP and gives it to `scripts/verify_export.py`; the time-stamp authority is a local one made with `openssl`.
 
 - CORE-011, a whole case: every live item under its hash, the deleted one named with the reason, the bundle with its pictures; text with markup in names, notes and addresses stays text; the page has no script and loads nothing, and every link in it leads somewhere; an AI proposal that wasn't accepted is absent and an accepted one is marked; both files are evidence and the export is in the audit log; the next export doesn't contain it.
+- CORE-011, a checked place: the report lists each clue the operator marked with the picture it was compared with, that picture comes along, and a bundle of version 1, which has no marks, still reads.
 - CORE-011, part of a case: nothing about an entity that wasn't chosen (name, id, note, file, audit row) is anywhere in the ZIP; relationships between chosen entities and the location's bundle come along; what is cited but not chosen is named by its hash only.
 - CORE-011, the script: passes on the ZIP and on the unpacked folder; finds a changed, missing or added file, evidence replaced together with its line in the list, a changed report, and a changed or removed audit row; says when the file isn't an export.
 - CORE-011, refusals: a missing or damaged evidence file fails the run and nothing is captured; ids of another case, a file of an earlier export and an empty choice are 422, an unknown case 404.
@@ -722,7 +734,9 @@ New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 
 - MV-018, the rules (`tests/claims.rs`): what each source is read as, with its relation, trust and windows; a time without an offset covers every time zone; a clock that was never set, a container date in a platform's copy and a cut-off sun check set no limit they shouldn't; a sun check speaks only for the dates it searched; a less trusted claim never overrules a more trusted one, and both name the conflict; the estimate's basis leaves out claims a tighter one made redundant.
 - MV-018, the case (`tests/timeline.rs`, Postgres): claims found through a keyframe count for the video; thumbnails, crops and deleted originals are no items; repeated downloads and pages count once; only exact, dated matches count; a claim outlives its deleted evidence and says so; the answer fits the crate's `data/openapi.json`; an unknown case is a 404 problem.
+- INV-010, the case (`tests/timeline.rs`): posts elsewhere that hold an exact match date the media, by the platform's time or the post's number; look-alikes don't.
 - MV-018, the tab (`frontend/src/features/timeline/`): the server's order, each claim with its evidence link, trust and conflicts, clock readings without a time zone never shifted, the axis at every scale from minutes to decades, and a server without the route explained.
+- INV-010, the tab: the copies with their dates, doubts and accounts, adding an account, a long and an empty list.
 - MV-019, the case (`tests/incidents.rs`, Postgres): a location confirmed on a keyframe counts for its video; a position confirmed again replaces the old one whole, never one new coordinate with one old; the pairs and the set that share no moment, with and without low-trust dates; each link cites its item and is made once; an item that can't be added leaves nothing written; removing retracts and erases nothing; events other sources wrote are incidents, AI proposals aren't; a merged event answers under both ids; another case's event is a 404; the answers fit `data/openapi.json`.
 - MV-019, the tab (`frontend/src/features/incidents/`): markers and rows tied by number both ways, markers that would hide each other grouped, the sentences on places and times, create, add and remove, an unknown `?event=`, and a server without the route explained.
 
@@ -755,13 +769,35 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 
 ### Critical test cases, `heimdall-adapter-ti-ahmia` and `capture_onion` (card W2.16)
 
-New in Rust, so there is no parity fixture. The search runs reach the SDK's `ScriptedServer` as a proxy; the captures run on headless Chromium through a SOCKS5 server written in the test. The pages are written by hand until a canary has recorded real ones (`tests/fixtures/README.md`).
+New in Rust, so there is no parity fixture. The search runs reach the SDK's `ScriptedServer` as a proxy; the captures run on headless Chromium through a SOCKS5 server written in the test. Ahmia's start page, a result page and an empty one are recorded from its https site; the odd cases are written by hand (`tests/fixtures/README.md`).
 
 - TI-004, egress (`heimdall-egress/tests/egress.rs`): only the route named `tor` over a SOCKS5 proxy passes `require_tor`; `check_public_url` refuses onion addresses and `check_url_on` allows them on Tor only; Chromium's own resolver is off on the Tor route and unchanged on the others.
-- TI-004, search (`heimdall-adapter-ti-ahmia/tests/adapter.rs`): the hidden field of Ahmia's form goes with the search; each listed page gives a result, an `HdWebResult` and an `HdOnionService` citing the captured answer, and none is opened; every route but Tor is refused before anything is sent; Tor going down keeps nothing; an empty answer is a result and a changed site an error; one engine failing costs only its results; a hostile page costs no more than its size.
+- TI-004, search (`heimdall-adapter-ti-ahmia/tests/adapter.rs`): the hidden field of Ahmia's form goes with the search; an address it links to is taken as it is, its own `&` and `%20` included; each listed page gives a result, an `HdWebResult` and an `HdOnionService` citing the captured answer, and none is opened; every route but Tor is refused before anything is sent; Tor going down keeps nothing; an empty answer is a result and a changed site an error; one engine failing costs only its results; a hostile page costs no more than its size.
 - TI-004 and EVD-003, capture (`heimdall-adapter-capture-page/tests/adapter.rs`, `heimdall-adapters/tests/capture_onion.rs`): onion addresses only; the bundle and the `HdOnionService`; every name the page asks for reaches the SOCKS server as a name; Tor down, or unable to connect, captures nothing.
 - EVD-006: the manifest of a capture over Tor is timestamped too (`heimdall-evidence/tests/timestamp.rs`).
 - The canaries are `#[ignore = "live: …"]` and need a Tor client.
+
+### Critical test cases, `heimdall-adapter-ti-ip-enrich` (card W2.14)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`; it answers by DNS question and for ipapi.is. ipapi.is's answer without a key is recorded, the one with a key and the DNS answers are written by hand (`tests/fixtures/README.md`).
+
+- TI-002 (`tests/adapter.rs`): an address gets its names, network, hosting provider and location, each statement citing the answer it is from; a name that doesn't lead back to the address, or couldn't be checked, stays out of the graph; of several prefixes the most specific names the networks; IPv6 is asked by nibbles and checked by AAAA; a hosting provider is claimed only when the source says so.
+- One part that fails doesn't cost the others and is named in the message; all three failing is an error, a retryable one first. An unreadable answer is kept as evidence.
+- NFR-005: after a 429 ipapi.is isn't asked again until the time it gave, in later runs of the worker too; a 429 of the resolver ends the run's DNS questions. NFR-008: the key is in one header and in no URL, capture, result, log line or message.
+- Private, shared, documentation and multicast addresses are refused as input, so the pivot isn't offered for them.
+- The canary is `#[ignore = "live: …"]`, needs no key and passed on 2026-12-22.
+
+### Critical test cases, `heimdall-adapter-ti-pdns-virustotal` and `heimdall-adapter-ti-censys` (card W2.14)
+
+New in Rust, so there are no parity fixtures. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`. All answers are written by hand after the services' documentation (`tests/fixtures/README.md` of each).
+
+- TI-001 / TI-002, passive DNS (`tests/adapter.rs`): a domain gives its past addresses over two pages and an address the domains seen at it; each resolution is a result, a dated record and a dated link that cite their page; an entry about another name or address is left out; a pair listed twice counts once.
+- `max_results` bounds the requests whatever cursor the API keeps giving, and the message says how many more are listed. A quota spent after the first page keeps what was found; another failure gives no result yet, so a retry lists none twice.
+- TI-002, Censys (`tests/adapter.rs`): one record gives the services by port with programs and certificate, network, place and names; the graph gets the network at 1.0 and the country at 0.8; a record of another address is refused.
+- NFR-008: key and token are in one header and in no URL, capture, result, log line or message. Without them the adapters are off and send nothing.
+- Private addresses, bare host names and paths are refused as input. A target the service doesn't know is an answer with evidence, not an error; refusals become typed errors; an unreadable answer is kept as evidence.
+- Frontend (`features/jobs/result-view.test.tsx`): a resolution and a host report are shown as text, not JSON.
+- The canaries are `#[ignore = "live: …"]` and need the key and the token.
 
 ### Critical test cases, `heimdall-adapter-geo-embed` (card W1.11)
 
@@ -787,6 +823,26 @@ There is no Python adapter to match. The tests make their own photos (texture at
 - MV-011, the result view (`frontend/src/features/jobs/result-view.test.tsx`): the overlay is loaded from the case's evidence and marked advisory, areas are listed, and a check that found nothing shows no picture.
 - NFR-012: adapters without a Python reference are named in `heimdall_adapters::WITHOUT_REFERENCE`; the catalogue, CLI and contract tests compare the others only.
 
+### Critical test cases, `heimdall-collector` (card W3.3)
+
+New in Rust. Stand-in services on loopback, the test Postgres and Redis.
+
+- GEO-001, reading (`src/adsb.rs`, `src/area.rs`): a position is dated by its age against the answer's clock; estimates, positions over an hour old and an answer with a wrong clock are refused; odd text off the radio is left out; the circle asked for holds every side of the area; an area no source answers for, or whose sides cross, is refused.
+- GEO-001, rounds (`tests/flights.rs`): nothing watched asks nobody; an area and watched aircraft become a time series, without what lies outside the area and without repeats, also after a restart; each key goes to its own service alone; a source that needs a key isn't asked without one; 5xx, 403, 429, a page instead of JSON and a dropped connection each rest the source as long as they should and the next one answers; what is switched off or in an archived case isn't asked about; a route that is down asks nobody.
+- NFR-005: no 24 hours hold more requests to adsb.lol or airplanes.live than the quota; a 429 is followed to the end of the wait it names; a source without tokens is passed over and not counted as failed.
+- NFR-010 (`tests/series.rs`): positions 100 days old are dropped and their samples stay, on TimescaleDB (settled chunks are compressed) and on a plain Postgres; the old track is still told, coarser.
+- The routes: every answer is held to the crate's part of the OpenAPI document; areas and watches are audited; a long track is thinned, then cut; the map at a past moment.
+- Live canaries, by hand: `cargo test -p heimdall-collector --test live -- --ignored`. Not run yet.
+
+### Critical test cases, `heimdall-adapter-geo-opensky` (card W3.3)
+
+A scripted server plays OpenSky after its REST documentation; no recording yet, because it needs an account.
+
+- GEO-008: every flight in the window is listed once, also one that was under way when it began or ran over midnight; the newest get their track; today's flight comes from its track, because flights are only listed the day after; no flight is an answer, not an error.
+- NFR-008: the client secret and the token appear in no evidence or error text. Without an account nobody is asked. A refused token is replaced once.
+- Spent credits keep what was found and aren't retried; a short wait is retried and gives nothing yet, so nothing is listed twice.
+- Live canary: `python3 scripts/run_canaries.py geo_opensky` with the account set. Not run yet.
+
 ### Critical test cases, `heimdall-adapter-geo-cdse` (card W1.8)
 
 There is no Python adapter to match; a scripted server plays the catalogue, the token endpoint and Sentinel Hub. The catalogue's answers are recordings of 2026-12-22 (the two single scenes without their file list); the token and 429 answers follow the documentation.
@@ -810,6 +866,37 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
+
+New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).
+
+- The CLI on the real holehe (`tools/py/holehe/test_holehe.py`, in CI's `envs` job, the sites played by httpx's mock transport): INV-004 a hit is kept only when the site denies the control address; a refusal or a page the check can't read is `unanswered`, never a no; without a route nothing counts as answered and no proxy URL is printed; the checks that can be noticed run only with `--loud`, and every password recovery check is among them.
+- The adapter (`tests/adapter.rs`, a shell script in the CLI's place): INV-004 accounts from both sources with evidence, confidence and entities; Gravatar gets the hash and never the address; no profile is not an error; one source failing is named and the other kept; NFR-008 with no answer from either the run fails and gives nothing; the route's proxy is in no message; CORE-005 a cancelled run asks nobody; only `thorough` is noisy.
+- GRAPH-007: an email value is offered as `EmailAddress`, AI proposals not (`heimdall-jobs/tests/pivots.rs`).
+- The canary is `#[ignore = "live: …"]` and needs `HEIMDALL_TEST_EMAIL`, an address of your own.
+
+### Critical test cases, conflict events (card W3.6)
+
+`heimdall-adapter-geo-gdelt`, new in Rust. `tests/adapter.rs` runs on real rows of 2026-12-20 (`tests/fixtures/`) behind a scripted server.
+
+- GEO-006: the events of the kind, days and area asked for, from both table formats; rows of one article at one place are one report; what is placed only in a region or country is left out and counted; the evidence holds every matching row as published and each file's address and hash.
+- GEO-006: nothing goes to the graph unless the job asks for it; then each listed report is an `HdConflictEvent` that cites the evidence.
+- A past day without its daily file is read by the quarter hour; today is read up to now; days the source has no files for are named, so a gap never reads as "no events".
+- A passing failure is asked again; a file that isn't a zip or has other columns ends the run with a parse error and no results.
+- Frontend (`features/map/case-map.test.tsx`, `features/jobs/result-view.test.tsx`): reports of several jobs are gathered by place, each once; the list says that nobody checked them and links the articles; the switch takes the dots off the map.
+- Live canary: `cargo test -p heimdall-adapter-geo-gdelt -- --ignored canary` (passed 2026-12-22, 97 files in about 2 s).
+
+### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
+
+New in Rust, so there is no parity to prove. The answer in `tests/fixtures/` is written by hand.
+
+- TI-003: each breach is a result and an `HdBreach` linked to the holder of the address, with evidence and a confidence that follows whether the breach is verified; the holder carries the address and no name. An address in no breach is an answer, not an error.
+- NFR-008: the key is in the request header and in no capture, result, log line or error. A refused key is `NotConfigured`; a 429 keeps its `Retry-After` (NFR-005).
+- The address is one path segment whatever it holds; the request names the application.
+- CORE-012: off without its key. GRAPH-007: an email value is offered as `EmailAddress`, AI proposals not (`heimdall-jobs/tests/pivots.rs`).
+- Frontend (`features/jobs/result-view.test.tsx`): a breach that isn't verified says so.
+- The canary needs no key of the operator's: it uses the service's public test key and test addresses. It has not been run yet.
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.
@@ -819,7 +906,6 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
-
 ### Critical test cases, `heimdall-adapter-inv-phone` (card W2.9)
 
 There is no Python adapter to match, but the reading and formatting are held to the Python `phonenumbers` library: `scripts/phone_data.py` writes the numbering plans and the cases, and CI runs it with `--check`.
@@ -829,3 +915,61 @@ There is no Python adapter to match, but the reading and formatting are held to 
 - A run gives one result, captures nothing and emits nothing. Text that can't be read as a number is refused when the job is made.
 - GRAPH-007: every phone number of an entity is offered as `Phone`, an AI proposal isn't (`heimdall-jobs/tests/pivots.rs`).
 - Frontend (`features/jobs/result-view.test.tsx`): country, line type, the search text and the written forms; an invalid number says what is wrong and which countries it may be of.
+
+### Critical test cases, `heimdall-recipes` (card W2.4)
+
+New in Rust, so there are no Python fixtures. On the test Postgres and Redis, with stand-in adapters except where named.
+
+- CORE-013, the card's own test (`tests/domain_pivot.rs`): `domain_pivot` on the real `ti_dns`, `ti_rdap` and `ti_crtsh` against scripted servers finds the domain, its certificates, subdomains and their addresses in one job.
+- Waiting (`tests/chains.rs`): `new_video` stops for the frames with no run in flight, tells the event stream, and goes on with the answer; an answer must fit the question and name images of the case; of two answers at once one counts; with `frames: auto` it runs through.
+- Crash and concurrency: a transaction lost between two steps leaves the run unfinished and no step begun, and running it again starts the next step once; so do runs that end together.
+- Endings: a cancel while it waits and while it runs; an archived case; a failed step whose successors still have work; a fault in the recipe, which keeps what was found.
+- Left out and said so: tools that are off, noisy or missing, input a tool refuses, runs past the job's 100.
+- Routes (`tests/routes.rs`): every answer is held to the crate's OpenAPI part, and each recipe's form and its own check name the same fields, defaults and limits.
+- `heimdall-jobs`: the recorded reference scenario still matches, because a job that is no recipe has no `recipe_state` and its answer has no `recipe_run`. `heimdall-inbox`: a recipe that asks is listed as waiting and not as running.
+- Frontend (`features/recipes/recipes.test.tsx`, `features/graph/graph.test.tsx`): the steps with their states and notes, picking frames, starting from New job and from an entity in one click.
+
+### Critical test cases, `heimdall-monitors` (card W3.1)
+
+New in Rust, so there are no Python fixtures. The engine's tests run the real tick on the test Postgres and Redis with results written as an adapter writes them; no adapter is called. `tests/watch.rs` holds the fields of every watched adapter to its real result type.
+
+- CORE-008, comparing: the first check records and raises nothing; later ones report only what is new, or a watched field with both values; a new rank, time or evidence hash is no news, nor is another order of a list.
+- CORE-008, holding back: one check in flight per source, two per queue and one on the browser queue, longest due first; two workers start a check once; checks missed while the worker was off are made up by one.
+- CORE-008, failing: a refusal, a CAPTCHA or a missing setting pauses the monitor with one alert; other failures double the wait up to a day and raise one alert at the third; a check that can't start leaves no job; a cancelled check is no failure; an archived case rests.
+- CORE-009: alerts are paged, filtered and marked as seen; a lasting condition is one alert until it is seen; the inbox groups them by monitor and leaves the checks out of its lists (`heimdall-inbox/tests/inbox.rs`).
+- CORE-009, pushing (a loopback server behind the route's proxy): each form's body; no case detail unless asked for; what is seen, old or below the lowest severity stays; a failure is kept without the address and tried again later.
+- NFR-009: a route that is down sends nothing. NFR-008: the address is in no error and no log.
+- EVD-005, CORE-006: the weekly check and `heimdall verify` raise the critical alerts (`heimdall-worker/tests/worker.rs`, `heimdall-cli`), and so does the Verify button (`heimdall-api/tests/integrity.rs`).
+- Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on. In "Waiting for you" (`features/inbox/`), alerts show what they found, also without a case, and are marked as seen there.
+- Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).
+
+### Critical test cases, `heimdall-adapter-inv-avatar` (card W2.7)
+
+New in Rust, so no parity fixtures. The pictures are drawn by the tests; the image hosts are the SDK's scripted server, reached as the run's proxy.
+
+- INV-003 (`tests/adapter.rs`): each avatar is evidence with its address, type and pHash, one request per address; the same picture at another size and in another format is within 6 bits; a plain picture and a stand-in address are kept but marked not compared; redirects never lead to internal hosts; what is gone, too big, not an image, refused or unreachable is left out; the run is retried only when nothing came and trying again may help; a slow host ends with the fetch budget and costs nothing already fetched. Canary: GitHub's public mascot avatar.
+- INV-003 (`src/picture.rs`): a blank square and a letter on a colour are plain, a scene is not; addresses that name a stand-in, and those that only look like it.
+- INV-003 (`heimdall-jobs`, `src/avatars.rs` and `tests/avatars.rs`): a run's avatars match each other and the case's earlier ones, never two of the older; a picture several accounts of one platform list matches nobody; accounts already merged aren't linked; past the limit every account stays connected; through the runner, the job waits for the added run, the link cites both pictures, a second search links across jobs without repeating, and no run is added without avatars or with the adapter off.
+- INV-003 (`heimdall-graph`, `tests/routes.rs`): a link suggests a merge and never makes one, is one link in either order, isn't drawn from a merged account to itself, and doesn't ask again about a rejected pair.
+
+### Critical test cases, `heimdall-adapter-inv-company` (card W2.10)
+
+There is no Python adapter to match; a scripted server plays the three registers. The answers are written by hand after their documentation, about made-up companies and people, because real ones hold people's names, birth months and addresses.
+
+- INV-005 input: what is an LEI, a register number of which country, and a name; a wrong check digit, an unknown country and a number that can't be a UK one are refused with the field named. Two names are the same but for case, dots and the spelling of a legal form.
+- INV-005 run: a name opens the company of that name and lists the others with the query that finds them; an LEI leads to Companies House and a UK number to GLEIF; officers, owners, addresses, both parents and subsidiaries become entities citing the answer they were read from; an owner who is also an officer is one person, and one of another birth month isn't; a German or Delaware number doesn't key a company; a second run gives the same entity ids; long lists are read page by page up to `max_officers`; the exact name is found on any page of GLEIF's results, and the run says when it didn't read them all.
+- INV-005 failures: a register that fails is named and the others' answers are kept; with no answer at all the error is returned and nothing is given out, so a retry lists nothing twice; a refused key and a used-up quota aren't retried; a register without a key isn't asked, and the run names the setting.
+- NFR-008: the keys are in request headers and in no URL, capture or error.
+- The shared parts: `heimdall-graph/tests/routes.rs` (a company known by LEI and one known by register number merge, unless their LEIs differ; an entity without a strong identifier is found again by its record), `heimdall-jobs/tests/pivots.rs` (`CompanyId`), `frontend/src/features/jobs/company-view.test.tsx` (the three result views).
+- Live canaries: `cargo test -p heimdall-adapter-inv-company -- --ignored canary`. GLEIF's passed on 2026-12-22; the other two need their key.
+
+### Critical test cases, `heimdall-adapter-ti-urlscan` (card W2.15)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`; one answer and two refusals are recorded, the rest is written by hand in their shape (`tests/fixtures/README.md`).
+
+- TI-005 (`tests/adapter.rs`): a two-page search gives one result per scan, one `HdWebResult` per submitted address first seen at its earliest scan, and names in scope with the IP addresses they were served from, each citing its captured answer; a redirect off the site, a private IP address and an address on a bare IP add no infrastructure. Every request is a `GET` of the search, so no scan can be submitted.
+- The query can't be widened by the input; a public suffix, an internal host and an address with a password are refused. A search that repeats a page or lists nothing readable ends.
+- A later page that fails keeps what was found and the message says so; a first page that fails is the run's typed error. A search limited to recent scans is named in the message.
+- NFR-008: the key is in the request header and in no URL, capture, result, log line or error. Without a key the search still runs and sends no such header.
+- Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
+- The canary is `#[ignore = "live: …"]` and needs no key; it passed on 2026-12-22.

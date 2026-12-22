@@ -21,7 +21,7 @@ use heimdall_geoint_types::{Budget, GeointState};
 use heimdall_imaging::ImageLimits;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_store::testing::TestDatabase;
-use heimdall_worker::queues::spec;
+use heimdall_worker::queues::{QUEUES, spec};
 use heimdall_worker::wiring::{self, AgentResources, AgentWiring};
 use heimdall_worker::{Worker, WorkerOptions};
 use pretty_assertions::assert_eq;
@@ -49,7 +49,11 @@ async fn env(extra: &[(&str, String)]) -> Option<Env> {
         .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
     let dir = tempfile::tempdir().unwrap();
     let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
-    let mut vars = vec![("HEIMDALL_EVIDENCE_DIR", path("evidence")), ("HEIMDALL_MAP_DIR", path("map"))];
+    let mut vars = vec![
+        ("HEIMDALL_EVIDENCE_DIR", path("evidence")),
+        ("HEIMDALL_MAP_DIR", path("map")),
+        ("HEIMDALL_BROWSER__PROFILES_DIR", path("profiles")),
+    ];
     vars.extend(extra.iter().cloned());
     let settings = Arc::new(Settings::from_vars(vars.into_iter().map(|(k, v)| (k.to_owned(), v))).unwrap());
     let environ: Vec<(String, String)> = std::env::vars().collect();
@@ -83,6 +87,7 @@ async fn env(extra: &[(&str, String)]) -> Option<Env> {
         tiles: None,
         skills: None,
         agent: agent.hook.clone(),
+        recipes: Arc::new(heimdall_jobs::recipe::NoRecipes),
     };
     Some(Env { db, deps, agent, runtime, client, dir })
 }
@@ -109,6 +114,13 @@ fn start(env: &Env, queue: &str) -> Running {
         let _ = rx.await;
     }));
     Running { stop, handle }
+}
+
+/// A worker for every queue, the browser's included: a round waits for all its calls, so a call to a
+/// tool on a queue nobody works would hold the investigation until the test gives up.
+fn start_all(env: &mut Env) -> [Running; 4] {
+    env.deps.browsers = wiring::browsers(&env.deps.settings, &env.deps.redis, "browser");
+    QUEUES.map(|q| start(env, q))
 }
 
 /// A case with `photo` in it and an investigation on the photo.
@@ -365,10 +377,51 @@ async fn geo023_a_place_a_web_page_names_becomes_a_candidate_with_that_page_as_e
     }
 }
 
+/// Street view runs in the browser worker. With no route to go out by, the call fails and the agent
+/// goes on, which is what `live_rounds` needs on a machine without a VPN.
+#[tokio::test]
+async fn geo011_a_browser_tool_without_a_route_fails_and_the_rounds_go_on() {
+    let Some(mut env) = env(&[]).await else { return };
+    let triage = json!({
+        "assessment": "A road.", "scene_tags": ["road"], "skills": [], "guesses": [],
+        "tool_calls": [{"tool": "geo_streetview", "reason": "Look at the road.",
+            "input": "{\"source\":\"google\",\"lat\":50.67,\"lon\":17.92}"}],
+    });
+    let round = json!({
+        "assessment": "Street view was out of reach.", "clues": [], "places": [], "tool_calls": [],
+        "skills": [], "references": [], "leads": [], "work_done": true, "work_done_reason": "Nothing left.",
+    });
+    let model = Arc::new(FakeProvider::new([triage.to_string(), round.to_string()]));
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+
+    let id = open(&env, photo(), 8).await;
+    let workers = start_all(&mut env);
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    assert_eq!(end.investigation.status.as_str(), "waiting", "{trail}");
+    let result = end.steps.iter().find(|s| s.payload.contains_key("status")).expect(&trail);
+    assert_eq!(result.payload["tool"], "geo_streetview", "{trail}");
+    assert_eq!(result.payload["status"], "failed", "{trail}");
+    assert_eq!(result.payload["detail"], "egress route 'vpn' is not configured", "{trail}");
+    assert_eq!(model.prompts().len(), 2);
+
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+    env.db.drop().await;
+}
+
 /// `HEIMDALL_LIVE_PHOTOS=<folder> cargo test -p heimdall-worker --test geolocate -- --ignored
 /// --nocapture live_rounds`: every image in the folder through up to four rounds, its trail printed.
 /// The key is read as the worker reads it (`HEIMDALL_AI__ANTHROPIC_API_KEY`); the pack from
-/// `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, if set.
+/// `HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, if set. Tools go out by their own routes
+/// (`HEIMDALL_EGRESS__ROUTES`); a call whose route isn't set fails, and the round goes on.
 #[tokio::test]
 #[ignore = "live: asks the hosted model and the public map services, and costs money"]
 async fn live_rounds() {
@@ -388,7 +441,7 @@ async fn live_rounds() {
                 .map_err(|e| e.to_string())
         }));
     }
-    let _workers = ["ai", "default", "media"].map(|q| start(&env, q));
+    let _workers = start_all(&mut env);
     let folder = std::env::var("HEIMDALL_LIVE_PHOTOS").unwrap();
     let mut photos: Vec<_> = std::fs::read_dir(folder).unwrap().map(|e| e.unwrap().path()).collect();
     photos.sort();

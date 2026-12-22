@@ -38,6 +38,8 @@ pub struct Page<T> {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Waiting {
     Run(WaitingRun),
+    Alerts(WaitingAlerts),
+    Recipe(WaitingRecipe),
     Investigation(WaitingInvestigation),
     Proposals(WaitingProposals),
     Merge(WaitingMerge),
@@ -64,6 +66,45 @@ pub struct WaitingRun {
     pub about: About,
 }
 
+/// The unseen alerts of one monitor, or about one lasting condition such as damaged evidence
+/// (CORE-009). `POST /alerts/seen` with their ids deals with them.
+#[derive(Debug, Serialize)]
+pub struct WaitingAlerts {
+    pub id: String,
+    /// `None` when they are about no single case.
+    pub case: Option<CaseRef>,
+    /// When the newest came, so that an item put off comes back with the next alert.
+    #[serde(serialize_with = "time")]
+    pub since: OffsetDateTime,
+    pub monitor_id: Option<String>,
+    /// The newest alert's kind (`monitors.alert.kind`) and title.
+    pub alert_kind: String,
+    pub title: String,
+    /// The worst of them.
+    pub severity: String,
+    /// The newest 200.
+    pub alert_ids: Vec<String>,
+    pub alerts: i64,
+}
+
+/// A recipe that asks the operator to choose images (docs/07 §3). `GET /jobs/{job_id}/recipe` has
+/// the options, `POST /jobs/{job_id}/recipe/answer` takes the choice.
+#[derive(Debug, Serialize)]
+pub struct WaitingRecipe {
+    pub id: String,
+    pub case: CaseRef,
+    #[serde(serialize_with = "time")]
+    pub since: OffsetDateTime,
+    pub job_id: String,
+    /// The recipe's name (`new_video`).
+    pub recipe: String,
+    /// What it asks, in its own words.
+    pub prompt: String,
+    /// How many images there are to choose from.
+    pub options: i64,
+    pub about: About,
+}
+
 /// The best place still open.
 #[derive(Debug, Serialize)]
 pub struct Leading {
@@ -85,7 +126,7 @@ pub struct WaitingInvestigation {
     /// `None` only when the stored state can't be read.
     pub reason: Option<&'static str>,
     pub detail: String,
-    /// `outside_tools`: the tools the held calls would run, and how many calls are held.
+    /// `outside_tools` and `private_values`: the tools the held calls would run, and how many calls are held.
     pub tools: Vec<String>,
     pub held_calls: usize,
     /// Candidates neither confirmed, rejected nor ruled out.
@@ -134,7 +175,7 @@ pub struct WaitingMerge {
 }
 
 /// Work that goes on without the operator. An investigation's rounds and tool calls are part of it,
-/// not jobs of their own.
+/// not jobs of their own, and a monitor's checks are routine: only what they find is worth a line.
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Running {
@@ -183,7 +224,7 @@ pub struct Failure {
 }
 
 /// A job that ended. The agent's rounds and tool calls are left out: what they came to is the
-/// investigation's, and a failed round is why it waits.
+/// investigation's, and a failed round is why it waits. So are a monitor's checks, which raise alerts.
 #[derive(Debug, Serialize)]
 pub struct Finished {
     pub id: String,
@@ -227,18 +268,24 @@ async fn names<'a>(
     Ok(rows.into_iter().map(|r| ((r.case_id, r.sha256), r.original_name)).collect())
 }
 
-/// Everything that waits: runs first, because they time out, then investigations, proposals and
-/// merge suggestions; within a kind, what has waited longest first.
+/// Everything that waits: runs first, because they time out, then alerts, the worst first, then
+/// recipes, investigations, proposals and merge suggestions, what has waited longest first within a
+/// kind.
 pub async fn waiting(conn: &mut PgConnection) -> Result<Page<Waiting>, sqlx::Error> {
     let runs = waiting_runs(conn).await?;
+    let alerts = waiting_alerts(conn).await?;
+    let recipes = waiting_recipes(conn).await?;
     let investigations = waiting_investigations(conn).await?;
     let proposals = waiting_proposals(conn).await?;
     let merges = waiting_merges(conn).await?;
-    let total = runs.total + investigations.total + proposals.total + merges.total;
+    let total =
+        runs.total + alerts.total + recipes.total + investigations.total + proposals.total + merges.total;
     let items = runs
         .items
         .into_iter()
         .map(Waiting::Run)
+        .chain(alerts.items.into_iter().map(Waiting::Alerts))
+        .chain(recipes.items.into_iter().map(Waiting::Recipe))
         .chain(investigations.items.into_iter().map(Waiting::Investigation))
         .chain(proposals.items.into_iter().map(Waiting::Proposals))
         .chain(merges.items.into_iter().map(Waiting::Merge))
@@ -286,6 +333,85 @@ async fn waiting_runs(conn: &mut PgConnection) -> Result<Page<WaitingRun>, sqlx:
             investigation_id: r.investigation_id,
             adapter: r.adapter,
             reason: r.reason.unwrap_or_default(),
+        })
+        .collect();
+    Ok(Page { items, total })
+}
+
+async fn waiting_alerts(conn: &mut PgConnection) -> Result<Page<WaitingAlerts>, sqlx::Error> {
+    let rows = sqlx::query!(
+        r#"WITH unseen AS (
+               SELECT a.*, coalesce(a.monitor_id, a.dedupe_key, a.id) AS subject, c.title AS case_title,
+                      CASE a.severity WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END AS rank
+               FROM monitors.alert a LEFT JOIN core."case" c ON c.id = a.case_id
+               WHERE a.seen_at IS NULL AND (a.case_id IS NULL OR c.status = 'open')
+           )
+           SELECT subject AS "subject!", max(ts) AS "since!", count(*) AS "alerts!", min(rank) AS "rank!",
+                  (array_agg(id ORDER BY ts DESC, id DESC))[1:200] AS "ids!",
+                  (array_agg(title ORDER BY ts DESC, id DESC))[1] AS "title!",
+                  (array_agg(kind ORDER BY ts DESC, id DESC))[1] AS "kind!",
+                  min(monitor_id) AS monitor_id, min(case_id) AS case_id, min(case_title) AS case_title,
+                  count(*) OVER () AS "total!"
+           FROM unseen GROUP BY subject ORDER BY min(rank), max(ts), subject LIMIT $1"#,
+        MAX_ITEMS
+    )
+    .fetch_all(conn)
+    .await?;
+    let total = rows.first().map_or(0, |r| r.total);
+    let items = rows
+        .into_iter()
+        .map(|r| WaitingAlerts {
+            id: format!("alerts:{}", r.subject),
+            case: r.case_id.zip(r.case_title).map(|(id, title)| CaseRef { id, title }),
+            since: r.since,
+            monitor_id: r.monitor_id,
+            alert_kind: r.kind,
+            title: r.title,
+            severity: ["critical", "warning"]
+                .get(r.rank.unsigned_abs() as usize)
+                .copied()
+                .unwrap_or("info")
+                .to_owned(),
+            alert_ids: r.ids,
+            alerts: r.alerts,
+        })
+        .collect();
+    Ok(Page { items, total })
+}
+
+async fn waiting_recipes(conn: &mut PgConnection) -> Result<Page<WaitingRecipe>, sqlx::Error> {
+    // The state and its event are written in one transaction (`heimdall-recipes`). An archived case
+    // takes no answer.
+    let rows = sqlx::query!(
+        r#"SELECT j.id, j.case_id, c.title, j.recipe AS "recipe!", j.input,
+                  j.recipe_state #>> '{question,prompt}' AS prompt,
+                  jsonb_array_length(j.recipe_state #> '{question,options}')::bigint AS options,
+                  coalesce(e.ts, j.started_at, j.created_at) AS "since!", count(*) OVER () AS "total!"
+           FROM jobs.job j
+           JOIN core."case" c ON c.id = j.case_id
+           LEFT JOIN LATERAL (
+               SELECT ts FROM jobs.run_event
+               WHERE job_id = j.id AND type = 'waiting_for_input' ORDER BY id DESC LIMIT 1
+           ) e ON true
+           WHERE j.status = 'running' AND j.recipe_state ->> 'phase' = 'waiting' AND c.status = 'open'
+           ORDER BY "since!", j.id LIMIT $1"#,
+        MAX_ITEMS
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let names = names(conn, rows.iter().map(|r| (r.case_id.as_str(), &r.input))).await?;
+    let total = rows.first().map_or(0, |r| r.total);
+    let items = rows
+        .into_iter()
+        .map(|r| WaitingRecipe {
+            id: format!("recipe:{}", r.id),
+            about: about::about(&r.case_id, &r.input, &names),
+            case: CaseRef { id: r.case_id, title: r.title },
+            since: r.since,
+            job_id: r.id,
+            recipe: r.recipe,
+            prompt: r.prompt.unwrap_or_default(),
+            options: r.options.unwrap_or_default(),
         })
         .collect();
     Ok(Page { items, total })
@@ -465,7 +591,7 @@ async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningI
                SELECT ts FROM geoint.step
                WHERE investigation_id = i.id AND kind = 'operator'
                  AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',
-                                              'outside_tools.allow')
+                                              'outside_tools.allow', 'private.release')
                ORDER BY seq DESC LIMIT 1
            ) s ON true
            CROSS JOIN LATERAL (
@@ -512,7 +638,8 @@ async fn running_jobs(conn: &mut PgConnection) -> Result<Page<RunningJob>, sqlx:
                       count(*) FILTER (WHERE status IN ('succeeded', 'failed', 'cancelled')) AS ended
                FROM jobs.adapter_run WHERE job_id = j.id
            ) w
-           WHERE j.investigation_id IS NULL AND j.status IN ('queued', 'running')
+           WHERE j.investigation_id IS NULL AND j.recipe IS DISTINCT FROM 'monitor'
+             AND j.status IN ('queued', 'running')
              AND j.id IN (SELECT job_id FROM jobs.adapter_run WHERE status IN ('queued', 'running'))
            ORDER BY "since!", j.id LIMIT $1"#,
         MAX_ITEMS
@@ -545,7 +672,7 @@ pub async fn finished(conn: &mut PgConnection, since: OffsetDateTime) -> Result<
         r#"SELECT j.id, j.case_id, c.title, j.recipe, j.input, j.status, j.finished_at AS "finished_at!",
                   count(*) OVER () AS "total!"
            FROM jobs.job j JOIN core."case" c ON c.id = j.case_id
-           WHERE j.investigation_id IS NULL AND j.finished_at > $1
+           WHERE j.investigation_id IS NULL AND j.recipe IS DISTINCT FROM 'monitor' AND j.finished_at > $1
              AND j.status IN ('succeeded', 'partial', 'failed', 'cancelled')
            ORDER BY j.finished_at DESC, j.id DESC LIMIT $2"#,
         since,

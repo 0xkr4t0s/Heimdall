@@ -8,6 +8,7 @@
 //! body passed, the typed value is read with `heimdall-geoint-types`, whose readers give the values
 //! the reference's models hold (normalised country codes, floats, defaults).
 
+use crate::check;
 use crate::pyval::{PyVal, float_repr};
 use axum::body::Bytes;
 use axum::extract::{FromRequest, Request};
@@ -1007,6 +1008,52 @@ pub fn bundle_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
             opt("reference_sha256", opt_sha256),
             opt("reference_box", bbox_checked),
             opt("note", |v, l, t| str_max(v, l, t, 2000)),
+        ],
+    );
+}
+
+/// One region of a picture; unlike a clue's `bbox`, never null.
+fn region(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    if *value == Tree::Null {
+        v.error(loc.to_vec(), LIST);
+    } else {
+        bbox_checked(v, loc, value);
+    }
+}
+
+fn regions(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    let Tree::Object(pairs) = value else {
+        v.error(loc.to_vec(), DICT);
+        return;
+    };
+    if pairs.len() > check::MAX_REGIONS {
+        v.error(
+            loc.to_vec(),
+            format!(
+                "Dictionary should have at most {} items after validation, not {}",
+                check::MAX_REGIONS,
+                pairs.len()
+            ),
+        );
+        return;
+    }
+    for (picture, value) in pairs {
+        let loc = at(loc, picture.as_str());
+        sha256(v, &loc, &Tree::String(picture.clone()));
+        region(v, &loc, value);
+    }
+}
+
+/// `CheckMarkIn`: what the operator marked for one clue of a place ([`crate::check`]).
+pub fn mark_in(v: &mut Validator, loc: &[LocPart], value: &Tree) {
+    model(
+        v,
+        loc,
+        value,
+        &[
+            opt("verdict", |v, l, t| opt_literal(v, l, t, &check::VERDICTS)),
+            opt("reference_sha256", opt_sha256),
+            opt("regions", regions),
         ],
     );
 }

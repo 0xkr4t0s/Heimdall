@@ -24,9 +24,11 @@ import {
   type TrailNames,
 } from "./model"
 import { OutsideTools } from "./outside-tools"
+import { PrivateCalls } from "./private-calls"
 import { inputClass, PaneHeader, useGeointMutation } from "./parts"
 
-// The trail pane (13 §11): the one-time question about outside tools, every step of the
+// The trail pane (13 §11): the one-time question about outside tools, the question
+// about calls that would send something of the case, every step of the
 // investigation, oldest first and headed by round, and a box for a note that the agent reads at
 // its next round. Worked by hand, the trail is the operator's own record.
 
@@ -78,6 +80,7 @@ export function TrailPane({
           {stepsTotal} {stepsTotal === 1 ? "step" : "steps"}
         </span>
       </PaneHeader>
+      <PrivateCalls investigation={investigation} toolTitles={toolTitles} />
       <OutsideTools
         investigation={investigation}
         kase={kase}

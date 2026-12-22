@@ -30,6 +30,9 @@ on = ["RateLimited", "SourceUnavailable", "Timeout"]
 
 [config]
 endpoint = "https://overpass-api.de/api/interpreter"
+# The instance answers a browser's User-Agent, `ctx.http`'s default, with HTTP 406. This one names
+# the software, not the operator; override it with HEIMDALL_ADAPTER__GEO_OVERPASS__CLIENT_NAME.
+client_name = "Heimdall-geolocation/1.0"
 max_area_km2 = 2500       # widest search area; bigger ones are refused before any request
 max_results = 500         # hits returned; the query asks for one more to tell when it was cut
 query_timeout_s = 90      # Overpass [timeout:]; the HTTP wait is this plus a margin

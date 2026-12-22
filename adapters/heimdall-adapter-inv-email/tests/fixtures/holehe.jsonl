@@ -1,0 +1,7 @@
+{"type": "info", "holehe": "1.61", "sites": 5}
+{"type": "site", "site": "twitter", "domain": "twitter.com", "method": "register", "status": "registered", "recovery_email": null, "recovery_phone": null, "name": null, "created_at": null, "http": [200], "error": null, "control": "not_registered"}
+{"type": "site", "site": "bodybuilding", "domain": "bodybuilding.com", "method": "register", "status": "unreliable", "recovery_email": null, "recovery_phone": null, "name": null, "created_at": null, "http": [200], "error": null, "control": "registered"}
+{"type": "site", "site": "github", "domain": null, "method": null, "status": "unanswered", "recovery_email": null, "recovery_phone": null, "name": null, "created_at": null, "http": [200], "error": "IndexError"}
+{"type": "site", "site": "docker", "domain": "docker.com", "method": "register", "status": "not_registered", "recovery_email": null, "recovery_phone": null, "name": null, "created_at": null, "http": [400], "error": null}
+{"type": "site", "site": "adobe", "domain": "adobe.com", "method": "password recovery", "status": "registered", "recovery_email": "a***e@example.net", "recovery_phone": "**42", "name": null, "created_at": null, "http": [200, 200], "error": null, "control": "unanswered"}
+{"type": "end", "requests": 9, "answered": 8}

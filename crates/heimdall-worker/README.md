@@ -1,21 +1,21 @@
 # heimdall-worker
 
-Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue and the collector process. Ported from `backend/heimdall/workers/` (`worker.py`, `collector.py`); arq is replaced by runs claimed from Postgres.
+Layer 6 of the Rust backend (card R19, [ADR-0043](../../docs/adr/0043-rust-backend-rewritten-bottom-up-switched-once.md), [ADR-0044](../../docs/adr/0044-runs-claimed-from-postgres.md)): the worker process of one queue. Ported from `backend/heimdall/workers/worker.py`; arq is replaced by runs claimed from Postgres.
 
 ## API
 
-- `run(queue, settings)` (`heimdall worker --queue <q>`, wired by R22) and `run_collector(settings)` (`heimdall collector`). Both run until Ctrl-C or SIGTERM (`shutdown_signal`).
+- `run(queue, settings)` (`heimdall worker --queue <q>`, wired by R22). It runs until Ctrl-C or SIGTERM (`shutdown_signal`).
 - `Worker::from_settings(queue, settings)` builds what the reference's `startup` built: the runtime database, Redis, the blob store, every adapter of `heimdall_adapters::registry` and the platform's own `case_export` (`wiring::registry`), `PgEnqueuer`, the `TileService` (passed as `Deps::tiles` for `ctx.map_tile` in every queue), the operator's skill pack (`HEIMDALL_GEOINT__EXTRA_SKILLS_DIR`, loaded once per process) and what `wiring` plugs in. `Worker::new(spec, deps, sweep, tiles, redis_client, options)` takes resources the caller built (the tests). `Worker::run(shutdown)` returns the counts once stopped.
 - `queues::spec(queue)`: `worker_settings(queue)` as data (`max_jobs` 1 for `browser` else 10, the 4 h job timeout, tile requests on `default`, the cron jobs). An unknown queue is refused with the reference's message.
 - `cron::next_cron`: arq's schedule, ported line by line.
-- `integrity::verify_integrity`: the weekly check (EVD-005, CORE-006) in one transaction.
+- `integrity::verify_integrity`: the weekly check (EVD-005, CORE-006) in one transaction, with the critical alerts it raises (`heimdall_monitors::integrity`).
 - `wiring`: the worker's wiring list (docs/02 §5.1 rule 4). `agent()` returns the agent runtime (`heimdall-agent`) as the hook and the sweep; `browsers()` returns the browser runtime (`heimdall-browser`, card R25) for the browser queue and none elsewhere; `wiring::Runtime` adapts it to the runner's `Browsers` and `BrowserLease` traits.
 
 ## What a running worker does
 
 - At start: `recover_orphans` for its queue; the ai worker runs the agent sweep (a failure stops it starting, as in the reference); logs `worker.started` with the adapter count.
 - Claims runs of its queue with `claim_next` whenever a slot is free and runs each with `execute_run` under the job timeout. It wakes on `NOTIFY heimdall_runs, '<queue>'` (`PgListener`, reconnected when dropped) and polls every 0.5 s, arq's `poll_delay`. At most `max_jobs` runs, tile requests and cron jobs run at once, as arq counted them.
-- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456. Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
+- Default queue: answers the API's imagery tile requests (below) and runs the integrity check on Sundays at 03:00:00.123456; every minute it starts the monitors' checks that are due and settles the ones that ended (at :10, CORE-008) and pushes new alerts to the webhook when one is set (at :25, CORE-009). Ai queue: the agent sweep every minute at :20.123456. A tick runs once across the workers of a queue (`SET heimdall:cron:<name>:<tick ms> NX`, arq's unique job id).
 - Writes arq's health line (`Dec-18 22:47:52 j_complete=… j_failed=… j_retried=… j_ongoing=… queued=…`) to `heimdall:health-check:<queue>` at start and hourly.
 - On a signal: stops taking work, waits up to 8 s for what is running, closes the tile service.
 
@@ -30,7 +30,7 @@ The reference's API enqueued the arq task `fetch_tile` on the default queue and 
 - `tests/fixtures/queues.json`: `worker_settings(queue)` for the four queues (functions and their arq options, `max_jobs`, `job_timeout`, the health key, every option of each cron job) and the unknown-queue error. `tests/parity.rs` checks `spec()` against it.
 - `tests/fixtures/cron.json`: 1,085 `arq.cron.next_cron` answers for the worker's two cron jobs and five other option sets on made-up times. All match.
 
-`tests/worker.rs` runs workers on the test Postgres and Redis with the compiled-in `demo_echo`: a job runs to its end; `NOTIFY` wakes a worker long before its poll; two workers on one queue run 16 runs once each; `max_jobs = 1` runs never overlap; a worker leaves other queues' runs alone; an orphan claimed by a dead worker is run at start; a stopping worker lets its run finish; only the ai worker sweeps at start, and a cron tick runs once across two workers; the health line; two tile misses share one fetch through a loopback imagery server behind the route's proxy (the port of `test_api_asks_the_worker_through_arq`), with the kept answer, absent tiles, a source error and the timeout with no worker; the integrity check finds a missing blob and a forged audit row; the collector's heartbeat and its TTL; an unknown queue.
+`tests/worker.rs` runs workers on the test Postgres and Redis with the compiled-in `demo_echo`: a job runs to its end; `NOTIFY` wakes a worker long before its poll; two workers on one queue run 16 runs once each; `max_jobs = 1` runs never overlap; a worker leaves other queues' runs alone; an orphan claimed by a dead worker is run at start; a stopping worker lets its run finish; only the ai worker sweeps at start, and a cron tick runs once across two workers; the health line; two tile misses share one fetch through a loopback imagery server behind the route's proxy (the port of `test_api_asks_the_worker_through_arq`), with the kept answer, absent tiles, a source error and the timeout with no worker; the integrity check finds a missing blob and a forged audit row; an unknown queue.
 
 ## Where it differs from the reference
 

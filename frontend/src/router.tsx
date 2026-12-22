@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query"
 import { createRouter } from "@tanstack/react-router"
 
 import { isUnauthorized } from "@/api/errors"
+import { getInboxQueryKey } from "@/api/gen/@tanstack/react-query.gen"
 import { ScreenError } from "@/components/screen-error"
 import { routeTree } from "./routeTree.gen"
 
@@ -39,7 +40,12 @@ export function createAppQueryClient(
   }
   const queryClient: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
-    mutationCache: new MutationCache({ onError }),
+    mutationCache: new MutationCache({
+      onError,
+      // Almost anything the operator does can answer something that waits (UI-007).
+      onSuccess: () =>
+        void queryClient.invalidateQueries({ queryKey: getInboxQueryKey() }),
+    }),
     defaultOptions: {
       queries: {
         staleTime: 10_000,

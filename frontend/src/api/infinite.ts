@@ -1,15 +1,34 @@
 import { infiniteQueryOptions } from "@tanstack/react-query"
 
 import {
+  listAlertsInfiniteQueryKey,
   listEvidenceInfiniteQueryKey,
   listJobsInfiniteQueryKey,
   searchInfiniteQueryKey,
 } from "./gen/@tanstack/react-query.gen"
-import { listEvidence, listJobs, search } from "./gen/sdk.gen"
-import type { SearchData } from "./gen/types.gen"
+import { listAlerts, listEvidence, listJobs, search } from "./gen/sdk.gen"
+import type { ListAlertsData, SearchData } from "./gen/types.gen"
 
 // Cursor-paginated lists (07 §1). Written by hand on top of the generated SDK: the generated
 // infinite helpers mishandle a null first cursor. Query keys stay the generated ones.
+
+export function alertsInfiniteOptions(
+  query: Omit<NonNullable<ListAlertsData["query"]>, "cursor">
+) {
+  return infiniteQueryOptions({
+    queryKey: listAlertsInfiniteQueryKey({ query }),
+    queryFn: async ({ pageParam, signal }) =>
+      (
+        await listAlerts({
+          query: pageParam ? { ...query, cursor: pageParam } : query,
+          signal,
+          throwOnError: true,
+        })
+      ).data,
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next_cursor ?? null,
+  })
+}
 
 export function evidenceInfiniteOptions(caseId: string) {
   const path = { case_id: caseId }

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE monitors.monitor SET job_id = $2, last_run_at = $3, next_run_at = $4, updated_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0adec365fbdaf7d7d89f960dcb177294cc1c3ff1d6e91e26e06f8e31601898eb"
+}

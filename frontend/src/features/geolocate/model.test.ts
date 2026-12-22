@@ -410,6 +410,7 @@ describe("shortlist", () => {
       })
     expect(waits("done")).toBe("Ready to check")
     expect(waits("outside_tools")).toBe("Needs an answer")
+    expect(waits("private_values" as never)).toBe("Needs an answer")
     expect(waits("budget.rounds")).toBe("Out of budget")
     expect(waits("budget.input_tokens")).toBe("Out of budget")
     expect(waits("budget.usd" as Wait["reason"])).toBe("Out of budget")
@@ -630,6 +631,51 @@ describe("trail", () => {
       title: "Asks to use outside tools",
       notes: ["tool web_search: a shop name"],
     })
+    // AI-013
+    expect(
+      runtime({
+        event: "waiting",
+        reason: "private_values",
+        calls: [
+          {
+            tool: "web_search",
+            reason: "to find them",
+            private: [
+              { kind: "name", value: "Jane Doering", field: "query" },
+              { kind: "evidence", value: "ab".repeat(32), field: "image" },
+            ],
+          },
+        ],
+      })
+    ).toMatchObject({
+      title: "Asks before it sends private details of the case",
+      notes: [
+        "tool web_search: Jane Doering, a file of the case that isn't part of this investigation",
+      ],
+    })
+    const read = { event: "outside_read", tool: "web_search", texts: 4 }
+    expect(runtime({ ...read, quoted: 2, withheld: 1 })).toMatchObject({
+      title: "Read what tool web_search found",
+      detail: "Quoted from 2 of 4 texts",
+      notes: ["Held back 1 text that gives the agent instructions"],
+    })
+    expect(
+      runtime({ ...read, quoted: 0, withheld: 4, failed: true })
+    ).toMatchObject({
+      title: "Couldn't read what tool web_search found",
+      failed: true,
+    })
+    const operator = (payload: Record<string, unknown>) =>
+      describeStep(step({ kind: "operator", payload }), names)
+    expect(
+      operator({ action: "private.release", calls: [{ tool: "web_search" }] })
+    ).toMatchObject({
+      title: "Let private details of the case go out",
+      detail: "tool web_search",
+    })
+    expect(operator({ action: "agent.resume", not_sent: ["1.2"] }).detail).toBe(
+      "Without sending the private details"
+    )
     expect(
       runtime({ event: "round_failed", round: 2, error: "no answer" })
     ).toMatchObject({
@@ -658,6 +704,29 @@ describe("trail", () => {
     expect(
       runtime({ event: "challenge", candidate_id: "K1", error: "cap" }).failed
     ).toBe(true)
+  })
+
+  it("says what was marked when the location was confirmed", () => {
+    const entry = describeStep(
+      step({
+        payload: {
+          action: "candidate.confirm",
+          candidate_id: "K1",
+          note: "Same gate",
+          marks: [
+            { clue_id: "C1", verdict: "cant_tell" },
+            { clue_id: "C2", verdict: "same" },
+            { clue_id: "C3", verdict: "same" },
+          ],
+        },
+      }),
+      names
+    )
+    expect(entry.notes).toEqual([
+      "Note: Same gate",
+      "Same: clue C2; clue C3",
+      "Can't tell: clue C1",
+    ])
   })
 
   it("finds the evidence of a step, and the tools' pictures newest first", () => {
