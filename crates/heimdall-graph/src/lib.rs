@@ -12,7 +12,9 @@
 //! - [`crosscase`]: entities of one case that are the same thing as an entity of another (GRAPH-006).
 //! - [`queries`]: entity lists, an entity's statements, value pivots, neighbourhoods and the graph
 //!   view's filters (GRAPH-002, GRAPH-005).
-//! - [`routes`]: the HTTP routes (docs/07 §2) as one [`routes::router`].
+//! - [`stream`]: a case written as a FollowTheMoney entity stream, and a stream imported as the
+//!   operator's statements (GRAPH-008).
+//! - [`routes`]: the HTTP routes (docs/07 §2): [`routes::router`], and [`routes::stream_router`] for the streams.
 //!
 //! Every function that touches the database takes the caller's `&mut PgConnection`, so the caller
 //! decides where the transaction begins and ends, as a Python `AsyncSession` did. Functions that
@@ -29,6 +31,7 @@ pub mod queries;
 pub mod resolution;
 pub mod routes;
 pub mod service;
+pub mod stream;
 
 pub use error::{GraphError, Result};
 pub use models::{Edge, Entity, MergeLog, MergeSuggestion, Statement};

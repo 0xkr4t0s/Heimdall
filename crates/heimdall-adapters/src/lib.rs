@@ -58,11 +58,13 @@ catalogue! {
     demo_geolocate => heimdall_adapter_demo_geolocate,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
     geo_terrain => heimdall_adapter_geo_terrain,
     geo_tiles => heimdall_adapter_geo_tiles,
     inv_username => heimdall_adapter_inv_username,
+    media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
     media_forensics => heimdall_adapter_media_forensics,
     media_ingest => heimdall_adapter_media_ingest,
@@ -83,6 +85,8 @@ catalogue! {
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
     "ai_geolocate",    // MG.7b
+    "geo_streetlevel", // MG.5c
+    "media_c2pa",      // W1.5
     "media_forensics", // W1.7
 ];
 
@@ -138,6 +142,14 @@ mod tests {
         let mut sorted = names.clone();
         sorted.sort();
         assert_eq!(names, sorted, "catalogue lines are kept in name order");
+    }
+
+    #[test]
+    fn core012_adapters_without_a_reference_are_in_the_catalogue_once_and_in_order() {
+        assert!(WITHOUT_REFERENCE.iter().all(|name| ADAPTER_NAMES.contains(name)));
+        assert!(WITHOUT_REFERENCE.is_sorted_by(|a, b| a < b));
+        let reference = reference_registry(&[]).unwrap();
+        assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.

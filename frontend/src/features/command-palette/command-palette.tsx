@@ -54,6 +54,7 @@ const CASE_PAGES = [
   { to: "/cases/$caseId/graph", label: "Case graph" },
   { to: "/cases/$caseId/proposals", label: "Case proposals" },
   { to: "/cases/$caseId/map", label: "Case map" },
+  { to: "/cases/$caseId/timeline", label: "Case timeline" },
   { to: "/cases/$caseId/evidence", label: "Case evidence" },
   { to: "/cases/$caseId/jobs", label: "Case jobs" },
   { to: "/cases/$caseId/notes", label: "Case notes" },

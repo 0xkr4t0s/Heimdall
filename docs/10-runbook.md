@@ -29,6 +29,8 @@ Trusted timestamps (optional, Rust worker only, [05 §6](05-evidence-spec.md#6-t
 
 Browser profile warm-up: for each search engine adapter, start a **Browser profile warm-up** job in any case (Tool: Browser profile warm-up; Adapter: the engine adapter's name, e.g. `revimg_yandex` or `web_search`; optionally the engine's start URL, for `web_search` `https://html.duckduckgo.com/html/`). Click **Open live browser**, accept the consent screens, do one manual search so the profile has normal cookies, then **Resume job**. The warm-up uses the engine's own profile and egress route. Repeat after a profile is recycled.
 
+Street-level photos ([13 §6.4](13-geolocation.md)): register an application on Mapillary's [developer dashboard](https://www.mapillary.com/dashboard/developers) with a free account, put its client token in `deploy/.env` as `HEIMDALL_ADAPTER__GEO_STREETLEVEL__ACCESS_TOKEN`, and restart the stack. Until then `geo_streetlevel` shows as missing configuration and is not offered to the agent.
+
 Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm up `geo_streetview` the same way before the first investigation (Adapter: `geo_streetview`; start URL `https://www.google.com/maps`). In the live browser accept or reject the consent screen, open Street View once by hand (drag the pegman onto a road) and look around, then **Resume job**. Don't sign in to any account (06 §3). Then run its canary (`python scripts/run_canaries.py geo_streetview`): it keeps its screenshots in the test's temporary directory. If it fails, or interface is left in a picture, fix the `sources.google` section of `backend/heimdall/adapters/geo_streetview/selectors.yaml` as in §5 (bump `version`, `heimdall selectors-lock geo_streetview`). If challenges keep coming, slow `[rate_limit]` in its `adapter.toml` (default one view per 4 s).
 
 ## 3. Daily operation
@@ -53,6 +55,8 @@ python scripts/run_canaries.py
 After the update that brings global search (M2.9, migration `0005`), index the text of evidence captured before it once: `docker compose -f deploy/docker-compose.yml exec api heimdall search reindex` (safe to re-run).
 
 Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt-dlp <version>`), then rebuild and run the canaries (`cd backend && uv run pytest -m live --force-enable-socket heimdall/adapters/media_ingest`).
+
+`media_c2pa` calls a signer trusted when its certificate leads to the C2PA trust list built into `heimdall-c2pa`. To trust further authorities (an agency's or a camera maker's own), mount a PEM file of their certificates into the media worker and set `HEIMDALL_ADAPTER__MEDIA_C2PA__TRUST_FILE` to its path. The list ages: refresh it as [`tools/c2pa/README.md`](../tools/c2pa/README.md) says.
 
 The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
 
@@ -113,7 +117,7 @@ If the UI, noVNC, or any port was reachable from outside: shut down the stack, r
 
 ## 10. Useful commands
 
-Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
+Available now: `migrate`, `create-operator`, `reset-totp`, `verify`, `adapters`, `secrets-key`, `ai-check`, `ai-eval`, `geoint-eval`, `search reindex`, `geoint skills lint|list|show`, `map fetch-basemap`, `map info`, `api`, `worker --queue`, `collector`. The others arrive with their work packages.
 
 Development: `docker compose -f deploy/docker-compose.test.yml up -d --wait` starts Postgres and Redis for `cd backend && uv run pytest`; `heimdall api` plus `npm run dev` in `frontend/` (proxies `/api`) runs the app locally.
 
@@ -127,6 +131,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall secrets-key` | Print a new `HEIMDALL_SECRETS_KEY`, which encrypts keys entered in Settings (ADR-0028) |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6); `scripts/ai_eval.py` runs it from the repo root |
+| `heimdall geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--judge] [--no-leads] [--no-challenge] [--no-match] [--item ID]… [--out report.json] [--update-baseline]` | Run the geolocation agent on photos with a known position and check the merge gate (08 §6.1, 13 §10); `--check` only checks the corpus. See below |
 | `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
 | `heimdall map fetch-basemap [--bbox w,s,e,n] [--max-zoom N] [--world-zoom N] [--url …] [--no-assets]` | Fetch the local basemap extract, label fonts and sprites (13 §8) |
@@ -135,3 +140,21 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall profiles list\|add\|recycle` | Browser profiles |
 | `heimdall datasets refresh opensanctions` | Refresh the sanctions data |
 | `python scripts/run_canaries.py [adapter…]` | Live canaries |
+
+### The geolocation evaluation
+
+It runs on the deployment's images, with its key, prices, routes and browser profiles, but in a Postgres and Redis of its own (`deploy/docker-compose.eval.yml`), so no case is touched. Set `HEIMDALL_EVAL_CORPUS` (the corpus directory) and `HEIMDALL_SKILLS_PATH` in `deploy/.env`, and `HEIMDALL_AI__PRICES` for the cost. The container runs as uid 10001 and writes recordings and the baseline into the corpus: `chmod -R o+rwX` that directory first.
+
+```sh
+eval="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm geoint-eval"
+$eval --check                       # the corpus alone: no model, no network
+docker compose -f deploy/docker-compose.yml stop browser-worker   # it uses the same profiles
+$eval --record --update-baseline    # the first run: real tool calls, recorded, and the baseline
+docker compose -f deploy/docker-compose.yml start browser-worker
+$eval                               # after a skill, prompt or model change: recorded calls, and the gate
+```
+
+- Every run asks the model for real and costs money: up to 8 rounds and 400,000 input tokens per photo. Try `--item <id>` first. Spend caps from `HEIMDALL_AI__CAP_*` hold within a run; caps saved in Settings and the deployment's spend ledger don't see it.
+- `--allow-outside-tools` offers the tools that send the photo or a search to outside engines, as the approval in the workspace does. With `--record` they really do, so leave it off for photos that must stay unpublished. A baseline holds for one setting of it.
+- A changed agent asks new questions. A replay answers those as failed and says how many there were; run with `--record` to fill them in. Existing recordings are kept: delete `fixtures/<id>/` to record a photo again.
+- When done: `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml rm -fs eval-postgres eval-redis`.

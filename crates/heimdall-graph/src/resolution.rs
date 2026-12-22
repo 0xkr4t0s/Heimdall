@@ -26,8 +26,9 @@ use sqlx::PgConnection;
 use crate::error::{GraphError, Result};
 use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
-    cluster_of, compatible, entities_by_id, get_entity_locked, get_entity_row, is_a, key_of, lock_case, now,
-    obj, own_props, recompute_fingerprint, refresh_entity, root_of, roots_of, set_fingerprint,
+    Audit, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked, get_entity_row, is_a,
+    key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity, root_of, roots_of,
+    set_fingerprint,
 };
 
 pub const SYSTEM: &str = "system";
@@ -53,6 +54,9 @@ pub const RULES: [(&[&str], f32, &str); 5] = [
     (&["name", "address"], 0.7, "same name and address"),
     (&["name", "country"], 0.6, "same name and country"),
 ];
+
+/// The properties of which every rule in [`RULES`] needs one.
+const ANCHORS: [&str; 3] = ["name", "phone", "email"];
 
 fn group_of(prop: &str) -> Option<&'static str> {
     GROUP_OF.iter().find(|(p, _)| *p == prop).map(|(_, g)| *g)
@@ -177,6 +181,18 @@ pub async fn merge(
     reason: &str,
     suggestion_id: Option<&str>,
 ) -> Result<Merged> {
+    merge_audited(conn, kept_id, merged_id, actor, reason, suggestion_id, &mut Audit::Now).await
+}
+
+async fn merge_audited(
+    conn: &mut PgConnection,
+    kept_id: &str,
+    merged_id: &str,
+    actor: &str,
+    reason: &str,
+    suggestion_id: Option<&str>,
+    audit: &mut Audit,
+) -> Result<Merged> {
     let first = entity(conn, kept_id).await?;
     let second = entity(conn, merged_id).await?;
     if first.case_id != second.case_id {
@@ -233,18 +249,19 @@ pub async fn merge(
     recompute_schema(conn, &kept.id).await?;
     let kept = refresh_entity(conn, &kept.id).await?;
     refresh_referrers(conn, &kept.case_id, &moved).await?;
-    audit::append(
-        conn,
-        Entry::new(actor, "entity.merge").case(&kept.case_id).subject("entity", &kept.id).details(obj(
-            json!({
-                "merge_id": log.id,
-                "merged_id": other.id,
-                "reason": reason,
-                "schema": kept.schema,
-            }),
-        )),
-    )
-    .await?;
+    audit
+        .record(
+            conn,
+            Entry::new(actor, "entity.merge").case(&kept.case_id).subject("entity", &kept.id).details(obj(
+                json!({
+                    "merge_id": log.id,
+                    "merged_id": other.id,
+                    "reason": reason,
+                    "schema": kept.schema,
+                }),
+            )),
+        )
+        .await?;
     Ok(Merged { log, kept })
 }
 
@@ -498,13 +515,19 @@ async fn holders(
         return Ok(Vec::new());
     }
     // One (prop, value) pair per row: the same match as Python's OR of `prop = p AND value_norm IN (...)`.
+    // The values are looked up first, on their own: left to choose, Postgres reads the whole case
+    // while it has no statistics for it, which is always so inside a big import.
     let (props, values): (Vec<String>, Vec<String>) =
         norms.iter().flat_map(|(p, vs)| vs.iter().map(move |v| (p.clone(), v.clone()))).unzip();
     let rows = sqlx::query!(
-        r#"SELECT DISTINCT st.entity_id, st.prop FROM graph.statement st
+        r#"WITH same AS MATERIALIZED (
+               SELECT entity_id, case_id, prop, value_norm FROM graph.statement
+               WHERE value_norm = ANY($4::text[]) AND retracted_at IS NULL
+                 AND (ai_status IS NULL OR ai_status = 'accepted')
+           )
+           SELECT DISTINCT st.entity_id AS "entity_id!", st.prop AS "prop!" FROM same st
            JOIN unnest($3::varchar[], $4::text[]) AS want(prop, norm) ON st.prop = want.prop AND st.value_norm = want.norm
-           WHERE st.case_id = $1 AND NOT (st.entity_id = ANY($2::varchar[])) AND st.retracted_at IS NULL
-             AND (st.ai_status IS NULL OR st.ai_status = 'accepted')"#,
+           WHERE st.case_id = $1 AND NOT (st.entity_id = ANY($2::varchar[]))"#,
         case_id,
         exclude,
         &props,
@@ -513,6 +536,29 @@ async fn holders(
     .fetch_all(&mut *conn)
     .await?;
     Ok(rows.into_iter().map(|r| (r.entity_id, r.prop)).collect())
+}
+
+/// Which of `props` the entities `among` share a value of with `norms`, as [`holders`] gives them.
+async fn sharers(
+    conn: &mut PgConnection,
+    norms: &BTreeMap<String, BTreeSet<String>>,
+    among: &[String],
+) -> Result<Vec<(String, String)>> {
+    if norms.is_empty() || among.is_empty() {
+        return Ok(Vec::new());
+    }
+    let props: Vec<String> = norms.keys().cloned().collect();
+    let rows = sqlx::query!(
+        r#"SELECT entity_id, prop, value_norm AS "value_norm!" FROM graph.statement
+           WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL
+             AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')"#,
+        among,
+        &props,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let shared = rows.into_iter().filter(|r| norms.get(&r.prop).is_some_and(|n| n.contains(&r.value_norm)));
+    Ok(shared.map(|r| (r.entity_id, r.prop)).collect())
 }
 
 /// Another entity of the case that is the same thing by a strong identifier, with the reason.
@@ -591,20 +637,24 @@ async fn suggest(conn: &mut PgConnection, root: &Entity) -> Result<()> {
     if mine.is_empty() {
         return Ok(());
     }
-    let mut matched: BTreeMap<String, BTreeSet<&'static str>> = BTreeMap::new();
-    for (eid, prop) in holders(conn, &root.case_id, &mine, &members).await? {
-        if let Some(group) = group_of(&prop) {
-            matched.entry(eid).or_default().insert(group);
-        }
-    }
-    if matched.is_empty() {
+    // Every rule needs a shared name, phone or email, so only entities sharing one are looked at for
+    // the rest: in a big case thousands share a country.
+    let (anchors, others): (BTreeMap<_, _>, BTreeMap<_, _>) =
+        mine.into_iter().partition(|(prop, _)| ANCHORS.contains(&prop.as_str()));
+    let anchored = holders(conn, &root.case_id, &anchors, &members).await?;
+    let roots = roots_of(conn, anchored.iter().map(|(eid, _)| eid.clone())).await?;
+    let candidates: BTreeSet<String> = roots.values().filter(|r| **r != root.id).cloned().collect();
+    if candidates.is_empty() {
         return Ok(());
     }
-    let roots = roots_of(conn, matched.keys().cloned()).await?;
+    let clusters = clusters_of(conn, candidates).await?;
+    let root_of: HashMap<&str, &str> =
+        clusters.iter().flat_map(|(r, ids)| ids.iter().map(|id| (id.as_str(), r.as_str()))).collect();
+    let among: Vec<String> = clusters.values().flatten().cloned().collect();
     let mut groups: BTreeMap<String, BTreeSet<&'static str>> = BTreeMap::new();
-    for (eid, found) in &matched {
-        if roots[eid] != root.id {
-            groups.entry(roots[eid].clone()).or_default().extend(found.iter().copied());
+    for (eid, prop) in anchored.into_iter().chain(sharers(conn, &others, &among).await?) {
+        if let (Some(root), Some(group)) = (root_of.get(eid.as_str()), group_of(&prop)) {
+            groups.entry((*root).to_owned()).or_default().insert(group);
         }
     }
     let fps = fingerprints(conn, &members).await?;
@@ -653,6 +703,15 @@ async fn suggest(conn: &mut PgConnection, root: &Entity) -> Result<()> {
 /// suggestions. Returns the root that now carries the entity. [`crate::service::write_entity`]
 /// calls it; call it again when AI proposals are accepted.
 pub async fn resolve_entity(conn: &mut PgConnection, entity_id: &str) -> Result<Entity> {
+    resolve_audited(conn, entity_id, &mut Audit::Now).await
+}
+
+/// [`resolve_entity`], with its merges audited when `audit` says.
+pub(crate) async fn resolve_audited(
+    conn: &mut PgConnection,
+    entity_id: &str,
+    audit: &mut Audit,
+) -> Result<Entity> {
     let mut first = entity(conn, entity_id).await?;
     lock_case(conn, &first.case_id).await?;
     fill_fingerprint(conn, &mut first).await?;
@@ -666,7 +725,7 @@ pub async fn resolve_entity(conn: &mut PgConnection, entity_id: &str) -> Result<
             (&other, &root)
         };
         let (kept, gone) = (kept.id.clone(), gone.id.clone());
-        root = merge(conn, &kept, &gone, SYSTEM, reason, None).await?.kept;
+        root = merge_audited(conn, &kept, &gone, SYSTEM, reason, None, audit).await?.kept;
     }
     suggest(conn, &root).await?;
     refresh_entity(conn, &root.id).await

@@ -47,7 +47,7 @@ If a needed concept is missing, add an `Hd*` schema to the YAML and to this tabl
 
 ## 3. Entity IDs and fingerprints
 
-- **Entity ID:** `hd-` + SHA-1 of `(case_id, schema, strong identifier normalised)` for entities with a strong identifier, so the same thing emitted twice in a case gets the same ID. For entities without one, use a ULID-based ID (`hd-u-<ulid>`).
+- **Entity ID:** `hd-` + SHA-1 of `(case_id, schema, strong identifier normalised)` for entities with a strong identifier, so the same thing emitted twice in a case gets the same ID. For entities without one, use a ULID-based ID (`hd-u-<ulid>`); one that came in with an entity stream gets `hd-i-` + a SHA-1 of its source and its id there (§5.1), so importing it again finds it.
 - **Fingerprint (cross-case):** SHA-1 of `(schema-family, strong identifier normalised)` without the case. It's stored on the entity and indexed, and used for GRAPH-006. It follows the entity's own live statements: an entity created from AI proposals gets it when one is accepted, and retracting or splitting off the strong identifier clears it (`graph.service.recompute_fingerprint`).
 - The strong identifier per schema (the last column of §2.2, plus `HdProfileLink`, `UserAccount`, `Vessel`, `LegalEntity`/`Company`/`Organization`/`PublicBody`, `HdResolvesTo` (domain, ipAddress) and `UnknownLink` with a `role` (subject, object, role case-folded)) is read by `graph/identity.py`, which computes both. A malformed strong identifier raises instead of falling back to a ULID. The schema family for the fingerprint is the schema itself, except that the four legal-entity schemata share `LegalEntity`. Identifiers that reference another entity (`HdDnsRecord`'s domain, `HdMediaFrame`'s video, `HdUsesCertificate`'s domain and certificate, both ends of `HdResolvesTo` and `UnknownLink`, `HdProfileLink`'s account and page, `HdGeolocation`'s subject) use that entity's case-scoped ID, so their fingerprints only match within a case.
 - **Normalisation rules** live in `graph/normalize.py` and are tested (a rule raises `NormalizationError` on input that can't be that identifier):
@@ -216,6 +216,20 @@ Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. S
 - `inv_username` (INV-001) emits automatically: one `UserAccount` per platform and username (`service` = Maigret's site name, Sherlock's names mapped to it by `platforms.json`; `username`; `sourceUrl` = the profile URL). Each tool that found the account adds its own statements citing its own report (Maigret's JSON, Sherlock's CSV), at 0.8 when Maigret parsed the profile and 0.6 otherwise (§6). Parsed fields go on the account (`name`, `description`, `address`, `createdAt`, `email`, `country`; values FtM can't hold are skipped), and each parsed link becomes an `HdWebResult` joined to it by an `HdProfileLink`.
 - Reverse-search hits are promoted by the operator, per fused group (MV-009, `heimdall.jobs.promote`, [ADR-0023](adr/0023-fused-results-enter-the-graph-with-engine-provenance.md)): one `HdWebResult` per page of the group, keyed by canonical URL. Each hit is written as the engine's own statement (`origin='adapter'`, the engine run, the results-page capture named by the hit's `evidence_sha256` as evidence, the engine kind's confidence), and the thumbnail's `thumbnailPhash` cites the `media_thumbs` copy and run. The operator is the audit actor. A page that is both a result and a capture is one entity.
 
+### 5.1 Entity streams in and out (GRAPH-008)
+
+A case's entities leave and enter as FollowTheMoney JSON lines (`application/json+ftm`), one entity a line: `{"id", "caption", "schema", "properties", "referents", "first_seen", "last_seen"}`. `ftm`, OpenAleph and OpenSanctions read and write this form. The code is `heimdall_graph::stream`.
+
+**Export** holds what the case states now: live values only, without retracted statements and undecided AI proposals. A merged entity is one line under the id it was kept as, with the other ids in `referents`, and references point at the kept ids. Lines are sorted by id. The `heimdall` vocabulary writes every entity under its own schema. The `ftm` vocabulary is for tools that know only the standard schemata: an `Hd*` entity becomes its most specific concrete standard ancestor (`HdMediaFrame` → `Image`, `HdAirplane` → `Airplane`, `HdConflictEvent` → `Event`), and entities without one (`HdDomain`, `HdGeolocation`, …) and relationships that lose an end are left out and counted.
+
+**Import** reads an evidence item of the case and states its entities as the operator's: `origin='operator'`, confidence 1.0, `evidence_sha256` = the file. It is one transaction. Any schema of FollowTheMoney 4.11 or 03 §2.2 can come in. The file's ids become the case's:
+
+1. An id the case already has is that entity, so an export can be edited and imported again.
+2. An entity with a strong identifier gets the id that identifier gives it (§3).
+3. Any other gets `hd-i-` + SHA-1 of (case, source, id in the file). Without a `source` the source is the file itself, so the same id in two files is two entities. Files imported under one `source` name share their ids: a dataset's next edition, or a stream cut into parts.
+
+Lines with the same id are one entity, under the more specific schema. A value its type can't hold, a schema or property the model doesn't have, and a reference to something neither in the file nor in the case are left out and reported by line; the rest is imported. A malformed strong identifier is kept as a value but doesn't identify the entity. Importing the same file twice adds nothing. Entity resolution runs once everything is stated, so an import can merge with and suggest matches to what the case holds. Limits: 64 MB, 5,000 entities and 50,000 values a file; the case's graph is locked while an import runs (about 36 s for 5,000 entities on four cores), other cases aren't.
+
 ## 6. Confidence
 
 `confidence` ∈ [0,1] per statement. Defaults:
@@ -227,3 +241,29 @@ Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. S
 `emit_entity` without `confidence` uses the adapter kind's default: `browser` 0.8, `ai` 0.7, everything else 1.0. An adapter whose source fits another row (e.g. an unparsed username hit) passes it.
 
 The UI shows a dot whose shade reflects confidence, and filters on it.
+
+## 7. Time claims
+
+The timeline of a case (MV-018, `heimdall-timeline`) gathers what the case already holds about when each image and video was made. It is computed on each call and stores nothing.
+
+**Media items** are the images and videos the operator uploaded or a job downloaded (platform thumbnails apart), plus any other image or video that was itself investigated, searched for or read for metadata. Keyframes and crops are not items of their own: what is found through them counts for the original (`derived_from_sha256`). A deleted original is left out.
+
+A **claim** is one source's word. Its `relation` says what it means: `at` (made then), `before` (existed by then), `within` (made in one of these windows) or `reference` (a date to compare with, which sets no limit).
+
+| Claim (`kind`) | Read from | Relation | Trust |
+|----------------|-----------|----------|-------|
+| `capture` | The evidence item's `captured_at` | before | high |
+| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low | before | medium / low |
+| `first_seen` | `RevImgHit` results with match type `exact` and a date, one claim per page (its earliest date). Medium when the engine dates its own crawl (TinEye), low when it passes on the page's date | before | medium / low |
+| `file_metadata` | The newest `MediaMetadata` result of the original. The best creation tag and the GPS time say `at`; other tags, and container dates in a platform's copy, say `before`. Tags with the same time make one claim. 1904-01-01, 1970-01-01 and 1980-01-01 are clocks that were never set: `reference` | at / before | low |
+| `sun_window` | `SunResult` results (mode `times`) of an investigation's jobs. Medium when checked within 25 km of the confirmed location. The check speaks only for the dates it searched; the rest of time stays possible. A result cut off at its window limit is a `reference` | within | medium / low |
+| `scene_clue` | The `time_range` constraints of an investigation's clues, rejected ones left out. Medium when accepted, low when proposed | within | medium / low |
+| `imagery` | Dated `StreetView` results of an investigation's jobs. What the comparison shows is a clue; the date alone sets no limit | reference | medium, low for a visitor's photo sphere |
+
+**Trust** says who vouches for the time: *high* is Heimdall's own record; *medium* is a third party that doesn't control the media, or something the operator checked; *low* is the file's own word, a guess, or a date that may belong to something else.
+
+**Uncertainty** is part of a claim's `windows`, which are in UTC. A time without an offset can be anywhere from UTC+14 to UTC−12, a date is the whole day, a file time has 5 minutes of clock slack, and a sun window 1 minute each side.
+
+**The estimate.** Claims are applied from the most trusted to the least, and among equals in the order of the table; each one narrows the time left. A claim that would leave nothing is set aside (`used` = false). Any two claims that have no moment in common name each other in `conflicts_with`, whether set aside or not. `best` is what is left after all claims, and `firm` after those of high and medium trust. `basis` lists the claims an estimate rests on, and its trust is the lowest among them. Items are sorted by the latest moment of `best`, then the earliest.
+
+**Evidence.** A claim cites the live evidence item that shows it, and the run, job, investigation or clue it was read from. When that evidence was deleted the claim stays and says so (`evidence_deleted`).
