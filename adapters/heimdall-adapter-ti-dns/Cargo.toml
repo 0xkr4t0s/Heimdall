@@ -12,6 +12,7 @@ publish.workspace = true
 heimdall-adapter-sdk.workspace = true
 heimdall-core.workspace = true
 heimdall-ftm.workspace = true
+heimdall-geoint-types.workspace = true
 async-trait.workspace = true
 base64.workspace = true
 hex.workspace = true

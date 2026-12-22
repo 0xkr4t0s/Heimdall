@@ -13,7 +13,8 @@ use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::testing::loopback_client;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass};
 use heimdall_adapter_ti_crtsh::{
-    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, parse_entries, subdomains,
+    CrtShInput, adapter, der_of, fingerprint, host_name, is_precertificate, last_logged, parse_entries,
+    subdomains, word,
 };
 use pretty_assertions::assert_eq;
 use serde_json::{Map, Value, json};
@@ -131,6 +132,79 @@ fn input_refuses_what_is_not_a_domain() {
 fn graph007_pivots_from_a_domain_entity() {
     let field = adapter().meta().pivot["HdDomain"].clone();
     assert_eq!(input(json!({field: "*.Example.COM."})).domain, "example.com");
+}
+
+// ---- the start of a name, and a monitor's check (TI-006) ----
+
+#[test]
+fn ti006_the_start_of_a_name_stands_in_for_a_domain() {
+    for (text, read) in
+        [("acme%", "acme%"), (" Acme* ", "acme%"), ("api.%", "api.%"), ("acme-pay%", "acme-pay%")]
+    {
+        assert_eq!(input(json!({"domain": text})).domain, read);
+    }
+    for bad in ["ac%", "%acme%", "%", "a b c%", "-acme%", "acme..%", "фирма%"] {
+        assert_eq!(word(bad), None);
+        let errors = CrtShInput::validate(&json!({"domain": bad})).unwrap_err();
+        assert!(errors[0].msg.contains("the start of a name needs 3 or more"), "{bad}: {}", errors[0].msg);
+    }
+}
+
+#[test]
+fn ti006_a_word_is_in_scope_where_a_label_starts_with_it() {
+    let entries = parse_entries(
+        br#"[{"id": 1, "name_value": "acme-login.example\nwww.acmepay.example\nmyacme.example\n*.acme.test"}]"#,
+    )
+    .unwrap();
+    let names: Vec<String> = subdomains(&entries, "acme%").into_iter().map(|s| s.name).collect();
+    assert_eq!(names, ["acme-login.example", "acme.test", "www.acmepay.example"]);
+}
+
+#[test]
+fn ti006_the_last_logged_come_first() {
+    let entries = parse_entries(
+        br#"[{"id": 1, "entry_timestamp": "2026-01-01T00:00:00"}, {"id": 2},
+             {"id": 3, "entry_timestamp": "2026-02-01T00:00:00.123"}, {"id": 4, "entry_timestamp": "2026-02-01T00:00:00"}]"#,
+    )
+    .unwrap();
+    assert_eq!(last_logged(&entries, 3).iter().map(|e| e.id).collect::<Vec<_>>(), [3, 4, 1]);
+}
+
+#[tokio::test]
+async fn ti006_a_word_is_one_query_and_names_no_domain_of_its_own() {
+    let mock = crtsh(&[("exam%", Answer::ok(&apex()))], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    adapter().run(&ctx, input(json!({"domain": "exam%", "max_certificates": 0}))).await.unwrap();
+    let seen = mock.seen();
+    assert_eq!(seen.iter().map(|p| param(p, "q").unwrap()).collect::<Vec<_>>(), ["exam%"]);
+    let names: BTreeSet<String> = emits_of(&ctx, "HdDomain")
+        .iter()
+        .map(|e| json!(e.props.iter().collect::<Vec<_>>()).to_string())
+        .collect();
+    assert!(
+        names.iter().any(|n| n.contains("example.com")) && !names.iter().any(|n| n.contains('%')),
+        "{names:?}"
+    );
+}
+
+#[tokio::test]
+async fn ti006_a_monitors_check_lists_certificates_without_downloading_them() {
+    let mock = crtsh(&[], &[]);
+    let server = serve(&mock).await;
+    let ctx = context(&server, None);
+    let summary = adapter().run(&ctx, input(json!({"domain": "example.com", "watch": true}))).await.unwrap();
+    let seen = mock.seen();
+    assert_eq!(seen.len(), 2);
+    assert!(seen.iter().all(|p| param(p, "q").is_some() && param(p, "exclude") == Some("expired")));
+    assert!(ctx.emits.lock().unwrap().is_empty());
+    let results = ctx.results();
+    assert_eq!(summary.results, i64::try_from(results.len()).unwrap());
+    let first = results.iter().find(|r| r["crtsh_id"] == 9001).unwrap();
+    assert_eq!(first["url"], json!(format!("{}/?id=9001", server.url())));
+    assert_eq!(first["names"], json!(["www.example.com", "example.com"]));
+    assert_eq!(first["evidence_sha256"], json!(ctx.captures()[0].sha256));
+    assert_eq!(first["not_before"], "2026-09-20T07:32:51");
 }
 
 // ---- contract ----
@@ -417,4 +491,20 @@ async fn canary() {
     assert_eq!(certs.len(), 1);
     assert_eq!(certs[0]["sha256"].as_str().unwrap().len(), 64);
     assert_eq!(summary.evidence, 3);
+}
+
+#[tokio::test]
+#[ignore = "live: queries crt.sh"]
+async fn ti006_canary_live_start_of_a_name() {
+    let mut ctx = FakeContext::new(&adapter());
+    ctx.config.insert("query_timeout_s".to_owned(), json!(180));
+    let ctx = ctx.with_http(loopback_client(true), loopback_client(false));
+    adapter().run(&ctx, input(json!({"domain": "crt.sh%", "watch": true}))).await.unwrap();
+    let results = ctx.results();
+    assert!(!results.is_empty());
+    let named = |r: &Value| {
+        r["names"].as_array().unwrap().iter().any(|n| n.as_str().unwrap().to_lowercase().contains("crt.sh"))
+    };
+    assert!(results.iter().all(named));
+    assert!(results.iter().all(|r| r["serial"].is_string() && r["entry_timestamp"].is_string()));
 }

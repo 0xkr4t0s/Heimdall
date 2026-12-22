@@ -7965,6 +7965,14 @@
             "title": "Nouns",
             "type": "string"
           },
+          "unused": {
+            "description": "Fields of the tool's input that a check doesn't use.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unused",
+            "type": "array"
+          },
           "watched": {
             "items": {
               "type": "string"
@@ -7980,7 +7988,8 @@
           "new",
           "changed",
           "gone",
-          "watched"
+          "watched",
+          "unused"
         ],
         "title": "MonitorKind",
         "type": "object"

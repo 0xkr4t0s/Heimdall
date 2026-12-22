@@ -283,3 +283,70 @@ async fn core008_a_deleted_monitor_leaves_its_alerts_and_jobs() {
     assert_eq!(env.text("SELECT count(*)::text FROM monitors.item").await, "0");
     env.test.drop().await;
 }
+
+#[tokio::test]
+async fn ti006_a_new_certificate_is_news_and_an_old_one_that_turns_up_is_not() {
+    let Some(env) = env().await else { return };
+    let id = env.watch("Certificates", "ti_crtsh").await;
+    // The check asks for the listing; the operator's input stays as it was given.
+    assert_eq!(env.text("SELECT input ->> 'watch' FROM jobs.adapter_run").await, "true");
+    assert_eq!(env.monitor(&id).await["input"], json!({"query": "Certificates"}));
+    let t = now();
+    let certificate = |crtsh_id: i64, serial: &str, logged: time::OffsetDateTime| {
+        let logged = heimdall_core::timeutil::py_isoformat(logged).replace("+00:00", "");
+        let listing = json!({"crtsh_id": crtsh_id, "url": format!("https://crt.sh/?id={crtsh_id}"),
+            "issuer": "C=US, O=Let's Encrypt, CN=R11", "serial": serial, "names": ["a.example"],
+            "not_before": "2026-09-20T07:32:51", "entry_timestamp": logged, "evidence_sha256": "ab"});
+        ("CtListing", listing)
+    };
+    env.end(&id, "succeeded", None, &[certificate(1, "0a", t - hours(1))]).await;
+    env.tick(t).await;
+    env.tick(t + hours(1)).await;
+    let found = [
+        certificate(2, "0a", t + hours(1)), // the certificate of the precertificate seen before
+        certificate(3, "0b", t - hours(24 * 400)),
+        certificate(4, "0c", t - hours(24 * 3)), // logged before the last check, shown by crt.sh after it
+    ];
+    env.end(&id, "succeeded", None, &found).await;
+    env.tick(t + hours(1)).await;
+    let alerts = env.alerts().await;
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["title"], "Certificates: 1 new certificate");
+    let changes = &alerts[0]["payload"]["changes"];
+    assert_eq!(
+        (&changes[0]["title"], &changes[0]["url"]),
+        (&json!("a.example, from Let's Encrypt"), &json!("https://crt.sh/?id=4"))
+    );
+    env.test.drop().await;
+}
+
+#[tokio::test]
+async fn ti006_a_changed_record_is_reported_and_a_type_without_an_answer_is_not() {
+    let Some(env) = env().await else { return };
+    let id = env.watch("Records", "ti_dns").await;
+    let t = now();
+    let set = |rrtype: &str, values: Value| {
+        ("DnsRecordSet", json!({"domain": "a.example", "rrtype": rrtype, "values": values}))
+    };
+    let checks: [&[(&str, Value)]; 4] = [
+        &[set("A", json!(["192.0.2.1"])), set("MX", json!(["10 mail.a.example"]))],
+        &[set("A", json!(["192.0.2.1"]))], // no answer for MX
+        &[set("A", json!([])), set("MX", json!(["10 mail.a.example"]))],
+        &[set("A", json!([])), set("MX", json!(["10 mail.a.example"]))],
+    ];
+    for (i, results) in checks.into_iter().enumerate() {
+        let at = t + hours(i64::try_from(i).unwrap());
+        env.tick(at).await;
+        env.end(&id, "succeeded", None, results).await;
+        env.tick(at).await;
+    }
+    let alerts = env.alerts().await;
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["title"], "Records: 1 record type changed");
+    assert_eq!(
+        alerts[0]["payload"]["changes"],
+        json!([{"change": "changed", "title": "A records of a.example", "url": null, "evidence_sha256": null,
+                "fields": [{"field": "values", "before": ["192.0.2.1"], "after": []}]}])
+    );
+    env.test.drop().await;
+}

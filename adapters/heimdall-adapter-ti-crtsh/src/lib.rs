@@ -14,6 +14,11 @@
 //! crt.sh is slow and often answers 502/503 or an HTML error page under load: those are
 //! `SourceUnavailable`, which the runner retries with backoff. A certificate that can't be
 //! downloaded is skipped; the run fails only when every download failed for a reason worth retrying.
+//!
+//! Two things the reference didn't have (TI-006, card W3.2). The start of a name, `acme%`, may stand in
+//! for the domain; crt.sh answers a very broad one with only a part of what it has. And a monitor's
+//! check ([`CrtShInput::watch`]) reads the listing alone: a [`CtListing`] per certificate, no download
+//! and nothing in the graph, so that asking every hour costs crt.sh two queries.
 
 pub mod parse;
 
@@ -34,8 +39,8 @@ use heimdall_geoint_types::lax;
 use serde_json::{Map, Value, json};
 
 pub use parse::{
-    CtCertificate, CtEntry, CtSubdomain, ParseError, der_of, fingerprint, ftm_time, host_name,
-    is_precertificate, newest, parse_entries, scoped_names, subdomains,
+    CtCertificate, CtEntry, CtListing, CtSubdomain, ParseError, der_of, fingerprint, ftm_time, host_name,
+    is_precertificate, last_logged, newest, parse_entries, scoped_names, subdomains, word,
 };
 
 /// The manifest, a copy of the reference's `adapter.toml` (the catalogue's parity test checks it).
@@ -46,6 +51,10 @@ static META: LazyLock<AdapterMeta> = LazyLock::new(|| {
     AdapterMeta::from_toml(ADAPTER_TOML).expect("ti_crtsh's adapter.toml is valid")
 });
 
+/// The most certificates a monitor's check reports, the last logged first. Every check writes them
+/// again, and a new one is among the last.
+const MAX_LISTED: usize = 200;
+
 /// What the catalogue holds.
 pub fn adapter() -> CrtSh {
     CrtSh
@@ -54,21 +63,32 @@ pub fn adapter() -> CrtSh {
 /// The job input (`CrtShInput`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrtShInput {
-    /// Normalised, never a public suffix.
+    /// Normalised, never a public suffix; or the start of a name, `acme%` ([`word`]).
     pub domain: String,
     pub include_expired: bool,
     /// 0 to 100, default 20.
     pub max_certificates: i64,
     /// 0 to 10000, default 1000.
     pub max_subdomains: i64,
+    /// A monitor's check: only certificates that haven't expired, as a [`CtListing`] each. Set by
+    /// `heimdall-monitors`, so it isn't in the schema the forms are made from.
+    pub watch: bool,
 }
 
 impl CrtShInput {
     /// An input with the defaults for this (already normalised) domain.
     pub fn new(domain: &str) -> Self {
-        Self { domain: domain.to_owned(), include_expired: true, max_certificates: 20, max_subdomains: 1000 }
+        Self {
+            domain: domain.to_owned(),
+            include_expired: true,
+            max_certificates: 20,
+            max_subdomains: 1000,
+            watch: false,
+        }
     }
 }
+
+const DOMAIN_HELP: &str = "Or the start of a name, such as acme%, to find it in any domain.";
 
 fn read_domain(value: &Value) -> Result<String, String> {
     let Value::String(text) = value else {
@@ -78,6 +98,15 @@ fn read_domain(value: &Value) -> Result<String, String> {
         0 => return Err("String should have at least 1 character".to_owned()),
         n if n > 253 => return Err("String should have at most 253 characters".to_owned()),
         _ => {}
+    }
+    if let Some(word) = word(text) {
+        return Ok(word);
+    }
+    if pystr::strip(text).ends_with('%') {
+        return Err(format!(
+            "Value error, the start of a name needs {} or more letters, digits, dots or hyphens before the %",
+            parse::MIN_WORD
+        ));
     }
     let Some((name, _)) = host_name(text) else {
         return Err(format!("Value error, not a domain: {}", pystr::repr(text)));
@@ -140,23 +169,31 @@ impl AdapterInput for CrtShInput {
             max_subdomains: field(object, "max_subdomains", 1000, &mut errors, |v| {
                 read_bounded(v, 0, 10_000)
             }),
+            watch: field(object, "watch", false, &mut errors, lax::boolean),
         };
         if errors.is_empty() { Ok(input) } else { Err(errors) }
     }
 
     fn dump(&self) -> Option<Value> {
-        Some(json!({
+        let mut out = json!({
             "domain": self.domain,
             "include_expired": self.include_expired,
             "max_certificates": self.max_certificates,
             "max_subdomains": self.max_subdomains,
-        }))
+        });
+        if self.watch {
+            out["watch"] = json!(true);
+        }
+        Some(out)
     }
 
     fn json_schema() -> Value {
         json!({
             "properties": {
-                "domain": {"maxLength": 253, "minLength": 1, "title": "Domain", "type": "string"},
+                "domain": {
+                    "description": DOMAIN_HELP,
+                    "maxLength": 253, "minLength": 1, "title": "Domain", "type": "string",
+                },
                 "include_expired": {"default": true, "title": "Include Expired", "type": "boolean"},
                 "max_certificates": {
                     "default": 20, "maximum": 100, "minimum": 0,
@@ -362,6 +399,44 @@ impl CrtSh {
     }
 }
 
+impl CrtSh {
+    /// The rest of a monitor's check.
+    async fn list(
+        ctx: &dyn RunContext,
+        entries: &[CtEntry],
+        cited: &HashMap<i64, EvidenceRef>,
+        answers: usize,
+    ) -> Result<RunSummary, AdapterError> {
+        let base = config_str(ctx, "base_url")?;
+        let listed = last_logged(entries, MAX_LISTED);
+        for entry in &listed {
+            let listing = CtListing {
+                crtsh_id: entry.id,
+                url: format!("{base}/?id={}", entry.id),
+                issuer: entry.issuer_name.clone(),
+                serial: entry.serial_number.clone(),
+                subject: entry.common_name.clone(),
+                names: entry.identities(),
+                not_before: entry.not_before,
+                not_after: entry.not_after,
+                entry_timestamp: entry.entry_timestamp,
+                evidence_sha256: cited[&entry.id].sha256.to_string(),
+            };
+            emit_result(ctx, &listing).await?;
+        }
+        let mut message = format!("{} certificates listed", entries.len());
+        if listed.len() < entries.len() {
+            message.push_str(&format!("; compared the {} logged last", listed.len()));
+        }
+        Ok(RunSummary {
+            message,
+            results: i64::try_from(listed.len()).unwrap_or(i64::MAX),
+            evidence: i64::try_from(answers).unwrap_or(i64::MAX),
+            tool_version: None,
+        })
+    }
+}
+
 /// `HdDomain`s emitted in this run, by name.
 struct Domains {
     ids: HashMap<String, String>,
@@ -400,10 +475,15 @@ impl Adapter for CrtSh {
     async fn run(&self, ctx: &dyn RunContext, input: CrtShInput) -> Result<RunSummary, AdapterError> {
         let started = Instant::now();
         let root = input.domain.as_str();
+        let queries = if root.ends_with('%') {
+            vec![root.to_owned()]
+        } else {
+            vec![root.to_owned(), format!("%.{root}")]
+        };
         let mut entries: Vec<CtEntry> = Vec::new();
         let mut cited: HashMap<i64, EvidenceRef> = HashMap::new(); // crt.sh ID → the answer that listed it first
         let mut answers: Vec<EvidenceRef> = Vec::new();
-        for query in [root.to_owned(), format!("%.{root}")] {
+        for query in queries {
             if ctx.cancelled().is_set() {
                 return Ok(RunSummary {
                     message: "cancelled".to_owned(),
@@ -417,7 +497,7 @@ impl Adapter for CrtSh {
                 ("output".to_owned(), "json".to_owned()),
                 ("deduplicate".to_owned(), "Y".to_owned()),
             ];
-            if !input.include_expired {
+            if input.watch || !input.include_expired {
                 params.push(("exclude".to_owned(), "expired".to_owned()));
             }
             let (raw, url) = Self::get(ctx, params, config_float(ctx, "query_timeout_s")?).await?;
@@ -440,8 +520,14 @@ impl Adapter for CrtSh {
         }
         ctx.progress(10.0, &format!("{} CT entries", entries.len())).await?;
 
+        if input.watch {
+            return Self::list(ctx, &entries, &cited, answers.len()).await;
+        }
+
         let mut domains = Domains { ids: HashMap::new() };
-        domains.emit(ctx, root, &answers[0]).await?;
+        if !root.ends_with('%') {
+            domains.emit(ctx, root, &answers[0]).await?;
+        }
         // The first entry naming a name is the answer it cites.
         let mut first_cite: HashMap<String, &EvidenceRef> = HashMap::new();
         for entry in &entries {

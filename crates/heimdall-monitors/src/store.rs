@@ -79,8 +79,11 @@ pub fn state_key(monitor_id: &str) -> String {
     format!("monitor:{monitor_id}:state")
 }
 
-/// The request of a check: an ordinary job of one run.
-pub(crate) fn check_request(case_id: &str, adapter: &str, input: Map<String, Value>) -> JobRequest {
+/// The request of a check: an ordinary job of one run, with the adapter's switches for a monitor.
+pub(crate) fn check_request(case_id: &str, adapter: &str, mut input: Map<String, Value>) -> JobRequest {
+    for switch in watch_of(adapter).map_or(&[][..], |w| w.switches) {
+        input.insert((*switch).to_owned(), Value::Bool(true));
+    }
     JobRequest {
         case_id: case_id.to_owned(),
         adapters: vec![adapter.to_owned()],

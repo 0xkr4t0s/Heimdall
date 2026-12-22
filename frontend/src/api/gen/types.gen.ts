@@ -4653,6 +4653,12 @@ export type MonitorKind = {
      */
     nouns: string;
     /**
+     * Unused
+     *
+     * Fields of the tool's input that a check doesn't use.
+     */
+    unused: Array<string>;
+    /**
      * Watched
      */
     watched: Array<string>;

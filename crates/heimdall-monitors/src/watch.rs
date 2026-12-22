@@ -7,10 +7,14 @@
 //! holds the field names to what the adapter really writes.
 
 use heimdall_core::canonical::{canonical_json, sha256_hex};
+use heimdall_core::timeutil::parse_py_isoformat;
 use serde_json::{Map, Value};
+use time::{Duration, OffsetDateTime};
 
 /// The most characters of a title that are kept.
 const MAX_TITLE: usize = 300;
+/// The most names of a certificate that its title has.
+const MAX_NAMES: usize = 3;
 
 /// What a watch reports.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,7 +43,33 @@ pub struct Watch {
     pub title: fn(&Value) -> String,
     pub url: Option<&'static str>,
     pub reports: Reports,
+    /// The field that says when a result came to be, for a source that doesn't always give all it
+    /// has: a result no check had before is news only if it is recent ([`LATE`]).
+    pub dated: Option<&'static str>,
+    /// Switches laid over the operator's input in every check, for an adapter that answers a monitor
+    /// otherwise than an operator.
+    pub switches: &'static [&'static str],
+    /// Fields of the adapter's input that a check doesn't use; the form leaves them out.
+    pub unused: &'static [&'static str],
 }
+
+/// How long after its date a result can reach a source and still be news.
+pub const LATE: Duration = Duration::days(14);
+
+/// What most rows have.
+const PLAIN: Watch = Watch {
+    adapter: "",
+    result: "",
+    noun: ("", ""),
+    key: &[],
+    watched: &[],
+    title: |_| String::new(),
+    url: None,
+    reports: NEW_ONLY,
+    dated: None,
+    switches: &[],
+    unused: &[],
+};
 
 const NEW_ONLY: Reports = Reports { new: true, changed: false, gone: false };
 
@@ -55,6 +85,7 @@ pub const WATCHES: &[Watch] = &[
         title: |r| first(r, &["title", "claim", "url"]),
         url: Some("url"),
         reports: Reports { new: true, changed: true, gone: false },
+        ..PLAIN
     },
     Watch {
         adapter: "inv_username",
@@ -65,6 +96,34 @@ pub const WATCHES: &[Watch] = &[
         title: |r| format!("{} on {}", first(r, &["username"]), first(r, &["platform"])),
         url: Some("profile_url"),
         reports: NEW_ONLY,
+        ..PLAIN
+    },
+    Watch {
+        adapter: "ti_crtsh",
+        result: "CtListing",
+        noun: ("certificate", "certificates"),
+        // Not the crt.sh ID: a precertificate and its certificate have one each.
+        key: &["issuer", "serial", "not_before"],
+        title: certificate,
+        url: Some("url"),
+        reports: NEW_ONLY,
+        // crt.sh leaves some out when there are many, and its monitor lists the last logged only.
+        dated: Some("entry_timestamp"),
+        switches: &["watch"],
+        unused: &["include_expired", "max_certificates", "max_subdomains"],
+        ..PLAIN
+    },
+    Watch {
+        adapter: "ti_dns",
+        result: "DnsRecordSet",
+        noun: ("record type", "record types"),
+        key: &["domain", "rrtype"],
+        watched: &["values"],
+        title: |r| format!("{} records of {}", first(r, &["rrtype"]), first(r, &["domain"])),
+        // A type that has no answer has no result: its return is no news.
+        reports: Reports { new: false, changed: true, gone: false },
+        switches: &["watch"],
+        ..PLAIN
     },
     Watch {
         adapter: "ti_rdap",
@@ -77,6 +136,7 @@ pub const WATCHES: &[Watch] = &[
         url: None,
         // The registrar's record is missing whenever its server doesn't answer: its return is no news.
         reports: Reports { new: false, changed: true, gone: false },
+        ..PLAIN
     },
     Watch {
         adapter: "web_search",
@@ -87,6 +147,7 @@ pub const WATCHES: &[Watch] = &[
         title: |r| first(r, &["title", "url"]),
         url: Some("url"),
         reports: NEW_ONLY,
+        ..PLAIN
     },
 ];
 
@@ -106,6 +167,29 @@ fn first(result: &Value, fields: &[&str]) -> String {
         .to_owned()
 }
 
+/// "www.example.com, example.com and 3 more, from Let's Encrypt".
+fn certificate(result: &Value) -> String {
+    let names: Vec<&str> = result
+        .get("names")
+        .and_then(Value::as_array)
+        .map(|names| names.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    let mut out = match names.len() {
+        0 => "a certificate without names".to_owned(),
+        n if n <= MAX_NAMES => names.join(", "),
+        n => format!("{} and {} more", names[..MAX_NAMES].join(", "), n - MAX_NAMES),
+    };
+    // The organisation of "C=US, O=Let's Encrypt, CN=R11"; a comma inside quotes is part of it.
+    let issuer = first(result, &["issuer"]);
+    if let Some(from) = issuer.split_once("O=").map(|(_, rest)| match rest.strip_prefix('"') {
+        Some(quoted) => quoted.split('"').next().unwrap_or(quoted),
+        None => rest.split(',').next().unwrap_or(rest),
+    }) {
+        out.push_str(&format!(", from {from}"));
+    }
+    out
+}
+
 /// One result, as a monitor compares it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Found {
@@ -116,6 +200,8 @@ pub struct Found {
     pub watched: Map<String, Value>,
     /// The evidence item the result names, if it names one.
     pub evidence_sha256: Option<String>,
+    /// When it came to be ([`Watch::dated`]).
+    pub dated: Option<OffsetDateTime>,
 }
 
 impl Watch {
@@ -138,6 +224,7 @@ impl Watch {
                 .map(str::to_owned),
             watched,
             evidence_sha256: result.get("evidence_sha256").and_then(Value::as_str).map(str::to_owned),
+            dated: self.dated.and_then(|f| result.get(f)).and_then(Value::as_str).and_then(utc_time),
         })
     }
 
@@ -145,6 +232,11 @@ impl Watch {
     pub fn noun(&self, n: usize) -> &'static str {
         if n == 1 { self.noun.0 } else { self.noun.1 }
     }
+}
+
+/// A time; without a zone it is UTC, as crt.sh gives it.
+fn utc_time(text: &str) -> Option<OffsetDateTime> {
+    parse_py_isoformat(text).or_else(|| parse_py_isoformat(&format!("{text}Z")))
 }
 
 /// A list of texts in a fixed order: servers give name servers and statuses in any order.
@@ -183,6 +275,18 @@ mod tests {
         let a = w.read(&json!({"ldh_name": "a.example", "nameservers": ["ns2.x", "ns1.x"]})).unwrap();
         let b = w.read(&json!({"ldh_name": "a.example", "nameservers": ["ns1.x", "ns2.x"]})).unwrap();
         assert_eq!(a, b);
+    }
+
+    #[test]
+    fn ti006_a_certificate_is_named_by_its_names_and_who_issued_it() {
+        let title = |names: &[&str], issuer: &str| certificate(&json!({"names": names, "issuer": issuer}));
+        assert_eq!(title(&["a.example"], "C=US, O=Let's Encrypt, CN=R11"), "a.example, from Let's Encrypt");
+        assert_eq!(
+            title(&["a", "b", "c", "d", "e"], "C=US, O=\"Acme, Inc.\", CN=X"),
+            "a, b, c and 2 more, from Acme, Inc."
+        );
+        assert_eq!(title(&["a.example"], "CN=Home CA"), "a.example");
+        assert_eq!(certificate(&json!({})), "a certificate without names");
     }
 
     #[test]

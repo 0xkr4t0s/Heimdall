@@ -32,6 +32,11 @@ then matched.
 Times read from text go through `speedate` as pydantic does (the same settings `heimdall-graph`
 uses), so its error texts are pydantic's.
 
+## Added since the port (card W3.2, TI-006)
+
+- `domain` also takes the start of a name, `acme%` or `acme*` (3 or more characters): one query, and the names in scope are those with a label that begins so. The reference refused it. The field's `description` says so, which is the one change to the recorded schema (`inputs.json`, and the API recording in `heimdall-contract`).
+- `watch: true`, set by `heimdall-monitors` and not in the schema: the same queries without expired certificates, a `CtListing` for each of the 200 certificates logged last, no download and nothing in the graph.
+
 ## Where it differs from the reference
 
 - crt.sh IDs are `i64`: an ID beyond 64 bits is refused here and accepted by Python.

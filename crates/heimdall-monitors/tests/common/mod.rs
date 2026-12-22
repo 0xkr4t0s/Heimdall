@@ -90,6 +90,8 @@ pub async fn env() -> Option<Env> {
             stand("web_search", "web", "browser", true),
             stand("fact_google", "google", "default", true),
             stand("ti_rdap", "rdap", "default", true),
+            stand("ti_crtsh", "crtsh", "default", true),
+            stand("ti_dns", "dns", "default", true),
             stand("inv_username", "maigret", "default", true),
             stand("demo_echo", "demo", "default", true),
         ],

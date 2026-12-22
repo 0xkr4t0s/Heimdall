@@ -23,7 +23,7 @@ use crate::alerts::{self, AlertKind, NewAlert, raise};
 use crate::diff::{Change, ChangeKind, Known, diff, distinct, in_words};
 use crate::schedule::{ALERT_AFTER, backoff, next_due, pauses};
 use crate::store::{check_request, record, state_key};
-use crate::watch::{Found, Watch, watch_of};
+use crate::watch::{Found, LATE, Watch, watch_of};
 use crate::{Error, Result};
 
 /// Held while a check is started, so that two workers never start one too many ("HEMO").
@@ -295,7 +295,7 @@ async fn succeeded(
         (r.key, Known { title: r.title, url: r.url, watched, gone: r.gone_at.is_some() })
     })
     .collect();
-    let news = diff(watch, &known, &found);
+    let news = diff(watch, &known, &found, m.last_ok_at.map(|at| at - LATE));
     remember(conn, &m.id, &found, &news.gone, now).await?;
     sqlx::query!(
         "UPDATE monitors.monitor SET last_ok_at = $2, failures = 0, error_class = NULL, last_error = NULL \

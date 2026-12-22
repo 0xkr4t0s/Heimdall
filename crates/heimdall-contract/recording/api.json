@@ -9635,6 +9635,7 @@
        "input_schema": {
         "properties": {
          "domain": {
+          "description": "Or the start of a name, such as acme%, to find it in any domain.",
           "maxLength": 253,
           "minLength": 1,
           "title": "Domain",
@@ -33639,6 +33640,7 @@
        "input_schema": {
         "properties": {
          "domain": {
+          "description": "Or the start of a name, such as acme%, to find it in any domain.",
           "maxLength": 253,
           "minLength": 1,
           "title": "Domain",

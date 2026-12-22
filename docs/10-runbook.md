@@ -51,6 +51,7 @@ Street view ([13 §6.2](13-geolocation.md#62-street-view-geo_streetview)): warm 
   ```
   Only `ALERT` and `ERROR` lines go to stderr, so cron mails just those (exit code 2 means an adapter failed twice in a row).
 - **Monitors** in the rail lists the new alerts; they also count in "waiting for you". Mark one as seen once you have dealt with it. A monitor that says "Stopped, needs you" met a refusal, a CAPTCHA or a missing setting: read the reason, fix it, press Resume.
+- Watching certificates and DNS (TI-006): a monitor on "crt.sh (certificate transparency)" tells you of each new certificate for a domain and the names under it, or, with the start of a name such as `acme%`, for names in any domain that begin so. crt.sh gives only a part of the matches when there are very many, so use a word that is long enough to be rare. A monitor on "DNS records" tells you when the values of a record type change. Names behind some large networks get other addresses at each question: leave A and AAAA out of the record types there.
 - Alerts on your phone (optional): set `HEIMDALL_ALERTS__WEBHOOK_URL` in `deploy/.env` and recreate the default worker.
   - ntfy: `https://ntfy.sh/<a long random topic>` or your own server; `HEIMDALL_ALERTS__WEBHOOK_TOKEN` for a protected topic.
   - Telegram: `https://api.telegram.org/bot<token>/sendMessage`, `HEIMDALL_ALERTS__WEBHOOK_FORMAT=telegram` and `HEIMDALL_ALERTS__TELEGRAM_CHAT_ID`.

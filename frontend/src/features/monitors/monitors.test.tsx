@@ -6,7 +6,13 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { AlertOut, MonitorKind, MonitorOut } from "@/api/gen/types.gen"
 import { api, demoAdapter, makeCase, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
-import { intervalText, reasonOf, reportsText, valueText } from "./model"
+import {
+  intervalText,
+  reasonOf,
+  reportsText,
+  valueText,
+  watchSchema,
+} from "./model"
 
 const monitor: MonitorOut = {
   id: "mon1",
@@ -77,6 +83,7 @@ const kind: MonitorKind = {
   changed: false,
   gone: false,
   watched: [],
+  unused: [],
 }
 
 let monitors: MonitorOut[]
@@ -285,6 +292,17 @@ describe("monitors (CORE-008)", () => {
       every_s: 3600,
       severity: "info",
     })
+  })
+})
+
+it("leaves out of the form what a check doesn't use (TI-006)", () => {
+  const schema = {
+    properties: { domain: { type: "string" }, max: { type: "integer" } },
+    required: ["domain"],
+  }
+  expect(watchSchema(schema, { ...kind, unused: ["max"] })).toEqual({
+    properties: { domain: { type: "string" } },
+    required: ["domain"],
   })
 })
 
