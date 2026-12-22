@@ -9,9 +9,10 @@ The part of FollowTheMoney that Heimdall uses, in Rust (card R3, ADR-0043). It r
 | `normalize` | The 03 §3 rule for each kind of identifier | `graph/normalize.py` |
 | `props` | `Props`, `clean_props`, `value_norm`, `caption`, `pivot_forms` | `graph/props.py`, `EntityProxy.caption` |
 | `identity` | `strong_key`, `entity_id`, `fingerprint` | `graph/identity.py` |
+| `phone` | A phone number read as written: region, line type, validity, E.164, international and national format (INV-009) | the used part of `phonenumbers` |
 | `names`, `territory` | `pick_name`; the country list | `rigour.names.pick_name`, `rigour.territories` |
 
-Private modules port what the standard library gives Python: `pystr` (whitespace, case folding, `repr`, `float()`), `pyurl` (`urllib.parse`), `pyip` (`ipaddress`), `idna` (the `idna` codec), `psl` (`publicsuffixlist`), `phone` (the used part of `phonenumbers`).
+Private modules port what the standard library gives Python: `pystr` (whitespace, case folding, `repr`, `float()`), `pyurl` (`urllib.parse`), `pyip` (`ipaddress`), `idna` (the `idna` codec), `psl` (`publicsuffixlist`).
 
 ## Files that are generated
 
@@ -22,6 +23,8 @@ PYTHONPATH=backend uv run --project backend python scripts/rust_parity/ftm_data.
 PYTHONPATH=backend uv run --project backend python scripts/rust_parity/ftm_fixtures.py
 ```
 
+`data/phone.json` and `tests/fixtures/phone_plans.json` are the exception: [scripts/phone_data.py](../../scripts/phone_data.py) needs only the `phonenumbers` library and writes them here (W2.9). To take newer numbering plans, change the version in `data/versions.json` and `tools-py.yml` and run it with that version; its docstring has the command. `ftm_data.py` in the history writes an older shape of `phone.json`, without types by name and formats.
+
 `uv sync` needs `libicu-dev` and `pkg-config` (PyICU). A rerun writes the same files.
 
 | File | Read from |
@@ -30,7 +33,7 @@ PYTHONPATH=backend uv run --project backend python scripts/rust_parity/ftm_fixtu
 | `schema/heimdall.yml` | Heimdall's `Hd*` extension; edited here |
 | `data/territories.json`, `languages.json`, `transliteration.json` | `rigour` (and ICU through `normality` for the transliteration columns) |
 | `data/enums.json` | `followthemoney` (topics, genders) and `rigour` (MIME spellings) |
-| `data/phone.json` | `phonenumbers` (libphonenumber's metadata) |
+| `data/phone.json` | `phonenumbers` (libphonenumber's metadata), by `scripts/phone_data.py` |
 | `data/public_suffixes.json` | `publicsuffixlist` (the Public Suffix List) |
 | `data/unicode.json` | Python's `unicodedata` and `stringprep` |
 | `licenses/` | each of those libraries' own licence file |

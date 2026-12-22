@@ -1,0 +1,31 @@
+# W2.9 (INV-009): a phone number's country, line type and written forms, computed locally.
+name = "inv_phone"
+version = "1.0.0"
+kind = "tool"
+title = "Phone number"
+inputs = ["Phone"]
+outputs = ["PhoneNumber"]
+source_key = "phone"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# Local computation only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 4
+
+[timeouts]
+run_s = 60
+
+[egress]
+# Opens nothing: no network, no files.
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[pivot]                            # input kind → input field (GRAPH-007)
+Phone = "phone"
