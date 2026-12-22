@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
-import { AlertCard } from "./alert-card"
+import { AlertBody, AlertCard } from "./alert-card"
 import { MEDIA, inputText, intervalText, invalidateMonitors } from "./model"
 import { NewMonitorDialog } from "./new-monitor-dialog"
 
@@ -171,6 +171,51 @@ function Alerts() {
   )
 }
 
+/** Everything a monitor has raised, also what never was an alert to see: a new satellite picture on which
+ * nothing changed (GEO-031). */
+function Found({ monitor: m }: { monitor: MonitorOut }) {
+  const alerts = useInfiniteQuery(alertsInfiniteOptions({ monitor_id: m.id }))
+  const items = alerts.data?.pages.flatMap((p) => p.items) ?? []
+  if (alerts.isPending) return <Skeleton className="h-16 w-full" />
+  if (alerts.isError)
+    return <p className="text-destructive">{errorMessage(alerts.error)}</p>
+  return (
+    <div className="flex w-full flex-col gap-3 border-t pt-3">
+      {items.length === 0 ? (
+        <p className="text-muted-foreground">Nothing new since it started.</p>
+      ) : (
+        <ul aria-label={`What ${m.name} found`} className="flex flex-col gap-3">
+          {items.map((a) => (
+            <li key={a.id} className="flex flex-col gap-1">
+              <p className="break-words">
+                {a.title.startsWith(`${m.name}: `)
+                  ? a.title.slice(m.name.length + 2)
+                  : a.title}
+                <span className="text-sm text-muted-foreground">
+                  {" · "}
+                  <Time value={a.ts} />
+                </span>
+              </p>
+              <AlertBody alert={a} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {alerts.hasNextPage ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={alerts.isFetchingNextPage}
+          onClick={() => void alerts.fetchNextPage()}
+        >
+          Show older
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
 function State({ monitor: m }: { monitor: MonitorOut }) {
   if (m.paused_by === "system")
     return <StateMark state="needs_you" label="Stopped, needs you" />
@@ -189,6 +234,7 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
     (k) => k.adapter === m.adapter && k.media
   )
   const [deleting, setDeleting] = React.useState(false)
+  const [found, setFound] = React.useState(false)
   const done = () => invalidateMonitors(queryClient)
   const failed = (e: unknown) => {
     toast.error(errorMessage(e))
@@ -286,6 +332,17 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
             ) : null}
           </div>
         ) : null}
+        {m.last_ok_at ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-ml-2.5 self-start"
+            aria-expanded={found}
+            onClick={() => setFound(!found)}
+          >
+            {found ? "Hide what it found" : "Show what it found"}
+          </Button>
+        ) : null}
         {m.last_error || m.error_class ? (
           <p className="text-sm break-words">{m.last_error || m.error_class}</p>
         ) : null}
@@ -313,6 +370,7 @@ function MonitorCard({ monitor: m }: { monitor: MonitorOut }) {
           Delete
         </Button>
       </div>
+      {found ? <Found monitor={m} /> : null}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}

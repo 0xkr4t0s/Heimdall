@@ -9,7 +9,7 @@
 use heimdall_core::canonical::{canonical_json, sha256_hex};
 use heimdall_core::timeutil::parse_py_isoformat;
 use serde_json::{Map, Value, json};
-use time::{Duration, OffsetDateTime};
+use time::{Duration, OffsetDateTime, UtcOffset};
 
 /// The most characters of a title that are kept.
 const MAX_TITLE: usize = 300;
@@ -104,6 +104,20 @@ pub const WATCHES: &[Watch] = &[
         ..PLAIN
     },
     Watch {
+        adapter: "geo_cdse",
+        result: "SentinelScene",
+        noun: ("satellite picture", "satellite pictures"),
+        // One pass: it comes as several overlapping tiles, and can be processed again later.
+        key: &["platform", "acquired_at"],
+        title: satellite_pass,
+        url: Some("url"),
+        reports: NEW_ONLY,
+        dated: Some("acquired_at"),
+        switches: &["watch"],
+        unused: &["mode", "date_from", "date_to", "max_results", "scene_id", "style", "resolution_m"],
+        ..PLAIN
+    },
+    Watch {
         adapter: "inv_username",
         result: "AccountHit",
         noun: ("account", "accounts"),
@@ -182,6 +196,17 @@ fn first(result: &Value, fields: &[&str]) -> String {
         .find(|s| !s.is_empty())
         .unwrap_or_default()
         .to_owned()
+}
+
+/// "Sentinel-2B on 2026-11-14 at 22:18 UTC".
+fn satellite_pass(result: &Value) -> String {
+    let platform = first(result, &["platform"]);
+    let name = platform.strip_prefix("sentinel-").map(|which| format!("Sentinel-{}", which.to_uppercase()));
+    let name = name.unwrap_or_else(|| "Sentinel".to_owned());
+    match utc_time(&first(result, &["acquired_at"])).map(|at| at.to_offset(UtcOffset::UTC)) {
+        Some(at) => format!("{name} on {} at {:02}:{:02} UTC", at.date(), at.hour(), at.minute()),
+        None => name,
+    }
 }
 
 /// "www.example.com, example.com and 3 more, from Let's Encrypt".

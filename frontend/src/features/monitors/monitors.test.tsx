@@ -122,7 +122,49 @@ beforeEach(() => {
   )
 })
 
+/** The new picture of a watched place, with what the comparison came to. */
+const looked = (id: string, verdict: string, title: string): AlertOut => ({
+  ...alert,
+  id,
+  title: `Harbour news: ${title}`,
+  payload: {
+    job_id: "job1",
+    counts: { new: 1 },
+    changes: [],
+    look: {
+      verdict,
+      summary: `About ${id}.`,
+      job_id: `look-${id}`,
+      since: "2026-12-14T10:20:21Z",
+    },
+  },
+})
+
 describe("alerts (CORE-009)", () => {
+  it("shows a change with its pictures, and what was no alert under the monitor (GEO-031)", async () => {
+    const user = userEvent.setup()
+    alerts = [
+      looked("one", "changed", "something changed since 2026-12-14"),
+      {
+        ...looked("two", "no_visible_change", "no visible change"),
+        seen_at: "2026-12-20T08:00:00Z",
+      },
+    ]
+    await renderApp("/monitors")
+    const card = await screen.findByRole("listitem", { name: alerts[0].title })
+    expect(card).toHaveTextContent("About one.")
+    expect(
+      within(card).getByRole("link", { name: "See before and after" })
+    ).toHaveAttribute("href", "/cases/c1/jobs/look-one")
+    expect(screen.queryByText("About two.")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Show what it found" }))
+    const list = await screen.findByRole("list", {
+      name: "What Harbour news found",
+    })
+    expect(within(list).getByText("About two.")).toBeInTheDocument()
+    expect(within(list).getByText(/^no visible change/)).toBeInTheDocument()
+  })
+
   it("says what is new and what changed, and links only to web pages", async () => {
     await renderApp("/monitors")
     const card = await screen.findByRole("listitem", { name: alert.title })

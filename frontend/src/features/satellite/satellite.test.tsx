@@ -205,6 +205,69 @@ describe("pictures over time (GEO-005)", () => {
     ).toBeInTheDocument()
   })
 
+  it("says what changed between the two and outlines it (GEO-031)", async () => {
+    const change = result("SceneChange", {
+      verdict: "changed",
+      verdict_note: null,
+      summary: "A quay was built.",
+      changes: [
+        {
+          what: "A new quay",
+          before: "open water",
+          after: "a grey strip",
+          box: [0.1, 0.2, 0.3, 0.6],
+          size_m: [1000, 220.4],
+        },
+      ],
+      not_counted: ["browner fields"],
+      hidden_share: 0.12,
+      before: { sha256: sha(1) },
+      after: { sha256: sha(3) },
+      model: "a-model",
+    })
+    const { user } = await open(
+      {
+        ...job("geo_satellite_history"),
+        recipe: "site_watch",
+        recipe_run: {
+          phase: "done",
+          question: null,
+          steps: [
+            {
+              key: "find",
+              title: "The new scene and the last clear one",
+              status: "done",
+              runs: [],
+              notes: [],
+              chosen: [],
+              investigation_id: null,
+            },
+          ],
+        },
+      },
+      [...three, change]
+    )
+    expect(await screen.findByText("Something changed")).toBeInTheDocument()
+    expect(
+      screen.getAllByText("The new scene and the last clear one")
+    ).not.toHaveLength(0)
+    expect(
+      screen.getByText("A new quay, about 1.0 km by 220 m")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("12% of the place is hidden in one of the pictures.")
+    ).toBeInTheDocument()
+    const outline = screen.getByTestId("outline")
+    expect([outline.style.left, outline.style.height]).toEqual(["10%", "40%"])
+    // It is about these two pictures only.
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Before" }),
+      sha(2)
+    )
+    expect(screen.queryByText("Something changed")).toBeNull()
+    expect(screen.queryByTestId("outline")).toBeNull()
+  })
+
   it("changes the pair and saves it as evidence", async () => {
     const { user, started, router } = await open(
       job("geo_satellite_history"),

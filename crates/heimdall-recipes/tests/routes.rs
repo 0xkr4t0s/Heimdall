@@ -124,6 +124,7 @@ fn core013_a_recipes_form_and_its_check_agree() {
     let examples = [
         ("domain_pivot", json!({"domain": "example.com"})),
         ("new_video", json!({"url": "https://example.com/v"})),
+        ("site_watch", json!({"bbox": [13.0, 52.0, 13.1, 52.1], "taken_at": "2026-11-14T10:20:21Z"})),
         ("username_sweep", json!({"username": "ada"})),
     ];
     assert_eq!(RECIPES.map(|r| r.name()), examples.each_ref().map(|(name, _)| *name));

@@ -34,6 +34,10 @@ pub trait Recipe: Send + Sync {
     fn named_by_rules(&self) -> &'static [&'static str] {
         &[]
     }
+    /// What it goes by of its own earlier jobs in the case, as [`Seen::earlier`].
+    fn earlier(&self) -> Option<Earlier> {
+        None
+    }
     /// The input's JSON schema, for the start form.
     fn input_schema(&self) -> Value;
     /// Checks an input and fills in the defaults. A value only the tools can judge (is this a
@@ -41,6 +45,15 @@ pub trait Recipe: Send + Sync {
     fn check(&self, input: &Map<String, Value>) -> Result<Map<String, Value>, Vec<InputError>>;
     /// What the step does, now that every step before it has ended.
     fn plan(&self, step: &str, seen: &Seen<'_>) -> Plan;
+}
+
+/// Which results of a recipe's earlier jobs a step can go by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Earlier {
+    /// The kind of run result.
+    pub kind: &'static str,
+    /// The input fields in which the earlier job was the same.
+    pub same: &'static [&'static str],
 }
 
 /// One run result of the job.
@@ -58,6 +71,8 @@ pub struct Seen<'a> {
     /// The job's results of the kinds the recipe reads, oldest first. A retried run can have left a
     /// result twice.
     pub results: &'a [Found],
+    /// What [`Recipe::earlier`] asks for, the newest first.
+    pub earlier: &'a [Value],
     /// The recipe's tools that are installed and on, by adapter name.
     pub tools: &'a [String],
     /// How many more runs the job can hold.

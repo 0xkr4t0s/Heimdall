@@ -89,7 +89,10 @@ export function JobPage({
       ) : isOverheadJob(data) ? (
         <OverheadView job={data} />
       ) : satellite ? (
-        <SatelliteView job={data} />
+        <>
+          {recipe ? <Steps run={recipe} caseId={caseId} /> : null}
+          <SatelliteView job={data} />
+        </>
       ) : (
         <JobCard job={data} caseId={caseId} defaultOpen />
       )}

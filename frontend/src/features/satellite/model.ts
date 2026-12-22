@@ -115,6 +115,50 @@ export function comparisonOf(results: ResultOut[]): Comparison | null {
   return { ...saved, before: side(saved.before), after: side(saved.after) }
 }
 
+// ---- what changed ----
+
+export type FoundChange = {
+  what: string
+  before: string
+  after: string
+  /** Left, top, right, bottom as fractions of either picture. */
+  box: [number, number, number, number]
+  /** Width and height on the ground, metres. */
+  size_m: [number, number]
+}
+
+/** What a model made of two pictures (`ai_scene_change`, docs/13 §6.10). */
+export type SceneChange = {
+  verdict: "changed" | "no_visible_change" | "cant_tell"
+  /** Why the verdict isn't the model's own. */
+  verdict_note: string | null
+  summary: string
+  changes: FoundChange[]
+  not_counted: string[]
+  /** The share of the place that can't be compared, 0 to 1. */
+  hidden_share: number
+  before: { sha256: string }
+  after: { sha256: string }
+  model: string | null
+}
+
+export const VERDICT: Record<SceneChange["verdict"], string> = {
+  changed: "Something changed",
+  no_visible_change: "No visible change",
+  cant_tell: "Can't tell what changed",
+}
+
+export function sceneChangeOf(results: ResultOut[]): SceneChange | null {
+  const found = results.findLast((r) => r.kind === "SceneChange")
+  return found ? (found.payload as unknown as SceneChange) : null
+}
+
+const metres = (m: number) =>
+  m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`
+
+export const groundSize = ([width, height]: FoundChange["size_m"]) =>
+  `${metres(width)} by ${metres(height)}`
+
 // ---- scenes ----
 
 export type Scene = {

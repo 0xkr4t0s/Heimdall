@@ -5,9 +5,9 @@
 use heimdall_adapter_sdk::{AdapterInput, InputError, LocPart};
 use heimdall_geoint_types::lax;
 use serde_json::{Map, Value, json};
-use time::Date;
 use time::format_description::BorrowedFormatItem;
 use time::macros::format_description;
+use time::{Date, Duration, OffsetDateTime};
 
 use crate::area::{Area, MAX_LAT, Rings};
 use crate::scene::{Collection, Scene, Style};
@@ -17,6 +17,8 @@ const DATE: &[BorrowedFormatItem<'_>] = format_description!("[year]-[month]-[day
 
 /// The most scenes one search returns.
 pub const MAX_RESULTS: i64 = 200;
+/// How far back a monitor's check looks. A scene can reach the catalogue days after it was taken.
+pub const WATCH_DAYS: i64 = 30;
 /// Sentinel Hub's coarsest pixel for these collections, metres.
 const MAX_RESOLUTION_M: f64 = 1500.0;
 /// The most positions a polygon may have.
@@ -39,6 +41,9 @@ pub struct SearchInput {
     /// Percent; optical scenes only.
     pub max_cloud: f64,
     pub max_results: i64,
+    /// A monitor's check: the days are the last [`WATCH_DAYS`], whatever was given. Set by
+    /// `heimdall-monitors`, so it isn't in the schema the forms are made from.
+    pub watch: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -194,8 +199,14 @@ fn search(object: &Map<String, Value>) -> Result<SearchInput, Vec<InputError>> {
             _ => vec![Collection::Sentinel2],
         })
     });
-    let date_from = field(object, "date_from", None, &mut e, date);
-    let date_to = field(object, "date_to", None, &mut e, date);
+    let watch = field(object, "watch", Some(false), &mut e, lax::boolean);
+    let (date_from, date_to) = if watch == Some(true) {
+        // Also when a stored check is read again: one that waited looks up to the day it runs.
+        let today = OffsetDateTime::now_utc().date();
+        (today.checked_sub(Duration::days(WATCH_DAYS)), Some(today))
+    } else {
+        (field(object, "date_from", None, &mut e, date), field(object, "date_to", None, &mut e, date))
+    };
     if let (Some(from), Some(to)) = (date_from, date_to)
         && to < from
     {
@@ -203,7 +214,7 @@ fn search(object: &Map<String, Value>) -> Result<SearchInput, Vec<InputError>> {
     }
     let max_cloud = field(object, "max_cloud", Some(30.0), &mut e, number(0.0, 100.0));
     let max_results = field(object, "max_results", Some(50), &mut e, whole(1, MAX_RESULTS));
-    match (area, collections, date_from, date_to, max_cloud, max_results) {
+    match (area, collections, date_from, date_to, max_cloud, max_results, watch) {
         (
             Some(area),
             Some(collections),
@@ -211,8 +222,9 @@ fn search(object: &Map<String, Value>) -> Result<SearchInput, Vec<InputError>> {
             Some(date_to),
             Some(max_cloud),
             Some(max_results),
+            Some(watch),
         ) if e.is_empty() => {
-            Ok(SearchInput { area, collections, date_from, date_to, max_cloud, max_results })
+            Ok(SearchInput { area, collections, date_from, date_to, max_cloud, max_results, watch })
         }
         _ => Err(e),
     }
@@ -277,6 +289,9 @@ impl AdapterInput for CdseInput {
                 .map_err(|msg| vec![InputError::new(vec![LocPart::from("mode")], msg)])?,
         };
         match mode {
+            "render" if object.get("watch").is_some_and(|v| lax::boolean(v) == Ok(true)) => {
+                Err(vec![InputError::at("mode", "Value error, a monitor searches; it can't draw a scene")])
+            }
             "render" => render(object).map(CdseInput::Render),
             _ => search(object).map(CdseInput::Search),
         }
@@ -291,7 +306,7 @@ impl AdapterInput for CdseInput {
                     [Collection::Sentinel2] => "sentinel-2",
                     _ => "both",
                 };
-                json!({
+                let mut out = json!({
                     "mode": "search",
                     "bbox": bbox,
                     "polygon": polygon,
@@ -300,7 +315,11 @@ impl AdapterInput for CdseInput {
                     "date_to": dump_date(s.date_to),
                     "max_cloud": s.max_cloud,
                     "max_results": s.max_results,
-                })
+                });
+                if s.watch {
+                    out["watch"] = json!(true);
+                }
+                out
             }
             CdseInput::Render(r) => {
                 let (bbox, polygon) = dump_area(&r.area);

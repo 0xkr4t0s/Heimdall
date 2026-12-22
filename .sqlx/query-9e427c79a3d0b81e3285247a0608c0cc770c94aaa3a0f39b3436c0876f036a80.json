@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.payload FROM jobs.run_result r JOIN jobs.adapter_run a ON a.id = r.run_id WHERE a.job_id = $1 AND r.kind = $2 ORDER BY r.id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9e427c79a3d0b81e3285247a0608c0cc770c94aaa3a0f39b3436c0876f036a80"
+}

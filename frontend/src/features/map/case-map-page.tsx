@@ -12,6 +12,7 @@ import {
   listEntitiesOptions,
   listInvestigationsOptions,
   listJobsOptions,
+  listMonitorsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import { MarkShape } from "@/components/state-mark"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -59,6 +60,8 @@ import {
   type MoverColors,
   type Track,
 } from "./movers"
+import { draftBox, SiteSection, type SiteDraft } from "./site-section"
+import { boxFeature, siteFeatures, siteKey, sitesOf } from "./site-watch"
 import { TimeBar, type Lane } from "./time-bar"
 import { canBeFrom, daySpan, type Span, type TimeWindow } from "./time-window"
 import { TrackingSection } from "./tracking-section"
@@ -125,6 +128,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     ),
   })
   const investigations = useQuery(listInvestigationsOptions({ path }))
+  const monitors = useQuery(listMonitorsOptions())
 
   const locations = details.flatMap((d) => {
     const l = d.data ? confirmedLocation(d.data) : null
@@ -157,6 +161,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
   const [view, setView] = React.useState<ViewBounds | null>(null)
   const [showAircraft, setShowAircraft] = React.useState(true)
   const [corners, setCorners] = React.useState<string | null>(null)
+  const [site, setSite] = React.useState<SiteDraft | null>(null)
   const movers = useMovers({
     caseId,
     view,
@@ -190,6 +195,11 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
   const { tracks, keeping } = movers
   const areas = movers.areas.data?.items
   const watched = movers.watches.data?.items
+  const monitorList = monitors.data?.items
+  const sites = React.useMemo(
+    () => (monitorList ? sitesOf(monitorList, caseId) : undefined),
+    [monitorList, caseId]
+  )
   const overlay = React.useMemo<FeatureCollection>(() => {
     const named = new Map(
       (watched ?? []).flatMap((w) =>
@@ -202,6 +212,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
       type: "FeatureCollection",
       features: [
         ...areaFeatures(areas ?? [], colors),
+        ...siteFeatures(sites ?? [], selected, colors),
+        ...(site ? siteDraftFeatures(site, colors.draft) : []),
         ...(corners === null ? [] : draftFeatures(corners, colors.draft)),
         ...(showAircraft
           ? [
@@ -214,6 +226,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     }
   }, [
     areas,
+    sites,
+    site,
     watched,
     colors,
     corners,
@@ -240,6 +254,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
       ...conflicts,
       ...places,
       ...(areas ?? []).flatMap((a) => cornersOf(boundsOf(a.geometry))),
+      ...(sites ?? []).flatMap((s) => cornersOf(s.bbox)),
     ]
     // A case that only follows aircraft opens where they were heard last.
     latest.current = { points: points.length ? points : lastSpots(tracks) }
@@ -262,6 +277,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
   const ready =
     !loading &&
     !movers.areas.isPending &&
+    !monitors.isPending &&
     !movers.watches.isPending &&
     !movers.tracksPending
   const fittedAt = React.useRef(-1)
@@ -278,7 +294,35 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
       zoom: Math.max(map.current.getZoom(), zoom),
     })
   }
+  const showArea = ([w, s, e, n]: ViewBounds) =>
+    map.current?.fitBounds(
+      [
+        [w, s],
+        [e, n],
+      ],
+      { padding: 60 }
+    )
+  /** The form for a watched place, on what is selected when that is a place. */
+  const startSite = () => {
+    const spots = [
+      ...locations.map((l) => ({ ...l, key: locationKey(l) })),
+      ...places.map((p) => ({ ...p, key: placeKey(p) })),
+      ...gps.map((g) => ({ ...g, key: gpsKey(g), name: "" })),
+    ]
+    const spot = spots.find((s) => s.key === selected)
+    setCorners(null)
+    setSite({
+      name: spot?.name ?? "",
+      at: spot ? formatLatLon([spot.longitude, spot.latitude]) : "",
+      km: 5,
+    })
+  }
   const onMapClick = (click: MapClick) => {
+    if (site) {
+      const at = formatLatLon([click.lng, click.lat])
+      setSite((draft) => draft && { ...draft, at })
+      return
+    }
     if (corners !== null) {
       const corner = formatLatLon([click.lng, click.lat])
       // From the newest text: a second click can come before the screen is drawn again.
@@ -296,6 +340,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     pointCount === 0 &&
     !cases.length &&
     !areas?.length &&
+    !sites?.length &&
     !watched?.length
 
   return (
@@ -307,7 +352,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
               config={cfg}
               imagery={cfg.basemap ? null : (cfg.imagery[0]?.name ?? null)}
               overlay={overlay}
-              cursor={corners === null ? undefined : "crosshair"}
+              cursor={corners === null && !site ? undefined : "crosshair"}
               onMapClick={onMapClick}
               onViewChange={setView}
               onReady={(m) => {
@@ -357,7 +402,8 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
               location you confirm shows here, and so does the GPS position a
               file carries in its metadata. News reports of conflict events show
               after a job with Conflict events in the news (GDELT). Aircraft
-              show once you watch one or draw an area.
+              show once you watch one or draw an area. Any place can be watched
+              for changes on satellite pictures.
             </p>
             <Link
               to="/cases/$caseId/evidence"
@@ -559,6 +605,19 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
             ) : null}
           </section>
         ) : null}
+        <SiteSection
+          caseId={caseId}
+          sites={sites}
+          error={monitors.error}
+          selected={selected}
+          onSelect={(s) => {
+            setSelected(siteKey(s))
+            showArea(s.bbox)
+          }}
+          draft={site}
+          onDraftChange={setSite}
+          onStart={startSite}
+        />
         <TrackingSection
           caseId={caseId}
           movers={movers}
@@ -569,17 +628,12 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
           onSelect={(key, at) =>
             at ? show(key, at.lat, at.lon, 6) : setSelected(key)
           }
-          onShowArea={([w, s, e, n]) =>
-            map.current?.fitBounds(
-              [
-                [w, s],
-                [e, n],
-              ],
-              { padding: 60 }
-            )
-          }
+          onShowArea={showArea}
           drawing={corners}
-          onDrawingChange={setCorners}
+          onDrawingChange={(next) => {
+            setSite(null)
+            setCorners(next)
+          }}
           view={view}
         />
         {conflicts.length > 0 ? (
@@ -674,6 +728,26 @@ function useLanes(key: string, tracks: Track[], keeping: Keeping): Lane[] {
       },
     ]
   }, [key, tracks, keeping])
+}
+
+/** The place being chosen: its middle, and the square around it. */
+function siteDraftFeatures(draft: SiteDraft, color: string): Feature[] {
+  const point = parsePoint(draft.at)
+  const box = draftBox(draft)
+  return [
+    ...(box
+      ? [boxFeature(box, { color, fillOpacity: 0.1, lineWidth: 2 })]
+      : []),
+    ...(point.ok
+      ? [
+          {
+            type: "Feature" as const,
+            geometry: { type: "Point" as const, coordinates: point.value },
+            properties: { color, radius: 4 },
+          },
+        ]
+      : []),
+  ]
 }
 
 /** The area being drawn: its corners, and its outline from the second on. */

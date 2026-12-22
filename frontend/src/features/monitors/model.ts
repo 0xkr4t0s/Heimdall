@@ -104,6 +104,18 @@ const text = (value: unknown): string | null =>
 /** The check that raised the alert. */
 export const jobOf = (alert: AlertOut) => text(alert.payload.job_id)
 
+/** What a watched place's new picture came to (GEO-031, `look` in docs/03 §4). */
+export type Look = {
+  verdict: "changed" | "no_visible_change" | "cant_tell" | "first" | "failed"
+  summary: string
+  /** The comparison. */
+  job_id: string
+  since: string | null
+}
+
+export const lookOf = (alert: AlertOut) =>
+  (alert.payload.look as Look | undefined) ?? null
+
 /** How many changes the alert counts beyond those it names. */
 export function unnamed(alert: AlertOut): number {
   const counts = Object.values(

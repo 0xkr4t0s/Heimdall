@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.payload FROM jobs.job j JOIN jobs.adapter_run a ON a.job_id = j.id JOIN jobs.run_result r ON r.run_id = a.id WHERE j.case_id = $1 AND j.recipe = $2 AND j.id <> $3 AND r.kind = $4 AND NOT EXISTS (SELECT 1 FROM jsonb_each($5::jsonb) f WHERE j.recipe_state->'input'->f.key IS DISTINCT FROM f.value) ORDER BY r.id DESC LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "3e4b7858b7123086723af8d7531fa6e0e6d96fb0c724e6f6253bb1d1e0265adf"
+}

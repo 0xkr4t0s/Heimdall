@@ -11,6 +11,9 @@ import { takenAt, takenOn, type Pair, type Picture } from "./model"
 const ZOOMS = ["1", "2", "4"] as const
 type Zoom = (typeof ZOOMS)[number]
 
+/** Left, top, right, bottom as fractions of a picture. */
+type Box = [number, number, number, number]
+
 type Side = "before" | "after"
 const LABEL: Record<Side, string> = { before: "Before", after: "After" }
 
@@ -19,12 +22,15 @@ export function SwipeView({
   caseId,
   width,
   height,
+  boxes = [],
 }: {
   pair: Pair
   caseId: string
   /** The size of both pictures: they are on one frame. */
   width: number
   height: number
+  /** Outlined and numbered on both: left, top, right, bottom as fractions. */
+  boxes?: Box[]
 }) {
   const [layout, setLayout] = React.useState<"swipe" | "side">("swipe")
   const [zoom, setZoom] = React.useState<Zoom>("1")
@@ -55,7 +61,13 @@ export function SwipeView({
           onChange={setZoom}
         />
       </div>
-      <Stage pair={pair} caseId={caseId} zoom={zoom} size={size} />
+      <Stage
+        pair={pair}
+        caseId={caseId}
+        zoom={zoom}
+        size={size}
+        boxes={boxes}
+      />
       <p className="text-xs text-muted-foreground">
         {[...new Set([pair.before.credit, pair.after.credit])].join(". ")}
       </p>
@@ -68,6 +80,7 @@ type StageProps = {
   caseId: string
   zoom: Zoom
   size: React.CSSProperties
+  boxes: Box[]
 }
 
 const FRAME =
@@ -94,7 +107,7 @@ function useCentre(zoom: Zoom) {
   return { frame, onScroll }
 }
 
-function Swipe({ pair, caseId, zoom, size }: StageProps) {
+function Swipe({ pair, caseId, zoom, size, boxes }: StageProps) {
   const { frame, onScroll } = useCentre(zoom)
   const [position, setPosition] = React.useState(50)
   // Both are clipped, so that a hole in one picture never shows the other.
@@ -116,6 +129,7 @@ function Swipe({ pair, caseId, zoom, size }: StageProps) {
               style={{ clipPath: clip[side] }}
             />
           ))}
+          <Outlines boxes={boxes} />
           <input
             type="range"
             min={0}
@@ -146,7 +160,7 @@ function Swipe({ pair, caseId, zoom, size }: StageProps) {
   )
 }
 
-function SideBySide({ pair, caseId, zoom, size }: StageProps) {
+function SideBySide({ pair, caseId, zoom, size, boxes }: StageProps) {
   const before = useCentre(zoom)
   const after = useCentre(zoom)
   const sides = { before, after }
@@ -175,6 +189,7 @@ function SideBySide({ pair, caseId, zoom, size }: StageProps) {
                 caseId={caseId}
                 className="absolute inset-0"
               />
+              <Outlines boxes={boxes} />
             </div>
           </div>
           <DateChip side={side} picture={pair[side]} className="left-2" />
@@ -182,6 +197,28 @@ function SideBySide({ pair, caseId, zoom, size }: StageProps) {
       ))}
     </div>
   )
+}
+
+function Outlines({ boxes }: { boxes: Box[] }) {
+  const percent = (share: number) => `${share * 100}%`
+  return boxes.map(([left, top, right, bottom], i) => (
+    <span
+      key={i}
+      aria-hidden="true"
+      data-testid="outline"
+      className="pointer-events-none absolute border-2 border-white shadow-[0_0_0_1px_black,inset_0_0_0_1px_black]"
+      style={{
+        left: percent(left),
+        top: percent(top),
+        width: percent(right - left),
+        height: percent(bottom - top),
+      }}
+    >
+      <span className="absolute bottom-full left-0 mb-0.5 rounded-sm bg-black px-1 text-xs font-semibold text-white tabular-nums">
+        {i + 1}
+      </span>
+    </span>
+  ))
 }
 
 function PictureImage({

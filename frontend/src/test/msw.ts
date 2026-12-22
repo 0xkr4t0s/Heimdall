@@ -312,6 +312,7 @@ export const handlers = [
   http.get(api("/cases/:id/ai/suggestions"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),
+  http.get(api("/monitors"), () => HttpResponse.json({ items: [] })),
   http.get(api("/adapters"), () => HttpResponse.json([demoAdapter])),
   http.get(api("/recipes"), () => HttpResponse.json([])),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),

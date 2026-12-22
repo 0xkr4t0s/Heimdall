@@ -2,7 +2,9 @@
 //! adapter's own type.
 #![allow(clippy::unwrap_used)]
 
-use heimdall_adapters::{capture_channel, fact_google, inv_username, ti_crtsh, ti_dns, ti_rdap, web_search};
+use heimdall_adapters::{
+    capture_channel, fact_google, geo_cdse, inv_username, ti_crtsh, ti_dns, ti_rdap, web_search,
+};
 use heimdall_monitors::watch::WATCHES;
 use serde_json::{Value, json};
 
@@ -37,6 +39,23 @@ fn result_of(adapter: &str) -> Value {
             review_date: None,
             language: None,
             evidence_sha256: Some("e".into()),
+        }),
+        "geo_cdse" => serde_json::to_value(geo_cdse::SentinelScene {
+            id: "S2B_MSIL2A_20261114T221809_N0511_R129_T01KFS_20261114T234512".into(),
+            collection: geo_cdse::scene::Collection::Sentinel2,
+            platform: Some("sentinel-2b".into()),
+            acquired_at: Some("2026-11-14T22:18:09.024Z".into()),
+            cloud_cover: Some(4.0),
+            coverage: Some(1.0),
+            bbox: None,
+            geometry: Value::Null,
+            orbit_state: None,
+            relative_orbit: None,
+            grid: None,
+            instrument_mode: None,
+            polarizations: Vec::new(),
+            url: "https://stac.example/items/S2B".into(),
+            tile_url: None,
         }),
         "inv_username" => serde_json::to_value(inv_username::parse::AccountHit::new(
             "GitHub",
@@ -114,7 +133,8 @@ fn ti006_every_adapter_takes_its_switches_and_unused_fields_are_in_its_form() {
             assert!(schema["properties"].get(field).is_some(), "{} has no {field}", w.adapter);
         }
         for switch in w.switches {
-            let input = json!({"domain": "example.com", *switch: true});
+            // The fields of every adapter with a switch; each ignores the ones it doesn't know.
+            let input = json!({"domain": "example.com", "bbox": [1, 2, 3, 4], *switch: true});
             let read = adapter.validate_input(&input).unwrap();
             assert_eq!(adapter.dump_input(&read).unwrap()[switch], true, "{} drops {switch}", w.adapter);
             assert!(schema["properties"].get(switch).is_none(), "{} shows {switch}", w.adapter);
@@ -129,6 +149,7 @@ fn core008_titles_say_what_was_found() {
         w.read(&result_of(adapter)).unwrap().title
     };
     assert_eq!(title("fact_google"), "The claim, checked");
+    assert_eq!(title("geo_cdse"), "Sentinel-2B on 2026-11-14 at 22:18 UTC");
     assert_eq!(title("inv_username"), "someone on GitHub");
     assert_eq!(title("ti_crtsh"), "example.com, www.example.com, from Let's Encrypt");
     assert_eq!(title("ti_dns"), "MX records of example.com");
