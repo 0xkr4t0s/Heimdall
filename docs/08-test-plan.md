@@ -961,6 +961,18 @@ Card Q4a (`tests/across.rs`; the rules are in 03 §10.1):
 - A scope hides the entities of other cases, their names and what was said about them.
 - A past date: `graph013_a_past_date_shows_what_was_shown_then` writes a random history (statements, proposals decided, retractions, merges, undone merges, splits, words) and looks at entities as it goes; asked for those moments at the end, each page is as it was, and its changes lead from then to now. While it goes, what is one thing is compared with the cross-case matches of `heimdall-graph`. `HEIMDALL_EXPLORE_SEED` picks another history.
 
+### Critical test cases, `heimdall-tables` (card Q1b)
+
+New in Rust; the rules are in 03 §5.2. `tests/tables.rs` (Postgres) goes through the routes; every request that is taken and every answer is held to the OpenAPI document, and **every load is previewed first and has to report what the preview said**. Workbooks are made in the test; `tests/data/` holds the same made-up rows as LibreOffice wrote them to `.xls` and `.xlsx`.
+
+- GRAPH-009: a call list becomes one link for each pair and direction, with the number of calls and the first and last, each citing its own row; people and their companies come from one row; a workbook's sheet, header row, dates and numbers are found, and the sheet and row are cited.
+- GRAPH-009: dates that can be two days, numbers shortened by a spreadsheet program and national phone numbers are left out and named until the operator settles them.
+- GRAPH-009: a preview writes nothing; a mapping that doesn't fit is refused with its place; a saved one is offered for the same columns first, then where all it uses is there.
+- GRAPH-010: a table is undone as any import; loading it again adds nothing; the reading and mapping an import keeps can be sent again as they are.
+- Hostile files: a password, a cut file, a web page or picture under another name, a workbook that unpacks to more than the limit (whatever its parts are called), one line of half a million broken quotes, cells at the far corners of a sheet, a file changed since its capture.
+- Units: encodings (UTF-8, UTF-16, Windows code pages), separators, broken quotes that cost one cell, and dates and numbers as written in several countries.
+- `speed` (`--ignored`, `--release`) is the measurement of 03 §5.2.
+
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
 New in Rust, so there is no parity to prove. No service was reachable when it was built: the Gravatar answer and the CLI's output in `tests/fixtures/` are written by hand (its `README.md`).

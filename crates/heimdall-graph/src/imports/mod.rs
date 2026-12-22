@@ -7,6 +7,7 @@
 
 mod load;
 mod prepare;
+mod preview;
 mod undo;
 
 use std::collections::HashMap;
@@ -22,6 +23,7 @@ use crate::pytext::prefix;
 
 pub use load::{Load, load};
 pub use prepare::id_under_source;
+pub use preview::{Preview, Previewed, preview};
 pub use undo::{UndoReport, undo};
 
 /// The most entities one load takes: it is one transaction, and the case waits for it.
@@ -233,6 +235,8 @@ pub struct Import {
     pub report: ImportReport,
     pub undone_at: Option<OffsetDateTime>,
     pub undone: Option<UndoReport>,
+    /// How a table was read and what its columns were taken for (GRAPH-009).
+    pub mapping: Option<serde_json::Value>,
 }
 
 struct Row {
@@ -247,6 +251,7 @@ struct Row {
     report: serde_json::Value,
     undone_at: Option<OffsetDateTime>,
     undo_report: Option<serde_json::Value>,
+    mapping: Option<serde_json::Value>,
 }
 
 impl From<Row> for Import {
@@ -262,6 +267,7 @@ impl From<Row> for Import {
             created_at: row.created_at,
             report: serde_json::from_value(row.report).unwrap_or_default(),
             undone_at: row.undone_at,
+            mapping: row.mapping,
             undone: row.undo_report.and_then(|report| serde_json::from_value(report).ok()),
         }
     }
@@ -272,7 +278,7 @@ pub async fn list(conn: &mut PgConnection, case_id: &str) -> Result<Vec<Import>>
     let rows = sqlx::query_as!(
         Row,
         r#"SELECT i.id, i.case_id, i.kind, i.evidence_sha256, ev.original_name AS "file_name?", i.source, i.actor,
-                  i.created_at, i.report, i.undone_at, i.undo_report
+                  i.created_at, i.report, i.undone_at, i.undo_report, i.mapping
            FROM graph.import i
            JOIN evidence.item ev ON ev.sha256 = i.evidence_sha256 AND ev.case_id = i.case_id
            WHERE i.case_id = $1 ORDER BY i.created_at DESC, i.id DESC"#,
@@ -288,7 +294,7 @@ pub async fn get(conn: &mut PgConnection, import_id: &str) -> Result<Import> {
     let row = sqlx::query_as!(
         Row,
         r#"SELECT i.id, i.case_id, i.kind, i.evidence_sha256, ev.original_name AS "file_name?", i.source, i.actor,
-                  i.created_at, i.report, i.undone_at, i.undo_report
+                  i.created_at, i.report, i.undone_at, i.undo_report, i.mapping
            FROM graph.import i
            JOIN evidence.item ev ON ev.sha256 = i.evidence_sha256 AND ev.case_id = i.case_id
            WHERE i.id = $1"#,
@@ -297,6 +303,18 @@ pub async fn get(conn: &mut PgConnection, import_id: &str) -> Result<Import> {
     .fetch_optional(&mut *conn)
     .await?;
     row.map(Import::from).ok_or_else(|| GraphError::new(404, "import not found"))
+}
+
+/// Keep with an import how its table was read, in the transaction that made it.
+pub async fn keep_mapping(
+    conn: &mut PgConnection,
+    import_id: &str,
+    mapping: &serde_json::Value,
+) -> Result<Import> {
+    sqlx::query!("UPDATE graph.import SET mapping = $2 WHERE id = $1", import_id, mapping)
+        .execute(&mut *conn)
+        .await?;
+    get(conn, import_id).await
 }
 
 /// Where an import found a statement.
