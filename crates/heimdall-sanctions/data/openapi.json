@@ -1,0 +1,571 @@
+{
+  "paths": {
+    "/api/entities/{entity_id}/sanctions": {
+      "get": {
+        "description": "One person or organisation held against the loaded sanctions and PEP collections (INV-006). Computed on each call; nothing leaves the machine and nothing is written to the graph.",
+        "operationId": "get_entity_sanctions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_score",
+            "required": false,
+            "schema": {
+              "default": 0.7,
+              "maximum": 1.0,
+              "minimum": 0.5,
+              "title": "Min Score",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitySanctionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Entity Sanctions",
+        "tags": [
+          "sanctions"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/sanctions": {
+      "get": {
+        "description": "The people and organisations of the case that may be on a loaded list (INV-006). Computed on each call.",
+        "operationId": "get_case_sanctions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_score",
+            "required": false,
+            "schema": {
+              "default": 0.7,
+              "maximum": 1.0,
+              "minimum": 0.5,
+              "title": "Min Score",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSanctionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Case Sanctions",
+        "tags": [
+          "sanctions"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SanctionsDataset": {
+        "title": "SanctionsDataset",
+        "type": "object",
+        "description": "An OpenSanctions collection as it is loaded.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "entities": {
+            "title": "Entities",
+            "type": "integer"
+          },
+          "loaded_at": {
+            "title": "Loaded At",
+            "type": "string",
+            "format": "date-time"
+          },
+          "checked_at": {
+            "title": "Checked At",
+            "type": "string",
+            "format": "date-time",
+            "description": "When OpenSanctions was last asked for a newer version."
+          },
+          "last_error": {
+            "title": "Last Error",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last refresh failed; the older data stays in use."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "version",
+          "entities",
+          "loaded_at",
+          "checked_at",
+          "last_error"
+        ]
+      },
+      "SanctionsListing": {
+        "title": "SanctionsListing",
+        "type": "object",
+        "description": "One designation of a listed entity.",
+        "properties": {
+          "authority": {
+            "title": "Authority",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "program": {
+            "title": "Program",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_date": {
+            "title": "Start Date",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "end_date": {
+            "title": "End Date",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_url": {
+            "title": "Source Url",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "authority",
+          "program",
+          "reason",
+          "status",
+          "start_date",
+          "end_date",
+          "source_url"
+        ]
+      },
+      "SanctionsNameFit": {
+        "title": "SanctionsNameFit",
+        "type": "object",
+        "description": "The two names that fit best.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string",
+            "description": "The name in the case."
+          },
+          "listed": {
+            "title": "Listed",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "listed",
+          "score"
+        ]
+      },
+      "SanctionsAdjustment": {
+        "title": "SanctionsAdjustment",
+        "type": "object",
+        "description": "Something beside the name that moved the score.",
+        "properties": {
+          "aspect": {
+            "title": "Aspect",
+            "type": "string",
+            "enum": [
+              "birth_date",
+              "country",
+              "gender",
+              "number"
+            ]
+          },
+          "agrees": {
+            "title": "Agrees",
+            "type": "boolean"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          }
+        },
+        "required": [
+          "aspect",
+          "agrees",
+          "points"
+        ]
+      },
+      "SanctionsMatch": {
+        "title": "SanctionsMatch",
+        "type": "object",
+        "description": "A listed person or organisation that may be the one in the case.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string",
+            "description": "OpenSanctions' id."
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number",
+            "description": "0 to 1."
+          },
+          "name": {
+            "title": "Name",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SanctionsNameFit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identifiers": {
+            "title": "Identifiers",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Identifiers both have."
+          },
+          "adjustments": {
+            "title": "Adjustments",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsAdjustment"
+            }
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Why it is listed: FollowTheMoney risk topics such as `sanction` and `role.pep`."
+          },
+          "countries": {
+            "title": "Countries",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "birth_dates": {
+            "title": "Birth Dates",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "positions": {
+            "title": "Positions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The loaded collections it is in."
+          },
+          "sources": {
+            "title": "Sources",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The source lists behind them."
+          },
+          "listings": {
+            "title": "Listings",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsListing"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "score",
+          "name",
+          "identifiers",
+          "adjustments",
+          "topics",
+          "countries",
+          "birth_dates",
+          "positions",
+          "datasets",
+          "sources",
+          "listings"
+        ]
+      },
+      "SanctionsSubject": {
+        "title": "SanctionsSubject",
+        "type": "object",
+        "description": "A person or organisation of the case.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ]
+      },
+      "EntitySanctionsOut": {
+        "title": "EntitySanctionsOut",
+        "type": "object",
+        "description": "One person or organisation against the loaded collections.",
+        "properties": {
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string",
+            "description": "The entity screened: the one it was merged into, if it was."
+          },
+          "screened": {
+            "title": "Screened",
+            "type": "boolean",
+            "description": "False for something that is neither a person nor an organisation."
+          },
+          "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsDataset"
+            }
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsMatch"
+            },
+            "description": "Best first, at most 25."
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "All that reach the score."
+          },
+          "cut_short": {
+            "title": "Cut Short",
+            "type": "boolean",
+            "description": "More listed names were similar than are compared."
+          }
+        },
+        "required": [
+          "entity_id",
+          "screened",
+          "datasets",
+          "matches",
+          "total",
+          "cut_short"
+        ]
+      },
+      "ScreenedEntity": {
+        "title": "ScreenedEntity",
+        "type": "object",
+        "description": "An entity of the case with matches.",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/SanctionsSubject"
+          },
+          "matches": {
+            "title": "Matches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsMatch"
+            },
+            "description": "Best first, at most 3."
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "All that reach the score."
+          },
+          "cut_short": {
+            "title": "Cut Short",
+            "type": "boolean",
+            "description": "More listed names were similar than are compared."
+          }
+        },
+        "required": [
+          "entity",
+          "matches",
+          "total",
+          "cut_short"
+        ]
+      },
+      "CaseSanctionsOut": {
+        "title": "CaseSanctionsOut",
+        "type": "object",
+        "description": "The people and organisations of a case that may be on a loaded list.",
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "datasets": {
+            "title": "Datasets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SanctionsDataset"
+            }
+          },
+          "items": {
+            "title": "Items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreenedEntity"
+            },
+            "description": "The best match first."
+          },
+          "screened": {
+            "title": "Screened",
+            "type": "integer",
+            "description": "People and organisations looked at, the last changed first, at most 300."
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer",
+            "description": "People and organisations in the case."
+          }
+        },
+        "required": [
+          "case_id",
+          "datasets",
+          "items",
+          "screened",
+          "total"
+        ]
+      }
+    }
+  }
+}

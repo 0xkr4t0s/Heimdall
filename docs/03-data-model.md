@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the five schemas and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the schemas and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -192,6 +192,13 @@ step(id bigserial, investigation_id, seq, kind ['triage'|'round'|'tool_call'|'to
 - Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
 - Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note` and `bundle` (`[{role, sha256, mime}]`), and its `evidence_sha256` is the manifest.
 
+### `sanctions` (INV-006, migration 0014)
+- `dataset(name pk, title, version, checksum, layout, entities, listings, loaded_at, checked_at, last_error)`: the OpenSanctions collections that are loaded. `checked_at` is when OpenSanctions was last found to have nothing newer; `layout` is the version of how rows are derived, so that a change of the code writes them again.
+- `entity(dataset, id, schema, caption, names[], weak_names[], birth_dates[], countries[], genders[], topics[], positions[], sources[], last_change, name_keys[], identifiers[], content_hash)`, key `(dataset, id)`: the listed people and organisations. `name_keys` and `identifiers` have GIN indexes; candidates are found by them (§9). `content_hash` tells a refresh which rows changed.
+- `listing(dataset, id, entity_id, authority, program, reason, status, start_date, end_date, source_url, content_hash)`: their designations.
+
+Public reference data: no case data is in it, nothing in the other schemas points to it, and backups leave its rows out (10 §7).
+
 ### `monitors`
 ```
 monitor(id, case_id, kind, params jsonb, schedule cron, last_run_at, active)
@@ -281,3 +288,23 @@ The incident view (MV-019, `heimdall_timeline::incident`) shows the images and v
 - **Its times** are the item's timeline (§7).
 - **Together:** `together` is the time that all items' estimates have in common, once from `best` and once from `firm`; empty means that they can't be from one moment, which is no contradiction for an event that lasted. `apart_from` names the pairs whose `best` estimates have nothing in common. `spread_m` is the distance between the two confirmed locations that are farthest apart. Videos are not aligned with each other.
 - The event's own `date`, `startDate`, `endDate` and `location` are shown as stated and compared with nothing.
+
+## 9. Sanctions and PEP screening
+
+`heimdall-sanctions` (INV-006) holds the people and organisations of a case against OpenSanctions' `sanctions` and `peps` collections, which it keeps in Postgres (§4, `sanctions`). The names of a case never leave the machine. A screening is computed on each call and stores nothing: a match is a hint for the operator, not a statement in the graph.
+
+**Loading.** `heimdall datasets refresh opensanctions` loads the collections the first time (10 §2). After that the default worker looks for newer versions every night at 04:23 UTC: `sanctions` daily, the much larger `peps` once a week, and one whose last refresh failed at the next night. The index names the version, size and checksum; the file is fetched only when they differ from what is loaded, goes on where a broken connection left off, and is checked against size and checksum. It is compared with the stored rows, and only the differences are written, in one transaction per collection. A refresh that fails keeps the old list and its error is shown with every screening. An empty list is refused. Each load is in the audit log (`sanctions.load`, with version and checksum).
+
+**What is kept.** People, companies and other organisations that the collection lists (a target, or marked with a risk topic), with their designations. Ships, aircraft, addresses and people only named as relatives are left out.
+
+**Who is screened.** Entities whose schema is a `Person` or `LegalEntity` (`Company`, `Organization`, …), with their live statements: names, identifiers, birth dates, countries and genders, those of merged entities included, without AI proposals that weren't accepted. A person is only compared with people, an organisation with organisations; `LegalEntity`, which can be either, with both.
+
+**Candidates** share an identifier, the whole name, or the keys of two words of a name: its first three letters or its sound. A single word is not enough.
+
+**The score** is between 0 and 1; matches from 0.7 are shown (`min_score`).
+
+- *Names* are compared word by word in any order, without case, accents, punctuation, titles and company forms, in Latin letters: Cyrillic is written as English does it, and spellings of one sound (`Mohammed`, `Muhammad`) are close. Common business words (`trading`, `bank`) weigh less than the telling ones. A word that only the listed name has costs little, one that only the case's name has costs more. One word in common gives at most 0.6. A weak alias counts only when it is the same, with 0.8. Other alphabets (Arabic, Chinese) meet only names in the same script.
+- *An identifier in common* (register, tax or passport number, LEI) gives 0.95, unless both are organisations with no country in common.
+- *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3. What one side doesn't say changes nothing.
+
+Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.

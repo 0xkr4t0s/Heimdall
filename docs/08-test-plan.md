@@ -710,6 +710,16 @@ New in Rust, so there are no Python fixtures; the rules are 03 §7 and §8.
 - MV-019, the case (`tests/incidents.rs`, Postgres): a location confirmed on a keyframe counts for its video; a position confirmed again replaces the old one whole, never one new coordinate with one old; the pairs and the set that share no moment, with and without low-trust dates; each link cites its item and is made once; an item that can't be added leaves nothing written; removing retracts and erases nothing; events other sources wrote are incidents, AI proposals aren't; a merged event answers under both ids; another case's event is a 404; the answers fit `data/openapi.json`.
 - MV-019, the tab (`frontend/src/features/incidents/`): markers and rows tied by number both ways, markers that would hide each other grouped, the sentences on places and times, create, add and remove, an unknown `?event=`, and a server without the route explained.
 
+### Critical test cases, `heimdall-sanctions` (card W2.11)
+
+New in Rust, so there are no Python fixtures; the rules are 03 §9. Every listed person and company in the tests is invented.
+
+- INV-006, the matcher (unit tests in `names` and `score`): a name fits in any order, script and usual spelling; a shared first name, a common business word or another plant number doesn't reach the default score; birth dates, countries and genders move it and what one side doesn't say changes nothing; an identifier links what no name does, but not across two countries' registers; a weak alias counts only when it is the same.
+- INV-006, loading (`tests/screening.rs`, Postgres): nothing is fetched before the operator's first load; an unchanged version or checksum costs only the index; a refresh writes and deletes only what changed; a broken download goes on where it was; a wrong checksum, an unreadable line and an empty list keep the old rows and say why; two refreshes never run at once; a route that is down sends nothing.
+- INV-006, screening (`tests/screening.rs`): one person in both collections is one match with the facts of both; ships of the same name don't match; merged entities are screened with all their names, AI proposals that weren't accepted not at all; nothing is written to the graph; the answers fit the crate's `data/openapi.json`; unknown ids are 404 and a bad `min_score` is 422.
+- INV-006, around it: the nightly job (`heimdall-worker` `tests/worker.rs`), the commands (`heimdall-cli` `tests/commands.rs`), and the screens (`frontend/src/features/entities/sanctions.test.tsx`), where "no list loaded" never reads as "no match".
+- Live: `cargo test -p heimdall-sanctions -- --ignored live` reads the two indexes; the first real load is `heimdall datasets refresh opensanctions`.
+
 ### Critical test cases, `heimdall-adapter-geo-weather` (card W1.3)
 
 New in Rust, so there are no Python fixtures; the rules are 13 §6.7. The archive is a scripted server with made-up weather, and with three answers recorded from the real one on 2026-12-22 (the Valencia flood of 29 October 2024, a refused date, the daily limit).

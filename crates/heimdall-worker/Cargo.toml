@@ -19,6 +19,7 @@ heimdall-evidence.workspace = true
 heimdall-geoint.workspace = true
 heimdall-jobs.workspace = true
 heimdall-maps.workspace = true
+heimdall-sanctions.workspace = true
 heimdall-store.workspace = true
 redis.workspace = true
 sqlx.workspace = true

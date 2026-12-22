@@ -77,7 +77,7 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 | UK Companies House | `inv_companies_house` | Free account plus API key; **600 requests / 5 min**; HTTP 429 when exceeded; meant for live lookups, not bulk | ✅ limit, ◐ free |
 | GLEIF | `inv_gleif` | Public API (api.gleif.org); price and limits not confirmed (believed free, no key) | ❓ |
 | OpenCorporates | `inv_opencorporates` | Paid: Essentials £2,250/yr (500 calls/month, 200/day); Starter £6,600/yr; Basic £12,000/yr. Free public-benefit access may exist by application (sources conflict). Key-gated, off by default. | ◐ |
-| OpenSanctions | `inv_opensanctions_match` | Bulk FtM datasets downloadable; the paid hosted API is ~€0.10/query. Heimdall uses the bulk download plus local matching. | ✅ |
+| OpenSanctions | `heimdall-sanctions` (no adapter: nothing is asked per case) | Bulk FtM files, one index a collection: `data.opensanctions.org/datasets/latest/<name>/index.json` with `version`, and size and SHA-1 of `entities.ftm.json`. `sanctions` (381 MB, 4 versions a day) and `peps` (913 MB, daily), as of December 2026. Heimdall downloads at most one version a day of the first and one a week of the second, and matches locally (03 §9); the hosted matching API is not used. | ✅ |
 
 ## Geospatial
 

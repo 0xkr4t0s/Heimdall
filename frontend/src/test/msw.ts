@@ -206,6 +206,25 @@ export const handlers = [
   http.get(api("/entities/:id/cross-case-matches"), () =>
     HttpResponse.json({ items: [], truncated: false })
   ),
+  http.get(api("/cases/:id/sanctions"), ({ params }) =>
+    HttpResponse.json({
+      case_id: params.id,
+      datasets: [],
+      items: [],
+      screened: 0,
+      total: 0,
+    })
+  ),
+  http.get(api("/entities/:id/sanctions"), ({ params }) =>
+    HttpResponse.json({
+      entity_id: params.id,
+      screened: false,
+      datasets: [],
+      matches: [],
+      total: 0,
+      cut_short: false,
+    })
+  ),
   http.get(api("/cases/:id/notes"), () =>
     HttpResponse.json({ items: notes, next_cursor: null })
   ),

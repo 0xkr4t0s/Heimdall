@@ -2178,6 +2178,7 @@ dependencies = [
  "heimdall-http",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-sanctions",
  "heimdall-store",
  "heimdall-timeline",
  "hex",
@@ -2295,6 +2296,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-sanctions",
  "heimdall-store",
  "heimdall-worker",
  "pretty_assertions",
@@ -2624,6 +2626,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-sanctions"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-egress",
+ "heimdall-evidence",
+ "heimdall-ftm",
+ "heimdall-graph",
+ "heimdall-http",
+ "heimdall-store",
+ "hex",
+ "pretty_assertions",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha1 0.11.0",
+ "sha2",
+ "sqlx",
+ "tempfile",
+ "thiserror",
+ "time",
+ "tokio",
+ "tower",
+ "tracing",
+ "unicode-normalization",
+]
+
+[[package]]
 name = "heimdall-solver"
 version = "0.1.0"
 dependencies = [
@@ -2698,6 +2730,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-jobs",
  "heimdall-maps",
+ "heimdall-sanctions",
  "heimdall-store",
  "image",
  "pretty_assertions",
