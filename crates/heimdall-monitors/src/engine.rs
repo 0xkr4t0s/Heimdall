@@ -4,7 +4,8 @@
 //! A check is a job like any other, so the runner gives it the source's shared rate limit and
 //! concurrency slot, the egress route, retries and evidence. The engine only decides when to start
 //! one, and holds back so that monitors never crowd out the operator: one check at a time per source,
-//! and [`slots`] at a time per queue. What isn't started stays due, the longest waiting first.
+//! and [`slots`] at a time per queue. What isn't started stays due, the longest waiting first. New
+//! photos and videos of a followed channel go to the `new_video` recipe the same way, one at a time.
 
 use std::collections::{HashMap, HashSet};
 
@@ -21,6 +22,7 @@ use time::OffsetDateTime;
 
 use crate::alerts::{self, AlertKind, NewAlert, raise};
 use crate::diff::{Change, ChangeKind, Known, diff, distinct, in_words};
+use crate::media::{self, Media, MediaRecipe, media_key};
 use crate::schedule::{ALERT_AFTER, backoff, next_due, pauses};
 use crate::store::{check_request, record, state_key};
 use crate::watch::{Found, LATE, Watch, watch_of};
@@ -30,6 +32,8 @@ use crate::{Error, Result};
 const LOCK_KEY: i64 = 0x4845_4D4F;
 /// The most changes an alert names; its counts cover all of them.
 const MAX_CHANGES: usize = 50;
+/// How many photos and videos a tick tries when the first can't be started.
+const MEDIA_TRIES: usize = 5;
 /// The most characters of a failure that are kept.
 const MAX_ERROR: usize = 500;
 
@@ -45,6 +49,8 @@ pub struct Tick {
     pub started: usize,
     /// Paused because the check couldn't be started.
     pub refused: usize,
+    /// Recipes started on new photos and videos.
+    pub media: usize,
 }
 
 /// What the engine works with.
@@ -53,6 +59,8 @@ pub struct Engine<'a> {
     pub redis: &'a ConnectionManager,
     pub registry: &'a Registry,
     pub enqueuer: &'a dyn Enqueuer,
+    /// What new photos and videos go through; without it they wait.
+    pub media: Option<&'a dyn MediaRecipe>,
 }
 
 /// A monitor's row, as far as a check needs it.
@@ -62,6 +70,7 @@ struct Row {
     name: String,
     adapter: String,
     severity: String,
+    media: String,
     active: bool,
     every_s: i32,
     next_run_at: OffsetDateTime,
@@ -107,6 +116,22 @@ impl Engine<'_> {
             }
             // Once per tick, whatever came of it.
             skip.insert(id);
+        }
+        // One that can't be started makes room for the next.
+        for _ in 0..MEDIA_TRIES {
+            match self.start_media(now).await {
+                Ok(Some(Start::Started(staged))) => {
+                    tick.media += 1;
+                    self.launch(&staged).await;
+                    break;
+                }
+                Ok(Some(Start::Refused)) => {}
+                Ok(None) => break,
+                Err(error) => {
+                    tracing::error!(module = "monitors", %error, "monitor.media_failed");
+                    break;
+                }
+            }
         }
         Ok(tick)
     }
@@ -195,6 +220,91 @@ impl Engine<'_> {
         Ok(Some(Start::Started(Box::new(staged))))
     }
 
+    /// Stages the recipe on the photo or video that has waited longest; `None` when none waits or one
+    /// is under way. A monitor the operator paused holds its own back, as an archived case does.
+    async fn start_media(&self, now: OffsetDateTime) -> Result<Option<Start>> {
+        let Some(recipe) = self.media else { return Ok(None) };
+        let mut tx = self.db.begin().await?;
+        sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *tx).await?;
+        let next = sqlx::query!(
+            r#"SELECT q.id, q.monitor_id
+               FROM monitors.media q JOIN monitors.monitor m ON m.id = q.monitor_id
+                 JOIN core."case" c ON c.id = m.case_id
+               WHERE q.started_at IS NULL AND q.error IS NULL AND m.media <> 'keep' AND c.status = 'open'
+                 AND (m.active OR m.paused_by = 'system')
+                 AND NOT EXISTS (SELECT 1 FROM monitors.media r JOIN jobs.job j ON j.id = r.job_id
+                                 WHERE j.status IN ('queued', 'running'))
+               ORDER BY q.found_at, q.id LIMIT 1"#
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(next) = next else { return Ok(None) };
+        // The monitor first, as a change to it does, so that the two never wait for each other. What the
+        // change dropped is then gone.
+        let Some(m) = lock_opt(&mut tx, &next.monitor_id).await? else { return Ok(None) };
+        let waiting = sqlx::query!(
+            r#"SELECT q.title, q.input
+               FROM monitors.media q JOIN monitors.monitor m ON m.id = q.monitor_id
+                 JOIN core."case" c ON c.id = m.case_id
+               WHERE q.id = $1 AND q.started_at IS NULL AND q.error IS NULL AND c.status = 'open'
+               FOR UPDATE OF q FOR SHARE OF c"#,
+            next.id
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(waiting) = waiting else { return Ok(None) };
+        let input = match waiting.input {
+            Value::Object(map) => map,
+            _ => Map::new(),
+        };
+        let mut inner = tx.begin().await?;
+        match recipe.stage(&mut inner, &m.case_id, input, m.media == Media::Geolocate.as_str()).await {
+            Ok(staged) => {
+                inner.commit().await?;
+                sqlx::query!(
+                    "UPDATE monitors.media SET job_id = $2, started_at = $3 WHERE id = $1",
+                    next.id,
+                    staged.job.id,
+                    now
+                )
+                .execute(&mut *tx)
+                .await?;
+                tx.commit().await?;
+                Ok(Some(Start::Started(Box::new(staged))))
+            }
+            Err(Error::Refused { detail, errors, .. }) => {
+                inner.rollback().await?;
+                let why = errors.first().map_or(detail.clone(), |e| format!("{detail}: {}", e.msg));
+                let why = cut(&why);
+                sqlx::query!("UPDATE monitors.media SET error = $2 WHERE id = $1", next.id, why)
+                    .execute(&mut *tx)
+                    .await?;
+                raise(
+                    &mut tx,
+                    NewAlert {
+                        kind: AlertKind::Monitor,
+                        severity: AlertSeverity::Warning.max(severity(&m.severity)),
+                        title: format!("{}: a photo or video couldn't be searched", m.name),
+                        payload: json!({
+                            "monitor": m.name,
+                            "adapter": m.adapter,
+                            "job_id": null,
+                            "error_class": "InvalidInput",
+                            "error": format!("{}: {why}", waiting.title),
+                        }),
+                        monitor_id: Some(&m.id),
+                        case_id: Some(&m.case_id),
+                        dedupe_key: Some(&media_key(&m.id)),
+                    },
+                )
+                .await?;
+                tx.commit().await?;
+                Ok(Some(Start::Refused))
+            }
+            Err(error) => Err(error),
+        }
+    }
+
     /// Hands a committed check to the workers. Announcing it on Redis may fail; the run is still made
     /// claimable, so the monitor doesn't wait for a job nobody runs.
     pub async fn launch(&self, staged: &StagedJob) {
@@ -250,13 +360,18 @@ pub(crate) async fn launch(redis: &ConnectionManager, enqueuer: &dyn Enqueuer, s
 }
 
 async fn lock(conn: &mut PgConnection, id: &str) -> Result<Row, sqlx::Error> {
+    lock_opt(conn, id).await?.ok_or(sqlx::Error::RowNotFound)
+}
+
+/// `None` when the monitor has been deleted.
+async fn lock_opt(conn: &mut PgConnection, id: &str) -> Result<Option<Row>, sqlx::Error> {
     sqlx::query_as!(
         Row,
-        "SELECT id, case_id, name, adapter, severity, active, every_s, next_run_at, last_ok_at, failures \
+        "SELECT id, case_id, name, adapter, severity, media, active, every_s, next_run_at, last_ok_at, failures \
          FROM monitors.monitor WHERE id = $1 FOR UPDATE",
         id
     )
-    .fetch_one(conn)
+    .fetch_optional(conn)
     .await
 }
 
@@ -301,6 +416,11 @@ async fn succeeded(
     })
     .collect();
     let news = diff(watch, &known, &found, m.last_ok_at.map(|at| at - LATE));
+    if m.last_ok_at.is_some() && m.media != Media::Keep.as_str() {
+        let new: Vec<&Found> =
+            found.iter().filter(|f| known.get(&f.key).is_none_or(|before| before.gone)).collect();
+        media::queue(conn, &m.id, &m.case_id, &new, now).await?;
+    }
     remember(conn, &m.id, &found, &news.gone, now).await?;
     sqlx::query!(
         "UPDATE monitors.monitor SET last_ok_at = $2, failures = 0, error_class = NULL, last_error = NULL \

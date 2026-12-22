@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (r.payload ->> 'key') r.payload FROM jobs.run_result r JOIN jobs.adapter_run a ON a.id = r.run_id JOIN jobs.job j ON j.id = a.job_id WHERE r.payload ? 'key' AND md5(r.payload ->> 'key') = ANY(ARRAY(SELECT md5(k) FROM unnest($4::text[]) AS k)) AND j.case_id = $1 AND a.adapter = $2 AND r.kind = $3 ORDER BY r.payload ->> 'key', r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.run_result",
+            "name": "payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "61d79a6a62376c0d383a99b73d016e055dfa0841793e196d1cdc0a6593657de7"
+}

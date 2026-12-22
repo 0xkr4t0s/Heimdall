@@ -43,6 +43,17 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Internet Archive Save Page Now | `capture_page` with `archive: true` (EVD-004) | Anonymous `GET https://web.archive.org/save/<url>` through `ctx.http`: the answer is a redirect to (or `Content-Location` of) `/web/<14-digit timestamp>/<url>`, or the SPN2 status page with a job id polled at `/save/status/<job>` (JSON `status`, `timestamp`, `original_url`). Not checked live yet (2026-10-10: the build sandbox has no route to web.archive.org); the anonymous rate limit is unpublished, so a 429 is reported, not retried. | ❓ |
 | archive.today | `capture_page` with `archive: true` (EVD-004) | No API: `GET <archive_today_url>/submit/?anyway=1&url=<url>` in the browser, then wait (≤ `archive_timeout_s`) for `/wip/<id>` to become `/<id>`; any of its mirror domains counts. CAPTCHAs are common and go to the operator once. Not checked live yet (same reason). | ❓ |
 
+## Followed channels (CORE-015)
+
+`capture_channel` (W3.8) reads all of these through `ctx.http` over `vpn`, one bucket `channels`: 1 request / s, burst 5, 1 concurrent. None of the sites publishes a limit. No account anywhere.
+
+| Source | Access | Conf. |
+|--------|--------|-------|
+| Telegram web preview | `GET https://t.me/s/<name>`: the newest 20 or so posts of a public channel as HTML; older ones with `?before=<post number>`. A name without a preview (private, a person, a group, or switched off by the channel) is redirected to `/<name>`. Photos, videos and voice messages are files on Telegram's CDN (`cdn*.telesco.pe`), linked with addresses that run out; documents and large videos are named without a link. The classes are those yt-dlp's and snscrape's extractors read. Not checked live yet (2026-12-22: the build sandbox can't reach the site) | ❓ |
+| YouTube channel feed | `GET https://www.youtube.com/feeds/videos.xml?channel_id=<id>`: Atom, the newest 15 videos with title, description and time. A channel's page names it in its head, so `youtube.com/@name` works where YouTube answers without its consent page. Not checked live yet (same reason) | ❓ |
+| RSS and Atom feeds | The feed's address, or a page with `<link rel="alternate" type="application/rss+xml">` or `atom+xml`: Mastodon (`/@name.rss`), Bluesky (`/profile/<handle>/rss`, text only), most news sites and blogs. How many posts it holds is the site's choice | ✅ |
+| X, Instagram, Facebook, TikTok, LinkedIn, Threads | Not read: they show a profile's posts only to a signed-in reader. The input is refused with that reason | — |
+
 ## Trusted timestamps (EVD-006)
 
 An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the default worker asks for at most one token per `HEIMDALL_TIMESTAMP__INTERVAL_S` (15 s). Checked 2026-12-22 on the providers' pages; no authority was reachable from the build sandbox, so none has been tried live.

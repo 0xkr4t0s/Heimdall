@@ -2,13 +2,23 @@
 //! adapter's own type.
 #![allow(clippy::unwrap_used)]
 
-use heimdall_adapters::{fact_google, inv_username, ti_crtsh, ti_dns, ti_rdap, web_search};
+use heimdall_adapters::{capture_channel, fact_google, inv_username, ti_crtsh, ti_dns, ti_rdap, web_search};
 use heimdall_monitors::watch::WATCHES;
 use serde_json::{Value, json};
 
 /// A result as the adapter emits it.
 fn result_of(adapter: &str) -> Value {
     match adapter {
+        "capture_channel" => serde_json::to_value(capture_channel::ChannelPost {
+            key: "https://t.me/harbour/7".into(),
+            url: Some("https://t.me/harbour/7".into()),
+            title: "A ship".into(),
+            media: vec![capture_channel::PostMedia {
+                sha256: Some("m".into()),
+                ..capture_channel::PostMedia::at("image", "https://cdn.example/7.jpg")
+            }],
+            ..capture_channel::ChannelPost::default()
+        }),
         "fact_google" => serde_json::to_value(fact_google::FactCheckHit {
             engine: "google_fact_check".into(),
             query: "q".into(),
@@ -82,13 +92,14 @@ fn core008_every_watch_reads_its_adapters_results() {
     for w in WATCHES {
         assert!(registry.get(w.adapter).is_some(), "no adapter {}", w.adapter);
         let result = result_of(w.adapter);
-        for field in w.key.iter().chain(w.watched).chain(&w.url).chain(&w.dated) {
+        for field in w.key.iter().chain(w.watched).chain(&w.url).chain(&w.dated).chain(&w.media) {
             assert!(result.get(field).is_some(), "{} results have no {field}", w.adapter);
         }
         let found = w.read(&result).unwrap();
         assert!(!found.title.is_empty(), "{}", w.adapter);
         assert_eq!(found.url.is_some(), w.url.is_some(), "{}", w.adapter);
         assert_eq!(found.dated.is_some(), w.dated.is_some(), "{}", w.adapter);
+        assert_eq!(!found.media.is_empty(), w.media.is_some(), "{}", w.adapter);
     }
 }
 

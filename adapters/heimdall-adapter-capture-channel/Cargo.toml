@@ -1,0 +1,29 @@
+[package]
+name = "heimdall-adapter-capture-channel"
+description = "Adapter capture_channel (card W3.8, CORE-015): the posts of a public channel, read without an account from Telegram's web preview or a web feed, each saved once with its photos and videos."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+heimdall-adapter-sdk.workspace = true
+heimdall-core.workspace = true
+async-trait.workspace = true
+encoding_rs.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+tokio.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

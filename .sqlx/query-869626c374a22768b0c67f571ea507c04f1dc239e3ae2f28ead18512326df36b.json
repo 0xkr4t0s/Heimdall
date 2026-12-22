@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO monitors.media (id, monitor_id, title, url, input, found_at) SELECT $1, $2, $3, $4, $5, $6 WHERE NOT EXISTS (SELECT 1 FROM monitors.media q JOIN monitors.monitor m ON m.id = q.monitor_id WHERE m.case_id = $7 AND q.input = $5) ON CONFLICT (monitor_id, input) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "869626c374a22768b0c67f571ea507c04f1dc239e3ae2f28ead18512326df36b"
+}

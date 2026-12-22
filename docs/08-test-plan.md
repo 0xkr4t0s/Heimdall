@@ -1049,6 +1049,19 @@ New in Rust, so there are no Python fixtures. On the test Postgres and Redis, wi
 - `heimdall-jobs`: the recorded reference scenario still matches, because a job that is no recipe has no `recipe_state` and its answer has no `recipe_run`. `heimdall-inbox`: a recipe that asks is listed as waiting and not as running.
 - Frontend (`features/recipes/recipes.test.tsx`, `features/graph/graph.test.tsx`): the steps with their states and notes, picking frames, starting from New job and from an entity in one click.
 
+### Critical test cases, `capture_channel` and followed channels (card W3.8)
+
+New in Rust, so there are no Python fixtures. The pages and feeds in the adapter's `tests/fixtures/` are written by hand from the classes and fields that yt-dlp and snscrape read.
+
+- CORE-015, a rerun adds nothing: known posts are told again from the earlier result with no capture and no request for a file; a run that failed halfway leaves the next one to read as far back (`capture-channel/tests/adapter.rs`). The same on a database, with the real adapter, monitor and recipe over three checks (`heimdall-worker/tests/worker.rs`).
+- CORE-015, nothing is lost quietly: a later run reads back to the last post seen; one that can't, and a feed with nothing known in it, say so; a file that can't be saved says why and its post is saved.
+- CORE-015, reading: every way to write a Telegram channel is one channel; a reply's quoted text isn't the post's; service messages are no posts; titles written as HTML; RSS 1.0 and 2.0, Atom, XHTML content, other encodings; media in enclosures, `media:` elements and the text, each once.
+- NFR-009: internal addresses are refused, also as the target of a redirect. A feed nested 200,000 deep, or with entities that grow, is read without harm.
+- CORE-015, the queue (`heimdall-monitors/tests/media.rs`): nothing at all unless the operator chose it for the monitor; nothing from the first check; then one recipe at a time, the oldest first; two workers start one; a repost, and the same photo in another monitor of the case, aren't queued again; a refusal is told once and the next goes on; paused by the operator and archived cases wait; `keep` drops what waits.
+- Frontend: the form asks what to do with new photos only for tools that find any; the monitor's card shows how many wait and changes it; a post shows its saved photos and what wasn't saved.
+- The live canaries (`t.me` with `cdn4.telesco.pe`, `www.youtube.com`, `mastodon.social`, `bsky.app`), `#[ignore = "live: …"]`, passed on 2026-12-22. The Telegram one also saves photos and videos. Photos of other channels come from other `cdn<n>.telesco.pe` hosts.
+- Two findings of that run have a test: the notice Telegram puts beside a text with custom emoji is no missing file, and a forward without a name is still a forward.
+
 ### Critical test cases, `heimdall-monitors` (card W3.1)
 
 New in Rust, so there are no Python fixtures. The engine's tests run the real tick on the test Postgres and Redis with results written as an adapter writes them; no adapter is called. `tests/watch.rs` holds the fields of every watched adapter to its real result type.

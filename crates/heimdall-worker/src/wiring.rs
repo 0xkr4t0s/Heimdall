@@ -14,7 +14,8 @@
 //!   database, added to the compiled-in adapters here and nowhere else.
 //! - **The recipes** (card W2.4, `heimdall-recipes`,
 //!   [ADR-0039](../../../docs/adr/0039-recipes-are-one-job-the-worker-moves-along.md)): every worker
-//!   moves the recipe of a job along when it ends the job's last run.
+//!   moves the recipe of a job along when it ends the job's last run. The default worker's monitors
+//!   start `new_video` on the photos and videos of followed channels (card W3.8).
 //! - **What the operator's rules start** (card Q7a, `heimdall-monitors`,
 //!   [ADR-0058](../../../docs/adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)): a recipe
 //!   or the agent, on the same resources ([`Starts`]).
@@ -32,12 +33,15 @@ use heimdall_geoint::GeointError;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
 use heimdall_jobs::recipe::RecipeHook;
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
+use heimdall_jobs::service::StagedJob;
 use heimdall_jobs::{Deps, Enqueuer, JobError};
+use heimdall_monitors::MediaRecipe;
 use heimdall_monitors::rules::{Action, Begun, SUBJECT, Starter, Work};
-use heimdall_recipes::Recipes;
+use heimdall_recipes::{Recipes, Start};
 use heimdall_report::ExportCase;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
+use serde_json::{Map, Value, json};
 use sqlx::PgConnection;
 
 use crate::error::{Result, WorkerError};
@@ -138,7 +142,7 @@ impl Starter for Starts {
     async fn stage(&self, conn: &mut PgConnection, work: &Work) -> Result<Begun, JobError> {
         match &work.action {
             Action::Recipe(recipe) => {
-                let start = heimdall_recipes::Start {
+                let start = Start {
                     case_id: work.case_id.clone(),
                     recipe: recipe.clone(),
                     input: work.input.clone(),
@@ -169,6 +173,39 @@ fn refusal(error: GeointError) -> JobError {
         GeointError::Database(e) => JobError::Database(e),
         GeointError::Audit(e) => JobError::Audit(e),
         other => JobError::Internal(other.to_string()),
+    }
+}
+
+/// The `new_video` recipe for the photos and videos of followed channels (card W3.8): `heimdall-monitors`
+/// can't call its neighbour `heimdall-recipes`, so its hook is implemented here.
+pub struct ChannelMedia(Recipes);
+
+impl ChannelMedia {
+    pub fn new(registry: &Arc<Registry>, settings: &Settings) -> Self {
+        Self(Recipes::new(registry.clone(), &settings.geoint))
+    }
+}
+
+#[async_trait]
+impl MediaRecipe for ChannelMedia {
+    async fn stage(
+        &self,
+        conn: &mut PgConnection,
+        case_id: &str,
+        mut input: Map<String, Value>,
+        geolocate: bool,
+    ) -> Result<StagedJob, JobError> {
+        // Nobody is there to pick the frames.
+        input.insert("frames".to_owned(), json!("auto"));
+        input.insert("geolocate".to_owned(), json!(geolocate));
+        let start = Start {
+            case_id: case_id.to_owned(),
+            recipe: "new_video".to_owned(),
+            input,
+            actor: Some("system".to_owned()),
+            ..Start::default()
+        };
+        self.0.stage(conn, &start).await
     }
 }
 

@@ -245,12 +245,13 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 Public reference data: no case data is in it, nothing in the other schemas points to it, and backups leave its rows out (10 §7).
 
 ### `monitors`
-Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)) and `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)).
+Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)), `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)) and `0019_channel_archiving.sql` ([ADR-0042](adr/0042-a-followed-channel-is-an-adapter-that-remembers.md)).
 ```
-monitor(id, case_id, name, adapter, input jsonb, every_s, severity, active, paused_by ['operator'|'system'] null,
+monitor(id, case_id, name, adapter, input jsonb, every_s, severity, media ['keep'|'search'|'geolocate'], active, paused_by ['operator'|'system'] null,
         next_run_at, job_id null, last_job_id null, last_run_at, last_ok_at, failures, error_class, last_error,
         created_at, updated_at)
 item(monitor_id, key, title, url null, watched jsonb, first_seen, last_seen, gone_at null)   PK (monitor_id, key)
+media(id, monitor_id, title, url null, input jsonb, found_at, job_id null, started_at null, error null)   UNIQUE (monitor_id, input)
 alert(id, monitor_id null, case_id null, kind, severity ['info'|'warning'|'critical'], title, payload jsonb,
       dedupe_key null, times, ts, seen_at null, pushed_at null, push_attempts, push_after, push_error null,
       rule_start_id null)
@@ -261,16 +262,18 @@ rule_start(id, rule_id null, rule_name, case_id, alert_id null, outcome ['starte
 ```
 - A monitor is one adapter with one input. Its checks are ordinary jobs of the case with recipe `monitor`; `job_id` is the one in flight, `last_job_id` the last one settled. `active` is true exactly when `paused_by` is null. `every_s` is 900 (15 minutes) to 7,776,000 (90 days).
 - `item` is what the monitor knows: one row per result, by `key`, the SHA-256 of the canonical JSON of the result's key fields. `watched` holds the fields whose change is reported. Which fields those are is a row per adapter in `heimdall_monitors::watch::WATCHES`, not data. A check may run the adapter with a switch the operator's `input` doesn't have (`watch` for `ti_crtsh` and `ti_dns`), so the `input` of its run can hold more than `monitor.input`.
+- `media` holds the photos and videos of new posts (CORE-015). `input` is what the `new_video` recipe starts from: `{evidence_sha256}`, or `{url}` for a page yt-dlp reads. A row waits while `started_at` and `error` are null; `error` says why it couldn't be started. What `monitor.media` is `keep` for is never queued, and changing it to `keep` deletes what waits.
+- `ix_jobs_run_result_key` (on `jobs.run_result`, `md5(payload->>'key')`) serves `ctx.earlier_results` ([04 §3](04-adapter-spec.md)).
 - An alert's `payload`, by `kind`:
   - `changes`: `{monitor, adapter, job_id, counts {new, changed, gone}, changes [{change, title, url, evidence_sha256, fields [{field, before, after}], values {field: value}}]}`, at most 50 changes; `counts` has them all. `values` holds the fields that identify the result and those watched (of one that is gone only the latter).
-  - `monitor` (it stopped, or keeps failing): `{monitor, adapter, job_id, error_class, error}`.
+  - `monitor` (it stopped, keeps failing, or a photo or video couldn't be searched): `{monitor, adapter, job_id, error_class, error}`.
   - `integrity`: `{checked, failed, files [{sha256, detail, cases [{id, title}]}]}`, at most 50 files; `case_id` is null.
   - `audit`: `{broken_at_id, reason, checked}`; `case_id` is null.
   - `rule` (over a limit for the day, or refused): `{rule, rule_id, error}`.
   - An alert that a job raised names it as `job_id`. `rule_start_id` is the start of a rule whose work that job was, and such an alert starts nothing.
 - One unseen alert per `dedupe_key` (a unique partial index): a condition that lasts is raised again on the same row, which counts `times` and takes the new `ts`.
 - A rule (CORE-016) listens to alerts of its case with `alert_kind`, raised since `active_since`. `input` holds a recipe's fixed fields and `take` `{field: source}`, where a source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>`; the agent's one field is `subject_sha256`. `*_micros` are millionths of a US dollar. `rule_start` has one row per alert a rule looked at, whatever came of it; `job_id` is the recipe's job or the agent's first round.
-- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items and the rules on it; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`.
+- Deleting a case deletes its monitors, rules and alerts. Deleting a monitor deletes its items, the rules on it and what waits in `media`; its alerts and its checks' jobs stay. Deleting a rule leaves its starts, with `rule_name`.
 
 ## 5. Adapter output → graph
 

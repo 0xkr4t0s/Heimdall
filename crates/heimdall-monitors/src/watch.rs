@@ -8,7 +8,7 @@
 
 use heimdall_core::canonical::{canonical_json, sha256_hex};
 use heimdall_core::timeutil::parse_py_isoformat;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use time::{Duration, OffsetDateTime};
 
 /// The most characters of a title that are kept.
@@ -51,6 +51,8 @@ pub struct Watch {
     pub switches: &'static [&'static str],
     /// Fields of the adapter's input that a check doesn't use; the form leaves them out.
     pub unused: &'static [&'static str],
+    /// The field that lists a result's photos and videos, for the `new_video` recipe ([`crate::media`]).
+    pub media: Option<&'static str>,
 }
 
 /// How long after its date a result can reach a source and still be news.
@@ -69,12 +71,26 @@ const PLAIN: Watch = Watch {
     dated: None,
     switches: &[],
     unused: &[],
+    media: None,
 };
 
 const NEW_ONLY: Reports = Reports { new: true, changed: false, gone: false };
 
 /// Every adapter that can be watched, by name.
 pub const WATCHES: &[Watch] = &[
+    Watch {
+        adapter: "capture_channel",
+        result: "ChannelPost",
+        noun: ("post", "posts"),
+        key: &["key"],
+        watched: &[],
+        title: |r| first(r, &["title", "url"]),
+        url: Some("url"),
+        // A page of a channel never says that a post is gone.
+        reports: NEW_ONLY,
+        media: Some("media"),
+        ..PLAIN
+    },
     Watch {
         adapter: "fact_google",
         result: "FactCheckHit",
@@ -205,6 +221,8 @@ pub struct Found {
     pub evidence_sha256: Option<String>,
     /// When it came to be ([`Watch::dated`]).
     pub dated: Option<OffsetDateTime>,
+    /// What the `new_video` recipe can start from: a saved photo or video, or a page with a video.
+    pub media: Vec<Value>,
 }
 
 impl Watch {
@@ -232,6 +250,12 @@ impl Watch {
             values,
             evidence_sha256: result.get("evidence_sha256").and_then(Value::as_str).map(str::to_owned),
             dated: self.dated.and_then(|f| result.get(f)).and_then(Value::as_str).and_then(utc_time),
+            media: self
+                .media
+                .and_then(|f| result.get(f))
+                .and_then(Value::as_array)
+                .map(|items| items.iter().filter_map(start_of).collect())
+                .unwrap_or_default(),
         })
     }
 
@@ -244,6 +268,17 @@ impl Watch {
 /// A time; without a zone it is UTC, as crt.sh gives it.
 fn utc_time(text: &str) -> Option<OffsetDateTime> {
     parse_py_isoformat(text).or_else(|| parse_py_isoformat(&format!("{text}Z")))
+}
+
+/// The recipe's input for one item of a result's media: `{kind, url, sha256, left_out}`.
+fn start_of(item: &Value) -> Option<Value> {
+    let text = |name: &str| item.get(name).and_then(Value::as_str).filter(|s| !s.is_empty());
+    if !matches!(text("kind"), Some("image" | "video")) || text("left_out").is_some() {
+        return None;
+    }
+    text("sha256")
+        .map(|sha256| json!({"evidence_sha256": sha256}))
+        .or_else(|| text("url").map(|url| json!({"url": url})))
 }
 
 /// A list of texts in a fixed order: servers give name servers and statuses in any order.
@@ -261,8 +296,6 @@ fn settled(value: Value) -> Value {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
-    use serde_json::json;
-
     use super::*;
 
     #[test]
@@ -294,6 +327,24 @@ mod tests {
         );
         assert_eq!(title(&["a.example"], "CN=Home CA"), "a.example");
         assert_eq!(certificate(&json!({})), "a certificate without names");
+    }
+
+    #[test]
+    fn core015_only_photos_and_videos_that_can_be_opened_are_queued() {
+        let w = watch_of("capture_channel").unwrap();
+        let found = w
+            .read(&json!({"key": "c/1", "title": "T", "media": [
+                {"kind": "image", "url": "https://a.example/1.jpg", "sha256": "ab"},
+                {"kind": "video", "url": "https://v.example/watch", "sha256": null, "left_out": null},
+                {"kind": "video", "url": "https://a.example/big.mp4", "left_out": "bigger than 50 MB"},
+                {"kind": "audio", "sha256": "cd"},
+                {"kind": "file"},
+            ]}))
+            .unwrap();
+        assert_eq!(
+            found.media,
+            [json!({"evidence_sha256": "ab"}), json!({"url": "https://v.example/watch"})]
+        );
     }
 
     #[test]

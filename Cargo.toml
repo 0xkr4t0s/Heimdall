@@ -60,6 +60,7 @@ heimdall-adapter-ai-scene-change = { path = "adapters/heimdall-adapter-ai-scene-
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
+heimdall-adapter-capture-channel = { path = "adapters/heimdall-adapter-capture-channel" }
 heimdall-adapter-capture-page = { path = "adapters/heimdall-adapter-capture-page" }
 heimdall-adapter-demo-echo = { path = "adapters/heimdall-adapter-demo-echo" }
 heimdall-adapter-demo-geolocate = { path = "adapters/heimdall-adapter-demo-geolocate" }
@@ -210,6 +211,9 @@ unicode-script = "0.5.9"
 granit-parser = "3.1"
 html5ever = "0.40.1"
 markup5ever_rcdom = "0.40.1"
+# Web feeds in any encoding (capture_channel): read event by event, without a DTD or its entities.
+quick-xml = "0.43.0"
+encoding_rs = "0.8.44"
 # The tool kit kills a tool's whole process group (no unsafe code needed).
 rustix = { version = "1.1", features = ["process"] }
 

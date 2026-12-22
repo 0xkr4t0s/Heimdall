@@ -168,6 +168,7 @@ mod tests {
         dated: Some("at"),
         switches: &[],
         unused: &[],
+        media: None,
     };
 
     fn found(items: &[(&str, &str)]) -> Vec<Found> {
