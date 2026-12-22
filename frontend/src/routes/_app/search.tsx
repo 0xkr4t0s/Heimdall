@@ -6,7 +6,7 @@ import {
   type SearchParams,
 } from "@/features/global-search/search-page"
 
-const KINDS: readonly string[] = ["note", "evidence", "result"]
+const KINDS: readonly string[] = ["entity", "note", "evidence", "result"]
 
 // CORE-007: /search?q=&case=&kind=
 export const Route = createFileRoute("/_app/search")({
