@@ -5029,6 +5029,8 @@
                   "budget.rounds",
                   "budget.tool_calls",
                   "budget.input_tokens",
+                  "budget.usd",
+                  "budget.minutes",
                   "round_failed"
                 ],
                 "type": "string"
@@ -7894,6 +7896,162 @@
           }
         },
         "title": "SeenWeather",
+        "type": "object"
+      },
+      "SessionBudgetIn": {
+        "additionalProperties": false,
+        "description": "A field left out stays as it is; null goes back to the setting (`HEIMDALL_GEOINT__SESSION_MAX_USD`, `HEIMDALL_GEOINT__SESSION_MAX_MINUTES`).",
+        "properties": {
+          "max_minutes": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Minutes"
+          },
+          "max_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Usd"
+          }
+        },
+        "title": "SessionBudgetIn",
+        "type": "object"
+      },
+      "SessionBudgetView": {
+        "description": "What the investigation's sessions have used and may use. Minutes are those in which a run of the investigation was going; waiting for the operator is free.",
+        "properties": {
+          "exhausted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why nothing more runs, or null.",
+            "title": "Exhausted"
+          },
+          "max_minutes": {
+            "title": "Max Minutes",
+            "type": "integer"
+          },
+          "max_usd": {
+            "title": "Max Usd",
+            "type": "number"
+          },
+          "used_minutes": {
+            "title": "Used Minutes",
+            "type": "number"
+          },
+          "used_usd": {
+            "title": "Used Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "used_usd",
+          "max_usd",
+          "used_minutes",
+          "max_minutes",
+          "exhausted"
+        ],
+        "title": "SessionBudgetView",
+        "type": "object"
+      },
+      "SessionInfo": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "ended_why": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`context_full`, `model_changed`, `unreadable`, `evidence_deleted` or `operator`.",
+            "title": "Ended Why"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "description": "Messages in the conversation, the model's and those to it.",
+            "title": "Messages",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "model",
+          "messages",
+          "created_at",
+          "ended_at",
+          "ended_why"
+        ],
+        "title": "SessionInfo",
+        "type": "object"
+      },
+      "SessionView": {
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/SessionBudgetView"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest session, open or ended; null when the investigation has had none."
+          }
+        },
+        "required": [
+          "session",
+          "budget"
+        ],
+        "title": "SessionView",
         "type": "object"
       },
       "SnippetPart": {
@@ -14183,6 +14341,141 @@
           }
         },
         "summary": "Run Agent",
+        "tags": [
+          "geoint"
+        ]
+      }
+    },
+    "/api/geoint/investigations/{investigation_id}/session": {
+      "delete": {
+        "description": "Ends the open session, so that the next run opens a new conversation from what the investigation has on record. 409 while the agent is running.",
+        "operationId": "end_session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End Session",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "get": {
+        "description": "The investigation's newest session (AI-012): one stored conversation with the case's model, and what its sessions have used of their budget.",
+        "operationId": "get_session",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Session",
+        "tags": [
+          "geoint"
+        ]
+      },
+      "patch": {
+        "description": "Sets what the investigation's sessions may spend. It holds from the next turn on; an investigation that waits for its budget goes on with `resume`.",
+        "operationId": "update_session_budget",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "investigation_id",
+            "required": true,
+            "schema": {
+              "title": "Investigation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionBudgetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Session Budget",
         "tags": [
           "geoint"
         ]

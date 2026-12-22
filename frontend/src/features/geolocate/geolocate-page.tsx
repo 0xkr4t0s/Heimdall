@@ -4,9 +4,7 @@ import { Link } from "@tanstack/react-router"
 
 import { errorMessage } from "@/api/errors"
 import {
-  agentToolsOptions,
   getCaseOptions,
-  getInvestigationOptions,
   updateInvestigationMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { CaseOut, InvestigationView } from "@/api/gen/types.gen"
@@ -18,8 +16,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useToolTitles } from "@/features/adapters/tool-titles"
-import { agentBusy, liveJobIds } from "./agent"
+import { liveJobIds } from "./agent"
 import { AgentBar } from "./agent-bar"
 import { MapPane } from "./map-pane"
 import { MediaPane } from "./media-pane"
@@ -28,15 +25,11 @@ import { PaneLayout } from "./pane-layout"
 import { InvestigationMark, useGeointMutation } from "./parts"
 import { TrailPane } from "./trail-pane"
 import { useGeointEvents } from "./use-geoint-events"
+import { useInvestigation } from "./use-investigation"
 
 // UI-006, GEO-010, GEO-011 (docs/13-geolocation.md §11): the Geolocate workspace. Media, map and
 // trail side by side in console density, under the bar that runs the agent. Everything can also be
 // worked by hand.
-
-const MAX_STEPS = 500
-/** How often to look while the agent works. The runtime moves on after a job's stream has ended, so
- * the events alone would miss the step from one round to the next. */
-const BUSY_REFRESH_MS = 3_000
 
 export function GeolocatePage({
   caseId,
@@ -45,14 +38,7 @@ export function GeolocatePage({
   caseId: string
   investigationId: string
 }) {
-  const state = useQuery({
-    ...getInvestigationOptions({
-      path: { investigation_id: investigationId },
-      query: { max_steps: MAX_STEPS },
-    }),
-    refetchInterval: (query) =>
-      agentBusy(query.state.data?.investigation) ? BUSY_REFRESH_MS : false,
-  })
+  const { state, toolTitles, offers } = useInvestigation(investigationId)
   const [selectedClueId, setSelectedClueId] = React.useState<string | null>(
     null
   )
@@ -69,23 +55,6 @@ export function GeolocatePage({
   )
   useGeointEvents(investigationId, jobIds)
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
-  // What the agent is offered, for the tools' names and what allowing outside tools would cover.
-  const tools = useQuery(
-    agentToolsOptions({ path: { investigation_id: investigationId } })
-  )
-  const offers = tools.data?.tools ?? []
-  const installed = useToolTitles()
-  const toolTitles = React.useMemo(
-    () =>
-      // The agent's own list leaves out what it isn't offered now; the trail may still name it.
-      ({
-        ...installed,
-        ...Object.fromEntries(
-          (tools.data?.tools ?? []).map((t) => [t.tool, t.title])
-        ),
-      }),
-    [installed, tools.data]
-  )
 
   if (
     state.isError ||

@@ -1,6 +1,6 @@
 //! The agent's control routes (GEO-011, GEO-014; 13 §4, §6), ported from the agent section of
 //! `api/routes/geoint.py`: run, next round, pause, resume, cancel, allow and withdraw outside tools,
-//! and the tools on offer.
+//! and the tools on offer. New in Rust: an investigation's session and its budget (AI-012).
 //!
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer, security
 //! headers and fallbacks, beside `heimdall_geoint::router`. Each operation is one transaction of the
@@ -10,6 +10,7 @@
 use std::sync::Arc;
 
 use axum::Router;
+use axum::body::Bytes;
 use axum::extract::{FromRef, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
@@ -20,6 +21,7 @@ use heimdall_http::{PathParams, Problem};
 use serde_json::Value;
 
 use crate::runtime::AgentRuntime;
+use crate::session::control::BudgetIn;
 
 /// What the routes need from the application state.
 #[derive(Clone)]
@@ -45,12 +47,21 @@ where
             post(withdraw_outside_tools),
         )
         .route("/geoint/investigations/{investigation_id}/tools", get(agent_tools))
+        .route(
+            "/geoint/investigations/{investigation_id}/session",
+            get(get_session).patch(update_session_budget).delete(end_session),
+        )
 }
 
 /// The OpenAPI part of these routes, as the frozen document (`frontend/src/api/openapi.json`) has
 /// it: their paths and the schemas they use.
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
+}
+
+/// The part for the routes the Python API never had: the session.
+pub fn openapi_added() -> Value {
+    serde_json::from_str(include_str!("../data/openapi_added.json")).unwrap_or(Value::Null)
 }
 
 fn answer<T: serde::Serialize>(result: Result<T, GeointError>) -> Response {
@@ -112,4 +123,22 @@ async fn withdraw_outside_tools(State(st): State<AgentRoutes>, path: PathParams)
 /// `GET .../tools`: what the agent is offered now and what is left of the budget.
 async fn agent_tools(State(st): State<AgentRoutes>, path: PathParams) -> Response {
     answer(st.runtime.tools(&id(&path), None).await)
+}
+
+/// `GET .../session`: the newest session, and what the investigation's sessions have used.
+async fn get_session(State(st): State<AgentRoutes>, path: PathParams) -> Response {
+    answer(st.runtime.session(&id(&path)).await)
+}
+
+/// `PATCH .../session`: what the investigation's sessions may spend.
+async fn update_session_budget(State(st): State<AgentRoutes>, path: PathParams, body: Bytes) -> Response {
+    match BudgetIn::read(&body) {
+        Ok(budget) => answer(st.runtime.set_session_budget(&id(&path), budget).await),
+        Err(why) => Problem::new(422, why).into_response(),
+    }
+}
+
+/// `DELETE .../session`: the next run opens a new conversation.
+async fn end_session(State(st): State<AgentRoutes>, path: PathParams) -> Response {
+    answer(st.runtime.end_session(&id(&path)).await)
 }

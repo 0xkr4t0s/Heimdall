@@ -304,12 +304,17 @@ pub const DEFAULT_AUTO_TOOLS: [&str; 16] = [
 /// an outside tool and needs the operator's one approval per investigation. Set it as a JSON list,
 /// e.g. `HEIMDALL_GEOINT__AUTO_TOOLS='["media_crop", "geo_*"]'`. `agent_adapter` is the `ai`
 /// adapter that runs a round.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// An investigation that runs as one session (AI-012, ADR-0049) has a budget in money and time in place
+/// of the first three: `session_max_usd` and `session_max_minutes`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GeointSettings {
     pub max_rounds: u32,
     pub max_tool_calls: u32,
     pub max_input_tokens: u64,
+    pub session_max_usd: f64,
+    pub session_max_minutes: u32,
     pub extra_skills_dir: Option<PathBuf>,
     pub auto_tools: Vec<String>,
     pub agent_adapter: String,
@@ -321,6 +326,8 @@ impl Default for GeointSettings {
             max_rounds: 8,
             max_tool_calls: 30,
             max_input_tokens: 400_000,
+            session_max_usd: 5.0,
+            session_max_minutes: 60,
             extra_skills_dir: None,
             auto_tools: DEFAULT_AUTO_TOOLS.iter().map(|tool| (*tool).to_owned()).collect(),
             agent_adapter: "ai_geolocate".to_owned(),
@@ -630,6 +637,9 @@ impl Settings {
             if cap.is_some_and(|cap| cap.is_nan() || cap < 0.0) {
                 return Err(ConfigError::at(&["ai", name], not_negative));
             }
+        }
+        if self.geoint.session_max_usd.is_nan() || self.geoint.session_max_usd < 0.0 {
+            return Err(ConfigError::at(&["geoint", "session_max_usd"], not_negative));
         }
         for (model, price) in &self.ai.prices {
             for (name, value) in [("input", price.input), ("output", price.output)] {

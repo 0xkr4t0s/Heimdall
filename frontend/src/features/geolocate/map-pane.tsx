@@ -27,6 +27,7 @@ import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import { toolName } from "./agent"
 import { ChronolocateButton } from "./chronolocate-button"
+import { placeClues } from "./check"
 import { ConfirmLocationDialog } from "./confirm-location"
 import {
   LAYER_NAME,
@@ -800,10 +801,14 @@ function CandidateList({
   const view = out.length === 0 ? "shortlist" : chosen
   const shown = view === "out" ? out : short
   const top = topScore(clues)
+  const checkable =
+    !readOnly &&
+    investigation.status !== "confirmed" &&
+    short.some((c) => c.status === "proposed")
 
   return (
     <div className="flex max-h-[42%] min-h-24 shrink-0 flex-col overflow-y-auto border-t bg-card">
-      {out.length || space ? (
+      {out.length || space || checkable ? (
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-1.5">
           {out.length ? (
             <Segmented
@@ -820,6 +825,21 @@ function CandidateList({
             <span className="text-xs text-muted-foreground tabular-nums">
               {space}
             </span>
+          ) : null}
+          {checkable ? (
+            <Link
+              to="/cases/$caseId/geolocate/$investigationId/check"
+              params={{
+                caseId: investigation.case_id,
+                investigationId: investigation.id,
+              }}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "ml-auto"
+              )}
+            >
+              Check side by side
+            </Link>
           ) : null}
         </div>
       ) : null}
@@ -1089,7 +1109,17 @@ function CandidateDetail({
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        {canConfirm ? (
+        {canConfirm && placeClues(c, clues).length ? (
+          // A place with clues is confirmed where they are compared one by one (UI-008).
+          <Link
+            to="/cases/$caseId/geolocate/$investigationId/check"
+            params={{ caseId, investigationId: investigation.id }}
+            search={{ candidate: c.id }}
+            className={buttonVariants({ size: "sm" })}
+          >
+            Confirm location
+          </Link>
+        ) : canConfirm ? (
           <Button size="sm" onClick={() => setConfirming(true)}>
             Confirm location
           </Button>
