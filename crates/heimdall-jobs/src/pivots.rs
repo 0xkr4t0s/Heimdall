@@ -6,7 +6,7 @@
 //! to the field of its input that receives the value:
 //!
 //! - `Url`: each URL-typed value of the entity.
-//! - `Image`, `Video`, `Audio`, `Evidence`: the case's evidence item an entity stands for, named by
+//! - `Image`, `Video`, `Audio`, `Text`, `Evidence`: the case's evidence item an entity stands for, named by
 //!   its SHA-256 in `contentHash`; the kind follows the item's MIME type, and `Evidence` takes any
 //!   live item.
 //! - An FtM or `Hd*` schema name: the entity's caption, for entities of that schema or one
@@ -29,7 +29,8 @@ use crate::adapter_state::{AdapterState, adapter_state};
 
 /// Statement types that give pivot values besides the caption.
 pub const PIVOT_TYPES: [&str; 2] = ["url", "checksum"];
-pub const MEDIA_KINDS: [(&str, &str); 3] = [("image/", "Image"), ("video/", "Video"), ("audio/", "Audio")];
+pub const MEDIA_KINDS: [(&str, &str); 4] =
+    [("image/", "Image"), ("video/", "Video"), ("audio/", "Audio"), ("text/", "Text")];
 
 static SHA256: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern

@@ -692,3 +692,12 @@ New in Rust, so there is no parity to prove. The media in the adapter's `tests/m
 - The adapter on the real program (`tests/adapter.rs`): MV-017 signer, claimed actions, status and its meaning; the AI claim and the original of an edit; an edit whose original had failed its checks says so although its own signature holds; no manifest proves nothing; a remote manifest is named, not fetched; EVD-008 the whole report is derived evidence with the tool and its arguments, without host paths. With a script in its place: crashes, broken output, a missing tool, CORE-005 cancellation.
 - Reading reports (`tests/parse.rs`): version 1 claims, time stamps, manifests that name each other, failures listed once, parts of an odd type left out.
 - The catalogue names adapters the Python reference never had in `WITHOUT_REFERENCE`; the comparisons with Python's recordings (the catalogue's, the API's and the command line's) use `reference_registry`.
+
+### Critical test cases, `heimdall-adapter-fact-google` (card W1.6)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`. The two refusals are recorded from the real API; the answers are written by hand after its discovery document until a key is there (`tests/fixtures/README.md`).
+
+- MV-010 (`tests/adapter.rs`): an answer gives one hit per review with publisher and rating, reviews without a web page left out; a two-page answer gives results and one `HdWebResult` per article citing its captured answer, with the filters on every request; an image is searched by its address; text evidence is searched by its first passages (plain text, HTML, WebVTT, scripts without spaces, a page nested 200,000 deep) and a fact check found twice is kept once; evidence without text is refused before anything is sent; when a later passage's search fails with an error that is retried, the attempt gives no results, so the next one lists none twice.
+- NFR-008: the key is in the request header and in no URL, capture, result, log line or error. A refused key is `NotConfigured`, a refused query `InvalidInput`.
+- CORE-012: the adapter is off without its key; `heimdall-adapters` leaves `WITHOUT_REFERENCE` out of what it compares with Python. GRAPH-007: `Text` is offered for text evidence only (`heimdall-jobs/tests/pivots.rs`).
+- The canary is `#[ignore = "live: …"]` and needs the key.
