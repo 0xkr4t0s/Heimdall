@@ -44,6 +44,7 @@ heimdall-ai-eval = { path = "crates/heimdall-ai-eval" }
 heimdall-cli = { path = "crates/heimdall-cli" }
 # Adapter crates (only heimdall-adapters depends on them)
 heimdall-adapter-ai-extract = { path = "adapters/heimdall-adapter-ai-extract" }
+heimdall-adapter-ai-geolocate = { path = "adapters/heimdall-adapter-ai-geolocate" }
 heimdall-adapter-ai-suggest = { path = "adapters/heimdall-adapter-ai-suggest" }
 heimdall-adapter-ai-summary = { path = "adapters/heimdall-adapter-ai-summary" }
 heimdall-adapter-browser-warmup = { path = "adapters/heimdall-adapter-browser-warmup" }
@@ -102,6 +103,11 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "socks",
     "stream",
 ] }
+
+# RFC 3161 tokens (heimdall-evidence): certificate paths and signatures, checked by the library and
+# crypto provider reqwest's TLS already uses.
+rustls-pki-types = { version = "1.16", features = ["std"] }
+rustls-webpki = { version = "0.103.17", default-features = false, features = ["aws-lc-rs", "std"] }
 
 # Postgres and Redis
 sqlx = { version = "0.9.1", default-features = false, features = [

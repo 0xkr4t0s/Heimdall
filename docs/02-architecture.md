@@ -94,6 +94,7 @@ What replaces the backend rows above, crate by crate. Everything else in the tab
 | Database access / migrations | sqlx: queries checked against the schema at build time (`.sqlx/` holds the committed check data), SQL migrations under `migrations/` starting from one baseline equal to Alembic's head, no ORM | [0045](adr/0045-sqlx-one-baseline-migration-checked-queries-no-orm.md) |
 | Jobs | Runs claimed from Postgres (`FOR UPDATE SKIP LOCKED`, `NOTIFY`); Redis stays for rate-limit buckets and event pub/sub | [ADR-0044](adr/0044-runs-claimed-from-postgres.md) (card R18) |
 | HTTP out | reqwest, built only in `heimdall-egress` | 0043 |
+| RFC 3161 tokens | Read by a small DER reader in `heimdall-evidence`; signatures and certificate paths checked by `rustls-webpki` on aws-lc-rs, which reqwest's TLS already brings in (RustCrypto's `cms` and `x509-tsp` had only release candidates for the current `der`) | card X.3 |
 | Browser automation | Playwright's own Node driver through `playwright-rs`, one driver and one Chromium per run, only in `heimdall-browser`; Chromium installed by that driver | [0046](adr/0046-browser-runtime-playwright-rs.md) (card R25) |
 | Entity schema | FollowTheMoney's schema files read by `heimdall-ftm` (no Python library in the process) | card R3 |
 | LLM | The provider trait of ADR-0010; Claude's Messages API written by hand on `heimdall-egress`'s client, matching what the Python SDK sends (an `anthropic` crate would turn on serde_json's `preserve_order` for the whole workspace) | card R10 |
@@ -198,7 +199,7 @@ heimdall/
 | 1 | `heimdall-http` | Problem responses, request parameters checked with FastAPI's and pydantic's errors, session and CSRF guard (the session store is a trait `heimdall-auth` implements), security headers and fallbacks, pagination and cursors, SSE helper, OpenAPI helpers | `api/deps.py`, `problems.py`, the middleware and catch-all of `api/app.py` |
 | 1 | `heimdall-geoint-types` | Clue, constraint and candidate types, closed vocabularies | `geoint/types.py`, `vocab.py` |
 | 1 | `heimdall-contract` | The recorded exchanges of the Python API (every route, ids and timestamps as variables) and the test harness that replays them against any base URL and reports each difference | new; recorded by `scripts/rust_parity/contract_api.py` |
-| 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, routes | `evidence/` |
+| 2 | `heimdall-evidence` | Blob store, capture with hash before rename, integrity check, tombstone delete, trusted timestamps (EVD-006), routes | `evidence/` |
 | 2 | `heimdall-graph` | Statements, `emit_entity`, edges, queries, resolution, proposals, cross-case matches, entity streams in and out, routes | `graph/` (rest) |
 | 2 | `heimdall-ai` | Provider trait, Claude, Ollama, versioned prompts, policy, secret guard, spend ledger and caps | `ai/` |
 | 2 | `heimdall-auth` | Argon2id, TOTP, server-side sessions, CSRF, routes | `auth/` |
