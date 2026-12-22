@@ -1,0 +1,3 @@
+# For this workspace instead of the root's clippy.toml, which keeps the backend from starting
+# processes. Starting `docker` is what this program is for; it happens in src/docker.rs only.
+allow-unwrap-in-tests = true

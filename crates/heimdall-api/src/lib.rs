@@ -12,8 +12,9 @@
 //!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
 //!   `heimdall-recipes`, `heimdall-monitors` and the browser hand-off of `heimdall-browser` are nested
 //!   under `/api` inside this crate's, beside its own case summary and suggestion routes
-//!   ([`case_ai`]). The live view's WebSocket (`heimdall-browser`) checks the session itself and is
-//!   mounted outside it.
+//!   ([`case_ai`]), and so are the Settings routes of `heimdall-helper-link`. The live view's WebSocket
+//!   (`heimdall-browser`) checks the session itself, and the local helper's (`heimdall-helper-link`)
+//!   checks the helper's key; both are mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
 //!   `/api/...` catch-all's 404, HEAD refused, Starlette's trailing-slash redirect, and the SPA
@@ -123,6 +124,11 @@ pub fn routes(state: AppState) -> Router {
             enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_inbox::router::<AppState>())
+        .merge(heimdall_helper_link::router::<AppState>(heimdall_helper_link::HelperState {
+            hub: state.helper.clone(),
+            redis: state.redis.clone(),
+            settings: state.settings.auth.clone(),
+        }))
         .merge(heimdall_monitors::router::<AppState>(MonitorsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
@@ -157,6 +163,7 @@ pub fn routes(state: AppState) -> Router {
             sessions: state.sessions.clone(),
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
+        .merge(heimdall_helper_link::link_router(state.helper.clone()))
         .nest("/api", behind_sign_in)
 }
 
