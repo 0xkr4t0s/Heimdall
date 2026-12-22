@@ -14,7 +14,6 @@ import {
   getGraphFacetsOptions,
   getGraphOptions,
   getJobOptions,
-  listAdaptersOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { GetGraphData } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
@@ -35,6 +34,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { cn } from "@/lib/utils"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { CytoscapeView } from "./cytoscape-view"
@@ -72,11 +72,7 @@ export function GraphPage({ caseId, root }: { caseId: string; root?: string }) {
 
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
   const facets = useQuery(getGraphFacetsOptions({ path: { case_id: caseId } }))
-  const adapters = useQuery(listAdaptersOptions())
-  const titles = new Map((adapters.data ?? []).map((a) => [a.name, a.title]))
-  const sourceTitle = (source: string) =>
-    titles.get(source) ??
-    (source === "operator" ? "You" : source === "ai" ? "AI" : source)
+  const sourceTitle = useSourceTitle()
 
   const query: NonNullable<GetGraphData["query"]> = {
     schema: filters.schemata.length ? filters.schemata : undefined,

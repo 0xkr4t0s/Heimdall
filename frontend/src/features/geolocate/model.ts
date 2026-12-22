@@ -2,7 +2,14 @@
 // clues, candidates and trail. Unit-tested; nothing here touches the DOM or the network.
 import type { Feature, FeatureCollection, Polygon, Position } from "geojson"
 
-import type { CandidateView, ClueView, StepView } from "@/api/gen/types.gen"
+import type {
+  CandidateView,
+  ClueView,
+  EvidenceOut,
+  InvestigationView,
+  StepView,
+  Wait,
+} from "@/api/gen/types.gen"
 
 /** The closed list of clue types (13 §5.3), in the doc's order. */
 export const CLUE_TYPES = [
@@ -492,6 +499,21 @@ const SCORE_PART: Record<string, string> = {
   prior: "Learned prior",
 }
 
+/**
+ * The top of the score's scale: what a place would score if every clue that stands spoke for it and
+ * its proposer were certain (13 §4.1). It doesn't depend on the other candidates, so a bar drawn
+ * against it says how good a place is, not only that it is the best one.
+ */
+export function topScore(clues: ClueView[]): number {
+  return clues.reduce(
+    (sum, c) =>
+      c.status === "rejected"
+        ? sum
+        : sum + (c.status === "accepted" ? 1 : 0.5 * c.confidence),
+    1
+  )
+}
+
 /** What the score is made of, without the parts that add nothing. */
 export function scoreParts(
   c: CandidateView
@@ -933,6 +955,30 @@ export function toolPictures(
   return [...out.values()]
 }
 
+/**
+ * The subject and every file made from the same picture: its crops, their crops, and for a subject
+ * that is itself a crop, the picture it was cut from. They can't show that a place matches. The
+ * climb stops at a video, so other frames of the subject's video aren't in it.
+ */
+export function sameSource(
+  evidence: EvidenceOut[],
+  subject: string
+): Set<string> {
+  const byHash = new Map(evidence.map((e) => [e.sha256, e]))
+  const found = new Set([subject])
+  for (let at = byHash.get(subject); at?.derived_from_sha256;) {
+    const parent = byHash.get(at.derived_from_sha256)
+    if (!parent?.mime.startsWith("image/") || found.has(parent.sha256)) break
+    found.add(parent.sha256)
+    at = parent
+  }
+  // A set visits what is added while it is walked, so this reaches files made from made files.
+  for (const sha of found)
+    for (const e of evidence)
+      if (e.derived_from_sha256 === sha) found.add(e.sha256)
+  return found
+}
+
 /** Jobs the trail refers to, newest first: their event streams carry the `geoint` events (07 §4). */
 export function trailJobIds(steps: StepView[], limit = 4): string[] {
   const seen = new Set<string>()
@@ -943,12 +989,36 @@ export function trailJobIds(steps: StepView[], limit = 4): string[] {
   return [...seen]
 }
 
-export const INVESTIGATION_STATUS: Record<string, string> = {
+const INVESTIGATION_STATUS: Record<string, string> = {
   open: "Open",
   running: "Agent running",
   waiting: "Waiting for you",
   confirmed: "Confirmed",
   closed: "Closed",
+}
+
+/** What a waiting investigation waits for (UI-009); the agent bar has the whole sentence. */
+const WAITING_FOR: Record<Wait["reason"], string> = {
+  done: "Ready to check",
+  step: "Round ready to check",
+  outside_tools: "Needs an answer",
+  "budget.rounds": "Out of budget",
+  "budget.tool_calls": "Out of budget",
+  "budget.input_tokens": "Out of budget",
+  paused: "Paused",
+  round_failed: "Round failed",
+}
+
+/** An investigation's status in words. */
+export function statusText(
+  inv: Pick<InvestigationView, "status" | "agent">
+): string {
+  const reason = inv.status === "waiting" ? inv.agent?.wait?.reason : undefined
+  return (
+    (reason && WAITING_FOR[reason]) ??
+    INVESTIGATION_STATUS[inv.status] ??
+    inv.status
+  )
 }
 
 export const SUBJECT_KIND: Record<string, string> = {

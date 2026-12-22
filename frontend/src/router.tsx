@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query"
 import { createRouter } from "@tanstack/react-router"
 
 import { isUnauthorized } from "@/api/errors"
+import { ScreenError } from "@/components/screen-error"
 import { routeTree } from "./routeTree.gen"
 
 export type RouterContext = { queryClient: QueryClient }
@@ -14,6 +15,7 @@ export function createAppRouter(
     routeTree,
     context: { queryClient },
     defaultPreload: "intent",
+    defaultErrorComponent: ScreenError,
     scrollRestoration: true,
     ...options,
   })

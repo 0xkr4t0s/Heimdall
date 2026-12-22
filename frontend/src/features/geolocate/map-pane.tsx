@@ -54,6 +54,7 @@ import {
   leadOf,
   parsePoint,
   scoreParts,
+  topScore,
   sortCandidates,
   type Draft,
   type LngLat,
@@ -801,7 +802,7 @@ function CandidateList({
   } else if (!selected && followed) setFollowed(null)
   const view = out.length === 0 ? "shortlist" : chosen
   const shown = view === "out" ? out : short
-  const best = Math.max(0, ...short.map((c) => c.score ?? 0))
+  const top = topScore(clues)
 
   return (
     <div className="flex max-h-[42%] min-h-24 shrink-0 flex-col overflow-y-auto border-t bg-card">
@@ -860,16 +861,20 @@ function CandidateList({
                   <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
                     {candidateName(c)}
                   </span>
-                  {c.score != null && best > 0 && !isOut(c) ? (
-                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+                  {c.score != null && !isOut(c) ? (
+                    <span
+                      title={`Score ${c.score.toFixed(2)}. A place that every clue supports could reach ${top.toFixed(2)}.`}
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+                    >
                       <span
                         aria-hidden="true"
+                        data-testid="score-bar"
                         className="h-1.5 w-14 overflow-hidden rounded-full bg-secondary"
                       >
                         <span
                           className="block h-full rounded-full bg-muted-foreground"
                           style={{
-                            width: `${Math.max(0, Math.min(1, c.score / best)) * 100}%`,
+                            width: `${Math.max(0, Math.min(1, c.score / top)) * 100}%`,
                           }}
                         />
                       </span>

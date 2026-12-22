@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import type { CandidateView, ClueView, StepView } from "@/api/gen/types.gen"
+import type {
+  CandidateView,
+  ClueView,
+  StepView,
+  Wait,
+} from "@/api/gen/types.gen"
+import { makeEvidence } from "@/test/msw"
 import {
   areaConstraints,
   boundsOf,
@@ -22,9 +28,12 @@ import {
   type OverlayColors,
   parseArea,
   parsePoint,
+  sameSource,
   scoreParts,
   sortCandidates,
+  statusText,
   stepEvidence,
+  topScore,
   toolPictures,
   trailJobIds,
 } from "./model"
@@ -365,6 +374,66 @@ describe("shortlist", () => {
     expect(eliminatedBy("01JF")).toEqual({ clueId: "01JF", kind: "" })
     expect(constraintName("country_in")).toBe("not in the countries it allows")
     expect(constraintName("")).toBe("")
+  })
+
+  it("scales a score by the clues that stand, not by the other candidates", () => {
+    expect(topScore([])).toBe(1)
+    expect(
+      topScore([
+        clue(),
+        clue({ status: "proposed", confidence: 0.6 }),
+        clue({ status: "rejected" }),
+      ])
+    ).toBeCloseTo(2.3)
+  })
+
+  it("says what a waiting investigation waits for (UI-009)", () => {
+    const waits = (reason: Wait["reason"]) =>
+      statusText({
+        status: "waiting",
+        agent: { wait: { reason, since: "2026-12-18T10:00:00Z" } },
+      })
+    expect(waits("done")).toBe("Ready to check")
+    expect(waits("outside_tools")).toBe("Needs an answer")
+    expect(waits("budget.rounds")).toBe("Out of budget")
+    expect(waits("budget.input_tokens")).toBe("Out of budget")
+    expect(waits("round_failed")).toBe("Round failed")
+    expect(statusText({ status: "waiting" })).toBe("Waiting for you")
+    // A wait left over from before the operator confirmed says nothing now.
+    expect(
+      statusText({
+        status: "confirmed",
+        agent: { wait: { reason: "done", since: "2026-12-18T10:00:00Z" } },
+      })
+    ).toBe("Confirmed")
+  })
+
+  it("finds every file made from the subject's picture", () => {
+    const made = (sha256: string, from: string | null, mime = "image/png") =>
+      makeEvidence({ sha256, derived_from_sha256: from, mime })
+    const evidence = [
+      made("video", null, "video/mp4"),
+      made("frame", "video"),
+      made("other frame", "video"),
+      made("crop", "frame"),
+      made("crop of crop", "crop"),
+      made("sibling crop", "frame"),
+      made("street view", null),
+    ]
+    expect([...sameSource(evidence, "frame")].sort()).toEqual([
+      "crop",
+      "crop of crop",
+      "frame",
+      "sibling crop",
+    ])
+    // A crop as the subject: the picture it was cut from shows the same thing.
+    expect([...sameSource(evidence, "crop")].sort()).toEqual([
+      "crop",
+      "crop of crop",
+      "frame",
+      "sibling crop",
+    ])
+    expect([...sameSource([], "frame")]).toEqual(["frame"])
   })
 
   it("keeps the parts of a score that count, and marks web leads", () => {

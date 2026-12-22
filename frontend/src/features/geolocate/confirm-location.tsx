@@ -2,11 +2,12 @@ import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { errorMessage } from "@/api/errors"
 import {
   confirmWithBundleMutation,
-  listEvidenceOptions,
   listEvidenceQueryKey,
 } from "@/api/gen/@tanstack/react-query.gen"
+import { listEvidence } from "@/api/gen/sdk.gen"
 import type {
   CandidateView,
   EvidenceOut,
@@ -22,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { cn } from "@/lib/utils"
 import {
   boxToPercent,
@@ -29,6 +31,7 @@ import {
   centreOf,
   evidenceUrl,
   formatLatLon,
+  sameSource,
   toolPictures,
   type ReferencePicture,
 } from "./model"
@@ -45,13 +48,35 @@ const PART_NAME: Record<string, string> = {
   side_by_side: "the side-by-side",
 }
 
-/** What the picture can be compared with: the tools' pictures first, then the case's other images. */
+/** Every evidence item of the case. One page isn't enough: what a picture was made from decides
+ * whether it is on offer, and that can be on any page. */
+async function allEvidence(caseId: string, signal: AbortSignal) {
+  const items: EvidenceOut[] = []
+  let cursor: string | null | undefined
+  do {
+    const { data } = await listEvidence({
+      path: { case_id: caseId },
+      query: cursor ? { limit: 200, cursor } : { limit: 200 },
+      signal,
+      throwOnError: true,
+    })
+    items.push(...data.items)
+    cursor = data.next_cursor
+  } while (cursor)
+  return items
+}
+
+/** What the picture can be compared with: the tools' pictures first, then the case's other images.
+ * Never the subject itself or a file made from it. */
 export function referenceChoices(
   tools: ReferencePicture[],
   evidence: EvidenceOut[],
-  subject: string
+  subject: string,
+  sourceTitle: (source: string) => string
 ): ReferencePicture[] {
-  const seen = new Set([subject, ...tools.map((t) => t.sha256)])
+  const same = sameSource(evidence, subject)
+  const offered = tools.filter((t) => !same.has(t.sha256))
+  const seen = new Set([...same, ...offered.map((t) => t.sha256)])
   const others = evidence.flatMap((e) => {
     const made = (e.transform as { tool?: unknown } | null)?.tool
     // Parts of an earlier bundle are not something a place can be checked against.
@@ -66,11 +91,13 @@ export function referenceChoices(
       {
         sha256: e.sha256,
         mime: e.mime,
-        from: e.original_name || e.adapter || "Case evidence",
+        from:
+          e.original_name ||
+          (e.adapter ? sourceTitle(e.adapter) : "Case evidence"),
       },
     ]
   })
-  return [...tools, ...others]
+  return [...offered, ...others]
 }
 
 export function ConfirmLocationDialog({
@@ -97,22 +124,28 @@ export function ConfirmLocationDialog({
   const [reference, setReference] = React.useState<string | null>(null)
   const [referenceRegion, setReferenceRegion] = React.useState(NO_BOX)
 
+  const sourceTitle = useSourceTitle()
   const evidence = useQuery({
-    ...listEvidenceOptions({
-      path: { case_id: caseId },
-      query: { limit: 200 },
-    }),
+    queryKey: [
+      ...listEvidenceQueryKey({ path: { case_id: caseId } }),
+      "every page",
+    ],
+    queryFn: ({ signal }) => allEvidence(caseId, signal),
     // A picture added a moment ago has to be on offer.
     staleTime: 0,
   })
   const choices = React.useMemo(
     () =>
-      referenceChoices(
-        toolPictures(steps, inv.subject_sha256, toolName),
-        evidence.data?.items ?? [],
-        inv.subject_sha256
-      ),
-    [steps, inv.subject_sha256, toolName, evidence.data]
+      // Until the evidence is read, nothing says which of the tools' pictures are crops of the subject.
+      evidence.data
+        ? referenceChoices(
+            toolPictures(steps, inv.subject_sha256, toolName),
+            evidence.data,
+            inv.subject_sha256,
+            sourceTitle
+          )
+        : [],
+    [steps, inv.subject_sha256, toolName, evidence.data, sourceTitle]
   )
 
   const done = () => {
@@ -259,6 +292,18 @@ export function ConfirmLocationDialog({
                   ))}
                 </ul>
               </>
+            ) : evidence.isError ? (
+              <p role="alert" className="text-[13px] text-destructive">
+                The case's pictures couldn't be read:{" "}
+                {errorMessage(evidence.error)}{" "}
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => void evidence.refetch()}
+                >
+                  Try again
+                </Button>
+              </p>
             ) : (
               <p className="text-[13px] text-muted-foreground">
                 {evidence.isPending

@@ -280,6 +280,24 @@ describe("merge, split and undo (GRAPH-004)", () => {
     expect(button).toBeDisabled()
   })
 
+  it("names a statement's tool by its title (UI-009)", async () => {
+    server.use(
+      http.get(api("/entities/:id/merges"), () =>
+        HttpResponse.json({ items: [] })
+      )
+    )
+    renderPanel(
+      entity({
+        statements: [
+          statement({ id: 1, adapter: "demo_echo" }),
+          statement({ id: 2, adapter: null, origin: "operator" }),
+        ],
+      })
+    )
+    expect(await screen.findByText("Demo echo")).toBeInTheDocument()
+    expect(screen.getByText("You")).toBeInTheDocument()
+  })
+
   it("points a merged entity at the one it was merged into", async () => {
     const onOpen = renderPanel(entity({ merged_into: "hd-u-root" }))
     await userEvent
