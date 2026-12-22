@@ -11,6 +11,7 @@ use time::macros::format_description;
 
 use crate::gather::{About, Bundle, Contents, Entity, Item, Location, Mark, Shown, Source, StatedValue};
 use crate::layout;
+use crate::narrative::{Block, Cited, Piece, Told};
 use crate::package::file_name;
 
 const STYLE: &str = include_str!("report.css");
@@ -59,7 +60,7 @@ pub fn esc(text: &str) -> String {
     out
 }
 
-fn when(at: OffsetDateTime) -> String {
+pub(crate) fn when(at: OffsetDateTime) -> String {
     let format = format_description!("[year]-[month]-[day] [hour]:[minute] UTC");
     at.to_offset(time::UtcOffset::UTC).format(format).unwrap_or_default()
 }
@@ -86,7 +87,7 @@ fn first_upper(text: &str) -> String {
 }
 
 /// A time as the graph states it (UTC, `2026-10-03T08:31:00`), written like the report's own.
-fn stated(at: &str) -> String {
+pub(crate) fn stated(at: &str) -> String {
     match (at.get(..10), at.get(10..11), at.get(11..16)) {
         (Some(day), Some("T"), Some(minute)) => format!("{day} {minute} UTC"),
         _ => at.to_owned(),
@@ -125,6 +126,7 @@ pub fn render(heading: Heading<'_>, contents: &Contents, pictures: &Pictures) ->
         esc(heading.title)
     );
     report.header(&mut out, heading);
+    report.narrative(&mut out);
     report.locations(&mut out);
     report.graph(&mut out);
     report.entities(&mut out);
@@ -148,6 +150,9 @@ impl Report<'_> {
         }
         let things = c.entities.iter().filter(|e| !e.relationship).count();
         let mut parts = Vec::new();
+        if c.narrative.is_some() {
+            parts.push("<li><a href=\"#narrative\">Narrative</a></li>".to_owned());
+        }
         for (count, one, many, anchor) in [
             (c.locations.len(), "confirmed location", "confirmed locations", "locations"),
             (things, "entity", "entities", "entities"),
@@ -186,6 +191,71 @@ impl Report<'_> {
                 p.height,
                 esc(alt)
             );
+        }
+    }
+
+    fn narrative(&self, out: &mut String) {
+        let Some(told) = &self.contents.narrative else { return };
+        put!(out, "<section id=\"narrative\"><h2>Narrative</h2>\n<p class=\"by-ai\">{}</p>", drafted(told));
+        for block in &told.blocks {
+            let (tag, pieces) = match block {
+                Block::Heading(pieces) => ("h3", pieces),
+                Block::Paragraph(pieces) => ("p", pieces),
+            };
+            put!(out, "<{tag} class=\"told\" dir=\"auto\">");
+            for piece in pieces {
+                match piece {
+                    Piece::Text(text) => out.push_str(&esc(text)),
+                    Piece::Cite(n) => {
+                        put!(out, "<a href=\"#s{n}\">[{n}]</a>");
+                    }
+                }
+            }
+            put!(out, "</{tag}>\n");
+        }
+        if !told.sources.is_empty() {
+            out.push_str("<h3>What the narrative cites</h3><ol class=\"cited\">");
+            for (i, source) in told.sources.iter().enumerate() {
+                put!(out, "<li id=\"s{}\">{}</li>", i + 1, self.cited(source));
+            }
+            out.push_str("</ol>");
+        }
+        out.push_str("</section>\n");
+    }
+
+    fn cited(&self, source: &Cited) -> String {
+        let c = self.contents;
+        let missing = String::new;
+        match source {
+            Cited::Value { entity, property, value } => {
+                let Some(entity) = c.entities.get(*entity) else { return missing() };
+                let Some(property) = entity.properties.get(*property) else { return missing() };
+                let Some(value) = property.values.get(*value) else { return missing() };
+                format!(
+                    "{}, {}: {} <span class=\"hint\">({})</span>",
+                    self.entity_link(&entity.id),
+                    esc(&property.label.to_lowercase()),
+                    self.value(value),
+                    self.sources(&value.sources).replace("<br>", "; ")
+                )
+            }
+            Cited::Note(at) => {
+                let Some(note) = c.notes.get(*at) else { return missing() };
+                format!("<a href=\"#note{}\">The operator's note of {}</a>", at + 1, when(note.created_at))
+            }
+            Cited::Location { entity_id, text, sha256 } => {
+                let file = sha256.as_deref().map(|sha256| format!(" ({})", self.cite(sha256)));
+                format!(
+                    "{}. <span dir=\"auto\">{}</span>{}",
+                    self.entity_link(entity_id),
+                    esc(text),
+                    file.unwrap_or_default()
+                )
+            }
+            Cited::File { sha256 } => {
+                let name = c.item(sha256).map(|item| item.original_name.as_deref().unwrap_or(&item.mime));
+                format!("{} <bdi>{}</bdi>", self.cite(sha256), esc(name.unwrap_or_default()))
+            }
         }
     }
 
@@ -446,7 +516,7 @@ impl Report<'_> {
             return;
         }
         out.push_str("<section id=\"notes\"><h2>Notes</h2>\n");
-        for note in &self.contents.notes {
+        for (i, note) in self.contents.notes.iter().enumerate() {
             let about = match &note.about {
                 About::Case => String::new(),
                 About::Entity(id) => format!("About {}. ", self.entity_link(id)),
@@ -459,8 +529,9 @@ impl Report<'_> {
             };
             put!(
                 out,
-                "<article class=\"note\"><p class=\"meta\">{about}Written {}{changed}.</p>\
+                "<article class=\"note\" id=\"note{}\"><p class=\"meta\">{about}Written {}{changed}.</p>\
                  <div class=\"text\" dir=\"auto\">{}</div></article>\n",
+                i + 1,
                 when(note.created_at),
                 esc(&note.text)
             );
@@ -591,6 +662,20 @@ impl Report<'_> {
     }
 }
 
+/// Who wrote the narrative, and whether the operator did anything about it (AI-002).
+fn drafted(told: &Told) -> String {
+    let model = told.model.as_deref().map_or_else(String::new, |model| format!(" ({})", esc(model)));
+    let then = if told.edited {
+        "and changed by the operator before this report was made. A sentence without a number may be the \
+         operator's own."
+    } else {
+        "and put in this report by the operator without a change."
+    };
+    format!(
+        "Drafted by an AI model{model} from the contents of this report, {then} The numbers lead to what a sentence rests on."
+    )
+}
+
 fn anchor(id: &str) -> String {
     format!("n-{}", esc(id))
 }
@@ -603,7 +688,7 @@ fn is_sha256(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-fn origin(origin: &str) -> &'static str {
+pub(crate) fn origin(origin: &str) -> &'static str {
     match origin {
         "upload" => "uploaded",
         "capture" => "captured in a browser",
@@ -625,7 +710,7 @@ fn role_name(role: &str) -> &str {
 }
 
 /// As the check screen says it.
-fn verdict_name(verdict: &str) -> &str {
+pub(crate) fn verdict_name(verdict: &str) -> &str {
     match verdict {
         "same" => "Same",
         "different" => "Different",

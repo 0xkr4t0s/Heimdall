@@ -8,6 +8,8 @@ use serde_json::{Value, json};
 
 pub const MAX_TITLE: usize = 300;
 pub const MAX_OPENING: usize = 20_000;
+pub const MAX_NARRATIVE: usize = 60_000;
+pub const MAX_FOCUS: usize = 500;
 /// Ids in one list. A larger selection is `"all"`.
 pub const MAX_IDS: usize = 5_000;
 /// An entity id is at most this long (`graph.entity.id`), and every other id is shorter.
@@ -28,6 +30,15 @@ pub enum EvidencePick {
     Some(BTreeSet<String>),
 }
 
+/// A drafted narrative as the operator left it (AI-003).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NarrativeText {
+    /// The run that drafted it, whose sources its `[1]`, `[2]`… stand for.
+    pub run_id: String,
+    /// `## ` opens a heading, an empty line a paragraph.
+    pub text: String,
+}
+
 /// The job input. In JSON a choice is `"all"` (evidence also `"cited"`) or a list of ids; an empty
 /// list is none.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +50,7 @@ pub struct ExportInput {
     pub entities: Pick,
     pub evidence: EvidencePick,
     pub notes: Pick,
+    pub narrative: Option<NarrativeText>,
 }
 
 impl Default for ExportInput {
@@ -49,14 +61,43 @@ impl Default for ExportInput {
             entities: Pick::All,
             evidence: EvidencePick::Cited,
             notes: Pick::All,
+            narrative: None,
         }
     }
+}
+
+fn holds(all: &BTreeSet<String>, some: &BTreeSet<String>) -> bool {
+    some.is_subset(all)
 }
 
 impl ExportInput {
     /// Nothing is held back: every entity, item and note.
     pub fn is_whole_case(&self) -> bool {
         self.entities == Pick::All && self.evidence == EvidencePick::All && self.notes == Pick::All
+    }
+
+    /// Whether this choice holds everything `other` does. A narrative drafted from `other` can only
+    /// then go into an export of this one: its text may name anything the model read.
+    pub fn covers(&self, other: &Self) -> bool {
+        let entities = match (&self.entities, &other.entities) {
+            (Pick::All, _) => true,
+            (Pick::Some(_), Pick::All) => false,
+            (Pick::Some(mine), Pick::Some(theirs)) => holds(mine, theirs),
+        };
+        let evidence = match (&self.evidence, &other.evidence) {
+            (EvidencePick::All, _) | (EvidencePick::Cited, EvidencePick::Cited) => true,
+            (EvidencePick::Some(mine), EvidencePick::Some(theirs)) => holds(mine, theirs),
+            (_, EvidencePick::Some(theirs)) => theirs.is_empty(),
+            _ => false,
+        };
+        let notes = match (&self.notes, &other.notes) {
+            (Pick::All, Pick::All) => true,
+            // "All" leaves out notes about entities that weren't chosen; a list doesn't.
+            (Pick::All, Pick::Some(theirs)) => self.entities == Pick::All || theirs.is_empty(),
+            (Pick::Some(_), Pick::All) => false,
+            (Pick::Some(mine), Pick::Some(theirs)) => holds(mine, theirs),
+        };
+        entities && evidence && notes
     }
 }
 
@@ -113,6 +154,30 @@ fn text(
     }
 }
 
+/// None when there is none, or when nothing is left of its text.
+fn read_narrative(value: Option<&Value>, errors: &mut Vec<InputError>) -> Option<NarrativeText> {
+    let object = match value {
+        None | Some(Value::Null) => return None,
+        Some(Value::Object(object)) => object,
+        Some(_) => {
+            errors.push(InputError::at("narrative", "Input should be an object"));
+            return None;
+        }
+    };
+    let mut inside = Vec::new();
+    let narrative = NarrativeText {
+        run_id: text(object, "run_id", MAX_ID, &mut inside),
+        text: text(object, "text", MAX_NARRATIVE, &mut inside).replace("\r\n", "\n"),
+    };
+    if inside.is_empty() && narrative.run_id.is_empty() {
+        inside.push(InputError::at("run_id", "Field required"));
+    }
+    errors.extend(inside.into_iter().map(|e| {
+        InputError::new(std::iter::once("narrative".into()).chain(e.loc).collect::<Vec<_>>(), e.msg)
+    }));
+    (!narrative.text.is_empty()).then_some(narrative)
+}
+
 impl AdapterInput for ExportInput {
     fn validate(raw: &Value) -> Result<Self, Vec<InputError>> {
         let Some(object) = raw.as_object() else {
@@ -140,6 +205,7 @@ impl AdapterInput for ExportInput {
                 EvidencePick::Some(ids(value).into_iter().collect())
             }
         };
+        let narrative = read_narrative(object.get("narrative"), &mut errors);
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -153,7 +219,7 @@ impl AdapterInput for ExportInput {
         if none(&entities) && none(&notes) && no_evidence {
             return Err(vec![InputError::new(Vec::new(), "nothing was chosen to export")]);
         }
-        Ok(Self { title, opening, entities, evidence, notes })
+        Ok(Self { title, opening, entities, evidence, notes, narrative })
     }
 
     fn json_schema() -> Value {
@@ -167,6 +233,20 @@ impl AdapterInput for ExportInput {
                 "entities": {"anyOf": [{"const": "all"}, ids(MAX_IDS)], "default": "all"},
                 "evidence": {"anyOf": [{"enum": ["all", "cited"]}, ids(MAX_IDS)], "default": "cited"},
                 "notes": {"anyOf": [{"const": "all"}, ids(MAX_IDS)], "default": "all"},
+                "narrative": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "required": ["run_id", "text"],
+                            "properties": {
+                                "run_id": {"type": "string"},
+                                "text": {"type": "string", "maxLength": MAX_NARRATIVE},
+                            },
+                        },
+                        {"type": "null"},
+                    ],
+                    "default": null,
+                },
             },
         })
     }
@@ -176,13 +256,13 @@ impl AdapterInput for ExportInput {
     }
 }
 
-impl Serialize for ExportInput {
-    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+impl ExportInput {
+    fn json(&self) -> Value {
         let pick = |pick: &Pick| match pick {
             Pick::All => json!("all"),
             Pick::Some(ids) => json!(ids),
         };
-        json!({
+        let mut out = json!({
             "title": self.title,
             "opening": self.opening,
             "entities": pick(&self.entities),
@@ -192,8 +272,62 @@ impl Serialize for ExportInput {
                 EvidencePick::Some(ids) => json!(ids),
             },
             "notes": pick(&self.notes),
-        })
-        .serialize(s)
+        });
+        if let Some(narrative) = &self.narrative {
+            out["narrative"] = json!(narrative);
+        }
+        out
+    }
+}
+
+impl Serialize for ExportInput {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.json().serialize(s)
+    }
+}
+
+/// What a narrative is drafted from: the choice an export would be made of, so that the model reads
+/// nothing else (AI-003).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DraftInput {
+    /// Without a title, an opening or a narrative.
+    pub choice: ExportInput,
+    /// What the narrative should concentrate on.
+    pub focus: String,
+}
+
+impl AdapterInput for DraftInput {
+    fn validate(raw: &Value) -> Result<Self, Vec<InputError>> {
+        let choice = ExportInput::validate(raw)?;
+        let mut errors = Vec::new();
+        let focus = raw.as_object().map_or_else(String::new, |o| text(o, "focus", MAX_FOCUS, &mut errors));
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        let choice = ExportInput { title: String::new(), opening: String::new(), narrative: None, ..choice };
+        Ok(Self { choice, focus })
+    }
+
+    fn json_schema() -> Value {
+        let mut schema = ExportInput::json_schema();
+        schema["title"] = json!("DraftInput");
+        if let Some(properties) = schema["properties"].as_object_mut() {
+            for field in ["title", "opening", "narrative"] {
+                properties.remove(field);
+            }
+            let focus = json!({"type": "string", "maxLength": MAX_FOCUS, "default": ""});
+            properties.insert("focus".to_owned(), focus);
+        }
+        schema
+    }
+
+    fn dump(&self) -> Option<Value> {
+        let mut out = self.choice.json();
+        let object = out.as_object_mut()?;
+        object.remove("title");
+        object.remove("opening");
+        object.insert("focus".to_owned(), json!(self.focus));
+        Some(out)
     }
 }
 
@@ -220,6 +354,69 @@ mod tests {
         let stored = input.dump().unwrap();
         assert_eq!(stored["entities"], json!(["e1", "e2"]));
         assert_eq!(ExportInput::validate(&stored).unwrap(), input);
+    }
+
+    #[test]
+    fn a_narrative_reads_back_and_an_empty_one_is_none() {
+        let read = |raw: Value| ExportInput::validate(&json!({"narrative": raw}));
+        let input = read(json!({"run_id": "r1", "text": " One [1].\r\n\r\nTwo. "})).unwrap();
+        assert_eq!(input.narrative.as_ref().unwrap().text, "One [1].\n\nTwo.");
+        assert_eq!(ExportInput::validate(&input.dump().unwrap()).unwrap(), input);
+        assert_eq!(read(json!({"run_id": "r1", "text": "  "})).unwrap().narrative, None);
+        assert_eq!(read(Value::Null).unwrap(), ExportInput::default());
+        for (raw, at) in [
+            (json!("text"), "narrative: "),
+            (json!({"text": "x"}), "narrative.run_id: "),
+            (json!({"run_id": "r1", "text": "x".repeat(MAX_NARRATIVE + 1)}), "narrative.text: "),
+        ] {
+            let errors = read(raw).unwrap_err();
+            assert!(errors[0].to_string().starts_with(at), "{}", errors[0]);
+        }
+    }
+
+    #[test]
+    fn a_draft_keeps_the_choice_and_nothing_else() {
+        let raw = json!({"title": "T", "opening": "O", "entities": ["e1"], "focus": " who owns it "});
+        let input = DraftInput::validate(&raw).unwrap();
+        assert_eq!(input.focus, "who owns it");
+        let stored = input.dump().unwrap();
+        assert_eq!(
+            stored,
+            json!({"entities": ["e1"], "evidence": "cited", "notes": "all", "focus": "who owns it"})
+        );
+        assert_eq!(DraftInput::validate(&stored).unwrap(), input);
+        assert!(DraftInput::validate(&json!({"focus": "x".repeat(501)})).is_err());
+    }
+
+    #[test]
+    fn a_choice_covers_only_what_it_holds() {
+        let covers = |mine: Value, theirs: Value| {
+            ExportInput::validate(&mine).unwrap().covers(&ExportInput::validate(&theirs).unwrap())
+        };
+        let (a, b) = ("a".repeat(64), "b".repeat(64));
+        for (mine, theirs) in [
+            (json!({}), json!({})),
+            (json!({}), json!({"entities": ["e1"]})),
+            (json!({"evidence": "all"}), json!({"evidence": [a]})),
+            (json!({"entities": ["e1", "e2"]}), json!({"entities": ["e1"], "notes": []})),
+            (json!({"evidence": [a, b]}), json!({"evidence": [a]})),
+            (json!({"notes": ["n1", "n2"]}), json!({"notes": ["n2"]})),
+            (json!({}), json!({"notes": ["n1"], "evidence": []})),
+        ] {
+            assert!(covers(mine.clone(), theirs.clone()), "{mine} {theirs}");
+        }
+        for (mine, theirs) in [
+            (json!({"entities": ["e1"]}), json!({})),
+            (json!({"entities": ["e1"]}), json!({"entities": ["e2"]})),
+            (json!({}), json!({"evidence": "all"})),
+            (json!({}), json!({"evidence": [a]})),
+            (json!({"evidence": [a]}), json!({})),
+            (json!({"notes": []}), json!({})),
+            (json!({"notes": ["n1"]}), json!({"notes": ["n2"]})),
+            (json!({"entities": ["e1"]}), json!({"entities": ["e1"], "notes": ["n1"]})),
+        ] {
+            assert!(!covers(mine.clone(), theirs.clone()), "{mine} {theirs}");
+        }
     }
 
     #[test]

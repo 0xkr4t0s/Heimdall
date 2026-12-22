@@ -711,7 +711,7 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - GEO-012 (`heimdall-adapter-ai-geolocate`): the hits and the searched area in the evidence reach the solver before the model is asked, marked truncated when the answer isn't complete.
 - Live, from any machine: `cargo test --release -p heimdall-adapter-geo-overture --test live -- --ignored --nocapture` (Luxembourg, about 80 MB). Checked on 2026-12-22 against a separate search with pyarrow, shapely and pyproj over 23,469 km² of western Germany: each of the 687 stretches of bridge that search found near a river is in a hit, and each of the adapter's 631 places is on such a bridge.
 
-### Critical test cases, `heimdall-report` (card W1.1)
+### Critical test cases, `heimdall-report` (cards W1.1 and W1.2)
 
 `tests/export.rs` starts each export through the route, runs it with the job runner on the test Postgres and Redis, unpacks the ZIP and gives it to `scripts/verify_export.py`; the time-stamp authority is a local one made with `openssl`.
 
@@ -722,6 +722,11 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - CORE-011, refusals: a missing or damaged evidence file fails the run and nothing is captured; ids of another case, a file of an earlier export and an empty choice are 422, an unknown case 404.
 - EVD-006: a bundle without a token gets one and it is in the ZIP; the ZIP's own token checks with the authority's root and not with another; without `openssl` the script says what it didn't check; an authority that doesn't answer doesn't stop the export.
 - `heimdall-graph` `export_selected` and `heimdall-store` `audit::read_case` (CORE-011 in their own tests): no id of an entity left out; a case's rows give their hashes without the rows between them.
+- AI-003, a narrative (with `FakeProvider` as the model): the case file holds the statements, notes, confirmed locations with their trail and files of the choice; a sentence without a known source is dropped and counted; the edited text is in the report with links that lead somewhere, marked as drafted by the model and edited, and in the manifest and the audit log; the ZIP still checks out.
+- AI-003, part of a case: the model isn't shown what wasn't chosen; a draft made from more than the export holds is 422, as are an unknown draft and a number that isn't one of its sources; a source that was deleted since fails the run, which names it.
+- AI-003, the policy: 409 when AI is off for the case; a case kept to a local model never reaches the hosted one; an empty case is refused before the model is asked.
+- The tab, the narrative: the choice is what is sent for a draft, a draft goes in only after "Edit and use", the text survives a visit to another tab, a refusal and an unknown source are shown at the text, and AI off hides the button.
+- Left: a draft by a real model.
 - The tab (`frontend/src/features/report/`): what is sent for each choice, live progress to the download links, a failed export, a missing time stamp, deleted files, and an archived case.
 
 ### Critical test cases, `heimdall-timeline` (cards W1.4 and W1.12)

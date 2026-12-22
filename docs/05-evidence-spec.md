@@ -123,7 +123,15 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 - Files of an earlier export never are.
 - Audit rows: all of the case's when everything was picked; otherwise only those about an included entity, file, note or investigation, and of these none that names an entity, file or note outside the export. Rows about the case itself (tags, earlier titles) stay out too. The rest is counted in `audit.withheld`.
 
-**`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row) and `left_out`.
+**The narrative (AI-003, card W1.2).** The operator can have an AI model draft an account of the case for the report. It is a job of its own (`report_narrative`, on the AI worker) under the case's AI policy and the spending caps, and it changes nothing in the case.
+
+- The model reads what the report would hold with the same choice, and nothing else: the entities' statements, the notes, the confirmed locations with their trail (the operator's reason and marks, the challenge, the accepted clues, the places ruled out) and the list of files.
+- Each sentence cites what it rests on. One that cites nothing the model was given is dropped and counted.
+- A draft is never put in by itself. The operator takes it over, edits the text and sends it with the export. A number in brackets (`[3]`) in the text is a source of that draft; the report numbers them anew and links each to the place in the report.
+- The export refuses a narrative drafted from more than it holds (422), and a text that cites something that isn't in the export any more fails the run with the source's name. So a narrative can't bring in what was left out by citing it; what the operator writes themselves is theirs, as in `opening`.
+- The report says that an AI model drafted the text, which one, with which prompt, and whether the operator edited it. The manifest and the audit entry say the same.
+
+**`manifest.json`** has `type: "case_export"`, `version` (1), `generator`, `created_at`, `title`, `case`, `selection` (`all`, `cited`, `chosen` or `none` for each kind), `report` (hash and size), `evidence` (per item `file`, `sha256`, `size`, `mime`, `name`, `captured_at`, `origin`, `source_url`, `adapter`, `adapter_version`, `run_id`, `derived_from`, `transform`, `archive_urls`), `bundles` (per location the manifest, the subject and the parts by role), `graph`, `audit` (rows, withheld, whether the whole chain held when the export was made, and its newest row), `left_out`, and since W1.2 `narrative` (`null`, or `drafted_by` with provider, model and prompt, `run_id` and `edited`).
 
 **Integrity.** Each file is hashed as it is copied. A file that is missing or changed fails the run, and nothing is captured.
 

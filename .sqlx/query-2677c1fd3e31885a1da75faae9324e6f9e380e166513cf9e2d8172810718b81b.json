@@ -1,10 +1,21 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, ai_status, ai_meta->>'model' AS model FROM graph.statement WHERE case_id = $1 AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
+  "query": "SELECT id, entity_id, prop, prop_type, value, origin, adapter, evidence_sha256, first_seen, ai_status, ai_meta->>'model' AS model, ai_meta->>'quote' AS quote FROM graph.statement WHERE case_id = $1 AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
         "name": "entity_id",
         "type_info": "Varchar",
         "origin": {
@@ -15,7 +26,7 @@
         }
       },
       {
-        "ordinal": 1,
+        "ordinal": 2,
         "name": "prop",
         "type_info": "Varchar",
         "origin": {
@@ -26,7 +37,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "prop_type",
         "type_info": "Varchar",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "value",
         "type_info": "Text",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "origin",
         "type_info": "Varchar",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "adapter",
         "type_info": "Varchar",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "evidence_sha256",
         "type_info": "Varchar",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "first_seen",
         "type_info": "Timestamptz",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "ai_status",
         "type_info": "Varchar",
         "origin": {
@@ -103,8 +114,14 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "model",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "quote",
         "type_info": "Text",
         "origin": "Expression"
       }
@@ -120,12 +137,14 @@
       false,
       false,
       false,
+      false,
       true,
       true,
       false,
       true,
+      null,
       null
     ]
   },
-  "hash": "c7ec66a4bb22b4a49325a47ed5de3d35428cc76cd15d8cf64869d8883a36417f"
+  "hash": "2677c1fd3e31885a1da75faae9324e6f9e380e166513cf9e2d8172810718b81b"
 }

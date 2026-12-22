@@ -7,20 +7,27 @@
 //!
 //! - [`input`]: what was chosen.
 //! - [`gather`]: the selection worked out and read, in one snapshot of the database.
+//! - [`casefile`], [`narrative`], [`draft`]: the narrative an AI model drafts from that selection
+//!   (AI-003), and the operator's text of it.
 //! - [`layout`]: the graph snapshot, drawn here as SVG.
 //! - [`html`]: the report (pure).
 //! - [`package`]: the ZIP and its manifests.
 //! - [`run`]: the job.
-//! - [`routes`]: `POST /cases/{case_id}/export` and `GET /cases/{case_id}/exports`.
+//! - [`routes`]: `POST /cases/{case_id}/export` and `GET /cases/{case_id}/exports`, and
+//!   `POST` and `GET /cases/{case_id}/export/narrative`.
 
+pub mod casefile;
+pub mod draft;
 pub mod gather;
 pub mod html;
 pub mod input;
 pub mod layout;
+pub mod narrative;
 pub mod package;
 pub mod routes;
 pub mod run;
 
+pub use draft::DraftNarrative;
 pub use input::{EvidencePick, ExportInput, Pick};
 pub use routes::{ReportState, openapi, router};
 pub use run::{ADAPTER, CaseExport, ExportCase};

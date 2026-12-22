@@ -10,8 +10,8 @@
 //!   [ADR-0046](../../../docs/adr/0046-browser-runtime-playwright-rs.md)): leased profiles for
 //!   browser adapters, only in the browser worker. In any other worker browser runs fail
 //!   `NotConfigured` ("browser adapters run only in the browser worker").
-//! - **The case export** (card W1.1, `heimdall-report`): a run of the platform that needs the
-//!   database, added to the compiled-in adapters here and nowhere else.
+//! - **The case export and its narrative** (cards W1.1 and W1.2, `heimdall-report`): runs of the
+//!   platform that need the database, added to the compiled-in adapters here and nowhere else.
 
 use std::sync::Arc;
 
@@ -25,14 +25,14 @@ use heimdall_evidence::FilesystemBlobStore;
 use heimdall_jobs::Enqueuer;
 use heimdall_jobs::agent::{AgentHook, NoAgent};
 use heimdall_jobs::runner::{BrowserLease, BrowserStart, Browsers};
-use heimdall_report::ExportCase;
+use heimdall_report::{DraftNarrative, ExportCase};
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 
 use crate::error::{Result, WorkerError};
 
-/// What this process can run: every compiled-in adapter, with its config read from `environ`, and
-/// the case export.
+/// What this process can run: every compiled-in adapter, with its config read from `environ`, the
+/// case export and the drafting of its narrative.
 pub fn registry(
     environ: &[(String, String)],
     db: &Database,
@@ -41,6 +41,7 @@ pub fn registry(
 ) -> Result<Registry> {
     let mut runs = heimdall_adapters::adapters();
     runs.push(heimdall_adapters::erase(ExportCase::new(db.clone(), store.clone(), settings.clone())));
+    runs.push(heimdall_adapters::erase(DraftNarrative::new(db.clone(), store.clone())));
     Registry::new(runs, environ).map_err(|e| WorkerError::Setup(e.to_string()))
 }
 
