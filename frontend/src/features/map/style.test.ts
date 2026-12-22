@@ -128,7 +128,10 @@ describe("buildStyle", () => {
       tokens,
       { imagery: null, origin: ORIGIN }
     )
-    expect(noFonts.layers.some((l) => l.type === "symbol")).toBe(false)
+    // The state marks are images, so they stay.
+    expect(
+      noFonts.layers.filter((l) => l.type === "symbol").map((l) => l.id)
+    ).toEqual(["overlay-marks"])
     expect(noFonts.glyphs).toBeUndefined()
 
     const imageryOnly = buildStyle(
@@ -144,8 +147,11 @@ describe("buildStyle", () => {
       "background",
       "imagery-sat",
       "overlay-areas",
+      "overlay-hatch",
       "overlay-lines",
+      "overlay-lines-dashed",
       "overlay-points",
+      "overlay-marks",
     ])
   })
 })

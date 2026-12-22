@@ -39,7 +39,7 @@ export function MapPage() {
   }
   if (config.isError) {
     return (
-      <div className="p-6 text-sm text-destructive">
+      <div className="p-6 text-base text-destructive">
         Couldn't load the map settings.
       </div>
     )
@@ -79,7 +79,7 @@ export function MapPage() {
           />
         </div>
       ) : (
-        <div className="m-6 rounded-lg border border-dashed p-8 text-sm text-muted-foreground md:mx-10">
+        <div className="m-6 rounded-lg border border-dashed p-8 text-base text-muted-foreground md:mx-10">
           <p className="font-medium text-foreground">No basemap yet</p>
           <p className="mt-2">
             Fetch it once on the server; it is then served locally and works

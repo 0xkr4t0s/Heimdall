@@ -39,13 +39,9 @@ import {
 } from "./model"
 
 const colors: OverlayColors = {
-  proposed: "blue",
-  ai: "violet",
-  confirmed: "green",
-  rejected: "red",
-  eliminated: "grey",
-  within: "blue",
-  notWithin: "red",
+  notChecked: "violet",
+  checked: "green",
+  ruledOut: "grey",
   draft: "black",
   ring: "white",
   space: "teal",
@@ -238,7 +234,7 @@ describe("coordinates", () => {
 })
 
 describe("map overlay", () => {
-  it("colours candidates by status, with AI proposals in the AI colour", () => {
+  it("gives a candidate the mark of its state, whoever proposed it", () => {
     const overlay = buildOverlay(
       [
         candidate({ id: "a" }),
@@ -251,19 +247,22 @@ describe("map overlay", () => {
       null,
       colors
     )
-    const colorOf = (id: string) =>
-      overlay.features.find((f) => f.properties?.candidateId === id)?.properties
-        ?.color
-    expect(colorOf("a")).toBe("blue")
-    expect(colorOf("b")).toBe("violet")
-    expect(colorOf("c")).toBe("green")
-    expect(colorOf("d")).toBe("red")
-    expect(colorOf("e")).toBe("grey")
+    const look = (id: string) => {
+      const p = overlay.features.find(
+        (f) => f.properties?.candidateId === id
+      )?.properties
+      return [p?.mark, p?.color]
+    }
+    expect(look("a")).toEqual(["not_checked", "violet"])
+    expect(look("b")).toEqual(["not_checked", "violet"])
+    expect(look("c")).toEqual(["checked", "green"])
+    expect(look("d")).toEqual(["ruled_out", "grey"])
+    expect(look("e")).toEqual(["ruled_out", "grey"])
     // Decided-against candidates are drawn first, so live ones sit on top.
     expect(overlay.features.at(-1)?.properties?.candidateId).toBe("c")
   })
 
-  it("gives a point its uncertainty circle and rings the selected one", () => {
+  it("gives a point its uncertainty circle, dashed until checked, and enlarges the selected one", () => {
     const overlay = buildOverlay(
       [candidate({ radius_m: 500 })],
       [],
@@ -274,15 +273,22 @@ describe("map overlay", () => {
       "Polygon",
       "Point",
     ])
-    expect(overlay.features[1].properties).toMatchObject({
-      strokeColor: "white",
-      strokeWidth: 3,
-    })
+    expect(overlay.features[0].properties?.dashed).toBe(true)
+    expect(overlay.features[1].properties?.selected).toBe(true)
+    const checked = buildOverlay(
+      [candidate({ radius_m: 500, status: "confirmed" })],
+      [],
+      null,
+      colors
+    )
+    expect(checked.features[0].properties?.dashed).toBe(false)
+    expect(checked.features[1].properties?.selected).toBe(false)
   })
 
   it("draws area candidates and the areas clues rule in or out, skipping rejected clues", () => {
     const within = clue({
       id: "in",
+      status: "proposed",
       constraints: [{ kind: "within", value: square }],
     })
     const out = clue({
@@ -311,7 +317,16 @@ describe("map overlay", () => {
       "constraint",
       "candidate",
     ])
-    expect(overlay.features[1].properties?.color).toBe("red")
+    expect(overlay.features[0].properties).toMatchObject({
+      color: "violet",
+      dashed: true,
+    })
+    expect(overlay.features[0].properties?.hatch).toBeUndefined()
+    expect(overlay.features[1].properties).toMatchObject({
+      color: "green",
+      dashed: false,
+      hatch: true,
+    })
   })
 
   it("shows what is being placed: a point with its radius, or the corners so far", () => {
@@ -405,7 +420,7 @@ describe("shortlist", () => {
         status: "confirmed",
         agent: { wait: { reason: "done", since: "2026-12-18T10:00:00Z" } },
       })
-    ).toBe("Confirmed")
+    ).toBe("Checked by you")
   })
 
   it("finds every file made from the subject's picture", () => {

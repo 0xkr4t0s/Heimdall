@@ -130,7 +130,9 @@ function NewIncidentForm({
         <MediaPicker caseId={caseId} chosen={chosen} onChange={setChosen} />
       </FieldGroup>
       {create.isError && !fieldErrors.name ? (
-        <p className="text-sm text-destructive">{errorMessage(create.error)}</p>
+        <p className="text-base text-destructive">
+          {errorMessage(create.error)}
+        </p>
       ) : null}
       <DialogFooter>
         <Button type="submit" disabled={create.isPending}>
@@ -202,7 +204,7 @@ function AddMediaForm({
         onChange={setChosen}
       />
       {add.isError ? (
-        <p className="text-sm text-destructive">{errorMessage(add.error)}</p>
+        <p className="text-base text-destructive">{errorMessage(add.error)}</p>
       ) : null}
       <DialogFooter>
         <Button type="submit" disabled={add.isPending || chosen.length === 0}>
@@ -239,15 +241,15 @@ function MediaPicker({
   )
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Images and videos</legend>
+      <legend className="mb-2 text-base font-medium">Images and videos</legend>
       {timeline.isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : timeline.isError ? (
-        <p className="text-sm text-destructive">
+        <p className="text-base text-destructive">
           {errorMessage(timeline.error)}
         </p>
       ) : items.length === 0 ? (
-        <p className="text-[13.5px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {exclude.length > 0
             ? "Every image and video of this case is already in the incident."
             : "This case has none yet. Upload them in the Evidence tab and add them later."}
@@ -286,7 +288,7 @@ function MediaPicker({
                     <span className="truncate font-medium">
                       {item.name ?? shortHash(item.sha256)}
                     </span>
-                    <span className="text-[13px] text-muted-foreground">
+                    <span className="text-sm text-muted-foreground">
                       {estimateText(item.best)}
                     </span>
                   </span>
@@ -294,7 +296,7 @@ function MediaPicker({
               </li>
             ))}
             {shown.length === 0 ? (
-              <li className="px-3 py-2 text-[13.5px] text-muted-foreground">
+              <li className="px-3 py-2 text-sm text-muted-foreground">
                 Nothing matches.
               </li>
             ) : null}

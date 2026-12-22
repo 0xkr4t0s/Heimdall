@@ -7,7 +7,8 @@
 //! variables it still needs.
 //!
 //! Config precedence for one adapter: `adapter.toml` `[config]` defaults, then
-//! `HEIMDALL_ADAPTER__<NAME>__<KEY>` environment variables (02 §7).
+//! `HEIMDALL_ADAPTER__<NAME>__<KEY>` environment variables (02 §7). An adapter with `config_from`
+//! takes that adapter's variables before its own.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -103,7 +104,8 @@ impl Registry {
             if items.contains_key(&meta.name) {
                 return Err(DuplicateAdapter(meta.name.clone()));
             }
-            let config = adapter_config(&meta.name, &meta.config, environ);
+            let shared = meta.config_from.as_ref().map(|from| adapter_config(from, &meta.config, environ));
+            let config = adapter_config(&meta.name, shared.as_ref().unwrap_or(&meta.config), environ);
             let missing = meta
                 .requires
                 .iter()

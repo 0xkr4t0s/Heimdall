@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.job_id, r.adapter, r.input, j.case_id, c.title, j.investigation_id,\n                  coalesce(e.ts, r.started_at, j.created_at) AS \"since!\",\n                  e.payload ->> 'reason' AS reason, e.payload -> 'timeout_s' AS timeout_s,\n                  count(*) OVER () AS \"total!\"\n           FROM jobs.adapter_run r\n           JOIN jobs.job j ON j.id = r.job_id\n           JOIN core.\"case\" c ON c.id = j.case_id\n           LEFT JOIN LATERAL (\n               SELECT ts, payload FROM jobs.run_event\n               WHERE job_id = r.job_id AND run_id = r.id AND type = 'run_status'\n                 AND payload ->> 'status' = 'needs_human'\n               ORDER BY id DESC LIMIT 1\n           ) e ON true\n           WHERE r.status = 'needs_human' AND NOT j.cancel_requested\n           ORDER BY \"since!\", r.id LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "job_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "investigation_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "investigation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "since!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "timeout_s",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d152911e29ce64942c407400e091813bd78b312470a35b2dfa295b312b60ce3c"
+}

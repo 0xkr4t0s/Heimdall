@@ -4166,6 +4166,834 @@
         "title": "ImportProblem",
         "type": "object"
       },
+      "InboxAbout": {
+        "description": "What a job or run works on, from its input.",
+        "properties": {
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first evidence item the input names.",
+            "title": "Evidence"
+          },
+          "evidence_total": {
+            "description": "How many different evidence items the input names.",
+            "title": "Evidence Total",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The query, username, domain or address it looks up.",
+            "title": "Text"
+          }
+        },
+        "required": [
+          "evidence",
+          "evidence_total",
+          "text"
+        ],
+        "title": "InboxAbout",
+        "type": "object"
+      },
+      "InboxCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "InboxCase",
+        "type": "object"
+      },
+      "InboxEntity": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption"
+        ],
+        "title": "InboxEntity",
+        "type": "object"
+      },
+      "InboxEvidence": {
+        "description": "An evidence item, with its original name when it has one.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "name"
+        ],
+        "title": "InboxEvidence",
+        "type": "object"
+      },
+      "InboxFailure": {
+        "description": "A run that failed, and why.",
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "At most 500 characters.",
+            "title": "Error Message"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "adapter",
+          "error_class",
+          "error_message"
+        ],
+        "title": "InboxFailure",
+        "type": "object"
+      },
+      "InboxFinishedJob": {
+        "description": "A job that ended.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "adapters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Adapters",
+            "type": "array"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/InboxFailure"
+            },
+            "title": "Failures",
+            "type": "array"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe"
+          },
+          "results": {
+            "title": "Results",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "partial",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case",
+          "finished_at",
+          "job_id",
+          "recipe",
+          "adapters",
+          "status",
+          "about",
+          "results",
+          "failures"
+        ],
+        "title": "InboxFinishedJob",
+        "type": "object"
+      },
+      "InboxInvestigation": {
+        "description": "An investigation whose agent waits (docs/13 \u00a74.2).",
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "held_calls": {
+            "title": "Held Calls",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "investigation",
+            "enum": [
+              "investigation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "leading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxLeading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leading"
+          },
+          "open_candidates": {
+            "description": "Candidates neither confirmed, rejected nor ruled out.",
+            "title": "Open Candidates",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "step",
+                  "done",
+                  "paused",
+                  "outside_tools",
+                  "budget.rounds",
+                  "budget.tool_calls",
+                  "budget.input_tokens",
+                  "round_failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null only when the stored state can't be read.",
+            "title": "Reason"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/InboxEvidence"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tools": {
+            "description": "`outside_tools`: the tools the held calls would run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "investigation_id",
+          "title",
+          "subject",
+          "reason",
+          "detail",
+          "tools",
+          "held_calls",
+          "open_candidates",
+          "leading"
+        ],
+        "title": "InboxInvestigation",
+        "type": "object"
+      },
+      "InboxLeading": {
+        "description": "The best place still open.",
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "label",
+          "score"
+        ],
+        "title": "InboxLeading",
+        "type": "object"
+      },
+      "InboxMerge": {
+        "description": "An open merge suggestion (GRAPH-003).",
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/InboxEntity"
+          },
+          "b": {
+            "$ref": "#/components/schemas/InboxEntity"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "merge",
+            "enum": [
+              "merge"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "suggestion_id": {
+            "title": "Suggestion Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "suggestion_id",
+          "reason",
+          "score",
+          "a",
+          "b"
+        ],
+        "title": "InboxMerge",
+        "type": "object"
+      },
+      "InboxOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "finished": {
+            "items": {
+              "$ref": "#/components/schemas/InboxFinishedJob"
+            },
+            "title": "Finished",
+            "type": "array"
+          },
+          "finished_total": {
+            "title": "Finished Total",
+            "type": "integer"
+          },
+          "running": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "investigation": "#/components/schemas/InboxRunningInvestigation",
+                  "job": "#/components/schemas/InboxRunningJob"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InboxRunningInvestigation"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxRunningJob"
+                }
+              ]
+            },
+            "title": "Running",
+            "type": "array"
+          },
+          "running_total": {
+            "title": "Running Total",
+            "type": "integer"
+          },
+          "since": {
+            "description": "From when `finished` lists jobs.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "waiting": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "investigation": "#/components/schemas/InboxInvestigation",
+                  "merge": "#/components/schemas/InboxMerge",
+                  "proposals": "#/components/schemas/InboxProposals",
+                  "run": "#/components/schemas/InboxRun"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/InboxRun"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxInvestigation"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxProposals"
+                },
+                {
+                  "$ref": "#/components/schemas/InboxMerge"
+                }
+              ]
+            },
+            "title": "Waiting",
+            "type": "array"
+          },
+          "waiting_total": {
+            "description": "All that waits; a list holds at most 200 items of a kind.",
+            "title": "Waiting Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "waiting",
+          "waiting_total",
+          "running",
+          "running_total",
+          "finished",
+          "finished_total",
+          "since",
+          "computed_at"
+        ],
+        "title": "InboxOut",
+        "type": "object"
+      },
+      "InboxProposals": {
+        "description": "The open AI proposals of one run (AI-002).",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "proposals",
+            "enum": [
+              "proposals"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "proposal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Proposal Ids",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schemas": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "How many of the proposed entities have each schema.",
+            "title": "Schemas",
+            "type": "object"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "statements": {
+            "title": "Statements",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "run_id",
+          "job_id",
+          "adapter",
+          "about",
+          "proposal_ids",
+          "schemas",
+          "statements"
+        ],
+        "title": "InboxProposals",
+        "type": "object"
+      },
+      "InboxRun": {
+        "description": "A run stopped at something only a person can pass (UI-003).",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run gives up.",
+            "title": "Expires At"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the geolocation agent started the job.",
+            "title": "Investigation Id"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "run",
+            "enum": [
+              "run"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "expires_at",
+          "run_id",
+          "job_id",
+          "investigation_id",
+          "adapter",
+          "reason",
+          "about"
+        ],
+        "title": "InboxRun",
+        "type": "object"
+      },
+      "InboxRunningInvestigation": {
+        "description": "An investigation whose agent is working; its rounds and tool calls are not listed as jobs.",
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "investigation_id": {
+            "title": "Investigation Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "investigation",
+            "enum": [
+              "investigation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "idle",
+              "round",
+              "tools"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/InboxEvidence"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "investigation_id",
+          "title",
+          "subject",
+          "round",
+          "phase"
+        ],
+        "title": "InboxRunningInvestigation",
+        "type": "object"
+      },
+      "InboxRunningJob": {
+        "description": "A job that is queued or running.",
+        "properties": {
+          "about": {
+            "$ref": "#/components/schemas/InboxAbout"
+          },
+          "adapters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Adapters",
+            "type": "array"
+          },
+          "case": {
+            "$ref": "#/components/schemas/InboxCase"
+          },
+          "id": {
+            "description": "Names the item for as long as it is listed.",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "job",
+            "enum": [
+              "job"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "runs_ended": {
+            "title": "Runs Ended",
+            "type": "integer"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case",
+          "since",
+          "job_id",
+          "recipe",
+          "adapters",
+          "status",
+          "about",
+          "runs",
+          "runs_ended"
+        ],
+        "title": "InboxRunningJob",
+        "type": "object"
+      },
       "IncidentIn": {
         "description": "A new incident.",
         "properties": {
@@ -12273,6 +13101,58 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/inbox": {
+      "get": {
+        "description": "What waits for the operator in every case, what is running, and the jobs that ended after `since` (UI-007). Computed on each call.",
+        "operationId": "get_inbox",
+        "parameters": [
+          {
+            "description": "List the jobs that ended after this time; the last 24 hours when left out.",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Inbox",
+        "tags": [
+          "inbox"
         ]
       }
     },

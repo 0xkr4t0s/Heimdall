@@ -1,0 +1,32 @@
+[package]
+name = "heimdall-inbox"
+description = "Layer 5: what waits for the operator across cases (UI-007), with what is running and what ended since a given time. Computed on read."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+heimdall-core.workspace = true
+heimdall-evidence.workspace = true
+heimdall-geoint-types.workspace = true
+heimdall-graph.workspace = true
+heimdall-http.workspace = true
+heimdall-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+heimdall-jobs.workspace = true
+pretty_assertions.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

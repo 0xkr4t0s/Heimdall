@@ -150,7 +150,7 @@ function OverheadMap({
               }}
             />
           ) : config.isError ? (
-            <p className="p-4 text-sm text-destructive">
+            <p className="p-4 text-base text-destructive">
               Couldn't load the map settings.
             </p>
           ) : (
@@ -166,7 +166,7 @@ function OverheadMap({
         <h3 className="font-semibold">{overheadTitle(layer)}</h3>
         <Scale layer={layer} />
         <Matches matches={matches} selected={selected} onShow={show} />
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Squares of {layer.size_m.toLocaleString("en")} m were compared, in
           steps of {layer.resolution_m} m.
           {layer.covered_pct < 99
@@ -178,7 +178,7 @@ function OverheadMap({
           to="/cases/$caseId/evidence"
           params={{ caseId }}
           search={{ sha: layer.heat_sha256 }}
-          className="w-fit text-[13px] text-accent-foreground hover:underline"
+          className="w-fit text-sm text-accent-foreground hover:underline"
         >
           Heat layer in Evidence
         </Link>
@@ -190,7 +190,7 @@ function OverheadMap({
 function Scale({ layer }: { layer: OverheadLayer }) {
   const [low, high] = layer.scale
   return (
-    <div className="flex flex-col gap-1 text-[13px] text-muted-foreground">
+    <div className="flex flex-col gap-1 text-sm text-muted-foreground">
       <div
         aria-hidden="true"
         className="h-2.5 rounded-sm border"
@@ -221,7 +221,7 @@ function Matches({
 }) {
   if (!matches.length)
     return (
-      <p className="text-[13.5px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         No place stands out from the rest of the area.
       </p>
     )
@@ -247,7 +247,7 @@ function Matches({
                 <span className="font-mono text-xs tabular-nums">
                   {m.latitude.toFixed(5)}, {m.longitude.toFixed(5)}
                 </span>
-                <span className="text-[13px] text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {formatArea(m.area_km2)}
                 </span>
               </span>
