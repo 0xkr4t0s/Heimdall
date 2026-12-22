@@ -194,7 +194,7 @@ impl Runner<'_> {
             .tools(&self.round.investigation_id, Some(&self.round.case_id))
             .await
             .map_err(|e| self.geoint(e))?;
-        for offer in &offered.tools {
+        for offer in offered.tools.iter().filter(|t| !opening.without.contains(&t.tool)) {
             let leaves =
                 self.runtime.registry.get(&offer.tool).is_none_or(|r| guard::leaves(r.adapter.meta()));
             match words::job_tool(offer, leaves) {

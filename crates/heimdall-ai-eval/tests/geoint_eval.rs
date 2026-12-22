@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use heimdall_adapter_sdk::testing::{Reply, ScriptedServer};
-use heimdall_ai::testing::{FakeProvider, fixed_providers};
+use heimdall_ai::testing::{FakeProvider, ScriptedTurn, fixed_providers};
 use heimdall_ai::types::Usage;
 use heimdall_ai_eval::geoint_eval::score::{Photo, Report, gate};
 use heimdall_ai_eval::geoint_eval::{self, BenchParts, Part, Record};
@@ -176,6 +176,35 @@ async fn geo021_the_smoke_corpus_runs_from_its_recordings() {
     let asked = model.prompts();
     assert!(asked[1].user.contains("116.2"), "{}", asked[1].user);
     assert!(asked.iter().take(2).all(|p| !p.user.contains("p001")), "the photo's id reached the model");
+}
+
+/// AI-012: the comparison of the two shapes is this harness with one setting changed.
+#[tokio::test]
+async fn ai012_geo021_a_session_is_scored_like_rounds() {
+    if !services().await {
+        return;
+    }
+    let place = json!({"label": TOWER, "lat": 39.9978, "lon": 116.2680, "radius_m": 200, "confidence": 0.8,
+        "supports": [], "fits": [], "contradicts": [], "reasoning": "It is this landmark."});
+    let lookup = json!({"query": TOWER, "reason": "Where it is."});
+    let model = FakeProvider::conversing([
+        ScriptedTurn::calls([("geo_nominatim", lookup)]),
+        ScriptedTurn::calls([("add_places", json!({"places": [place]}))]),
+        ScriptedTurn::says("The tower."),
+    ])
+    .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100) });
+    // What the reader of outside text picks from the lookup: nothing.
+    model.push_replies([json!({"whole": [], "quotes": [], "instructions": []}).to_string()]);
+    let shape = ("HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE".to_owned(), "session".to_owned());
+    let parts = parts(&smoke(), &Arc::new(model), vec![prices(), shape]);
+    let items: Vec<_> = geoint_eval::load(&parts.corpus).unwrap().into_iter().take(1).collect();
+    let report = geoint_eval::evaluate(parts, &items, &mut |_: &Photo| {}).await.unwrap();
+    let shown = serde_json::to_string_pretty(&report).unwrap();
+    let photo = &report.photos[0];
+    assert_eq!((photo.error.as_deref(), photo.stopped.as_deref()), (None, Some("done")), "{shown}");
+    assert!(photo.answer.as_ref().unwrap().distance_km < 1.0, "{shown}");
+    assert!(photo.not_recorded.is_empty() && photo.cost_usd.unwrap() > 0.0, "{shown}");
+    assert_eq!(report.summary.prompts, ["geolocate_session.v1", "quote_outside.v1"], "{shown}");
 }
 
 #[tokio::test]
