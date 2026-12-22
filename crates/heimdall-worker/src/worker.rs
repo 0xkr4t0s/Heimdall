@@ -9,7 +9,8 @@
 //!   queue and polls every half second (arq's `poll_delay`), so a lost notification only delays a
 //!   run. At most `max_jobs` runs, tile requests and cron jobs run at once.
 //! - The default worker answers the API's imagery tile requests
-//!   ([`heimdall_jobs::tile_queue`]) and runs the integrity check on Sundays at 03:00; the ai
+//!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00 and, when an
+//!   authority is configured, gets trusted timestamps for new captures every minute (EVD-006); the ai
 //!   worker runs the agent sweep every minute at :20. A cron tick runs once across the workers of a
 //!   queue (arq's `unique`).
 //! - Writes a health line (arq's format) to its health key at start and hourly.
@@ -25,7 +26,7 @@ use std::time::Duration;
 
 use heimdall_adapter_sdk::registry::Registry;
 use heimdall_core::Settings;
-use heimdall_evidence::FilesystemBlobStore;
+use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
 use heimdall_jobs::queue::{CHANNEL, claim_next};
 use heimdall_jobs::runner::ORPHAN_GRACE_S;
@@ -512,6 +513,9 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
     match task {
         CronTask::VerifyIntegrity => {
             verify_integrity(&deps.db, &deps.store).await?;
+        }
+        CronTask::StampEvidence => {
+            timestamp::sweep(&deps.db, &deps.store, &deps.settings).await?;
         }
         CronTask::AdvanceInvestigations => {
             if let Some(sweep) = sweep {

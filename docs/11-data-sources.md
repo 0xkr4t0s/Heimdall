@@ -42,6 +42,16 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 | Internet Archive Save Page Now | `capture_page` with `archive: true` (EVD-004) | Anonymous `GET https://web.archive.org/save/<url>` through `ctx.http`: the answer is a redirect to (or `Content-Location` of) `/web/<14-digit timestamp>/<url>`, or the SPN2 status page with a job id polled at `/save/status/<job>` (JSON `status`, `timestamp`, `original_url`). Not checked live yet (2026-10-10: the build sandbox has no route to web.archive.org); the anonymous rate limit is unpublished, so a 429 is reported, not retried. | ❓ |
 | archive.today | `capture_page` with `archive: true` (EVD-004) | No API: `GET <archive_today_url>/submit/?anyway=1&url=<url>` in the browser, then wait (≤ `archive_timeout_s`) for `/wip/<id>` to become `/<id>`; any of its mirror domains counts. CAPTCHAs are common and go to the operator once. Not checked live yet (same reason). | ❓ |
 
+## Trusted timestamps (EVD-006)
+
+An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the default worker asks for at most one token per `HEIMDALL_TIMESTAMP__INTERVAL_S` (15 s). Checked 2026-12-22 on the providers' pages; no authority was reachable from the build sandbox, so none has been tried live.
+
+| Authority | URL | Access / limits | Conf. |
+|-----------|-----|-----------------|-------|
+| FreeTSA | `https://freetsa.org/tsr` | Free. Root: `https://freetsa.org/files/cacert.pem`. Signs with a P-384 key since March 2026. No limits given on its front page. | ◐ |
+| DigiCert | `http://timestamp.digicert.com` | Free. Root: DigiCert Trusted Root G4. No limits given. | ◐ |
+| Sectigo | `http://timestamp.sectigo.com` | Free. Asks scripts to wait 15 s or more between requests, hence the default pause. | ◐ |
+
 ## Threat intel
 
 | Source | Adapter | Access / limits | Conf. |

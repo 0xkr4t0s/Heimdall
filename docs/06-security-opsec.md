@@ -26,6 +26,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - DNS goes through the route as well (`socks5h` for Tor, CONNECT for the HTTP proxy; Chromium resolves through SOCKS5 proxies itself; `ti_dns` asks its questions over DNS-over-HTTPS through `ctx.http`, never the worker's resolver, [ADR-0025](adr/0025-dns-lookups-over-doh-through-the-egress-route.md)). Browser contexts disable WebRTC IP leakage (`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`) and Chromium's background traffic (updates, sync, metrics). Chromium can't authenticate to SOCKS proxies, so a SOCKS route with credentials is refused for browsers rather than used without them.
 - The egress route label, never the exit IP, is recorded on each run.
 - The hosted LLM API is reached through a route too (`HEIMDALL_AI__ROUTE`, default `direct`), with a client from `core.egress` that ignores ambient proxy settings. The local model (Ollama) is on the internal network and takes no route.
+- The timestamp authority (EVD-006, off until configured) is reached through `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`). It learns the SHA-256 of a capture manifest and when it was stamped, nothing about the page, so it isn't behind the noisy-actions toggle.
 
 ## 3. Browser profiles and research accounts
 
