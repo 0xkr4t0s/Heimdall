@@ -4,7 +4,7 @@
 //! transaction that starts the work and holds the rule's row lock. So two workers never start twice, a
 //! crash starts either all of it or nothing, and the limits are read with every earlier start in them.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use heimdall_core::config::AlertSeverity;
 use heimdall_jobs::models::new_id;
@@ -158,7 +158,11 @@ impl Rules<'_> {
 
         let mut input = Map::new();
         let mut left_out = 0;
-        let outcome = match take(&alert.payload, &monitor_input, &rule.changes, &rule.take) {
+        let located = match rule.recipe {
+            None => located(&mut tx, &rule.case_id).await?,
+            Some(_) => HashSet::new(),
+        };
+        let outcome = match take(&alert.payload, &monitor_input, &rule.changes, &rule.take, &located) {
             Err(why) => Outcome::Skipped(why),
             Ok(Taken { values, left_out: others }) => {
                 left_out = others;
@@ -264,6 +268,23 @@ impl Rules<'_> {
             Err(error) => Err(error),
         }
     }
+}
+
+/// The pictures of the case that a rule has started the agent on, whatever came of it: channels repost, and
+/// placing the same photo again would only cost again. Two rules of a case take turns here, so that they
+/// don't both take the same one.
+async fn located(conn: &mut PgConnection, case_id: &str) -> Result<HashSet<String>> {
+    sqlx::query!("SELECT pg_advisory_xact_lock(hashtextextended('rule-photos:' || $1, 0))", case_id)
+        .execute(&mut *conn)
+        .await?;
+    let taken = sqlx::query_scalar!(
+        r#"SELECT DISTINCT input ->> 'subject_sha256' AS "sha256!" FROM monitors.rule_start
+           WHERE case_id = $1 AND outcome = 'started' AND input ? 'subject_sha256'"#,
+        case_id
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(taken.into_iter().collect())
 }
 
 /// Which of its daily limits another start would cross.

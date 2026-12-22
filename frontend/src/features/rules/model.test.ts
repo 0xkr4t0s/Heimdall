@@ -47,6 +47,7 @@ describe("what a rule takes from an alert (CORE-016)", () => {
     const { sources } = RULE_KINDS
     expect(sourcesOfField("evidence_sha256", sources)).toEqual([
       "evidence_sha256",
+      "photo_sha256",
     ])
     expect(sourcesOfField("domain", sources)).toEqual(["host", "title", "url"])
   })

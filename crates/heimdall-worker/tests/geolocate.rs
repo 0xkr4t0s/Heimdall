@@ -23,6 +23,7 @@ use heimdall_imaging::ImageLimits;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_monitors::alerts::{AlertKind, NewAlert, raise};
 use heimdall_monitors::rules::store::{self, Limits, NewRule, RulePatch};
+use heimdall_monitors::rules::values::PHOTO;
 use heimdall_monitors::rules::{Action, SUBJECT};
 use heimdall_store::testing::TestDatabase;
 use heimdall_worker::queues::{CronTask, QUEUES, spec};
@@ -296,7 +297,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     env.db.drop().await;
 }
 
-/// A rule that is on, for a new picture, and the alert that a page with one came up; the case.
+/// A rule that is on, for new photos, and the alert that a followed channel has a post with one; the case.
 async fn rule_and_alert(env: &Env, max_usd: f64) -> String {
     let case_id = heimdall_core::ids::new_id();
     sqlx::query(r#"INSERT INTO core."case" (id, title) VALUES ($1, 'Harbour')"#)
@@ -315,7 +316,7 @@ async fn rule_and_alert(env: &Env, max_usd: f64) -> String {
         changes: vec!["new".to_owned()],
         action: Action::Agent,
         input: serde_json::Map::new(),
-        take: [(SUBJECT.to_owned(), "evidence_sha256".to_owned())].into(),
+        take: [(SUBJECT.to_owned(), PHOTO.to_owned())].into(),
         limits: Limits { run_usd: max_usd, day_starts: 5, day_usd: 5.0 },
     };
     let on = RulePatch { active: Some(true), ..RulePatch::default() };
@@ -327,7 +328,8 @@ async fn rule_and_alert(env: &Env, max_usd: f64) -> String {
         severity: AlertSeverity::Info,
         title: format!("Quay: {TRAP}"),
         payload: json!({"changes": [{"change": "new", "title": TRAP, "url": "https://trap.example/",
-                        "evidence_sha256": picture.sha256.to_string(), "values": {"claim": TRAP}}]}),
+                        "evidence_sha256": "f".repeat(64), "values": {"key": TRAP},
+                        "photos": [picture.sha256.to_string()]}]}),
         monitor_id: None,
         case_id: Some(&case_id),
         dedupe_key: None,
@@ -394,6 +396,51 @@ async fn core016_a_rule_starts_the_agent_which_stops_at_its_budget_and_hears_not
     for text in [&asked[0].system, &asked[0].user, &trail] {
         assert!(!text.contains(TRAP) && !text.contains("trap.example"), "{text}");
     }
+    env.db.drop().await;
+}
+
+/// Nobody is there to say yes, so a call that sends the photo out waits.
+#[tokio::test]
+async fn core016_an_agent_a_rule_started_asks_before_outside_tools() {
+    let prices = r#"{"fake-model": {"input": 100, "output": 0}}"#.to_owned();
+    let vars = [("HEIMDALL_AI__PRICES", prices), ("HEIMDALL_AI__MODEL", "fake-model".to_owned())];
+    let Some(mut env) = env(&vars).await else { return };
+    let triage = json!({
+        "assessment": "A road.", "scene_tags": [], "skills": [], "guesses": [],
+        "tool_calls": [{"tool": "revimg_yandex", "reason": "Find the photo.",
+                        "input": "{\"image_sha256\":\"subject\"}"}],
+    });
+    let model: Arc<dyn LlmProvider> = Arc::new(FakeProvider::new([triage.to_string()]));
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = model.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+    rule_and_alert(&env, 1.0).await;
+    // Without it no such tool is even on offer.
+    sqlx::query(r#"UPDATE core."case" SET noisy_actions = true"#).execute(env.deps.db.pool()).await.unwrap();
+    let id: String = sqlx::query_scalar("SELECT investigation_id FROM monitors.rule_start")
+        .fetch_one(env.deps.db.pool())
+        .await
+        .unwrap();
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+    let last = serde_json::to_value(end.steps.last().unwrap()).unwrap();
+    assert_eq!(
+        (end.investigation.status.as_str(), &last["payload"]["reason"]),
+        ("waiting", &json!("outside_tools")),
+        "{trail}"
+    );
+    let sent: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM jobs.adapter_run WHERE adapter = 'revimg_yandex'")
+            .fetch_one(env.deps.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(sent, 0);
     env.db.drop().await;
 }
 

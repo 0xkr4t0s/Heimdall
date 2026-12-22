@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT input ->> 'subject_sha256' AS \"sha256!\" FROM monitors.rule_start\n           WHERE case_id = $1 AND outcome = 'started' AND input ? 'subject_sha256'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "cbdd9b6db8337bbaf567df7a389c62ef9bc81fb6a5666c1adcb6bcd6c82008f4"
+}

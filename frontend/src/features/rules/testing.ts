@@ -34,10 +34,23 @@ export const RDAP_KIND: MonitorKind = {
   unused: [],
 }
 
+export const CHANNEL_KIND: MonitorKind = {
+  adapter: "capture_channel",
+  noun: "post",
+  nouns: "posts",
+  new: true,
+  changed: false,
+  gone: false,
+  watched: [],
+  media: true,
+  unused: [],
+}
+
 export const RULE_KINDS: RuleKindsOut = {
   alert_kinds: ["changes"],
-  sources: ["evidence_sha256", "host", "title", "url"],
+  sources: ["evidence_sha256", "host", "photo_sha256", "title", "url"],
   values: [
+    { adapter: "capture_channel", fields: ["key"] },
     { adapter: "ti_rdap", fields: ["ldh_name", "source_url", "registrar"] },
     { adapter: "web_search", fields: ["canonical_url"] },
   ],

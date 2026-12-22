@@ -1146,6 +1146,43 @@ describe("Geolocate workspace with the agent (UI-006, GEO-011, GEO-012)", () => 
     )
   })
 
+  it("raises the dollars of one a rule started, which works in rounds (CORE-016)", async () => {
+    const be = backend({
+      investigation: investigation({
+        status: "waiting",
+        agent: {
+          phase: "idle",
+          round: 4,
+          wait: {
+            ...WAIT,
+            reason: "budget.usd" as Wait["reason"],
+            detail: "$2.02 of $2.00 used",
+          },
+        },
+      }),
+    })
+    Object.assign(be.conversation.budget, { used_usd: 2.02, max_usd: 2 })
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const facts = await screen.findByLabelText("Investigation settings")
+    expect(within(facts).getByText("Rounds")).toBeInTheDocument()
+    await user.click(
+      await screen.findByRole("button", { name: "Raise the budget" })
+    )
+    const dialog = await screen.findByRole("dialog")
+    expect(within(dialog).queryByLabelText(/^Minutes/)).toBeNull()
+    const usd = within(dialog).getByLabelText(/^Dollars/)
+    expect(usd).toHaveValue("2")
+    await user.clear(usd)
+    await user.type(usd, "4")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Save and continue" })
+    )
+    await waitFor(() => expect(be.sent.control).toEqual(["resume"]))
+    expect(be.sent.session).toEqual([{ max_usd: 4 }])
+    expect(be.sent.patch).toBeUndefined()
+  })
+
   it("shows and raises the budget of a conversation, and ends it (AI-012)", async () => {
     const be = backend({
       investigation: investigation({

@@ -456,7 +456,7 @@ async fn succeeded(
 
 fn payload(m: &Row, job_id: &str, changes: &[Change]) -> Value {
     let count = |kind| changes.iter().filter(|c| c.change == kind).count();
-    json!({
+    let mut payload = json!({
         "monitor": m.name,
         "adapter": m.adapter,
         "job_id": job_id,
@@ -466,7 +466,13 @@ fn payload(m: &Row, job_id: &str, changes: &[Change]) -> Value {
             "gone": count(ChangeKind::Gone),
         },
         "changes": &changes[..changes.len().min(MAX_CHANGES)],
-    })
+    });
+    // Of all of them, as the counts are.
+    let photos: usize = changes.iter().map(|c| c.photos.len()).sum();
+    if photos > 0 {
+        payload["photos"] = json!(photos);
+    }
+    payload
 }
 
 async fn remember(

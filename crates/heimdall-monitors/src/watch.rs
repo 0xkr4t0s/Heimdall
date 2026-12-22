@@ -248,6 +248,8 @@ pub struct Found {
     pub dated: Option<OffsetDateTime>,
     /// What the `new_video` recipe can start from: a saved photo or video, or a page with a video.
     pub media: Vec<Value>,
+    /// The saved photos among them, by hash and each once: what a rule can hand the geolocation agent.
+    pub photos: Vec<String>,
 }
 
 impl Watch {
@@ -262,6 +264,8 @@ impl Watch {
             self.watched.iter().map(|f| ((*f).to_owned(), settled(field(f)))).collect();
         let mut values: Map<String, Value> = self.key.iter().map(|f| ((*f).to_owned(), field(f))).collect();
         values.extend(watched.clone());
+        let media: &[Value] =
+            self.media.and_then(|f| result.get(f)).and_then(Value::as_array).map_or(&[], Vec::as_slice);
         Some(Found {
             key: sha256_hex(canonical_json(&Value::Array(key)).as_bytes()),
             title: (self.title)(result).chars().take(MAX_TITLE).collect(),
@@ -275,12 +279,8 @@ impl Watch {
             values,
             evidence_sha256: result.get("evidence_sha256").and_then(Value::as_str).map(str::to_owned),
             dated: self.dated.and_then(|f| result.get(f)).and_then(Value::as_str).and_then(utc_time),
-            media: self
-                .media
-                .and_then(|f| result.get(f))
-                .and_then(Value::as_array)
-                .map(|items| items.iter().filter_map(start_of).collect())
-                .unwrap_or_default(),
+            media: media.iter().filter_map(start_of).collect(),
+            photos: photos_of(media),
         })
     }
 
@@ -304,6 +304,23 @@ fn start_of(item: &Value) -> Option<Value> {
     text("sha256")
         .map(|sha256| json!({"evidence_sha256": sha256}))
         .or_else(|| text("url").map(|url| json!({"url": url})))
+}
+
+/// The hashes of the photos in a result's media that were saved.
+fn photos_of(media: &[Value]) -> Vec<String> {
+    let mut photos: Vec<String> = Vec::new();
+    for item in media.iter().filter(|item| item["kind"] == "image") {
+        let start = start_of(item);
+        let sha256 = start.as_ref().and_then(|s| s["evidence_sha256"].as_str()).filter(|s| is_sha256(s));
+        if let Some(sha256) = sha256.filter(|s| !photos.iter().any(|p| p == s)) {
+            photos.push(sha256.to_owned());
+        }
+    }
+    photos
+}
+
+pub(crate) fn is_sha256(text: &str) -> bool {
+    text.len() == 64 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// A list of texts in a fixed order: servers give name servers and statuses in any order.
@@ -370,6 +387,24 @@ mod tests {
             found.media,
             [json!({"evidence_sha256": "ab"}), json!({"url": "https://v.example/watch"})]
         );
+    }
+
+    #[test]
+    fn core016_the_saved_photos_are_named_once_and_nothing_else_is() {
+        let (one, two, clip) = ("a".repeat(64), "b".repeat(64), "c".repeat(64));
+        let found = watch_of("capture_channel")
+            .unwrap()
+            .read(&json!({"key": "c/1", "title": "T", "media": [
+                {"kind": "video", "sha256": clip},
+                {"kind": "image", "sha256": one},
+                {"kind": "image", "sha256": two, "left_out": null},
+                {"kind": "image", "sha256": one},
+                {"kind": "image", "sha256": "short"},
+                {"kind": "image", "url": "https://a.example/3.jpg", "sha256": null},
+                {"kind": "image", "sha256": clip, "left_out": "bigger than 50 MB"},
+            ]}))
+            .unwrap();
+        assert_eq!(found.photos, [one, two]);
     }
 
     #[test]
