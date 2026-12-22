@@ -19,9 +19,6 @@ catalogue! {
 }
 ```
 
-An adapter the Python reference never had is also named in `WITHOUT_REFERENCE`, one name per line in
-name order; `reference_registry()` leaves those out, for tests against the reference's recordings.
-
 The crate must export `pub fn adapter()` returning its `Adapter` type. The tests then check that the
 name on the left is the adapter's `adapter.toml` name and that the adapter is one the Python
 reference discovers, with the same version, kind, `requires`, config and config hash.
