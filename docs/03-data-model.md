@@ -227,3 +227,29 @@ Raw normalised results (e.g. every reverse-image hit) go to `jobs.run_result`. S
 `emit_entity` without `confidence` uses the adapter kind's default: `browser` 0.8, `ai` 0.7, everything else 1.0. An adapter whose source fits another row (e.g. an unparsed username hit) passes it.
 
 The UI shows a dot whose shade reflects confidence, and filters on it.
+
+## 7. Time claims
+
+The timeline of a case (MV-018, `heimdall-timeline`) gathers what the case already holds about when each image and video was made. It is computed on each call and stores nothing.
+
+**Media items** are the images and videos the operator uploaded or a job downloaded (platform thumbnails apart), plus any other image or video that was itself investigated, searched for or read for metadata. Keyframes and crops are not items of their own: what is found through them counts for the original (`derived_from_sha256`). A deleted original is left out.
+
+A **claim** is one source's word. Its `relation` says what it means: `at` (made then), `before` (existed by then), `within` (made in one of these windows) or `reference` (a date to compare with, which sets no limit).
+
+| Claim (`kind`) | Read from | Relation | Trust |
+|----------------|-----------|----------|-------|
+| `capture` | The evidence item's `captured_at` | before | high |
+| `upload` | `MediaItem` results: the platform's timestamp, else its upload date; the newest download per page. A page read by the generic extractor is low | before | medium / low |
+| `first_seen` | `RevImgHit` results with match type `exact` and a date, one claim per page (its earliest date). Medium when the engine dates its own crawl (TinEye), low when it passes on the page's date | before | medium / low |
+| `file_metadata` | The newest `MediaMetadata` result of the original. The best creation tag and the GPS time say `at`; other tags, and container dates in a platform's copy, say `before`. Tags with the same time make one claim. 1904-01-01, 1970-01-01 and 1980-01-01 are clocks that were never set: `reference` | at / before | low |
+| `sun_window` | `SunResult` results (mode `times`) of an investigation's jobs. Medium when checked within 25 km of the confirmed location. The check speaks only for the dates it searched; the rest of time stays possible. A result cut off at its window limit is a `reference` | within | medium / low |
+| `scene_clue` | The `time_range` constraints of an investigation's clues, rejected ones left out. Medium when accepted, low when proposed | within | medium / low |
+| `imagery` | Dated `StreetView` results of an investigation's jobs. What the comparison shows is a clue; the date alone sets no limit | reference | medium, low for a visitor's photo sphere |
+
+**Trust** says who vouches for the time: *high* is Heimdall's own record; *medium* is a third party that doesn't control the media, or something the operator checked; *low* is the file's own word, a guess, or a date that may belong to something else.
+
+**Uncertainty** is part of a claim's `windows`, which are in UTC. A time without an offset can be anywhere from UTC+14 to UTC−12, a date is the whole day, a file time has 5 minutes of clock slack, and a sun window 1 minute each side.
+
+**The estimate.** Claims are applied from the most trusted to the least, and among equals in the order of the table; each one narrows the time left. A claim that would leave nothing is set aside (`used` = false). Any two claims that have no moment in common name each other in `conflicts_with`, whether set aside or not. `best` is what is left after all claims, and `firm` after those of high and medium trust. `basis` lists the claims an estimate rests on, and its trust is the lowest among them. Items are sorted by the latest moment of `best`, then the earliest.
+
+**Evidence.** A claim cites the live evidence item that shows it, and the run, job, investigation or clue it was read from. When that evidence was deleted the claim stays and says so (`evidence_deleted`).

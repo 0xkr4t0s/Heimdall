@@ -2377,6 +2377,42 @@ export type Me = {
 };
 
 /**
+ * MediaTimeline
+ *
+ * One media item and every time claim the case holds about it.
+ */
+export type MediaTimeline = {
+    best: TimeEstimate;
+    /**
+     * Claims
+     *
+     * Most trusted first.
+     */
+    claims: Array<TimeClaim>;
+    firm: TimeEstimate;
+    /**
+     * Media Kind
+     */
+    media_kind: 'image' | 'video';
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
  * MergeIn
  */
 export type MergeIn = {
@@ -3611,6 +3647,146 @@ export type SunValue = {
 };
 
 /**
+ * TimeClaim
+ *
+ * What one source says about when a media item was made (03 §7).
+ */
+export type TimeClaim = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Clue Id
+     */
+    clue_id: string | null;
+    /**
+     * Conflicts With
+     *
+     * Ids of the claims it can't be true together with.
+     */
+    conflicts_with: Array<string>;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows the claim.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'capture' | 'upload' | 'first_seen' | 'file_metadata' | 'sun_window' | 'scene_clue' | 'imagery';
+    /**
+     * Reason
+     *
+     * Why it has that trust.
+     */
+    reason: string;
+    /**
+     * Relation
+     *
+     * `at`: made then. `before`: existed by then. `within`: made in one of the windows. `reference`: a date to compare with, which sets no limit.
+     */
+    relation: 'at' | 'before' | 'within' | 'reference';
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * Who says so.
+     */
+    source: string;
+    /**
+     * Stated
+     *
+     * The time as the source gives it.
+     */
+    stated: string | null;
+    /**
+     * Trust
+     */
+    trust: 'high' | 'medium' | 'low';
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Used
+     *
+     * It fits the more trusted claims and counts for the best estimate.
+     */
+    used: boolean;
+    /**
+     * Windows
+     *
+     * The claim in UTC, uncertainty included.
+     */
+    windows: Array<TimeSpan>;
+    /**
+     * Zone
+     *
+     * Where the stated time's UTC offset comes from.
+     */
+    zone: 'explicit' | 'assumed_utc' | 'unknown' | null;
+};
+
+/**
+ * TimeEstimate
+ *
+ * When the media was made, as far as a set of claims says.
+ */
+export type TimeEstimate = {
+    /**
+     * Basis
+     *
+     * The ids of those claims.
+     */
+    basis: Array<string>;
+    /**
+     * Earliest
+     *
+     * `null`: no claim says how old the media can be.
+     */
+    earliest: string | null;
+    /**
+     * Latest
+     */
+    latest: string | null;
+    /**
+     * Trust
+     *
+     * The lowest trust among the claims it rests on.
+     */
+    trust: 'high' | 'medium' | 'low' | null;
+    /**
+     * Windows
+     *
+     * The spans left between the two, in order.
+     */
+    windows: Array<TimeSpan>;
+};
+
+/**
  * TimeRange
  */
 export type TimeRange = {
@@ -3633,6 +3809,42 @@ export type TimeRangeValue = {
      * Latest
      */
     latest?: string | null;
+};
+
+/**
+ * TimeSpan
+ *
+ * A span of time in UTC, both ends in it; `null` is an open end.
+ */
+export type TimeSpan = {
+    /**
+     * End
+     */
+    end: string | null;
+    /**
+     * Start
+     */
+    start: string | null;
+};
+
+/**
+ * TimelineOut
+ *
+ * The media items of a case, sorted by best estimate.
+ */
+export type TimelineOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Items
+     */
+    items: Array<MediaTimeline>;
 };
 
 /**
@@ -5238,6 +5450,27 @@ export type CreateNoteResponses = {
 };
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
+
+export type GetTimelineData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/timeline';
+};
+
+export type GetTimelineResponses = {
+    /**
+     * Successful Response
+     */
+    200: TimelineOut;
+};
+
+export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
 
 export type MergeEntitiesData = {
     body: MergeIn;

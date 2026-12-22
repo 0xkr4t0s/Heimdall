@@ -656,3 +656,11 @@ There is no Python adapter to match; a scripted server plays the API and its pic
 - Bad token, used-up quota, block, outage and an unreadable answer become their typed errors from the body's error code; a photo that can't be fetched is listed with the reason; a quota used up while capturing stops the captures and not the run, so a retry lists nothing twice; a cancelled run stops waiting.
 - Search boxes hold their circle, stay under Mapillary's area limit up to 85° and split at the antimeridian.
 - Left: the live canary (`cargo test -p heimdall-adapter-geo-streetlevel -- --ignored canary`), once a token is set.
+
+### Critical test cases, `heimdall-timeline` (card W1.4)
+
+New in Rust, so there are no Python fixtures; the rules are 03 §7.
+
+- MV-018, the rules (`tests/claims.rs`): what each source is read as, with its relation, trust and windows; a time without an offset covers every time zone; a clock that was never set, a container date in a platform's copy and a cut-off sun check set no limit they shouldn't; a sun check speaks only for the dates it searched; a less trusted claim never overrules a more trusted one, and both name the conflict; the estimate's basis leaves out claims a tighter one made redundant.
+- MV-018, the case (`tests/timeline.rs`, Postgres): claims found through a keyframe count for the video; thumbnails, crops and deleted originals are no items; repeated downloads and pages count once; only exact, dated matches count; a claim outlives its deleted evidence and says so; the answer fits the crate's `data/openapi.json`; an unknown case is a 404 problem.
+- MV-018, the tab (`frontend/src/features/timeline/`): the server's order, each claim with its evidence link, trust and conflicts, clock readings without a time zone never shifted, the axis at every scale from minutes to decades, and a server without the route explained.

@@ -172,6 +172,10 @@ The runtime (`heimdall-agent`, [ADR-0033](adr/0033-the-worker-that-ends-a-job-st
 
 The limits are in the adapter's config (`HEIMDALL_ADAPTER__AI_GEOLOCATE__*`). Leads and the challenge pass are MG.7c.
 
+### 4.4 A continuous session (planned)
+
+Everything above describes rounds. Section U of [09](09-roadmap.md) adds a second shape for hosted models, one stored conversation per investigation in which the model calls tools and looks closer as it goes (AI-012, [ADR-0048](adr/0048-one-continuous-investigator.md)). The tool list, the gate of §6, the solver, the trail and the operator's confirmation are shared. `heimdall geoint-eval` compares the two, and rounds stay the default until the session scores better. This document gets the details with cards U1b and U1c.
+
 ## 5. Skills
 
 ### 5.1 Package format
