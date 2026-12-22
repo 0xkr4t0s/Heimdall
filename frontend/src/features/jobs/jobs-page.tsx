@@ -97,7 +97,6 @@ export function jobTitle(
         : ""
     return `${RECIPE_TITLE[job.recipe]}${step}`
   }
-  if (isExportJob(job)) return "Case report"
   const message =
     typeof job.input.message === "string" ? `: ${job.input.message}` : ""
   const tools = [...new Set(job.runs.map((r) => sourceTitle(r.adapter)))]

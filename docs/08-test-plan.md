@@ -785,3 +785,13 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Errors: a 429 waits milliseconds at Sentinel Hub and seconds elsewhere (NFR-005); a spent quota, refusal, outage, unreadable answer and wrong-sized picture become their typed errors and leave no picture; an empty picture is an error, a partly empty one says how much has data.
 - An unknown scene, one that doesn't cover the area, an area too big for the resolution and a style the scene can't have are refused before any quota is spent.
 - Live canaries: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary`. The search one needs no account and passed on 2026-12-22. Left: the render one, once an account is set, and one look at a scene through the tile service (the `PopularWebMercator256` tile grid is not in Copernicus' own example).
+
+### Critical test cases, `heimdall-inbox` (card V3a)
+
+New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.
+
+- UI-007, runs: the newest stop gives the reason, the time and the deadline; a run being cancelled doesn't wait; its job is still listed as running only while another run of it works.
+- UI-007, investigations: the reason, since when, the held calls and the best candidate still open; a state that can't be read still waits; the agent's rounds and tool calls are not listed as jobs.
+- UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
+- UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
+- A list longer than 200 is cut and its total isn't.
