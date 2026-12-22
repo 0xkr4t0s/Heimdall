@@ -1,7 +1,7 @@
 //! What a recipe is made of. A recipe holds no state and touches neither the database nor an
 //! adapter: [`Recipe::plan`] is a pure function of what its job has found so far.
 
-use heimdall_adapter_sdk::InputError;
+use heimdall_adapter_sdk::{InputError, LocPart};
 use heimdall_jobs::recipe::{Question, Step};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -140,11 +140,22 @@ impl Want {
 pub(crate) fn read<T: DeserializeOwned + Serialize>(
     input: &Map<String, Value>,
 ) -> Result<(T, Map<String, Value>), Vec<InputError>> {
-    let typed: T = heimdall_adapter_sdk::adapter::from_serde(&Value::Object(input.clone()))?;
+    let typed: T = heimdall_adapter_sdk::adapter::from_serde(&Value::Object(input.clone()))
+        .map_err(|errors| errors.into_iter().map(name_missing).collect::<Vec<_>>())?;
     match serde_json::to_value(&typed) {
         Ok(Value::Object(map)) => Ok((typed, map)),
         _ => Err(vec![InputError::new(Vec::new(), "the input can't be stored")]),
     }
+}
+
+/// serde reports a missing field at what lacks it; the form marks the field itself.
+fn name_missing(mut error: InputError) -> InputError {
+    let field = error.msg.strip_prefix("missing field `").and_then(|rest| rest.split('`').next());
+    if let Some(field) = field.map(str::to_owned) {
+        error.loc.push(LocPart::Field(field));
+        "Field required".clone_into(&mut error.msg);
+    }
+    error
 }
 
 /// `n` must be between `min` and `max`.

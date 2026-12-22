@@ -34,6 +34,7 @@ use sqlx::types::Json;
 use sqlx::{Connection, PgConnection};
 
 use crate::recipe::{Found, Plan, Recipe, Seen, Want, WantInput, matches};
+use crate::{domain_pivot, new_video};
 
 const OPERATOR: &str = "operator";
 const SYSTEM: &str = "system";
@@ -593,12 +594,15 @@ fn is_off(reg: &RegisteredAdapter, state: &AdapterState) -> String {
     format!("{} is off ({})", reg.adapter.meta().title, state.reason.as_deref().unwrap_or("turned off"))
 }
 
+/// A note for the operator, so a group of tools goes by what it does, not by its pattern.
 fn missing(pattern: &str) -> String {
-    if pattern.ends_with('*') {
-        format!("no {pattern} tool is installed")
-    } else {
-        format!("{pattern} is not installed")
-    }
+    let what = match pattern {
+        domain_pivot::PASSIVE_DNS => "passive DNS",
+        domain_pivot::ADDRESSES => "IP address lookup",
+        new_video::ENGINES => "reverse image search",
+        name => return format!("{name} is not installed"),
+    };
+    format!("no {what} tool is installed")
 }
 
 fn usable(tools: &Tools<'_>) -> Vec<String> {

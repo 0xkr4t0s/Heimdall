@@ -163,6 +163,7 @@ heimdall/
 | 4 | `heimdall-timeline` | Time claims about each media item of a case, their trust and conflicts, the best estimate of when it was made (MV-018); the media of one event with their confirmed locations and times (MV-019); routes | new in Rust (W1.4, W1.12) |
 | 5 | `heimdall-agent` | Geolocation agent runtime: rounds, tool calls as jobs, autopilot, outside-tool gate, budget; its control routes and its post-run hook | `jobs/agent.py`, `geoint/agent.py` |
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
+| 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |
 | 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
 | 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
@@ -191,6 +192,7 @@ heimdall/
 4. The adapter streams **events** (`progress`, `result`, `evidence`, `entity`, `needs_human`, `log`) through `ctx`. Events are persisted and published on Redis channel `job:{id}`.
 5. The API relays events to the UI over SSE (`GET /api/jobs/{id}/events`).
 6. When all runs finish, the job is set to `succeeded` / `partial` / `failed` (CORE-004), and post-processing hooks run. Entity resolution doesn't wait for this: it runs with each `emit_entity` (03 §5, ADR-0022). A succeeded engine run first adds a `media_thumbs` run to its job for fusion (ADR-0021); fusion itself is computed when `GET /api/fusion/{job_id}` is read.
+7. A **recipe** (07 §3) is one job whose runs are added step by step. The transaction that ends the last run of a step also adds the next step's runs, or the question the operator has to answer, so the job is `running` until the last step has ended ([ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)).
 
 ### 6.2 Reverse video search (MV-001)
 

@@ -112,7 +112,7 @@ async fn core013_domain_pivot_finds_certificates_subdomains_and_addresses_in_one
     assert_eq!(state["phase"], "done");
     // No address tool is built yet (W2.14), and the step says so.
     assert_eq!(statuses(&state), ["done", "done", "skipped"]);
-    assert_eq!(state["steps"][2]["notes"], json!(["no ti_ip_* tool is installed"]));
+    assert_eq!(state["steps"][2]["notes"], json!(["no IP address lookup tool is installed"]));
 
     let made: Vec<String> = runs
         .iter()

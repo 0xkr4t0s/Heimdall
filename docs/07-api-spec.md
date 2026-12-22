@@ -29,7 +29,9 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/adapters` | Registry: metadata, inputs/outputs, enabled, health, last canary result (`canary`, with `alert` after two failures in a row) | CORE-012 |
 | `PATCH /api/adapters/{name}` | Enable/disable, egress override | CORE-012 |
 | `POST /api/cases/{case_id}/jobs` | Create a job: `{recipe?, adapters, input, each?}`. With `each`, one run per adapter per item, each item's fields laid over `input` (e.g. frames × engines for a reverse search, MV-001); at most 100 runs a job | CORE-003 |
-| `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs, each with its validated input. `investigation_id` is set on the round and tool jobs the geolocation agent runtime started (13 §4.2), null otherwise | CORE-003 |
+| `GET /api/cases/{case_id}/jobs` · `GET /api/jobs/{job_id}` | Job status with runs, each with its validated input. `investigation_id` is set on the round and tool jobs the geolocation agent runtime started (13 §4.2), null otherwise. The job of a recipe also has `recipe_run`: its phase, steps and open question (§3) | CORE-003 |
+| `GET /api/recipes` · `POST /api/cases/{case_id}/recipes` `{recipe, input}` | The server-side recipes (§3), each with its steps, its input form (`input_schema`) and whether it can start now (`off_reason`); start one → job. 404 for an unknown recipe, 409 when no tool of its first step is on or the case is archived, 422 for an input the recipe or its first tool refuses | CORE-013 |
+| `GET /api/jobs/{job_id}/recipe` · `POST /api/jobs/{job_id}/recipe/answer` `{chosen, input?}` | A recipe's job with its question's options; answer the question. `chosen` holds images of the case, among the options or not (a crop of a frame); `input` may change the fields the recipe leaves open (`engines` and `geolocate` for `new_video`). 409 when it isn't waiting, so of two answers only the first counts | CORE-013 |
 | `POST /api/jobs/{job_id}/cancel` | Cancel | CORE-005 |
 | `GET /api/jobs/{job_id}/events` | **SSE** stream of run events | CORE-003 |
 | `GET /api/jobs/{job_id}/results?kind=` | Normalised run results | — |
@@ -51,6 +53,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `POST /api/cases/{case_id}/graph/import` `{evidence_sha256, source?}` | An entity stream, uploaded as evidence of the case first, stated as the operator's (03 §5.1). `source` (up to 100 characters) names the dataset whose ids the file shares. Returns `{evidence_sha256, lines, created, updated, unchanged, skipped, statements, problems: [{line, entity, message}], problems_total}`, at most 200 problems. 404 for a missing case or evidence item, 409 when the stored file is unreadable or no longer matches its hash, 413 over 64 MB, 5,000 entities or 50,000 values, 422 when the file isn't an entity stream. All or nothing | GRAPH-008 |
 | `GET /api/entities/{id}/pivots` | Adapters that take this entity, or one of its values, as input (04 §4 `[pivot]`): per adapter and value the input kind, the value, the job `input` that runs it (`POST .../jobs` as is), whether the adapter is on (and why not) and whether the input is noisy | GRAPH-007 |
 | `POST /api/entities/merge` `{keep, merge[]}` | Merge entities into `keep`; returns the kept entity. 422 when the schemata don't fit together (a Person and a Company) or the cases differ, 409 when they are already one | GRAPH-004 |
+| `GET /api/entities/{id}/recipes` | Recipes that can start from this entity or one of its values: the value, the `input` that starts it (`POST .../recipes` as is), and whether it is on | CORE-013 |
 | `POST /api/entities/{id}/split` `{statement_ids}` | Move the chosen statements to a new entity (201); the originals are retracted and stay on record; at least one must stay | GRAPH-004 |
 | `GET /api/entities/{id}/merges` · `POST /api/merges/{id}/undo` | Merge log of the entity and what was merged into it, newest first, undone ones included (`actor` is `system` for auto-merges); undo restores the merged entity and keeps the pair apart (409 when already undone) | GRAPH-004 |
 | `GET /api/cases/{case_id}/cross-case-matches` · `GET /api/entities/{id}/cross-case-matches` | Entities of the case that are the same thing as an entity of another case (03 §3, §4), by caption, each with its `matches[]`: the other entity, its `case_id` and `case_title`, and the `reason` (`same strong identifier`, `same email`); for one entity (a merged one answers for its root), just the `items[]` of matches. At most 500 matches, best kept by caption, with `truncated` when more were left out. Computed on each call | GRAPH-006 |
@@ -67,7 +70,7 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 | `GET /api/cases/{case_id}/incidents` · `POST` `{name, summary?, media?}` | The case's events with how many images and videos each has and how many of those are located, those with media first, at most 500 with the `total`; a new event with its first media (SHA-256, at most 200 in one request; 422 for one that is no live image or video of the case, and then nothing is written) ([03 §8](03-data-model.md#8-incidents)). | MV-019 |
 | `GET /api/cases/{case_id}/incidents/{event_id}` | One event: each media item with its timeline, its confirmed `locations` and the items it is `apart_from`; `together`, `spread_m`, what the event states itself and its `other_documents`. Computed on each call; 404 when the id is no event of the case | MV-019 |
 | `POST /api/cases/{case_id}/incidents/{event_id}/media` `{media}` · `DELETE .../media/{sha256}` | Add media (again is no change) or take one off; both answer with the incident. The item and its entity stay in the case | MV-019 |
-| `GET /api/inbox?since=` | What needs the operator in every case, in one read. `waiting[]`, by `kind`: `run` (stopped at a page only a person can pass; `reason`, `expires_at`), `investigation` (why the agent waits, its held calls, the best open candidate), `proposals` (the open AI proposals of one run, counted by schema) and `merge` (one suggestion). Each has its `case`, `since` and the ids its action takes. `running[]`: investigations at work and jobs outside them. `finished[]`: jobs that ended after `since` (default the last 24 hours), with each failed run's error. An archived case shows no waiting item but a `run`. At most 200 of a kind; `waiting_total`, `running_total` and `finished_total` count all. Computed on each call | UI-007 |
+| `GET /api/inbox?since=` | What needs the operator in every case, in one read. `waiting[]`, by `kind`: `run` (stopped at a page only a person can pass; `reason`, `expires_at`), `recipe` (one that waits for a choice of images, §3), `investigation` (why the agent waits, its held calls, the best open candidate), `proposals` (the open AI proposals of one run, counted by schema) and `merge` (one suggestion). Each has its `case`, `since` and the ids its action takes. `running[]`: investigations at work and jobs outside them. `finished[]`: jobs that ended after `since` (default the last 24 hours), with each failed run's error. An archived case shows no waiting item but a `run`. At most 200 of a kind; `waiting_total`, `running_total` and `finished_total` count all. Computed on each call | UI-007 |
 | `GET /api/fusion/{job_id}` | Fused reverse-search results: groups with score breakdowns (04 §5.5), the weights, and whether thumbnail runs are still pending. Each group's `entity_ids` are its pages already in the graph. Computed on each call | MV-004/005 |
 | `POST /api/fusion/{job_id}/graph` `{key}` | "Add to graph": each page of the fused group becomes an `HdWebResult` with the engines' hits as provenance (03 §5); returns `{entities: [{id, caption, created}]}`, best page first. 404 for a key the search has no group for. Repeating it adds nothing new | MV-009, GRAPH-001 |
 | `GET /api/thumbs?case_id=&url=` | Thumbnail proxy: the case's copy of a result thumbnail, fetched by `media_thumbs` through the egress route; 404 until fetched. The API makes no outbound request ([ADR-0021](adr/0021-result-thumbnails-fetched-by-an-adapter.md)) | 06 §5 |
@@ -95,22 +98,32 @@ Version 0.1 · 2026-10-03. The authoritative API contract is the OpenAPI documen
 
 ## 3. Recipes
 
-A recipe is a named, server-defined job template that wires several adapters and post-processing steps together. The UI should prefer recipes. Initial recipes:
+A recipe is a named, server-defined job template that wires several adapters and post-processing steps together. The UI should prefer recipes.
+
+**Server-side recipes** (`heimdall-recipes`, [ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)) start with `POST /cases/{case_id}/recipes` and run as one job. A step starts when every run of the one before it has ended, with no page open:
+
+| Recipe | Input | Steps |
+|--------|-------|-------|
+| `domain_pivot` | `domain`, `max_subdomains` (25, at most 50), `max_addresses` (20, at most 40) | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*` → `ti_dns` (A, AAAA, CNAME) on each subdomain the certificates name → `ti_ip_*` on each address found |
+| `username_sweep` | `username`, `depth` (1), `avatars` (true) | `inv_username` (Maigret + Sherlock) → `media_thumbs` on the profile pictures, saved as evidence with their pHash |
+| `new_video` | `url` or `evidence_sha256`, `frames` (`pick` or `auto`), `auto_frames` (4), `engines`, `geolocate` (false) | `media_ingest` → `media_keyframes`, `media_metadata`, `media_c2pa` → *(operator picks frames; `auto` takes some spread over the video)* → `revimg_*` × frames, with fusion → a geolocation investigation on the first frame, when asked for. An image is its own only frame |
+
+No adapter matches `ti_pdns_*` and `ti_ip_*` before W2.14; those steps pick them up by name. A tool that is off, refuses its input or is noisy in a case that doesn't allow it is left out, and the step's `notes` say so. A step that fails doesn't stop the ones that can still work with what was found.
+
+`recipe_run` (and `GET /jobs/{job_id}/recipe`) has the `phase` (`running`, `waiting`, `done`, `cancelled`, `failed`), the `steps`, each `pending`, `running`, `waiting`, `done`, `failed`, `skipped` or `cancelled` with its `runs`, `notes`, `chosen` and `investigation_id`, and while it waits the `question` (`step`, `prompt`, `min`, `max`). The job stays `running` while it waits, holds no worker, and has no deadline. Cancelling it ends the chain.
+
+**Names of plain jobs.** The other recipes are a name on a job whose runs are all made at once, or still to be built:
 
 | Recipe | Steps |
 |--------|-------|
 | `reverse_video_search` | `media_ingest` → `media_keyframes` → *(operator selects frames)* → `revimg_*` × frames → fusion |
 | `reverse_image_search` | `revimg_*` → fusion |
 | `media_inspect` | `media_metadata` → `media_c2pa` → `media_ocr` → `media_forensics` |
-| `domain_pivot` | `ti_dns`, `ti_rdap`, `ti_crtsh`, `ti_pdns_*`, then IP enrichment of resolved IPs |
-| `username_sweep` | `inv_username` (Maigret + Sherlock) → avatar capture and phash |
 | `company_lookup` | `inv_companies_house`, `inv_gleif`, `inv_opencorporates`?, `inv_opensanctions_match` |
 | `page_capture` | `capture_page` (+ archive if enabled) |
 | `geolocate_round` · `geolocate_tool` | Started only by the geolocation agent runtime (13 §4.2), never by the UI: one `geolocate_round` job per agent round (the agent adapter, input `{investigation_id, round}`) and one `geolocate_tool` job per tool call the round asked for. Both carry `investigation_id` |
 
-Recipes with an operator step (like frame selection) pause in a `waiting_for_input` sub-state that's reported over SSE.
-
-Until server-side recipes exist, the UI runs `reverse_video_search` and `reverse_image_search` as plain jobs tagged with the recipe name: a `media_keyframes` job (the operator picks and crops frames in its job view; crops are `media_crop` jobs), then one search job of every chosen frame on every engine that is on, through `each`. The job runner adds `media_thumbs` runs to that job as engines finish, and fusion (M1.9) reads it.
+The UI runs `reverse_video_search` and `reverse_image_search` as plain jobs tagged with the recipe name: a `media_keyframes` job (the operator picks and crops frames in its job view; crops are `media_crop` jobs), then one search job of every chosen frame on every engine that is on, through `each`. The job runner adds `media_thumbs` runs to that job as engines finish, and fusion (M1.9) reads it.
 
 ## 4. SSE event format
 
@@ -119,5 +132,7 @@ event: run_event
 data: {"job_id":"...","run_id":"...","adapter":"revimg_yandex","type":"result","ts":"...","payload":{...}}
 ```
 Types: `job_status`, `run_status`, `progress`, `result`, `evidence`, `entity`, `needs_human`, `log`, `waiting_for_input`, `geoint` (`{investigation_id, what: clues|candidates|scores|step|investigation|round, ids? | seq?}`: an `ai` run changed a geolocation investigation; `round`: it said how its round ends). Clients reconnect with `Last-Event-ID`, and the server replays events from `run_event`.
+
+`waiting_for_input` (`{step, title, prompt, options}`, `options` being how many) is a job-level event: a recipe asks for a choice (§3), and `GET /jobs/{job_id}/recipe` has the options. When it is answered, the next step's runs arrive as `run_status` events of the same stream.
 
 To follow a geolocation agent run: stream the events of `agent.round_job_id` while `agent.phase` is `round`, and of each running call's `job_id` while it is `tools`. Read the investigation again when one of those jobs ends, and again shortly after if it is still `running` with the same jobs: the runtime moves on just after the job's last event. The trail (`.../steps?after_seq=`) has every tool call, tool result and `runtime` step (why it waits or stopped).

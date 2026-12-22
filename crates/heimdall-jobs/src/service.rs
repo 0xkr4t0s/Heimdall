@@ -331,8 +331,8 @@ pub async fn create_job(
     Ok(staged.job)
 }
 
-/// Recomputes the job status from its runs (CORE-004) and, for a recipe, from its steps (ADR-0039). Returns the events to publish after the
-/// commit; `job` is updated and saved.
+/// Recomputes the job status from its runs (CORE-004) and, for a recipe, from its steps (ADR-0039).
+/// Returns the events to publish after the commit; `job` is updated and saved.
 pub async fn finalize_job(conn: &mut PgConnection, job: &mut Job) -> Result<Staged> {
     let statuses: Vec<String> =
         sqlx::query_scalar!("SELECT status FROM jobs.adapter_run WHERE job_id = $1", job.id)

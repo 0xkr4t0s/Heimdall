@@ -102,7 +102,8 @@ A case can be hard-deleted only while it has no jobs or evidence (the foreign ke
 ### `jobs`
 ```
 job(id ulid, case_id, recipe, input jsonb, status, cancel_requested bool, created_at, started_at, finished_at,
-    investigation_id null)   -- → geoint.investigation, SET NULL; partial index where not null
+    investigation_id null,   -- → geoint.investigation, SET NULL; partial index where not null
+    recipe_state jsonb null) -- a server-side recipe's chain
 adapter_run(id ulid, job_id, adapter, adapter_version, tool_version, config_hash, input jsonb, queue,
             status, error_class, error_message, egress_route, started_at, finished_at, attempts)
 run_event(id bigserial, job_id, run_id null, ts, type, payload jsonb)   -- SSE log; run_id null for job-level events
@@ -111,6 +112,8 @@ run_result(id ulid, run_id, kind, payload jsonb,                 -- normalised a
 ```
 
 `job.investigation_id` (migration `0012`, MG.7a) is set on the jobs the geolocation agent runtime starts, one per agent round (recipe `geolocate_round`) and one per tool call (`geolocate_tool`); every other job has null ([13 §4.2](13-geolocation.md), [ADR-0033](adr/0033-the-worker-that-ends-a-job-starts-the-next-round.md)). Code that locks job and run rows takes them in the order job, run, then the audit log's lock, with `FOR NO KEY UPDATE`, so inserts that refer to a job (events, results) never wait for it.
+
+`job.recipe_state` (migration `0016`, W2.4) is set on the job of a server-side recipe and null on every other one, also on the jobs the UI only tags with a recipe's name. It holds `{phase: running|waiting|done|cancelled|failed, input, steps: [{key, title, status, runs, notes, chosen, investigation_id}], question?}` and changes only under the job's row lock ([07 §3](07-api-spec.md#3-recipes), [ADR-0039](adr/0039-recipes-are-one-job-the-worker-moves-along.md)). A step's runs are rows of `adapter_run` like any others.
 
 ### `evidence`
 ```
