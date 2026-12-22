@@ -1,16 +1,7 @@
 import * as React from "react"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
-import { errorMessage } from "@/api/errors"
-import {
-  confirmWithBundleMutation,
-  listEvidenceQueryKey,
-} from "@/api/gen/@tanstack/react-query.gen"
-import { listEvidence } from "@/api/gen/sdk.gen"
 import type {
   CandidateView,
-  EvidenceOut,
   InvestigationView,
   StepView,
 } from "@/api/gen/types.gen"
@@ -23,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { cn } from "@/lib/utils"
 import {
   boxToPercent,
@@ -31,89 +21,41 @@ import {
   centreOf,
   evidenceUrl,
   formatLatLon,
-  sameSource,
-  toolPictures,
-  type ReferencePicture,
 } from "./model"
-import { inputClass, useGeointMutation } from "./parts"
+import { inputClass } from "./parts"
 import { NO_BOX, Picture, readRegion, RegionFields } from "./picture"
+import {
+  NoReferences,
+  readAccuracy,
+  ReferenceGrid,
+  useConfirmLocation,
+  useReferences,
+} from "./references"
 
 // GEO-012, 13 §7.1: confirming a location. The operator marks what they compared, picks the picture
 // they compared it with, and the server stores both, a side-by-side, the whole trail and a manifest
-// that names them all. The graph's `HdGeolocation` cites that manifest.
-
-const PART_NAME: Record<string, string> = {
-  subject_crop: "the marked region",
-  reference: "the reference",
-  side_by_side: "the side-by-side",
-}
-
-/** Every evidence item of the case. One page isn't enough: what a picture was made from decides
- * whether it is on offer, and that can be on any page. */
-async function allEvidence(caseId: string, signal: AbortSignal) {
-  const items: EvidenceOut[] = []
-  let cursor: string | null | undefined
-  do {
-    const { data } = await listEvidence({
-      path: { case_id: caseId },
-      query: cursor ? { limit: 200, cursor } : { limit: 200 },
-      signal,
-      throwOnError: true,
-    })
-    items.push(...data.items)
-    cursor = data.next_cursor
-  } while (cursor)
-  return items
-}
-
-/** What the picture can be compared with: the tools' pictures first, then the case's other images.
- * Never the subject itself or a file made from it. */
-export function referenceChoices(
-  tools: ReferencePicture[],
-  evidence: EvidenceOut[],
-  subject: string,
-  sourceTitle: (source: string) => string
-): ReferencePicture[] {
-  const same = sameSource(evidence, subject)
-  const offered = tools.filter((t) => !same.has(t.sha256))
-  const seen = new Set([...same, ...offered.map((t) => t.sha256)])
-  const others = evidence.flatMap((e) => {
-    const made = (e.transform as { tool?: unknown } | null)?.tool
-    // Parts of an earlier bundle are not something a place can be checked against.
-    if (
-      seen.has(e.sha256) ||
-      !e.mime.startsWith("image/") ||
-      made === "heimdall-geoint"
-    )
-      return []
-    seen.add(e.sha256)
-    return [
-      {
-        sha256: e.sha256,
-        mime: e.mime,
-        from:
-          e.original_name ||
-          (e.adapter ? sourceTitle(e.adapter) : "Case evidence"),
-      },
-    ]
-  })
-  return [...offered, ...others]
-}
+// that names them all. The graph's `HdGeolocation` cites that manifest. This dialog is for a place
+// without clues; one that has clues is confirmed on the check screen (check-page.tsx, UI-008).
 
 export function ConfirmLocationDialog({
   onClose,
+  onConfirmed = onClose,
   investigation: inv,
   candidate,
   steps,
   toolName,
+  initialReference = null,
 }: {
   onClose: () => void
+  /** Runs once the location is confirmed; without it the dialog only closes. */
+  onConfirmed?: () => void
   investigation: InvestigationView
   candidate: CandidateView
   steps: StepView[]
   toolName: (id: string) => string
+  /** The picture it was already being compared with. */
+  initialReference?: string | null
 }) {
-  const queryClient = useQueryClient()
   const caseId = inv.case_id
   const isVideo = inv.subject_kind === "video"
   const [accuracy, setAccuracy] = React.useState(
@@ -121,56 +63,13 @@ export function ConfirmLocationDialog({
   )
   const [note, setNote] = React.useState("")
   const [subjectRegion, setSubjectRegion] = React.useState(NO_BOX)
-  const [reference, setReference] = React.useState<string | null>(null)
+  const [reference, setReference] = React.useState(initialReference)
   const [referenceRegion, setReferenceRegion] = React.useState(NO_BOX)
 
-  const sourceTitle = useSourceTitle()
-  const evidence = useQuery({
-    queryKey: [
-      ...listEvidenceQueryKey({ path: { case_id: caseId } }),
-      "every page",
-    ],
-    queryFn: ({ signal }) => allEvidence(caseId, signal),
-    // A picture added a moment ago has to be on offer.
-    staleTime: 0,
-  })
-  const choices = React.useMemo(
-    () =>
-      // Until the evidence is read, nothing says which of the tools' pictures are crops of the subject.
-      evidence.data
-        ? referenceChoices(
-            toolPictures(steps, inv.subject_sha256, toolName),
-            evidence.data,
-            inv.subject_sha256,
-            sourceTitle
-          )
-        : [],
-    [steps, inv.subject_sha256, toolName, evidence.data, sourceTitle]
-  )
+  const { evidence, choices } = useReferences(inv, steps, toolName)
+  const confirm = useConfirmLocation(inv, onConfirmed)
 
-  const done = () => {
-    void queryClient.invalidateQueries({
-      queryKey: listEvidenceQueryKey({ path: { case_id: caseId } }),
-    })
-    onClose()
-  }
-  const confirm = useGeointMutation(
-    inv.id,
-    confirmWithBundleMutation(),
-    ({ bundle }) => {
-      const missing = bundle.left_out.map(
-        (l) => `Without ${PART_NAME[l.role] ?? l.role}: ${l.why}.`
-      )
-      toast.success("Location confirmed, verification bundle saved", {
-        description: missing.length ? missing.join(" ") : undefined,
-      })
-      done()
-    }
-  )
-
-  const value = accuracy.trim() === "" ? null : Number(accuracy)
-  const badAccuracy =
-    value !== null && (!Number.isFinite(value) || value <= 0 || value > 5e6)
+  const { value, invalid: badAccuracy } = readAccuracy(accuracy)
   const subject = readRegion(subjectRegion)
   const ref = readRegion(referenceRegion)
   const bad =
@@ -267,49 +166,15 @@ export function ConfirmLocationDialog({
                   Pick the picture that shows the same place. Without one, the
                   bundle has no side-by-side.
                 </p>
-                <ul
-                  aria-label="Reference pictures"
-                  className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto p-0.5"
-                >
-                  {choices.map((c) => (
-                    <li key={c.sha256}>
-                      <button
-                        type="button"
-                        onClick={() => setReference(c.sha256)}
-                        className="flex w-full flex-col gap-1 rounded-lg border bg-card p-1.5 text-left hover:border-primary"
-                      >
-                        <img
-                          src={evidenceUrl(c.sha256, caseId)}
-                          alt=""
-                          loading="lazy"
-                          className="h-20 w-full rounded-md bg-media object-contain"
-                        />
-                        <span className="w-full truncate text-xs">
-                          {c.from}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <ReferenceGrid
+                  caseId={caseId}
+                  pictures={choices.map((c) => ({ ...c, name: c.from }))}
+                  onPick={setReference}
+                  className="max-h-80"
+                />
               </>
-            ) : evidence.isError ? (
-              <p role="alert" className="text-sm text-destructive">
-                The case's pictures couldn't be read:{" "}
-                {errorMessage(evidence.error)}{" "}
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => void evidence.refetch()}
-                >
-                  Try again
-                </Button>
-              </p>
             ) : (
-              <p className="text-sm text-muted-foreground">
-                {evidence.isPending
-                  ? "Loading the case's pictures…"
-                  : "The case has no other picture yet. Upload one in Evidence, or let the agent fetch a street view, to keep a side-by-side."}
-              </p>
+              <NoReferences evidence={evidence} />
             )}
           </section>
         </div>

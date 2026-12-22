@@ -201,14 +201,35 @@ function sightLine([lon, lat]: LngLat, headingDeg: number, metres = 60) {
   ]
 }
 
+/** Where a street-level view was taken from, when it says so. */
+function cameraOf(tool: string, p: Rec): { camera: Rec; at: LngLat } | null {
+  // Street View gives the camera it reached under `actual`; a street-level photo is its own camera.
+  const camera = tool === "geo_streetview" ? p.actual : p
+  if (!isRec(camera) || p.found === false) return null
+  const at = inRange(camera.lon, camera.lat)
+  return at && { camera, at }
+}
+
+/** The position of each street-level picture the trail holds, by its evidence hash. */
+export function viewPositions(steps: StepView[]): Map<string, LngLat> {
+  const out = new Map<string, LngLat>()
+  for (const source of layerSources(steps)) {
+    if (source.layer !== "street") continue
+    for (const p of source.payloads) {
+      const sha256 = text(p.evidence_sha256)
+      const taken = cameraOf(source.tool, p)
+      if (sha256 && taken && !out.has(sha256)) out.set(sha256, taken.at)
+    }
+  }
+  return out
+}
+
 function streetFeatures(source: LayerSource, colors: OverlayColors): Feature[] {
   return source.payloads.flatMap((p) => {
-    // Street View gives the camera it reached under `actual`; a street-level photo is its own camera.
     const viewer = source.tool === "geo_streetview"
-    const camera = viewer ? p.actual : p
-    if (!isRec(camera) || p.found === false) return []
-    const at = inRange(camera.lon, camera.lat)
-    if (!at) return []
+    const from = cameraOf(source.tool, p)
+    if (!from) return []
+    const { camera, at } = from
     const heading = viewer ? camera.heading : camera.compass_angle
     const taken = text(viewer ? p.capture_date : p.captured_at)
     const props = {
