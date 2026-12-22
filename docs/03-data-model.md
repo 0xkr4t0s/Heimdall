@@ -93,6 +93,10 @@ ai_usage(id bigserial, ts, case_id fk null, job_id fk null, run_id fk null, adap
                                                -- the AI spend ledger (AI-011): one row per ctx.llm call
 operator(id, username unique, password_hash, totp_secret, totp_last_counter, created_at)   -- one row (NFR-002)
 session(token_hash pk, operator_id fk, csrf_token, created_at, last_seen_at)               -- 06 §5
+helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_at, last_connected_at null)
+                                               -- the paired local helper, one row at most (NFR-013, 06 §11):
+                                               --   its public key, and Heimdall's key pair for it, sealed
+                                               --   under HEIMDALL_SECRETS_KEY
 ```
 `noisy_actions` (migration `0003`, M1.10) is the per-case switch for actions visible to third parties (06 §4), off by default.
 `ai_usage` (migration `0011`, MG.13) is written by `ctx.llm` before each provider call with an estimate of the prompt (`pending`), and settled with the provider's own token counts after; the caps per case and per UTC day are sums over it, so they hold across worker restarts, and a call cut off by a dying worker stays counted at its estimate. `model` is the model that answered. `image_tokens` is our estimate of the pictures' share of `input_tokens` (the provider counts them together). `input_tokens` is in tokens at the plain input price: Claude's cache writes count twice, cache reads at the fraction the model bills them ([ADR-0010](adr/0010-llm-provider-abstraction.md)). `cost_micros` is US dollars × 10⁶ by the price table at the time of the call, null when the model had no price; local-model rows have `hosted` false and no cost. Its foreign keys are `SET NULL`: what was spent stays on record when a case or job is gone.
@@ -145,6 +149,8 @@ merge_log(id, case_id, kept_id, merged_id, actor ['operator'|'system'], reason, 
 import(id, case_id, kind ['ftm'|…], evidence_sha256, source null, actor, created_at, report jsonb,
        undone_at null, undone_by null, undo_report jsonb null)                  -- Q1a, one row per load
 import_statement(statement_id, import_id, sheet null, line)                     -- Q1a, pk (statement_id, import_id)
+entity_set(id, case_id null, name, note, query jsonb null, view jsonb, created_at, updated_at)   -- Q2a
+entity_set_member(set_id, entity_id)                                            -- Q2a, a fixed list's entities
 ```
 Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `core.note.entity_id` a foreign key to `graph.entity` (CORE-010). Migration `0008` (M2.13) adds `statement.search_tsv`, a generated tsvector over `value` (entity references left out) with a GIN index, so global search finds entities by their live statements (CORE-007, [ADR-0019](adr/0019-global-search-with-postgres-fts.md)). Entities, statements and edges are deleted with their case; a case with jobs or evidence can't be deleted anyway.
 - `prop_type` is the FtM property type (`email`, `entity`, `date`, ...). `value` is the value as FtM's type cleaned it; `run_id` references `jobs.adapter_run`, and `(evidence_sha256, case_id)` references `evidence.item`.
@@ -159,6 +165,7 @@ Migration `0006` (M2.2) creates `entity`, `statement` and `edge`, and gives `cor
 - Statements with `ai_status='proposed'` or `'rejected'` are **excluded** from captions, edges, the graph view, pivots and fusion until accepted (AI-001). The entity API still lists them with their status; entities known only from proposals aren't listed until one is accepted.
 - **Cross-case matches** (GRAPH-006, M2.5, `heimdall.graph.crosscase`). Entity resolution's strong rules applied across cases: the same §3 fingerprint, or, for people and organisations, the same email unless their strong identifiers differ; the schemata must fit together, as for a merge. Cases never share rows and nothing is merged or stored: the match is computed on each read from the indexed `fingerprint` and `value_norm`. A merged cluster matches as its root (any member's fingerprint or email counts), and only live values count: a strong identifier or email that was retracted or is still an AI proposal matches nothing. An answer holds at most 500 matches and says when more were left out.
 - `ai_meta` (migration `0009`, M2.7) holds what AI-002 asks for on `origin='ai'` statements: `{provider, model, prompt, quote, start, end}`, the model that answered, the prompt version, and the cited passage with its character offsets in the evidence item's `text_content`. A partial index on open proposals by case serves the proposals queue ([ADR-0024](adr/0024-ai-adapters-reach-the-llm-through-the-run-context.md)).
+- **Saved sets** (GRAPH-011, migration `0028`, [ADR-0056](adr/0056-one-typed-query-over-the-graph.md)). `query` is the set as `heimdall-explore` writes it, asked again each time; null makes it a fixed list, whose entities are in `entity_set_member` as they were put in and are read as what they are merged into. A set with a `case_id` holds nothing from outside the case and is deleted with it. `view` is the columns and order it was saved with.
 
 ### `geo` (TimescaleDB hypertables + PostGIS)
 ```
@@ -377,3 +384,14 @@ Each has the first and last moment it can mean (`from`, `until`), with a day or 
 **The account** is the one the platform names as the poster (`confirmed`), else the one in the post's address. X shows a post under any name, and a repost's download names the account that posted the media first, so the platform's word comes before the address. A page that no platform stands behind has no account.
 
 **In the graph**, adding an account writes the statements of the adapter that found it, citing its run and evidence: a `UserAccount` (`service`, `username`, `name`, `sourceUrl`), and an `UnknownLink` with role `posted` from it to the media's `Image` or `Video` (created if the case has none), with the post's address as `sourceUrl` and its verified time as `date`. The link says that the account posted the media, not that it was first; the dates of the links tell the order, also after an older copy turns up.
+
+## 10. Asking the graph
+
+The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-one-typed-query-over-the-graph.md)) is data: a set of entities is found by tests, named one by one, or saved. The tests and their fields are in the [crate's README](../crates/heimdall-explore/README.md) and in the OpenAPI document. The rules that every reader of the graph can rely on:
+
+- **What counts.** Only live statements (not retracted, no proposal of a model) say something about an entity. One without any isn't found, whichever way it is asked for. A merged entity is found as its root, with the statements of the whole cluster.
+- **One value, one statement.** Property, value, source, evidence, confidence and time in one test are true of the same statement.
+- **Comparing.** `is` compares `value_norm` by the §3 rules, and the cleaned value where there is none (long text). `contains` and `starts_with` ignore case.
+- **Dates.** A date stands for the whole time it can mean: `1980` is the year. It is in a range when all of that time is, or with `maybe` when some of it is. `first_seen` and `last_seen` are Heimdall's own times and exact; a day means the day in UTC.
+- **Marks** ([12 §6](12-ui-design.md)). `needs_you`: an open merge suggestion names it. `not_checked`: it has a proposed value. `checked`: the operator stated a value or accepted one; a value that only an import states doesn't count (`import_only`). `ruled_out`: the operator turned a proposed value down. Retracted statements give no mark.
+- **Links** are `graph.edge`: both ends are roots, and a link from an entity to itself (after a merge) doesn't count. Links never leave a case.

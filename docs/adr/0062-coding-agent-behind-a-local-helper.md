@@ -11,8 +11,9 @@ Claude Code is a separate program with its own sign-in. Editors run it as it is 
 
 ## Decision
 - **A local helper on the operator's computer** (`heimdall-helper`) is the only part that reaches both Heimdall and the coding container. It holds the access to Docker. No Heimdall container ever gets the socket.
-- **The helper dials out** to the API's local address over a WebSocket and listens on no port. Pairing needs a signed-in operator, a fresh TOTP code and a pairing code that works once within five minutes. Each side then keeps the other's public key, and both sign a fresh challenge on every connection.
-- **Named actions only.** The API can ask for actions from a fixed list, never for a command line. The helper checks each request against settings the API can't change, so a compromised API can't widen them.
+- **The helper dials out** to the API's local address over a WebSocket and listens on no port. Pairing needs a signed-in operator, a fresh TOTP code and a pairing code that works once within five minutes. Each side then keeps the other's public key, and both prove that they hold their own on every connection. This runs over the [Noise protocol](https://noiseprotocol.org/noise.html) (the `snow` crate): `XXpsk0` with the pairing code as the shared secret, then `KK` with the kept keys. The first plan was a signed challenge each way. That proves who is there at the start, but not that what follows comes from them; Noise does both, and its handshake is not ours to get wrong.
+- **Named actions only.** The API can ask for actions from a fixed list, never for a command line. The helper checks each request against settings the API can't change, so a compromised API can't widen them. Every container the helper starts is sealed in the same way: no rights, no host folder, a read-only system, limits, and an internal network on which the only other machine is the proxy.
+- **Heimdall's private key is sealed in the database** under `HEIMDALL_SECRETS_KEY` ([ADR-0028](0028-anthropic-key-entered-in-settings-encrypted-at-rest.md)); the helper's is in the Keychain on a Mac and in a file only its owner reads on Linux. The pairing code is only ever in the API's memory.
 - **The coding container holds a fresh clone of the source, a test database and Claude's sign-in, and nothing else.** It has no evidence, database, `.env`, home folder or GitHub credentials, and isn't on Heimdall's network. A proxy outside it allows Claude's addresses and the package registries.
 - **Claude Code runs unmodified, in its own terminal shown in the panel.** The operator signs in through Claude's own flow. Heimdall and the helper never read, copy or offer the login.
 - **A change leaves as a patch.** The helper reads no Git configuration or hooks the container wrote; it applies the patch to its own clean clone, pushes a branch and opens a pull request, never to `main`. Nothing changes in the running Heimdall.
@@ -25,6 +26,8 @@ Claude Code is a separate program with its own sign-in. Editors run it as it is 
 - **Only the operator's editor:** works today without any of this, but has no sealed container and no way in from a failed run.
 
 ## Consequences
+- The helper needs Docker 28 or newer, the first that can keep the computer itself off a container's network.
+- One helper is paired at a time, and pairing needs `HEIMDALL_SECRETS_KEY`.
 - The operator installs one more program and signs in to Claude once in the container.
 - What is typed into the panel goes to the model's provider whatever a case's AI policy says. The panel says so and isn't tied to a case.
 - A malicious package in a build could take Claude's login from the container. The proxy limits where it could be sent, not whether.

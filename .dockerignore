@@ -9,6 +9,7 @@ target
 frontend/dist
 target
 tools/c2pa/target
+tools/helper/target
 frontend/test-results
 frontend/playwright-report
 deploy/.env
