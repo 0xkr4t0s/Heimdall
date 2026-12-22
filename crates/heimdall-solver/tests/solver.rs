@@ -866,6 +866,37 @@ fn geo012_proposed_constraints_weigh_less_than_accepted_ones() {
 }
 
 #[test]
+fn geo024_a_challenge_lowers_the_score_and_never_rules_out() {
+    let clues = [clue(1, &[]), clue_with(2, &[], "rejected", 0.9), clue(3, &[])];
+    let cands = [
+        cand_x("warsaw", 21.01, 52.23, json!({"supports": ["C01"], "contradicts": ["C03"]})),
+        cand_x("berlin", 13.40, 52.52, json!({})),
+    ];
+    let judge = |against: Value| {
+        let challenge = |c: Value| json!({"candidate_id": "warsaw", "contradictions": c});
+        let first = challenge(json!([{"weight": 1.0}]));
+        run_with(&clues, &cands, json!({"challenges": [first, challenge(against)]}))
+    };
+    let part = |sol: &Solution| parts(sol)["warsaw"].get("challenge").copied();
+    // The newest challenge counts. What rests on a rejected clue is void, and a clue that already
+    // speaks against the candidate isn't counted twice.
+    let sol = judge(json!([
+        {"weight": 0.3}, {"clue_ids": ["C01"], "weight": 0.1}, {"clue_ids": ["C03", "C01"], "weight": 0.2},
+        {"clue_ids": ["C02"], "weight": 0.8}, {"clue_ids": ["C03"], "weight": 0.8},
+        {"clue_ids": ["gone"], "weight": 0.8},
+    ]));
+    assert_eq!(part(&sol), Some(-0.6));
+    let scores: BTreeMap<&str, f64> = sol.scores.iter().map(|s| (s.id.as_str(), s.score.unwrap())).collect();
+    assert_eq!(scores, [("warsaw", -0.1), ("berlin", 0.5)].into());
+    assert!(gone(&sol).is_empty());
+    assert_eq!(sol.summary.ranked[0].id, "berlin");
+    assert!(!parts(&sol)["berlin"].contains_key("challenge"));
+    // Capped, and gone when the newest challenge found nothing.
+    assert_eq!(part(&judge(json!([{"weight": 0.8}, {"weight": 0.8}]))), Some(-1.0));
+    assert_eq!(part(&judge(json!([]))), None);
+}
+
+#[test]
 fn geo012_score_parts_add_up_and_follow_13_4_1() {
     let clues = [
         clue(1, &[]),                                                     // accepted: counts 1
