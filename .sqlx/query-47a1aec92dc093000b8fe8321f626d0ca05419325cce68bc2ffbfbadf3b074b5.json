@@ -1,0 +1,177 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH sure AS (\n               SELECT dataset, id FROM sanctions.entity\n               WHERE (name_keys && $1::text[] OR identifiers && $2::text[]) AND schema = ANY($5::text[])\n               LIMIT $6\n           ), alike AS (\n               SELECT DISTINCT e.dataset, e.id\n               FROM unnest($3::text[], $4::text[]) AS pair(a, b)\n               CROSS JOIN LATERAL (\n                   SELECT dataset, id FROM sanctions.entity\n                   WHERE name_keys && string_to_array(pair.a, ' ') AND name_keys && string_to_array(pair.b, ' ')\n                     AND schema = ANY($5::text[])\n                   LIMIT $6\n               ) e\n               LIMIT $6\n           ), hit AS (SELECT dataset, id FROM sure UNION SELECT dataset, id FROM alike)\n           SELECT e.dataset, e.id, e.schema, e.caption, e.names, e.weak_names, e.birth_dates, e.countries, e.genders,\n                  e.topics, e.positions, e.sources, e.identifiers\n           FROM hit JOIN sanctions.entity e USING (dataset, id)\n           ORDER BY e.dataset DESC, e.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dataset",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "dataset"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "schema",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "schema"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "caption",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "names",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "names"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "weak_names",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "weak_names"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "birth_dates",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "birth_dates"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "countries",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "countries"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "genders",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "genders"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "topics",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "topics"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "positions",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "positions"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "sources",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "sources"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "identifiers",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "sanctions.entity",
+            "name": "identifiers"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "47a1aec92dc093000b8fe8321f626d0ca05419325cce68bc2ffbfbadf3b074b5"
+}

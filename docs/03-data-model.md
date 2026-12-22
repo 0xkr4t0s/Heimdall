@@ -73,7 +73,7 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 - `migrations/0012_baseline.sql` is the whole schema as Alembic left it at its head, in one file with no data. A test builds a database from it and compares it, object by object, with a description of a database Alembic built ([08 §8](08-test-plan.md)), so the file is the readable, authoritative statement of every table below.
 - Later changes are one file each, `NNNN_description.sql`, forward only, with the numbers reserved in [09](09-roadmap.md) (0013 to 0021). An applied file is never edited.
 - sqlx records what ran in `public._sqlx_migrations`; the runtime role has no rights on it. A database the Python backend built still has `core.alembic_version`: `heimdall db adopt` checks that it is at Alembic's head, records the baseline as applied without running it, and runs the later files.
-- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the six schemas (`monitors` came with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
+- The runtime role `heimdall_app` gets SELECT, INSERT, UPDATE and DELETE on every table of the eight schemas (`sanctions` came with `0014`, `monitors` with `0017`) and on tables added later (default privileges), except UPDATE, DELETE and TRUNCATE on `core.audit_log`, which a trigger also refuses for every role (05 §3).
 
 ### `core`
 ```
@@ -223,6 +223,13 @@ session_budget(investigation_id pk, max_usd null, max_minutes null)
 - A `tool_call` step is `{call_id, round, tool, input, reason, outside, requested_by}` with the call's `job_id` and `run_id`. A `tool_result` step is how the call ended, for the trail and for the next round: `{call_id, round, tool, input, reason, status ['succeeded'|'failed'|'cancelled'|'refused'], detail, error_class, summary, results [{kind, payload} | {kind, truncated, text}], results_total, evidence [{sha256, mime, size}], evidence_total, job_id, run_id}`; a refused call has no job. A `runtime` step is `{event: 'waiting', reason, round, detail?, tools?, calls?}`, `{event: 'round_failed', round, status, error_class?, error?}` or `{event: 'stopped', reason, jobs}`, `{event: 'opened', mode, budget}` and `{event: 'started', by: 'rule', mode}` for one a rule started (CORE-016), for a session also `{event: 'session_opened', round, detail}` and `{event: 'session_ended', round, reason, detail}`; the agent adapter adds `{event: 'leads', …}` and `{event: 'challenge', …}` (13 §4.4, §4.5). A candidate that came from a web page has `lead`, `lead_title` and `lead_evidence` in its `ai_meta`.
 - Operator clues are `accepted` as they are added; AI clues and candidates are `proposed` and carry `ai_meta`. A `closed` investigation refuses every write until reopened; a `confirmed` one refuses the agent's writes.
 - Investigation state is not graph data. Only a confirmed candidate reaches the graph, as an operator-origin `HdGeolocation` citing the manifest of its verification bundle (13 §7.1), or the subject itself when it was confirmed without one. The `candidate.confirm` step then also carries the operator's `note`, `bundle` (`[{role, sha256, mime}]`) and `marks` (`[{clue_id, verdict}]`), and its `evidence_sha256` is the manifest.
+
+### `sanctions` (INV-006, migration 0014)
+- `dataset(name pk, title, version, checksum, layout, entities, listings, loaded_at, checked_at, last_error)`: the OpenSanctions collections that are loaded. `checked_at` is when OpenSanctions was last found to have nothing newer; `layout` is the version of how rows are derived, so that a change of the code writes them again.
+- `entity(dataset, id, schema, caption, names[], weak_names[], birth_dates[], countries[], genders[], topics[], positions[], sources[], last_change, name_keys[], identifiers[], content_hash)`, key `(dataset, id)`: the listed people and organisations. `name_keys` and `identifiers` have GIN indexes; candidates are found by them (§11). `content_hash` tells a refresh which rows changed.
+- `listing(dataset, id, entity_id, authority, program, reason, status, start_date, end_date, source_url, content_hash)`: their designations.
+
+Public reference data: no case data is in it, nothing in the other schemas points to it, and backups leave its rows out (10 §7).
 
 ### `monitors`
 Migrations `0017_monitors.sql` ([ADR-0041](adr/0041-monitors-are-jobs-compared-by-key.md)) and `0032_rules.sql` ([ADR-0058](adr/0058-a-rule-starts-once-per-alert-within-its-own-limits.md)).
@@ -404,3 +411,23 @@ The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-
 - **Dates.** A date stands for the whole time it can mean: `1980` is the year. It is in a range when all of that time is, or with `maybe` when some of it is. `first_seen` and `last_seen` are Heimdall's own times and exact; a day means the day in UTC.
 - **Marks** ([12 §6](12-ui-design.md)). `needs_you`: an open merge suggestion names it. `not_checked`: it has a proposed value. `checked`: the operator stated a value or accepted one; a value that only an import states doesn't count (`import_only`). `ruled_out`: the operator turned a proposed value down. Retracted statements give no mark.
 - **Links** are `graph.edge`: both ends are roots, and a link from an entity to itself (after a merge) doesn't count. Links never leave a case.
+
+## 11. Sanctions and PEP screening
+
+`heimdall-sanctions` (INV-006) holds the people and organisations of a case against OpenSanctions' `sanctions` and `peps` collections, which it keeps in Postgres (§4, `sanctions`). The names of a case never leave the machine. A screening is computed on each call and stores nothing: a match is a hint for the operator, not a statement in the graph.
+
+**Loading.** `heimdall datasets refresh opensanctions` loads the collections the first time (10 §2). After that the default worker looks for newer versions every night at 04:23 UTC: `sanctions` daily, the much larger `peps` once a week, and one whose last refresh failed at the next night. The index names the version, size and checksum; the file is fetched only when they differ from what is loaded, goes on where a broken connection left off, and is checked against size and checksum. It is compared with the stored rows, and only the differences are written, in one transaction per collection. A refresh that fails keeps the old list and its error is shown with every screening. An empty list is refused. Each load is in the audit log (`sanctions.load`, with version and checksum).
+
+**What is kept.** People, companies and other organisations that the collection lists (a target, or marked with a risk topic), with their designations. Ships, aircraft, addresses and people only named as relatives are left out.
+
+**Who is screened.** Entities whose schema is a `Person` or `LegalEntity` (`Company`, `Organization`, …), with their live statements: names, identifiers, birth dates, countries and genders, those of merged entities included, without AI proposals that weren't accepted. A person is only compared with people, an organisation with organisations; `LegalEntity`, which can be either, with both.
+
+**Candidates** share an identifier, the whole name, or the keys of two words of a name: its first three letters or its sound. A single word is not enough.
+
+**The score** is between 0 and 1; matches from 0.7 are shown (`min_score`).
+
+- *Names* are compared word by word in any order, without case, accents, punctuation, titles and company forms, in Latin letters: Cyrillic is written as English does it, and spellings of one sound (`Mohammed`, `Muhammad`) are close, if they also share at least half their letters (`Reid` isn't `Ruth`). Common business words (`trading`, `bank`) weigh less than the telling ones. A word that only the listed name has costs little, one that only the case's name has costs more. One word in common gives at most 0.6, and so does a name of one word under six letters that isn't the same (`Dias`, `DIS`). A weak alias counts only when it is the same, with 0.8. Other alphabets (Arabic, Chinese) meet only names in the same script.
+- *An identifier in common* (register, tax or passport number, LEI) gives 0.95. A number other than an LEI doesn't count without a country in common, nor between two organisations whose LEIs differ (the rule entities merge by, §5). For organisations in the United Arab Emirates, Canada, Germany and the United States it gives 0.7, because their registers are kept by state or court and numbers repeat.
+- *Beside the name*: the same full birth date +0.05, another year −0.25, the same year and another day −0.1; no country in common −0.1; another gender −0.2; other numbers in the names (`Plant 5`, `Plant 6`) −0.3; another LEI −0.3. What one side doesn't say changes nothing.
+
+Each match says which two names fit, what moved the score, the risk topics (`sanction`, `role.pep`, …), positions, designations and the source lists.

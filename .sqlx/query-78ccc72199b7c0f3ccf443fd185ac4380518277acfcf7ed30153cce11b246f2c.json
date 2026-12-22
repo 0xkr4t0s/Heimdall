@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE sanctions.dataset SET entities = $2, listings = $3 WHERE name = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78ccc72199b7c0f3ccf443fd185ac4380518277acfcf7ed30153cce11b246f2c"
+}
