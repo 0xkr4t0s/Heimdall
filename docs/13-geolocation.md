@@ -630,6 +630,7 @@ MG.8a is the workspace worked by hand, on the API of MG.2 alone. MG.8b added wha
   - At most 20 tracks of each kind are drawn, and the list says how many were left out.
   - Ships have a colour, a switch and a list of their own. One points where its bow points, else along its course while it makes at least half a knot; without either it is a dot. What it is doing (under way, at anchor, ...) is what its crew set.
   - One picked on the map, aircraft or ship, shows what is known of it and its track, and can be watched from there; a ship is watched by its MMSI. The list says which watched ships and which areas are over what the AIS network allows (GEO-002).
+  - **Alerts on an area** (W3.7, GEO-007; `area-alerts.tsx`): the bell in its row. The rules are in [ADR-0069](adr/0069-area-alerts-are-read-from-the-stored-positions.md), the alerts on the Monitors screen.
 
 ### 11.2 How MG.8b built the agent's side
 

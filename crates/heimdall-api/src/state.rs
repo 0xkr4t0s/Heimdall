@@ -13,7 +13,7 @@ use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::blobstore::BlobError;
 use heimdall_geoint::GeointRoutes;
 use heimdall_graph::routes::EvidenceFiles;
-use heimdall_helper_link::{CodeDesk, Hub};
+use heimdall_helper_link::{CodeDesk, Hub, SignInDesk};
 use heimdall_http::Sessions;
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
@@ -59,6 +59,8 @@ pub struct AppState {
     pub helper: Hub,
     /// The coding session on that computer, one per process (AI-016).
     pub code: CodeDesk,
+    /// The sign-in to a subscription on that computer, one per process (AI-014).
+    pub sign_in: SignInDesk,
 }
 
 impl AppState {
@@ -106,7 +108,22 @@ impl AppState {
         ));
         let helper = Hub::new(db.clone(), settings.secrets_key.clone());
         let code = CodeDesk::new(helper.clone());
-        Self { settings, db, redis, pubsub, store, registry, enqueuer, tiles, sessions, agent, helper, code }
+        let sign_in = SignInDesk::new(helper.clone());
+        Self {
+            settings,
+            db,
+            redis,
+            pubsub,
+            store,
+            registry,
+            enqueuer,
+            tiles,
+            sessions,
+            agent,
+            helper,
+            code,
+            sign_in,
+        }
     }
 }
 

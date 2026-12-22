@@ -1,0 +1,117 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT icao24, ts, lat, lon, gs_kt, track_deg, on_ground, alt_baro_ft FROM geo.aircraft_position\n                 WHERE ts > $1 AND ((lat BETWEEN $3 AND $5 AND lon BETWEEN $2 AND $4) OR icao24 = ANY($6))\n                 ORDER BY ts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "icao24"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "gs_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "gs_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "track_deg",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "track_deg"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "on_ground",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "on_ground"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "alt_baro_ft",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "alt_baro_ft"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "4c57cb3136fb45bfdd4f124bd197f3dc6add273aacf8f872e793948ecb4c05ae"
+}

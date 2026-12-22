@@ -1,0 +1,132 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT icao24, ts, lat, lon, alt_baro_ft, gs_kt, on_ground, callsign, method\n             FROM geo.aircraft_position\n             WHERE ts BETWEEN $1 AND $2 AND lat BETWEEN $3 AND $4\n                 AND (lon BETWEEN $5 AND $6 OR lon BETWEEN $7 AND $8)\n             ORDER BY ts LIMIT $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "icao24",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "icao24"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "alt_baro_ft",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "alt_baro_ft"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gs_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "gs_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "on_ground",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "on_ground"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "callsign",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "callsign"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.aircraft_position",
+            "name": "method"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "01feabe144234b5345ab3482087d1c8a8b9fbec3c07f3a2cb09e487762d3c01f"
+}

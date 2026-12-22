@@ -13,6 +13,7 @@ use async_trait::async_trait;
 use heimdall_adapter_sdk::{
     AdapterKind, BrowserSession, DynAdapter, RegisteredAdapter, Registry, RunSummary,
 };
+use heimdall_ai::plans::HelperCaller;
 use heimdall_core::config::Settings;
 use heimdall_core::{AdapterError, ErrorClass};
 use heimdall_egress::ratelimit::LimitError;
@@ -30,6 +31,7 @@ use crate::context::{ContextParts, Failure, Tiles, WorkerRate, WorkerRunContext}
 use crate::error::Result;
 use crate::events::{add_event, publish_all};
 use crate::geoint::{GeointRun, WorkerGeoint};
+use crate::helper_queue;
 use crate::llm::{LlmRun, ProvidersFn, WorkerLlm};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job, is_terminal_run, now};
 use crate::queue::Enqueuer;
@@ -94,16 +96,21 @@ pub struct Deps {
 }
 
 impl Deps {
-    fn providers(&self) -> ProvidersFn {
+    /// How this process gets its models; `caller` is who asks the local helper, for the subscriptions it
+    /// runs.
+    pub fn providers(&self, caller: HelperCaller) -> ProvidersFn {
         if let Some(p) = &self.providers {
             return p.clone();
         }
         let (db, settings) = (self.db.clone(), self.settings.clone());
         Arc::new(move || {
-            let (db, settings) = (db.clone(), settings.clone());
+            let (db, settings, caller) = (db.clone(), settings.clone(), caller.clone());
             Box::pin(async move {
                 let environ: Vec<(String, String)> = std::env::vars().collect();
-                heimdall_ai::policy::load_providers(&db, &settings, environ).await.map_err(|e| e.to_string())
+                let helper = helper_queue::access(&settings, caller);
+                heimdall_ai::policy::load_providers(&db, &settings, environ, &helper)
+                    .await
+                    .map_err(|e| e.to_string())
             })
         })
     }
@@ -331,7 +338,10 @@ fn context(
             },
             deps.settings.ai.clone(),
             rate.clone(),
-            deps.providers(),
+            deps.providers(HelperCaller {
+                actor: format!("adapter:{}", meta.name),
+                case_id: Some(case_id.to_owned()),
+            }),
             failure.clone(),
         )
     });

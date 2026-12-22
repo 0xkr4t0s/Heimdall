@@ -17,6 +17,7 @@ export type SatelliteJob = "history" | "comparison" | "scenes"
 
 /** Which satellite page a job has; null for every other job. */
 export function satelliteJob(job: JobOut): SatelliteJob | null {
+  if (job.recipe === "nearby") return null // scenes are a part of what it found (GEO-030)
   if (runs(job, HISTORY_ADAPTER)) return "history"
   if (runs(job, COMPARE_ADAPTER)) return "comparison"
   if (runs(job, SCENES_ADAPTER) && job.input.mode !== "render") return "scenes"

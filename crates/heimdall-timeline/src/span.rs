@@ -36,7 +36,7 @@ impl Span {
         matches!((self.start, self.end), (Some(s), Some(e)) if s > e)
     }
 
-    fn intersect(&self, other: &Self) -> Option<Self> {
+    pub fn intersect(&self, other: &Self) -> Option<Self> {
         // `None` sorts first, which is right for a start (open = earliest) and not for an end.
         let start = self.start.max(other.start);
         let end = match (self.end, other.end) {

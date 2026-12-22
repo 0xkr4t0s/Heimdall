@@ -5,6 +5,7 @@ import { ExternalLinkIcon } from "lucide-react"
 import type { AlertOut } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
+import { formatLatLon } from "@/features/geolocate/model"
 import { RuleDialog } from "@/features/rules/rule-dialog"
 import { AlertStarts } from "@/features/rules/started-by"
 import { shortHash } from "@/lib/format"
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils"
 import {
   SEVERITY,
   changesOf,
+  eventText,
+  eventsOf,
   filesOf,
   jobOf,
   lookOf,
@@ -19,6 +22,7 @@ import {
   ruleOf,
   unnamed,
   valueText,
+  type AreaEvent,
   type Change,
 } from "./model"
 
@@ -108,6 +112,18 @@ export function AlertCard({
                 </Link>
               </>
             ) : null}
+            {alert.case_id && alert.kind === "area" ? (
+              <>
+                {" · "}
+                <Link
+                  to="/cases/$caseId/map"
+                  params={{ caseId: alert.case_id }}
+                  className="text-accent-foreground hover:underline"
+                >
+                  Open the map
+                </Link>
+              </>
+            ) : null}
           </p>
         </div>
         {canHaveRule(alert) ? (
@@ -156,14 +172,17 @@ export function canHaveRule(alert: AlertOut): boolean {
   )
 }
 
-/** What an alert tells: why a monitor stopped, the damaged files, or what changed. */
+/** What an alert tells: why a monitor stopped, the damaged files, what changed, or who did
+ * what in an area. */
 export function AlertBody({ alert }: { alert: AlertOut }) {
   const [all, setAll] = React.useState(false)
   const changes = changesOf(alert)
+  const events = eventsOf(alert)
   const files = filesOf(alert)
   const reason = reasonOf(alert)
   const look = lookOf(alert)
   const more = unnamed(alert)
+  const named = changes.length + events.length
   const shown = all ? changes : changes.slice(0, SHOWN)
   return (
     <>
@@ -206,22 +225,43 @@ export function AlertBody({ alert }: { alert: AlertOut }) {
           ))}
         </ul>
       ) : null}
-      {changes.length > SHOWN && !all ? (
+      {events.length ? (
+        <ul className="flex flex-col gap-1.5">
+          {(all ? events : events.slice(0, SHOWN)).map((e, i) => (
+            <EventRow key={i} event={e} />
+          ))}
+        </ul>
+      ) : null}
+      {named > SHOWN && !all ? (
         <Button
           variant="ghost"
           size="sm"
           className="self-start"
           onClick={() => setAll(true)}
         >
-          Show {changes.length - SHOWN} more
+          Show {named - SHOWN} more
         </Button>
       ) : null}
-      {more > 0 && (all || changes.length <= SHOWN) ? (
+      {more > 0 && (all || named <= SHOWN) ? (
         <p className="text-sm text-muted-foreground">
-          And {more} more in the check's results.
+          And {more} more{events.length ? "" : " in the check's results"}.
         </p>
       ) : null}
     </>
+  )
+}
+
+function EventRow({ event }: { event: AreaEvent }) {
+  return (
+    <li className="flex min-w-0 flex-col">
+      <span className="font-medium break-words">{event.name}</span>
+      <span className="text-sm text-text-secondary">
+        {eventText(event)} · <Time value={event.ts} /> ·{" "}
+        <span className="font-mono text-xs tabular-nums">
+          {formatLatLon([event.lon, event.lat])}
+        </span>
+      </span>
+    </li>
   )
 }
 

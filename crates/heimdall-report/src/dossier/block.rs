@@ -1,14 +1,13 @@
 //! A dossier's blocks as data (ADR-0061): what each one shows, not what that is today.
 //!
-//! A block is an object with an `id` and a `kind`; the other fields are the kind's own. A new kind (a
-//! chain of links, Q3a) is a new variant of [`Show`] and changes none of the old ones. Unknown kinds
-//! and fields are refused.
+//! A block is an object with an `id` and a `kind`; the other fields are the kind's own. A new kind is a
+//! new variant of [`Show`] and changes none of the old ones. Unknown kinds and fields are refused.
 
 use std::collections::BTreeSet;
 
 use heimdall_core::ids::new_id;
-use heimdall_explore::Set;
 use heimdall_explore::query::Sort;
+use heimdall_explore::{Chains, Set};
 use heimdall_http::FieldError;
 use heimdall_http::problem::LocPart;
 use serde::de::DeserializeOwned;
@@ -38,6 +37,7 @@ pub enum Show {
     Text(Text),
     Entity(OneEntity),
     Set(Table),
+    Chain(Linked),
     Map(MapView),
     Evidence(OneItem),
     Timeline(Timeline),
@@ -81,6 +81,16 @@ fn rows() -> usize {
     50
 }
 
+/// How two sets are connected (GRAPH-012).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Linked {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub heading: String,
+    /// The question. A dossier is of one case, so `across` changes nothing here.
+    pub chains: Chains,
+}
+
 /// The entities of a set that have coordinates, on a map.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -114,7 +124,7 @@ pub struct Timeline {
     pub media: Option<Vec<String>>,
 }
 
-const KINDS: [&str; 6] = ["text", "entity", "set", "map", "evidence", "timeline"];
+const KINDS: [&str; 7] = ["text", "entity", "set", "chain", "map", "evidence", "timeline"];
 
 impl Show {
     pub fn kind(&self) -> &'static str {
@@ -122,6 +132,7 @@ impl Show {
             Self::Text(_) => "text",
             Self::Entity(_) => "entity",
             Self::Set(_) => "set",
+            Self::Chain(_) => "chain",
             Self::Map(_) => "map",
             Self::Evidence(_) => "evidence",
             Self::Timeline(_) => "timeline",
@@ -150,6 +161,7 @@ impl Show {
             Self::Text(x) => serde_json::to_value(x),
             Self::Entity(x) => serde_json::to_value(x),
             Self::Set(x) => serde_json::to_value(x),
+            Self::Chain(x) => serde_json::to_value(x),
             Self::Map(x) => serde_json::to_value(x),
             Self::Evidence(x) => serde_json::to_value(x),
             Self::Timeline(x) => serde_json::to_value(x),
@@ -190,6 +202,7 @@ impl Show {
             Some("text") => Self::Text(typed(fields, loc)?),
             Some("entity") => Self::Entity(typed(fields, loc)?),
             Some("set") => Self::Set(typed(fields, loc)?),
+            Some("chain") => Self::Chain(typed(fields, loc)?),
             Some("map") => Self::Map(typed(fields, loc)?),
             Some("evidence") => Self::Evidence(typed(fields, loc)?),
             Some("timeline") => Self::Timeline(typed(fields, loc)?),
@@ -227,6 +240,11 @@ impl Show {
                 }
                 if !(1..=MAX_ROWS).contains(&x.limit) {
                     error("limit", format!("from 1 to {MAX_ROWS}"));
+                }
+            }
+            Self::Chain(x) => {
+                if long(&x.heading, MAX_HEADING) {
+                    error("heading", format!("String should have at most {MAX_HEADING} characters"));
                 }
             }
             Self::Map(x) => {
@@ -358,6 +376,8 @@ mod tests {
             {"id": "b2", "kind": "entity", "entity": "e1", "props": ["name"]},
             {"id": "b3", "kind": "set", "heading": "People", "set": set, "columns": ["name"],
              "sort": [{"by": {"field": "caption"}, "desc": true}], "limit": 5},
+            {"id": "b7", "kind": "chain", "heading": "How",
+             "chains": {"from": {"ids": ["e1"]}, "to": set, "max_links": 3, "across": false}},
             {"id": "b4", "kind": "map", "set": {"ids": ["e1"]}, "view": [170.0, -10.0, -170.0, 10.0]},
             {"id": "b5", "kind": "evidence", "sha256": sha, "caption": "The quay"},
             {"id": "b6", "kind": "timeline"},
@@ -382,7 +402,9 @@ mod tests {
     #[test]
     fn what_no_case_could_show_is_refused_where_it_stands() {
         for (raw, at) in [
-            (json!({"kind": "chain"}), "0.kind"),
+            (json!({"kind": "graph"}), "0.kind"),
+            (json!({"kind": "chain"}), "0"),
+            (json!({"kind": "chain", "chains": {"from": {"ids": []}, "hops": 1}}), "0.chains.hops"),
             (json!({"kind": "text"}), "0"),
             (json!({"kind": "text", "text": "a\u{0}"}), "0"),
             (json!({"kind": "text", "text": "a", "by": "ai"}), "0.by"),

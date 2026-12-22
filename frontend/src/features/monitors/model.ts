@@ -103,6 +103,46 @@ export const filesOf = (alert: AlertOut) =>
 const text = (value: unknown): string | null =>
   typeof value === "string" && value !== "" ? value : null
 
+/** What an aircraft or ship did in an area (GEO-007). */
+export type AreaEvent = {
+  what: "enter" | "leave" | "dark" | "back" | "loiter"
+  how: "crossed" | "edge" | "appeared" | null
+  kind: "aircraft" | "vessel"
+  id: string
+  name: string
+  ts: string
+  lat: number
+  lon: number
+  speed_kt: number | null
+  silent_s: number | null
+}
+
+export const eventsOf = (alert: AlertOut) =>
+  list<AreaEvent>(alert.payload.events)
+
+/** "Entered", and how that is known when it wasn't heard on both sides of the border. */
+export function eventText(event: AreaEvent): string {
+  switch (event.what) {
+    case "enter":
+      return event.how === "appeared" ? "First heard inside" : "Entered"
+    case "leave":
+      return event.how === "edge" ? "Left, last heard on its way out" : "Left"
+    case "dark":
+      return `Not heard for ${silenceText(event.silent_s)}`
+    case "back":
+      return `Heard again after ${silenceText(event.silent_s)}`
+    case "loiter":
+      return "Loitering"
+  }
+}
+
+function silenceText(seconds: number | null): string {
+  const minutes = Math.round((seconds ?? 0) / 60)
+  return minutes < 120
+    ? `${minutes} minutes`
+    : `${Math.round(minutes / 60)} hours`
+}
+
 /** The check that raised the alert. */
 export const jobOf = (alert: AlertOut) => text(alert.payload.job_id)
 
@@ -128,7 +168,7 @@ export function unnamed(alert: AlertOut): number {
     (alert.payload.counts ?? {}) as Record<string, number>
   )
   const total = counts.reduce((sum, n) => sum + n, 0)
-  return Math.max(0, total - changesOf(alert).length)
+  return Math.max(0, total - changesOf(alert).length - eventsOf(alert).length)
 }
 
 /** Why a monitor stopped or keeps failing, or what is wrong with the audit log. */

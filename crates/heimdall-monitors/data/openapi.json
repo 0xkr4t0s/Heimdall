@@ -695,6 +695,124 @@
           "rules"
         ]
       }
+    },
+    "/api/area-alerts": {
+      "get": {
+        "description": "What the operator wants to be told about each area: of every area, or of those of a case (GEO-007).",
+        "operationId": "list_area_alerts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "title": "Case Id",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Only this case."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaAlertsOut"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List Area Alerts",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/aois/{aoi_id}/alerts": {
+      "put": {
+        "description": "Sets the alerts on an area, in place of those it had. What happened before isn't told.",
+        "operationId": "set_area_alert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aoi Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaAlertIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaAlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Area Alert",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "delete": {
+        "description": "Ends the alerts on an area. The area and the alerts raised stay.",
+        "operationId": "delete_area_alert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aoi Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Area Alert",
+        "tags": [
+          "monitors"
+        ]
+      }
     }
   },
   "components": {
@@ -1196,7 +1314,8 @@
               "monitor",
               "integrity",
               "audit",
-              "rule"
+              "rule",
+              "area"
             ],
             "title": "Kind"
           },
@@ -2041,6 +2160,200 @@
         "required": [
           "items",
           "next_cursor"
+        ]
+      },
+      "AreaAlertIn": {
+        "type": "object",
+        "title": "AreaAlertIn",
+        "properties": {
+          "aircraft": {
+            "type": "boolean",
+            "title": "Aircraft",
+            "default": false
+          },
+          "vessels": {
+            "type": "boolean",
+            "title": "Vessels",
+            "default": false
+          },
+          "enter": {
+            "type": "boolean",
+            "title": "Enter",
+            "default": false
+          },
+          "leave": {
+            "type": "boolean",
+            "title": "Leave",
+            "default": false
+          },
+          "who": {
+            "type": "string",
+            "enum": [
+              "watched",
+              "any"
+            ],
+            "title": "Who",
+            "description": "Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.",
+            "default": "watched"
+          },
+          "dark_min": {
+            "title": "Dark Min",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 10080
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes of silence that count as going dark; null tells nothing. Being heard again is told too."
+          },
+          "loiter_min": {
+            "title": "Loiter Min",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 20,
+                "maximum": 1440
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes about one place that count as loitering; null tells nothing."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "default": "info"
+          }
+        },
+        "required": []
+      },
+      "AreaAlertOut": {
+        "type": "object",
+        "title": "AreaAlertOut",
+        "properties": {
+          "aoi_id": {
+            "type": "string",
+            "title": "Aoi Id"
+          },
+          "aircraft": {
+            "type": "boolean",
+            "title": "Aircraft"
+          },
+          "vessels": {
+            "type": "boolean",
+            "title": "Vessels"
+          },
+          "enter": {
+            "type": "boolean",
+            "title": "Enter"
+          },
+          "leave": {
+            "type": "boolean",
+            "title": "Leave"
+          },
+          "who": {
+            "type": "string",
+            "enum": [
+              "watched",
+              "any"
+            ],
+            "title": "Who",
+            "description": "Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone."
+          },
+          "dark_min": {
+            "title": "Dark Min",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 10080
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes of silence that count as going dark; null tells nothing. Being heard again is told too."
+          },
+          "loiter_min": {
+            "title": "Loiter Min",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 20,
+                "maximum": 1440
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes about one place that count as loitering; null tells nothing."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity"
+          },
+          "checked_at": {
+            "title": "Checked At",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its positions were last looked at."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "aoi_id",
+          "aircraft",
+          "vessels",
+          "enter",
+          "leave",
+          "who",
+          "dark_min",
+          "loiter_min",
+          "severity",
+          "checked_at",
+          "updated_at"
+        ]
+      },
+      "AreaAlertsOut": {
+        "type": "object",
+        "title": "AreaAlertsOut",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaAlertOut"
+            },
+            "title": "Items"
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

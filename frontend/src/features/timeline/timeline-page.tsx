@@ -11,6 +11,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AddToDossier } from "@/features/dossier/add-to-dossier"
 import { cn } from "@/lib/utils"
 import { Copies } from "./copies"
 import { Axis, Legend, MediaRow, ROW } from "./media-row"
@@ -58,6 +59,15 @@ export function TimelinePage({ caseId }: { caseId: string }) {
             { value: "open", label: "Open items" },
           ]}
           onChange={setRange}
+        />
+        <AddToDossier
+          caseId={caseId}
+          block={
+            // As many as a block can name; without names it shows all there are.
+            range === "open" && open.length > 0 && open.length <= 200
+              ? { kind: "timeline", media: open.map((i) => i.sha256) }
+              : { kind: "timeline" }
+          }
         />
       </div>
       <div className="rounded-xl border bg-card">

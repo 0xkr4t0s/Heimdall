@@ -113,6 +113,7 @@ Anybody can write text that the agent of an investigation reads: a page, a searc
 - **What this doesn't catch:** a value described in other words or spread over several calls, encodings other than percent signs, base64 and hexadecimal, coordinates (the map tools need them), and the text of other evidence. Cases where that matters use `llm_policy = local_only` and leave noisy actions off.
 - **How it is tested:** 18 instructions planted in pages, picture text, pictures, metadata, transcripts and map data, run against an agent that obeys them all and a reader that was fooled ([08 §6.2](08-test-plan.md)). A new way in for outside text gets a plant in `crates/heimdall-ai-eval/planted/`.
 - **In a case investigation** (AI-009, 13 §4.8) no tool runs before the operator approved a plan, and afterwards only the tools it names; `AgentRuntime::dispatch` refuses the rest. The plan shows which of its targets are private in the case, and the approval releases those to that step's tool. Evidence and entities of the case are read through the same reader, and an entity is named to the model by a label that says nothing of it.
+- **In a question in plain words** (AI-015, [ADR-0059](adr/0059-a-question-is-a-line-of-stored-searches.md)) every tool only reads, in a read-only snapshot, and nothing leaves but the prompt itself. The cases whose policy is `hosted` are a wall under every search, and the policy is read again before each call; the others are named to the operator and never to the model. The text of a file goes through a reader of its own (`heimdall_ask::reader`). Names, titles, addresses and values of the graph, some of them written by strangers, go in as data, so planted text can spoil an answer: each sentence therefore names a source that was shown, and the operator can open it.
 - **When adding to it:** text from outside goes to a session through `session::words::job_answer` and nowhere else. An agent's opening and the answers of its own tools must not hold any (04 §3). A tool that needs no reader is added to `OWN_WORDS` only when nothing in its results comes from outside.
 
 ## 11. Coding agent and local helper (AI-016, NFR-013)
@@ -127,7 +128,7 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built wit
 - The WebSocket (`/api/helper/link`) isn't behind the sign-in. It refuses any request with an `Origin`, so no web page can reach it, and allows 8 unproven connections of at most 10 seconds.
 - **The helper's own settings** (`config.toml` beside its key) say which actions it does and what a container gets. The API can't read or change them.
 - Every action is in the audit log before it is sent (`helper.action`) and when it ends (`helper.action_ended`), with its name, outcome and duration, never its input. Pairing and disconnecting are there too.
-- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, and open a pull request with what a session changed. That reaches the operator's Claude account and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
+- What someone who controls the API can do through the helper is what the list offers: ask how Docker is, start the test container, and use the coding container as the operator can: type into its terminal, read what it shows, delete its sessions and sign-in, open a pull request with what a session changed, and put questions to the subscriptions the operator signed in to. That reaches the operator's accounts there and a new branch of the repository, and neither the computer nor a file on it. `actions` in the helper's settings can leave the pull request (`code_pull_request`) out.
 
 **Its containers**
 
@@ -160,6 +161,14 @@ Decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). Built wit
 - The secret guard (§7) refuses a change, title or text that holds one of Heimdall's secrets.
 - **The checks** run in the coding container's image without Claude's sign-in, on the session's own files. What was built there earlier takes part, so a good result is a hint. CI on the pull request is the check that counts.
 - The audit log has the accepted version before anything is sent (`code.change_accepted`), and then the branch, the commit and the pull request (`code.change_sent`).
+
+**The subscription containers (AI-014)**
+
+- Claude Code, GitHub Copilot and Grok, unmodified and at pinned versions, answer single questions for AI runs ([ADR-0060](adr/0060-coding-subscriptions-in-place-of-the-claude-api.md)). They see case text, so they never share a container, an image or a sign-in with the coding container.
+- Each question gets a new container. The question goes in on stdin and is never in a command, a log or the audit log. The container reaches only the hosts of its provider (`tools/helper/src/ask.rs`), and the program's own tools, web access and memory are off, so text on a captured page can't make it do anything but answer.
+- The operator signs in through the provider's own flow. Settings shows the address to open, only when it is `https`, and passes on the code the page gives. Neither is logged or written down. The sign-in stays in a volume that only this provider's containers get. *Sign out* deletes it; without a running helper Heimdall only forgets it, and says so.
+- The question of an AI run crosses Redis from the worker to the API sealed under `HEIMDALL_SECRETS_KEY`, with a time limit. The API passes on `ask` and nothing else, so a worker can't start a coding session or sign anything out.
+- The secret guard, the case's AI policy and the token caps are checked before a question leaves the worker, as for every provider (§7).
 
 ## 12. AI assistants over MCP (CORE-014)
 

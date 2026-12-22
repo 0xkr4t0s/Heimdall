@@ -82,7 +82,7 @@ The `.py` files named here are the Python backend's tests, readable in the histo
 ### Geo
 - GEO-002: a stand-in AIS network drops the connection → the collector reconnects with backoff and re-subscribes with the current AOIs (`heimdall-collector`, `tests/ships.rs`).
 - GEO-001: source fallback when the primary returns 5xx; the rate limit per source is respected (`heimdall-collector`, `tests/flights.rs`).
-- GEO-007: a synthetic track entering an AOI produces exactly one alert.
+- GEO-007: a synthetic track entering an AOI produces exactly one alert (`heimdall-monitors`, `tests/areas.rs`).
 - GEO-013 (`tests/unit/test_geoint_registry.py`): Heimdall ships no skills, so these tests use fixture packages; the skill pack's own CI runs `heimdall geoint skills lint` on every real skill (13 §5.1: frontmatter, body sections, `skill.toml` keys and closed lists, assigned ISO alpha-2 regions and table codes, declared tools and references, no key-shaped text, pinned in the pack's `skills.lock.json`). The lint catches each kind of fault on a fixture package; broken and duplicate operator skills are skipped; triage selection by scene tag, request, region and the `streetview_meta` down-weight; bodies and references load only on request and never from outside the skill; each skill directory is checked against its own lock and `--update-lock` writes it; `heimdall geoint skills lint` exits 1 on errors.
 - GEO-023 (MG.5e, `heimdall/adapters/web_search/test_adapter.py`): saved results pages parse into ranked results with title, address and snippet, out of the engine's redirect links, without adverts, repeats or unusable links; a page that says "no results" is zero results. Contract (headless Chromium, saved pages answering the engine and the result sites): one search takes one token and captures the results page (screenshot and HTML) that every result cites; no result link is followed without read mode; the challenge page goes to the operator and is not captured; the engine's refusal page fails the run as `Blocked`, not as zero results; read mode keeps only the text a page shows, as text evidence with the page as source, and writes the page to the graph with that text as proof; pages answering an error, a challenge, no text or nothing are reported and skipped; over-long text is cut and marked. Internal addresses: a result link, a redirect hop, a script's navigation, an image and a frame pointing at a local stand-in service never reach it, and the rest of the run goes on. Every input is noisy.
 - GEO-003 (MG.4, `tests/unit/test_maps.py`, `tests/integration/test_map.py`): a PMTiles extract cut from a local archive with leaf directories holds exactly the world tiles to `world_zoom` plus the bbox tiles to `max_zoom`, with the source bytes, in far fewer reads than tiles; an over-limit extract is refused before any tile read; a server that ignores `Range` is refused; `fetch-basemap` fails closed when its route is down and refuses internal URLs. Glyph and sprite names can't leave the map directory. The tile service caches, remembers 404s, refuses non-images and oversized tiles, and takes a token per fetch; two API misses for one tile share one worker fetch; the API answers 204/503/504 for absent, failed and timed-out tiles. `geo_tiles` captures the mosaic with every tile's URL in its transform. Frontend: the style references only API URLs, puts imagery under the labels, follows the theme; MapView sets a same-origin worker URL.
@@ -758,6 +758,8 @@ There is no Python adapter to match. A scripted server plays the bucket: its fil
 - CORE-017, live blocks: they show today's state, say what was added and removed since they were put in, and forget it when marked as seen; moving or renaming a block keeps what it is compared with, another column starts anew; a merged entity is shown as what it became; nothing of another case is ever shown; a save from an old revision is 409.
 - CORE-017, refusals: each kind of block that shows nothing of the case is a 422 at its place; a file deleted later makes its own block say so, leaves the others, still lets the dossier be saved, and refuses the export.
 - CORE-017, the drawn map: places on both sides of the antimeridian lie near each other, every place is inside the picture, and a close map has a second one that says where on earth it is.
+- CORE-017, a chain of links (card Q9b): it is searched anew each time and says which links came and went; it never leaves the case; an export has only the values and relationships that link, and `cited` their evidence.
+- CORE-017, the editor (card Q9b, `frontend/src/features/dossier/`): typing is one save with the revision it was made from, also after the page is left; a refused block is named; a dossier saved elsewhere is never written over without a choice; "/" from the keyboard; moving with the focus kept; remove and Undo; what changed until it is marked as seen; an export after the last save and the block it is refused for; an archived case; a block from another screen. `e2e/dossier.spec.ts` writes, drags and exports against the real stack.
 - `heimdall-graph` `export_selected` and `heimdall-store` `audit::read_case` (CORE-011 in their own tests): no id of an entity left out; a case's rows give their hashes without the rows between them.
 - AI-003, a narrative (with `FakeProvider` as the model): the case file holds the statements, notes, confirmed locations with their trail and files of the choice; a sentence without a known source is dropped and counted; the edited text is in the report with links that lead somewhere, marked as drafted by the model and edited, and in the manifest and the audit log; the ZIP still checks out.
 - AI-003, part of a case: the model isn't shown what wasn't chosen; a draft made from more than the export holds is 422, as are an unknown draft and a number that isn't one of its sources; a source that was deleted since fails the run, which names it.
@@ -1027,6 +1029,17 @@ New in Rust, so there is no parity to prove. A scripted server plays FIRMS; its 
 - A failure that is tried again gives nothing yet; any other keeps what was found, in one evidence item with every answer as sent. Rows that can't be read are counted, and an answer of another shape is an error.
 - Live canary: `python3 scripts/run_canaries.py geo_firms` with the key set. Not run yet.
 
+### Critical test cases, `heimdall-nearby` (card Q5d)
+
+The rules are tested without a database (`place`, `hit`, `question`, and `near` in `heimdall-collector`), the rest through the routes on the test Postgres with the real adapters in the registry, none of which is called. Every answer is held to `data/openapi.json`.
+
+- GEO-030, place: distances from a point and from an area's edge, a hole isn't in the area, a box on both sides of the 180th meridian and round a pole; an aircraft that crossed between two positions is found, one unheard for longer is not.
+- GEO-030, how sure: each kind of result inside, perhaps inside and outside, by place and by time; "somewhere in the searched area" counts for that search only; a report known to a country only is counted, not listed.
+- GEO-030, who met whom: coming alongside is a meeting; lying side by side all along, passing, another height and a gap are not; the pairs found among 40 ships drifting at random are those a full comparison finds.
+- GEO-030, sources: an empty Heimdall names all eight, and where nothing is collected says so; a table that can't be read fails alone; one result found in two cases is there once, and deleted evidence isn't offered.
+- GEO-030, the job: every source that is on and reaches the time gets an input its adapter takes; the others are named with the reason; none left is a 409 and no job; failed, empty and running runs are told apart.
+- Live: `cargo test -p heimdall-nearby --test live -- --ignored --nocapture` asks the three sources that need no key about an airport three days ago (about 50 MB).
+
 ### Critical test cases, tracks and the time slider (cards W3.5 and W3.9)
 
 Frontend only, `features/map/`: `movers.test.ts`, `time-window.test.ts` and `case-map.test.tsx`, on made-up positions behind MSW.
@@ -1035,7 +1048,7 @@ Frontend only, `features/map/`: `movers.test.ts`, `time-window.test.ts` and `cas
 - GEO-003: aircraft, reports and pictures follow the slider; what can't be from the chosen time leaves the map and stays in the list; a report's day is the whole day in UTC; playing starts at the beginning and stops when the slider is moved; wrong dates are explained.
 - GEO-001: watched aircraft show with the last day's track and with those around them; an area is drawn with clicks on the map, a refusal of the server is shown in words, an area is deleted only after a question; the list says when no new positions come in.
 - GEO-002: a ship is held for fifteen minutes, so one in port stays on the map; it points where its bow points, else along its course, unless it lies still; ships follow the slider and have a switch of their own; one picked on the map is watched by its MMSI; the list names the ships and areas over the AIS network's limits.
-
+- GEO-007: the alerts of an area are set, shown as on, and turned off from its row; with neither aircraft nor ships they can't be saved. An area alert names who did what, when and where, and links to the case's map (`features/monitors/monitors.test.tsx`).
 ### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
 
 New in Rust, so there is no parity to prove. `tests/fixtures/` has answers recorded on 2026-12-22 and one written by hand (its `README.md`).
@@ -1078,6 +1091,18 @@ New in Rust, so there is no parity to prove. Both ends use `heimdall-helper-prot
 - `tools/helper` (`tests/proxy.rs`, the proxy's own source): NFR-013 a listed host is reached; another host, port, method or spelling isn't; a listed name that leads to a private address isn't.
 - `heimdall-helper test` with real Docker (`.github/workflows/helper.yml`, on Linux): NFR-013 the container is sealed. The macOS job builds and tests the helper without Docker.
 - Settings (`frontend/src/features/settings/local-helper.test.tsx`): NFR-013 pairing with a wrong and a right code, an expired code, the two actions, disconnecting, a helper that isn't connected, and a missing secrets key.
+
+### Critical test cases, subscriptions through the helper (card S2)
+
+No test signs in to a provider. In CI the three programs run only up to their sign-in.
+
+- `heimdall-ai` (`tests/plans.rs`, with a stand-in helper): AI-014 a question carries the schema and its answer is held to it; each failure says what to do; NFR-008 a prompt with a secret never gets to the helper; a plan is chosen only once signed in, and stops AI runs when it isn't any more.
+- `heimdall-jobs` (`tests/helper_queue.rs`, Redis): AI-014 a question of 20 MiB and its answer cross, and nothing stays behind; what waits is sealed; no action but `ask` passes, nor a request sealed with another key; a cancelled run stops the helper.
+- `heimdall-helper-link` (`tests/plans.rs`): AI-014 the provider's words come first; the address, the code and the end of a sign-in; one that fails or is given up connects nothing; no question and no code is in the audit log.
+- `tools/helper` (`tests/ask.rs`, with the stand-in for `docker`): AI-014 each provider's container gets its own hosts and its own sign-in only, the question is on stdin, and the program's failures and cut-off answers are told apart.
+- `tools/helper` (`tests/docker.rs`, `#[ignore = "docker"]`): AI-014 the three real images are built and each program asks for a sign-in.
+- Settings (`frontend/src/features/settings/ai-plans.test.tsx`): AI-014 signing in with a code, what the helper needs, a failed sign-in, and a sign-out that left the sign-in on the computer.
+- By hand on the operator's computer: signing in to each provider and asking one question with a picture.
 
 ### Critical test cases, the Code panel (card K2)
 
@@ -1142,6 +1167,8 @@ New in Rust, so there are no Python fixtures. The engine's tests run the real ti
 - CORE-016 (`tests/rules.rs`, card Q7a), with a stand-in for what is started: a rule is off at first, hears only what comes after it is turned on, and starts once per alert, also with two workers at once; it hears only its case, kind and monitor, rests in an archived case and lets day-old news be; an alert raised by a job or an investigation a rule started starts nothing, also once the rule is gone; both daily limits, with running starts at their budget and ended ones at their cost; refused work leaves no rows and is told once; a fault of our own is tried again; the values are read as text from the closed list (`rules::values`).
 - CORE-016, for real (`heimdall-worker/tests/`): a rule starts `domain_pivot` on the host an alert names, and starts nothing on an IPv6 address, which none of its tools takes (`worker.rs`); a rule starts the agent, whose rounds end at the rule's budget, whose trail has no step of the operator's and whose model is told nothing of the alert (`geolocate.rs`). `heimdall-ai/tests/ledger.rs`: a job's own limit refuses the call that would cross it and a model without a price.
 - CORE-016, UI-007, frontend (`features/rules/`, card Q7b): a rule made from an alert shows the value the server would take and is saved off; a source another monitor may not have is dropped when the rule listens to any; a video rule sends only the engines that were chosen; limits that can't hold aren't sent, and a refusal shows at its field; changing a rule keeps fixed fields and the agent's own; deleting a monitor names the rules that go with it; the rule is named on its alert, its job and in "Waiting for you".
+- GEO-007, one track and one area (`src/areas/presence.rs`, card W3.7): a track through an area enters once and leaves once, also when its positions are read again and when it lies on the border; silence on the way out is leaving, elsewhere going dark; one that is watched can't leave by falling silent; one that landed doesn't go dark; who is heard for the first time just after the listening began didn't enter; circling and drifting is loitering, passing, lying still and lying at anchor isn't.
+- GEO-007, the tick (`tests/areas.rs`), with positions as the collector stores them: exactly one alert for a track that enters, and one for all that happens in a minute; only watched ones unless every one is asked for, watched by registration too, and not those of another case; an archived case rests; dark once, later by as long as the collector was down, and never in an area the network doesn't take; an unwatched aircraft that circles is told once; a changed shape or a day without a look starts over. The settings' answers are as documented, and what is wrong is refused.
 - TI-006 (card W3.2): a certificate seen first as a precertificate is not news twice; one that began over 14 days before the last good check that turns up late is no news; a record type that gets no answer is neither changed nor gone. `tests/watch.rs` holds each row's switches and unused fields to the real adapter. In the adapters: a monitor's check of `ti_crtsh` makes one query and no download, and one of `ti_dns` gives a set per answered type, empty sets for NXDOMAIN, an SOA without its serial, and fails when no type was answered.
 - TI-006, live 2026-12-22: `ti_dns` against Cloudflare, `ti_crtsh` against crt.sh with the start of a name (`ti006_canary_live_start_of_a_name`). The older `canary` of `ti_crtsh`, an ordinary run, failed that day on crt.sh's own 502s and 404s and is to be run again.
 - GEO-031 (card Q10b): `heimdall-worker/tests/site_watch.rs` follows a watched place from the new scene to the alert, with stand-ins that take only what the real tools take: nothing new to see and clouds stay out of the inbox, a change and a failed comparison come up, a cloudy picture isn't what the next is compared with, and what a look says starts nothing again. `tests/rules.rs`: a held alert is still heard, a look never takes a change back, and with the rule off every picture is an alert. `heimdall-recipes` (`site_watch`): which picture is the last clear one. Frontend: the form makes monitor and rule or neither, and says what is missing.
@@ -1177,6 +1204,21 @@ New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedSe
 - NFR-008: the key is in the request header and in no URL, capture, result, log line or error. Without a key the search still runs and sends no such header.
 - Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
 - The canary is `#[ignore = "live: …"]` and needs no key; it passed on 2026-12-22.
+
+### Critical test cases, `heimdall-ask` (card Q8a)
+
+New in Rust, so there are no Python fixtures. `tests/ask.rs` goes through the routes and `Desk` on the test Postgres, with a model that follows a script.
+
+- AI-015: an answer comes with its steps and sources; each step's input is the API's request; every tool runs, and what it shows can be cited; one with a wrong query gets an error that helps.
+- AI-015, AI-006: of a case that isn't open to a hosted model nothing reaches the model, by any tool or id, nor its name; the operator sees which were left out. A policy changed meanwhile ends the question before the next call and keeps it from being continued.
+- AI-015, GEO-030, AI-006: what else was at a place names each source's state, brings no hit of a case that was left out, and its hits can be cited.
+- AI-015: a changed step runs as changed, those beside it keep their results, later ones are made anew, and the old question stays as it was; a step run again; a further question, also after the first is deleted.
+- AI-015: a sentence citing what wasn't shown is sent back once and then taken out; an answer of which nothing is left is a failure; `not_held` says what is missing.
+- AI-013: a file with a planted instruction reaches the model only as quotes that stand in it.
+- EVD-007: a deleted file empties the questions that read it; a deleted case takes its questions along.
+- AI-011: each call is in the ledger with its question; the case's cap holds a question about it, the caps per day all.
+- A dead worker's question is taken over without running a search twice; one that shuts down gives it back; stopping; the limits on turns and searches; a model that can't converse. `heimdall-worker/tests/worker.rs`: the `ai` worker answers one.
+- Not covered: what a real model makes of it ([10](10-runbook.md#the-first-questions-in-plain-words)).
 
 ### Critical test cases, `heimdall-mcp` (card W2.6)
 

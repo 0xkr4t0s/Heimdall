@@ -1,0 +1,108 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT mmsi, ts, lat, lon, sog_kt, nav_status, method\n             FROM geo.vessel_sample\n             WHERE bucket BETWEEN $1::timestamptz - interval '1 day' AND $2\n                 AND ts BETWEEN $1 AND $2 AND lat BETWEEN $3 AND $4\n                 AND (lon BETWEEN $5 AND $6 OR lon BETWEEN $7 AND $8)\n             ORDER BY bucket, ts LIMIT $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mmsi",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "mmsi"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ts",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "ts"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "sog_kt",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "sog_kt"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "nav_status",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "nav_status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "method",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geo.vessel_sample",
+            "name": "method"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Float8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "88806e9a3782bb284aa958ff9b94b76fa9c92dbd67e3319d0bdf2d347c631ff0"
+}

@@ -8,6 +8,7 @@
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+use crate::ask::{Ask, AskModels, AskSignIn, AskSignOut};
 use crate::change::{CodeCheck, CodePullRequest, CodeReview};
 use crate::coding::{CodeCleanUp, CodeSession, CodeStorage};
 
@@ -27,7 +28,7 @@ pub trait Interactive: Action {
 }
 
 /// The names of every action of this version.
-pub const ALL: [&str; 8] = [
+pub const ALL: [&str; 12] = [
     Status::NAME,
     TestContainer::NAME,
     CodeSession::NAME,
@@ -36,6 +37,10 @@ pub const ALL: [&str; 8] = [
     CodeReview::NAME,
     CodeCheck::NAME,
     CodePullRequest::NAME,
+    Ask::NAME,
+    AskModels::NAME,
+    AskSignIn::NAME,
+    AskSignOut::NAME,
 ];
 
 /// What an action that streams nothing streams.

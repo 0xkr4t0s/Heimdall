@@ -12,8 +12,8 @@
 //!   ([`heimdall_jobs::tile_queue`]), runs the integrity check on Sundays at 03:00, brings the loaded
 //!   sanctions lists and reference datasets up to date at 04:23 (INV-006, INV-011) and, when an
 //!   authority is configured, gets trusted timestamps for new captures every minute (EVD-006); the ai
-//!   worker runs the agent sweep every minute at :20. A cron tick runs once across the workers of a queue
-//!   (arq's `unique`).
+//!   worker runs the agent sweep every minute at :20, and answers the operator's questions in plain words
+//!   (AI-015). A cron tick runs once across the workers of a queue (arq's `unique`).
 //! - Writes a health line (arq's format) to its health key at start and hourly.
 //! - On a signal it stops taking work, waits up to [`WorkerOptions::shutdown_grace`] for what is
 //!   running, and returns. A run still going then stays `running` until a worker recovers it, as a
@@ -26,6 +26,8 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use heimdall_adapter_sdk::registry::Registry;
+use heimdall_ai::plans::HelperCaller;
+use heimdall_ask::{Desk, Pace};
 use heimdall_core::Settings;
 use heimdall_evidence::{FilesystemBlobStore, timestamp};
 use heimdall_geoint::registry::{SkillRegistry, load_for_settings};
@@ -38,6 +40,7 @@ use heimdall_jobs::tile_queue::{self, TileAnswer, TileRequest};
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
 use heimdall_monitors::Engine;
+use heimdall_monitors::areas::Areas;
 use heimdall_monitors::push::push_alerts;
 use heimdall_monitors::rules::Rules;
 use heimdall_store::Database;
@@ -242,6 +245,9 @@ impl Worker {
         }
         if shared.spec.plans {
             loops.spawn(serve_plans(shared.clone(), stop_rx.clone()));
+        }
+        if shared.spec.questions {
+            loops.spawn(answer_questions(shared.clone(), stop_rx.clone()));
         }
         for job in shared.spec.crons.clone() {
             loops.spawn(run_cron(shared.clone(), job, stop_rx.clone()));
@@ -511,6 +517,18 @@ async fn do_plan_task(shared: Arc<Shared>, request: PlanRequest) {
     }
 }
 
+// ---------- questions ----------
+
+/// The operator's questions in plain words (AI-015). They aren't jobs: one can span cases, and a job has
+/// one. A question that is being answered when the worker stops goes back in line.
+async fn answer_questions(shared: Arc<Shared>, stop: watch::Receiver<bool>) {
+    let deps = &shared.deps;
+    let caller = HelperCaller { actor: "adapter:ask".to_owned(), case_id: None };
+    let providers = deps.providers(caller);
+    let desk = Desk::new(deps.db.clone(), deps.settings.clone(), providers, Pace::default());
+    desk.serve(stop).await;
+}
+
 // ---------- cron ----------
 
 fn utc_now() -> PrimitiveDateTime {
@@ -601,6 +619,9 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
                 media: Some(&media),
             };
             engine.tick(now()).await?;
+        }
+        CronTask::WatchAreas => {
+            Areas { db: &deps.db, redis: &deps.redis }.tick(now()).await?;
         }
         CronTask::RunRules => {
             let starter = wiring::Starts::new(deps);

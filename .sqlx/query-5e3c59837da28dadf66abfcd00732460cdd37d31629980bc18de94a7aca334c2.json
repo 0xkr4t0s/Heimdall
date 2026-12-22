@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT text, everywhere, model, opening, copied FROM core.question WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "text",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "text"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "everywhere",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "everywhere"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "model",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "opening",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "opening"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "copied",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.question",
+            "name": "copied"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "5e3c59837da28dadf66abfcd00732460cdd37d31629980bc18de94a7aca334c2"
+}

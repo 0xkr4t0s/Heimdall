@@ -10,10 +10,11 @@
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
 //!   `heimdall-timeline`, `heimdall-sanctions`, `heimdall-inbox`, `heimdall-report`,
-//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-explore`, `heimdall-tables`,
-//!   `heimdall-mcp` and the browser hand-off of `heimdall-browser` are nested under `/api` inside
-//!   this crate's, beside its own case summary and suggestion routes ([`case_ai`]), and so are the
-//!   Settings and Code panel routes of `heimdall-helper-link`. The WebSockets of the live view (`heimdall-browser`) and of the Code
+//!   `heimdall-recipes`, `heimdall-monitors`, `heimdall-nearby`, `heimdall-explore`,
+//!   `heimdall-tables`, `heimdall-ask`, `heimdall-mcp` and the browser hand-off of `heimdall-browser`
+//!   are nested under `/api` inside this crate's, beside its own case summary and suggestion routes
+//!   ([`case_ai`]), and so are the Settings and Code panel routes of `heimdall-helper-link`. The
+//!   WebSockets of the live view (`heimdall-browser`) and of the Code
 //!   panel's terminal (`heimdall-helper-link`) check the session themselves, the local helper's
 //!   (`heimdall-helper-link`) checks the helper's key, and the MCP endpoint (`heimdall-mcp`) takes
 //!   its own tokens and no session; all four are mounted outside it.
@@ -66,6 +67,7 @@ use heimdall_jobs::plan_queue::RedisPlanDesk;
 use heimdall_maps::MapsState;
 use heimdall_mcp::McpState;
 use heimdall_monitors::routes::MonitorsState;
+use heimdall_nearby::NearbyState;
 use heimdall_recipes::RecipesState;
 use tower_http::catch_panic::CatchPanicLayer;
 
@@ -145,18 +147,26 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_inbox::router::<AppState>())
         .merge(heimdall_explore::router::<AppState>())
         .merge(heimdall_tables::router::<AppState>())
+        .merge(heimdall_ask::router::<AppState>())
         .merge(heimdall_helper_link::router::<AppState>(heimdall_helper_link::HelperState {
             hub: state.helper.clone(),
             redis: state.redis.clone(),
             settings: state.settings.auth.clone(),
         }))
         .merge(heimdall_helper_link::code_router::<AppState>(code.clone()))
+        .merge(heimdall_helper_link::plans_router::<AppState>(state.sign_in.clone()))
         .merge(heimdall_monitors::router::<AppState>(MonitorsState {
             db: state.db.clone(),
             redis: state.redis.clone(),
             registry: state.registry.clone(),
             enqueuer: state.enqueuer.clone(),
             check_recipe: rules::check_recipe,
+        }))
+        .merge(heimdall_nearby::router::<AppState>(NearbyState {
+            db: state.db.clone(),
+            redis: state.redis.clone(),
+            registry: state.registry.clone(),
+            enqueuer: state.enqueuer.clone(),
         }))
         .merge(heimdall_mcp::router::<AppState>(mcp.clone()))
         .merge(case_ai::router())
@@ -186,6 +196,7 @@ pub fn routes(state: AppState) -> Router {
             settings: state.settings.clone(),
             sessions: state.sessions.clone(),
             desk: Arc::new(RedisPlanDesk::new(state.redis.clone())),
+            helper: Arc::new(state.helper.clone()),
         }))
         .merge(heimdall_browser::routes::live_view_router(live_view))
         .merge(heimdall_helper_link::link_router(state.helper.clone()))
@@ -288,7 +299,14 @@ where
     let environ: Vec<(String, String)> = std::env::vars().collect();
     let state = AppState::connect(settings, &environ)?;
     let db = state.db.clone();
+    // What the workers ask of the local helper, whose connection ends here.
+    let relay = tokio::spawn(heimdall_jobs::helper_queue::serve(
+        state.pubsub.clone(),
+        state.settings.secrets_key.clone(),
+        Arc::new(state.helper.clone()),
+    ));
     let served = serve(listener, app(state), shutdown).await;
+    relay.abort();
     db.close().await;
     Ok(served?)
 }

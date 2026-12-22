@@ -132,6 +132,7 @@ How adsb.lol's archive is laid out, and how exact it is, checked 2026-12-22 on s
 | aisstream.io | — | Closes on 31 December 2026 and gives out no new keys ([notice](https://aisstream.io), checked 2026-12-22) | ✅ |
 | AISHub | — | Only for contributors: you must feed your own AIS receiver (≥10 vessels, ≥90% uptime). Possible later if the owner runs a receiver. | ✅ |
 | Global Fishing Watch | `geo_gfw` (past ship activity, Q5b) | `https://gateway.api.globalfishingwatch.org/v3` with the token of a free account ([10 §2](10-runbook.md#2-first-time-setup)). Every kind of ship that sends AIS, from 2012 to about 96 hours ago. **50,000 requests a day** and 1,500,000 a month; going over blocks the account for 24 hours or 30 days (429, with `x-ratelimit-…` headers). One report at a time per account, else also a 429; a report over 100 s answers 524 and is fetched from `4wings/last-report`. Asks for the credit "Powered by Global Fishing Watch". Heimdall: 2 requests/s (burst 4), one run at a time. What the data means is under this table. ([docs](https://globalfishingwatch.org/our-apis/documentation), read 2026-12-22; not yet asked with a token) | ◐ |
+| Skylight (Ai2) | — | Ship detections in Sentinel-1, Sentinel-2, Landsat 8/9 and VIIRS night images, also of ships without AIS. Doesn't fit, see under this table | ✅ |
 | MarineTraffic (Kpler), VesselFinder, Spire (now Kpler) | — | Sales-only / paid. Not planned. | ◐ |
 
 What Global Fishing Watch's answers say, from its documentation:
@@ -140,6 +141,12 @@ What Global Fishing Watch's answers say, from its documentation:
 - **Meetings:** two ships within 500 m of each other for at least two hours, both tracks put on a grid of ten minutes. **Loitering:** under 2 knots on average, at least 20 nautical miles from shore. **Port calls:** within 3 km of a known anchorage, with a confidence of 2, 3 or 4. **AIS gaps:** at least 12 hours, begun at least 50 nautical miles from shore where reception is good, so a gap near the coast isn't listed.
 - An event's place is the mean of its positions, and it counts for an area by that point alone.
 - `latest` datasets are version 5 since 2026-10-21; each result names its version.
+
+Whether Skylight's free vessel detections fit the area alerts (card W3.7, checked 2026-12-22): **no.**
+
+- **Its API** is given on written request to governments, multilateral bodies, nonprofits and universities that share its mission, not to a person ([API policy](https://skylight.global/api-policy), updated 2026-12-01).
+- **Its public map** needs no account, but shows everything 48 hours late, has no download and no address a program could ask, and leaves out AIS events and areas of one's own ([announcement](https://skylight.global/news/inside-skylight-explore-our-public-map-and-the-ai-powering-ocean-insight)). It is worth a look by hand at a place and day, for ships that don't send AIS.
+- **What comes closest:** Global Fishing Watch publishes its own Sentinel-2 detections once a month as CSV files, up to about two weeks before the day of publishing ([dataset](https://zenodo.org/records/18346615)). That is for looking back, not for alerts. The images themselves are in reach through `geo_cdse`.
 
 ### Satellite imagery
 

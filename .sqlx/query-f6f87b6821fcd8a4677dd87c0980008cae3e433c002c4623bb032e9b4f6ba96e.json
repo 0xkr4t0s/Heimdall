@@ -1,0 +1,51 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"calls!\", coalesce(sum(input_tokens), 0)::bigint AS \"input_tokens!\",\n                  coalesce(sum(output_tokens), 0)::bigint AS \"output_tokens!\",\n                  coalesce(sum(cost_micros), 0)::bigint AS \"cost_micros!\",\n                  count(*) FILTER (WHERE cost_micros IS NULL) AS \"unpriced_calls!\"\n           FROM core.ai_usage WHERE question_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "calls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "input_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "output_tokens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "cost_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "unpriced_calls!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "f6f87b6821fcd8a4677dd87c0980008cae3e433c002c4623bb032e9b4f6ba96e"
+}

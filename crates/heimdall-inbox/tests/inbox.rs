@@ -492,6 +492,9 @@ async fn core009_unseen_alerts_wait_by_monitor_and_checks_are_not_listed() {
         // Its monitor is deleted.
         ("a5", "", "c2", "changes", "info", "", early, ""),
         ("a6", "", "old", "changes", "critical", "", early, ""),
+        // What happens in one area (GEO-007) is one thing.
+        ("a7", "", "c2", "area", "info", "", "2026-12-02T08:00:00Z", ""),
+        ("a8", "", "c2", "area", "info", "", "2026-12-02T08:05:00Z", ""),
     ] {
         seed.sql(
             "INSERT INTO monitors.alert (id, monitor_id, case_id, kind, severity, dedupe_key, ts, seen_at, title)
@@ -501,6 +504,11 @@ async fn core009_unseen_alerts_wait_by_monitor_and_checks_are_not_listed() {
         )
         .await;
     }
+    seed.sql(
+        "UPDATE monitors.alert SET payload = jsonb_build_object('area_id', $1::text) WHERE kind = 'area'",
+        &["AREA"],
+    )
+    .await;
     for (job, status, end) in [("j1", "running", ""), ("j2", "failed", late)] {
         seed.job(job, "c1", status, (early, end), "", &json!({})).await;
         seed.run(&format!("r{job}"), job, "web_search", status, &json!({})).await;
@@ -508,8 +516,9 @@ async fn core009_unseen_alerts_wait_by_monitor_and_checks_are_not_listed() {
     }
 
     let answer = inbox(&db).await;
-    assert_eq!(ids(&answer["waiting"]), ["alerts:integrity:blobs", "alerts:m1", "alerts:a5"]);
-    assert_eq!(answer["waiting_total"], 3);
+    assert_eq!(ids(&answer["waiting"]), ["alerts:integrity:blobs", "alerts:m1", "alerts:AREA", "alerts:a5"]);
+    assert_eq!(answer["waiting"][2]["alert_ids"], json!(["a8", "a7"]));
+    assert_eq!(answer["waiting_total"], 4);
     assert_eq!(answer["waiting"][0]["case"], Value::Null);
     assert_eq!(
         answer["waiting"][1],

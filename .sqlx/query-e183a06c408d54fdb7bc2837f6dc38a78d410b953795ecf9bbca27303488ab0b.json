@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.question_step (question_id, seq, message, call_id, tool, input, by, result, error,\n                                         ran_at)\n         SELECT $1, seq, message, call_id, tool, input, by, result, error, ran_at\n         FROM core.question_step WHERE question_id = $2 AND message <= $3 AND seq <> $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e183a06c408d54fdb7bc2837f6dc38a78d410b953795ecf9bbca27303488ab0b"
+}

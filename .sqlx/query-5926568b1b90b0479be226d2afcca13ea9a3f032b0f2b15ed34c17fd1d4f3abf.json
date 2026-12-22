@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT j.id, j.status, j.input->>'title' AS title, j.created_at, j.finished_at,\n                  r.error_message AS \"error_message?\", x.payload AS \"payload?\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'report_sha256') AS \"report_available!\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'zip_sha256') AS \"zip_available!\"\n           FROM jobs.job j\n           LEFT JOIN jobs.adapter_run r ON r.job_id = j.id\n           LEFT JOIN jobs.run_result x ON x.run_id = r.id AND x.kind = 'CaseExport'\n           WHERE j.case_id = $1 AND j.recipe = $2\n           ORDER BY j.created_at DESC, j.id DESC LIMIT $3",
+  "query": "SELECT j.id, j.status, j.input->>'title' AS title,\n                  j.input->'dossier'->>'id' AS dossier_id, j.created_at, j.finished_at,\n                  r.error_message AS \"error_message?\", x.payload AS \"payload?\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'report_sha256') AS \"report_available!\",\n                  EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL\n                            AND i.sha256 = x.payload->>'zip_sha256') AS \"zip_available!\"\n           FROM jobs.job j\n           LEFT JOIN jobs.adapter_run r ON r.job_id = j.id\n           LEFT JOIN jobs.run_result x ON x.run_id = r.id AND x.kind = 'CaseExport'\n           WHERE j.case_id = $1 AND j.recipe = $2\n           ORDER BY j.created_at DESC, j.id DESC LIMIT $3",
   "describe": {
     "columns": [
       {
@@ -33,6 +33,12 @@
       },
       {
         "ordinal": 3,
+        "name": "dossier_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -43,7 +49,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "finished_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -54,7 +60,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "error_message?",
         "type_info": "Text",
         "origin": {
@@ -65,7 +71,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "payload?",
         "type_info": "Jsonb",
         "origin": {
@@ -76,13 +82,13 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "report_available!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "zip_available!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -99,6 +105,7 @@
       false,
       false,
       null,
+      null,
       false,
       true,
       true,
@@ -107,5 +114,5 @@
       null
     ]
   },
-  "hash": "955e18eeb0bafb715b2dc9633b17e87a53177bc0520aa66356871fab10ec6a5d"
+  "hash": "5926568b1b90b0479be226d2afcca13ea9a3f032b0f2b15ed34c17fd1d4f3abf"
 }

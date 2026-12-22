@@ -1183,7 +1183,8 @@
           "connects_with": {
             "enum": [
               "sign_in",
-              "key"
+              "key",
+              "helper"
             ],
             "title": "Connects With",
             "type": "string"
@@ -1307,11 +1308,24 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "vision": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It takes pictures. Null when the provider's list doesn't say.",
+            "title": "Vision"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "vision"
         ],
         "title": "AiPlanModel",
         "type": "object"
@@ -1721,7 +1735,8 @@
               "monitor",
               "integrity",
               "audit",
-              "rule"
+              "rule",
+              "area"
             ],
             "title": "Kind",
             "type": "string"
@@ -2075,6 +2090,200 @@
           "items"
         ],
         "title": "AoisOut",
+        "type": "object"
+      },
+      "AreaAlertIn": {
+        "properties": {
+          "aircraft": {
+            "default": false,
+            "title": "Aircraft",
+            "type": "boolean"
+          },
+          "dark_min": {
+            "anyOf": [
+              {
+                "maximum": 10080,
+                "minimum": 30,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.",
+            "title": "Dark Min"
+          },
+          "enter": {
+            "default": false,
+            "title": "Enter",
+            "type": "boolean"
+          },
+          "leave": {
+            "default": false,
+            "title": "Leave",
+            "type": "boolean"
+          },
+          "loiter_min": {
+            "anyOf": [
+              {
+                "maximum": 1440,
+                "minimum": 20,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes about one place that count as loitering; null tells nothing.",
+            "title": "Loiter Min"
+          },
+          "severity": {
+            "default": "info",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "vessels": {
+            "default": false,
+            "title": "Vessels",
+            "type": "boolean"
+          },
+          "who": {
+            "default": "watched",
+            "description": "Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.",
+            "enum": [
+              "watched",
+              "any"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "title": "AreaAlertIn",
+        "type": "object"
+      },
+      "AreaAlertOut": {
+        "properties": {
+          "aircraft": {
+            "title": "Aircraft",
+            "type": "boolean"
+          },
+          "aoi_id": {
+            "title": "Aoi Id",
+            "type": "string"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its positions were last looked at.",
+            "title": "Checked At"
+          },
+          "dark_min": {
+            "anyOf": [
+              {
+                "maximum": 10080,
+                "minimum": 30,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes of silence that count as going dark; null tells nothing. Being heard again is told too.",
+            "title": "Dark Min"
+          },
+          "enter": {
+            "title": "Enter",
+            "type": "boolean"
+          },
+          "leave": {
+            "title": "Leave",
+            "type": "boolean"
+          },
+          "loiter_min": {
+            "anyOf": [
+              {
+                "maximum": 1440,
+                "minimum": 20,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes about one place that count as loitering; null tells nothing.",
+            "title": "Loiter Min"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vessels": {
+            "title": "Vessels",
+            "type": "boolean"
+          },
+          "who": {
+            "description": "Whom entering, leaving and going dark is told of: those watched in the area's case or outside any, or everyone. Loitering is told of everyone.",
+            "enum": [
+              "watched",
+              "any"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aoi_id",
+          "aircraft",
+          "vessels",
+          "enter",
+          "leave",
+          "who",
+          "dark_min",
+          "loiter_min",
+          "severity",
+          "checked_at",
+          "updated_at"
+        ],
+        "title": "AreaAlertOut",
+        "type": "object"
+      },
+      "AreaAlertsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AreaAlertOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AreaAlertsOut",
         "type": "object"
       },
       "BasemapOut": {
@@ -5742,6 +5951,9 @@
             "$ref": "#/components/schemas/DossierSet"
           },
           {
+            "$ref": "#/components/schemas/DossierChain"
+          },
+          {
             "$ref": "#/components/schemas/DossierMap"
           },
           {
@@ -5754,6 +5966,7 @@
         "description": "What a block shows, not what that is today",
         "discriminator": {
           "mapping": {
+            "chain": "#/components/schemas/DossierChain",
             "entity": "#/components/schemas/DossierEntity",
             "evidence": "#/components/schemas/DossierEvidence",
             "map": "#/components/schemas/DossierMap",
@@ -5848,6 +6061,189 @@
           "left_out"
         ],
         "title": "DossierBundle",
+        "type": "object"
+      },
+      "DossierChain": {
+        "description": "How two sets are connected (GRAPH-012), within the case: `across` changes nothing here",
+        "properties": {
+          "chains": {
+            "$ref": "#/components/schemas/ExploreChainsIn"
+          },
+          "heading": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Heading",
+            "type": "string"
+          },
+          "id": {
+            "description": "Kept while the block is; leave it out for a new block",
+            "maxLength": 26,
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "chains"
+        ],
+        "title": "DossierChain",
+        "type": "object"
+      },
+      "DossierChainLink": {
+        "description": "One of the things that link an entity of a chain to the next",
+        "properties": {
+          "forward": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the earlier entity to the later; null when it has no direction",
+            "title": "Forward"
+          },
+          "kind": {
+            "description": "`value`: both hold the same one",
+            "enum": [
+              "relation",
+              "property",
+              "value"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "props": {
+            "description": "What the relationship says of itself",
+            "items": {
+              "$ref": "#/components/schemas/DossierProp"
+            },
+            "title": "Props",
+            "type": "array"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The relationship's own entity",
+            "title": "Relation"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DossierSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "values": {
+            "description": "The value both hold, as each of them writes it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "forward",
+          "relation",
+          "props",
+          "values",
+          "sources"
+        ],
+        "title": "DossierChainLink",
+        "type": "object"
+      },
+      "DossierChainNow": {
+        "properties": {
+          "both": {
+            "description": "Entities at both ends",
+            "title": "Both",
+            "type": "integer"
+          },
+          "chains": {
+            "description": "The shortest first",
+            "items": {
+              "$ref": "#/components/schemas/DossierOneChain"
+            },
+            "title": "Chains",
+            "type": "array"
+          },
+          "cut_short": {
+            "description": "It wasn't all that was asked for: too much lies between the two, or it took too long",
+            "title": "Cut Short",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "Entities at that end",
+            "title": "From",
+            "type": "integer"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "string"
+          },
+          "in_both": {
+            "description": "The first of them",
+            "items": {
+              "$ref": "#/components/schemas/DossierStation"
+            },
+            "title": "In Both",
+            "type": "array"
+          },
+          "more": {
+            "description": "There can be more than were counted",
+            "title": "More",
+            "type": "boolean"
+          },
+          "searched": {
+            "description": "Every chain of up to this many links was looked at",
+            "title": "Searched",
+            "type": "integer"
+          },
+          "to": {
+            "description": "Entities at the other end",
+            "title": "To",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Chains found, listed or not",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "heading",
+          "chains",
+          "total",
+          "more",
+          "from",
+          "to",
+          "both",
+          "in_both",
+          "searched",
+          "cut_short"
+        ],
+        "title": "DossierChainNow",
         "type": "object"
       },
       "DossierChange": {
@@ -6216,6 +6612,9 @@
             "$ref": "#/components/schemas/DossierLiveSet"
           },
           {
+            "$ref": "#/components/schemas/DossierLiveChain"
+          },
+          {
             "$ref": "#/components/schemas/DossierLiveMap"
           },
           {
@@ -6228,6 +6627,7 @@
         "description": "What a live block shows now, and what changed",
         "discriminator": {
           "mapping": {
+            "chain": "#/components/schemas/DossierLiveChain",
             "entity": "#/components/schemas/DossierLiveEntity",
             "evidence": "#/components/schemas/DossierLiveEvidence",
             "map": "#/components/schemas/DossierLiveMap",
@@ -6237,6 +6637,80 @@
           "propertyName": "kind"
         },
         "title": "DossierLiveBlock"
+      },
+      "DossierLiveChain": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/DossierChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "more_changes": {
+            "description": "Differences beside those in `changes`",
+            "title": "More Changes",
+            "type": "integer"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DossierChainNow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when it can't be shown",
+            "title": "Now"
+          },
+          "placed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placed At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't be shown or can't be exported",
+            "title": "Problem"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "now",
+          "problem",
+          "placed_at",
+          "changes",
+          "more_changes"
+        ],
+        "title": "DossierLiveChain",
+        "type": "object"
       },
       "DossierLiveEntity": {
         "properties": {
@@ -6898,6 +7372,35 @@
         "title": "DossierNew",
         "type": "object"
       },
+      "DossierOneChain": {
+        "properties": {
+          "links": {
+            "description": "What links each to the next; one shorter than `things`",
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/DossierChainLink"
+              },
+              "type": "array"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "things": {
+            "description": "From one end to the other",
+            "items": {
+              "$ref": "#/components/schemas/DossierStation"
+            },
+            "title": "Things",
+            "type": "array"
+          }
+        },
+        "required": [
+          "things",
+          "links"
+        ],
+        "title": "DossierOneChain",
+        "type": "object"
+      },
       "DossierOut": {
         "properties": {
           "blocks": {
@@ -7210,6 +7713,36 @@
           "first_seen"
         ],
         "title": "DossierSource",
+        "type": "object"
+      },
+      "DossierStation": {
+        "description": "An entity a chain ends at or goes through",
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The type as people read it",
+            "title": "Kind",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "schema",
+          "caption",
+          "kind"
+        ],
+        "title": "DossierStation",
         "type": "object"
       },
       "DossierText": {
@@ -9941,6 +10474,18 @@
             "title": "Created At",
             "type": "string"
           },
+          "dossier_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The dossier it is of, also before it is done",
+            "title": "Dossier Id"
+          },
           "error": {
             "anyOf": [
               {
@@ -10005,6 +10550,7 @@
           "created_at",
           "finished_at",
           "error",
+          "dossier_id",
           "result",
           "report_available",
           "zip_available"
@@ -11959,7 +12505,8 @@
               "monitor",
               "integrity",
               "audit",
-              "rule"
+              "rule",
+              "area"
             ],
             "title": "Alert Kind",
             "type": "string"
@@ -15315,6 +15862,837 @@
         "title": "NearFeatureValue",
         "type": "object"
       },
+      "NearbyCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "NearbyCase",
+        "type": "object"
+      },
+      "NearbyHit": {
+        "properties": {
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyCase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case"
+          },
+          "details": {
+            "additionalProperties": true,
+            "description": "What the source says about it, in its own fields.",
+            "title": "Details",
+            "type": "object"
+          },
+          "distance_m": {
+            "description": "From the point asked about; from the edge of an area, 0 inside.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The confirmed location.",
+            "title": "Entity Id"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In that case, while it is there.",
+            "title": "Evidence Sha256"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "id": {
+            "description": "The same for the same thing in the next answer.",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_place": {
+            "description": "`maybe`: with that error it can also have been outside.",
+            "enum": [
+              "inside",
+              "maybe"
+            ],
+            "title": "In Place",
+            "type": "string"
+          },
+          "in_window": {
+            "enum": [
+              "inside",
+              "maybe"
+            ],
+            "title": "In Window",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "kind": {
+            "enum": [
+              "aircraft",
+              "ship",
+              "fire",
+              "conflict_event",
+              "satellite_scene",
+              "media"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "nearest_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When what moved was at `lat`, `lon`.",
+            "title": "Nearest At"
+          },
+          "position_basis": {
+            "description": "How the position is known: `sent` by the aircraft or ship, `worked_out` by receivers or radar, on the line `between` two received positions, the middle of a satellite's `pixel`, the middle of the town or place a report names (`named_place`), somewhere in the `searched_area`, the `mean` of a ship's positions, its `port`, a picture that `covers` the place, `confirmed` by you, or as the `file` says.",
+            "enum": [
+              "sent",
+              "worked_out",
+              "between",
+              "pixel",
+              "named_place",
+              "searched_area",
+              "mean",
+              "port",
+              "covers",
+              "confirmed",
+              "file"
+            ],
+            "title": "Position Basis",
+            "type": "string"
+          },
+          "position_error_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far off the position can be. Null: the source doesn't say.",
+            "title": "Position Error M"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "As in `sources`.",
+            "title": "Source",
+            "type": "string"
+          },
+          "time_basis": {
+            "description": "What `from` and `to` are: the first and last time it was `seen` in the place, how long it `lasted`, the span in which its one `moment` lies, the `news_day` with the day before, or `undated`: it existed by `to`.",
+            "enum": [
+              "seen",
+              "lasted",
+              "moment",
+              "news_day",
+              "undated"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "time_error_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far off `from` and `to` can be. Null: the source doesn't say.",
+            "title": "Time Error S"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null: it hadn't ended when the source last looked.",
+            "title": "To"
+          },
+          "visits": {
+            "description": "When what moved was in the place; at most 50.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyVisit"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "title",
+          "lat",
+          "lon",
+          "distance_m",
+          "position_error_m",
+          "position_basis",
+          "in_place",
+          "from",
+          "to",
+          "time_error_s",
+          "time_basis",
+          "in_window",
+          "nearest_at",
+          "visits",
+          "case",
+          "job_id",
+          "run_id",
+          "result_id",
+          "entity_id",
+          "evidence_sha256",
+          "details"
+        ],
+        "title": "NearbyHit",
+        "type": "object"
+      },
+      "NearbyIn": {
+        "description": "A place and a window of time.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyIn",
+        "type": "object"
+      },
+      "NearbyJob": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "partial",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "status"
+        ],
+        "title": "NearbyJob",
+        "type": "object"
+      },
+      "NearbyJobIn": {
+        "description": "A place, a window of time, and whom to ask.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The outside sources to ask, by adapter; all of them when it isn't given.",
+            "title": "Sources"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyJobIn",
+        "type": "object"
+      },
+      "NearbyMeeting": {
+        "description": "Two that stayed near each other. Positions say that, not that anything passed between them.",
+        "properties": {
+          "distance_m": {
+            "description": "Of that middle, as a hit's.",
+            "title": "Distance M",
+            "type": "number"
+          },
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "lat": {
+            "description": "The middle between them then.",
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "nearest_at": {
+            "format": "date-time",
+            "title": "Nearest At",
+            "type": "string"
+          },
+          "nearest_m": {
+            "description": "The least distance between them, to the minute.",
+            "title": "Nearest M",
+            "type": "number"
+          },
+          "pair": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyParty"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Pair",
+            "type": "array"
+          },
+          "still": {
+            "description": "Both lay still for most of it, as in a port or on an apron.",
+            "title": "Still",
+            "type": "boolean"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pair",
+          "from",
+          "to",
+          "nearest_m",
+          "nearest_at",
+          "lat",
+          "lon",
+          "distance_m",
+          "still"
+        ],
+        "title": "NearbyMeeting",
+        "type": "object"
+      },
+      "NearbyOut": {
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "hits": {
+            "description": "By time, the undated last.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyJob"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job"
+          },
+          "meetings": {
+            "description": "Those that moved first.",
+            "items": {
+              "$ref": "#/components/schemas/NearbyMeeting"
+            },
+            "title": "Meetings",
+            "type": "array"
+          },
+          "meetings_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the list of pairs lacks.",
+            "title": "Meetings Note"
+          },
+          "question": {
+            "$ref": "#/components/schemas/NearbyQuestion"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NearbySource"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "question",
+          "sources",
+          "hits",
+          "meetings",
+          "meetings_note",
+          "job",
+          "computed_at"
+        ],
+        "title": "NearbyOut",
+        "type": "object"
+      },
+      "NearbyParty": {
+        "properties": {
+          "identifier": {
+            "description": "The ICAO address or the MMSI.",
+            "title": "Identifier",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "aircraft",
+              "ship"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "identifier",
+          "title"
+        ],
+        "title": "NearbyParty",
+        "type": "object"
+      },
+      "NearbyPoint": {
+        "properties": {
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "NearbyPoint",
+        "type": "object"
+      },
+      "NearbyQuestion": {
+        "description": "The question as it was read.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A GeoJSON Polygon or MultiPolygon, at most 400 km wide and high and 1000 corners.",
+            "title": "Area"
+          },
+          "from": {
+            "description": "With its zone.",
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "point": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Give either point or area.",
+            "title": "Point"
+          },
+          "radius_m": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Around the point; 5000 when it isn't given.",
+            "title": "Radius M"
+          },
+          "to": {
+            "description": "At most 28 days after `from`. A window that reaches into the future ends now.",
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          },
+          "together": {
+            "$ref": "#/components/schemas/NearbyTogether"
+          }
+        },
+        "required": [
+          "point",
+          "radius_m",
+          "area",
+          "from",
+          "to",
+          "together"
+        ],
+        "title": "NearbyQuestion",
+        "type": "object"
+      },
+      "NearbySource": {
+        "properties": {
+          "hits": {
+            "description": "Hits in this answer.",
+            "title": "Hits",
+            "type": "integer"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "more": {
+            "description": "Hits farther away that the list leaves out.",
+            "title": "More",
+            "type": "integer"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The run that asked it.",
+            "title": "Run Id"
+          },
+          "source": {
+            "description": "`aircraft`, `ships` or `media` for what Heimdall holds itself, else the adapter.",
+            "title": "Source",
+            "type": "string"
+          },
+          "state": {
+            "description": "`empty`: it was asked and has nothing for this place and time. `incomplete`: there is more than was read. `not_covered`: it doesn't reach this place or time. `not_asked`: `message` says why.",
+            "enum": [
+              "found",
+              "empty",
+              "incomplete",
+              "not_covered",
+              "failed",
+              "running",
+              "not_asked"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "too_vague": {
+            "description": "What it has that is too inexact to say anything about this place.",
+            "title": "Too Vague",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source",
+          "title",
+          "state",
+          "hits",
+          "more",
+          "too_vague",
+          "message",
+          "run_id"
+        ],
+        "title": "NearbySource",
+        "type": "object"
+      },
+      "NearbyTogether": {
+        "description": "What counts as two aircraft or ships staying near each other.",
+        "properties": {
+          "minutes": {
+            "default": 10,
+            "description": "For how long at least.",
+            "maximum": 1440,
+            "minimum": 5,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "within_m": {
+            "default": 500,
+            "description": "How near, in metres.",
+            "maximum": 5000,
+            "minimum": 50,
+            "title": "Within M",
+            "type": "number"
+          }
+        },
+        "required": [],
+        "title": "NearbyTogether",
+        "type": "object"
+      },
+      "NearbyVisit": {
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "NearbyVisit",
+        "type": "object"
+      },
       "NextStepOut": {
         "properties": {
           "adapter": {
@@ -15717,6 +17095,189 @@
         "title": "PlanReturnIn",
         "type": "object"
       },
+      "PlanSignInCodeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "PlanSignInCodeIn",
+        "type": "object"
+      },
+      "PlanSignInEnd": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "signed_in": {
+            "title": "Signed In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "signed_in",
+          "message"
+        ],
+        "title": "PlanSignInEnd",
+        "type": "object"
+      },
+      "PlanSignInIn": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_risk": {
+            "default": false,
+            "title": "Accept Risk",
+            "type": "boolean"
+          }
+        },
+        "title": "PlanSignInIn",
+        "type": "object"
+      },
+      "PlanSignInOpen": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the operator types in there.",
+            "title": "Code"
+          },
+          "url": {
+            "description": "To open in the operator's own browser.",
+            "title": "Url",
+            "type": "string"
+          },
+          "wants_code": {
+            "description": "The page gives the operator a code to bring back.",
+            "title": "Wants Code",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "url",
+          "code",
+          "wants_code"
+        ],
+        "title": "PlanSignInOpen",
+        "type": "object"
+      },
+      "PlanSignInOut": {
+        "properties": {
+          "helper": {
+            "description": "Whether a session can be started; outdated: the helper is from before the coding container.",
+            "enum": [
+              "not_paired",
+              "not_connected",
+              "outdated",
+              "ready"
+            ],
+            "title": "Helper",
+            "type": "string"
+          },
+          "last_end": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInEnd"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last End"
+          },
+          "running": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInRunning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running"
+          }
+        },
+        "required": [
+          "helper",
+          "running",
+          "last_end"
+        ],
+        "title": "PlanSignInOut",
+        "type": "object"
+      },
+      "PlanSignInRunning": {
+        "properties": {
+          "open": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanSignInOpen"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          }
+        },
+        "required": [
+          "plan",
+          "progress",
+          "open"
+        ],
+        "title": "PlanSignInRunning",
+        "type": "object"
+      },
+      "PlanSignOutOut": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "PlanSignOutOut",
+        "type": "object"
+      },
       "Point": {
         "additionalProperties": false,
         "properties": {
@@ -15982,6 +17543,752 @@
           "ai_meta"
         ],
         "title": "ProposedStatement",
+        "type": "object"
+      },
+      "QuestionAnswer": {
+        "properties": {
+          "dropped": {
+            "description": "Sentences taken out because nothing the model was shown stood behind them.",
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "missing": {
+            "description": "What the cases don't hold; empty when nothing is missing.",
+            "title": "Missing",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionSentence"
+            },
+            "title": "Sentences",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "answered",
+              "partly",
+              "not_held"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "sentences",
+          "missing",
+          "dropped"
+        ],
+        "title": "QuestionAnswer",
+        "type": "object"
+      },
+      "QuestionCase": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "QuestionCase",
+        "type": "object"
+      },
+      "QuestionCiteEntity": {
+        "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "entity",
+            "title": "Kind",
+            "type": "string"
+          },
+          "schema": {
+            "title": "Schema",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case_id",
+          "schema",
+          "caption"
+        ],
+        "title": "QuestionCiteEntity",
+        "type": "object"
+      },
+      "QuestionCiteEvidence": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "evidence",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "sha256",
+          "case_id",
+          "mime",
+          "name"
+        ],
+        "title": "QuestionCiteEvidence",
+        "type": "object"
+      },
+      "QuestionCiteNote": {
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "note",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "case_id"
+        ],
+        "title": "QuestionCiteNote",
+        "type": "object"
+      },
+      "QuestionCiteStep": {
+        "properties": {
+          "kind": {
+            "const": "step",
+            "title": "Kind",
+            "type": "string"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "seq"
+        ],
+        "title": "QuestionCiteStep",
+        "type": "object"
+      },
+      "QuestionCost": {
+        "properties": {
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "cost_micros": {
+            "description": "Millionths of a US dollar, of this question's own calls.",
+            "title": "Cost Micros",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "unpriced_calls": {
+            "title": "Unpriced Calls",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calls",
+          "input_tokens",
+          "output_tokens",
+          "cost_micros",
+          "unpriced_calls"
+        ],
+        "title": "QuestionCost",
+        "type": "object"
+      },
+      "QuestionFurtherIn": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionFurtherIn",
+        "type": "object"
+      },
+      "QuestionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "case_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The cases it is asked of; every case without it.",
+            "title": "Case Ids"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "QuestionIn",
+        "type": "object"
+      },
+      "QuestionLeftOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "policy": {
+            "enum": [
+              "local_only",
+              "disabled"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "policy"
+        ],
+        "title": "QuestionLeftOut",
+        "type": "object"
+      },
+      "QuestionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionListed"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "QuestionList",
+        "type": "object"
+      },
+      "QuestionListed": {
+        "properties": {
+          "answer_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "answered",
+                  "partly",
+                  "not_held"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Status"
+          },
+          "changed_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that was changed or run again; null for a question of its own or a further one.",
+            "title": "Changed Step"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "everywhere": {
+            "description": "Asked of every case.",
+            "title": "Everywhere",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "root_id": {
+            "description": "The first question of its line, which can be deleted.",
+            "title": "Root Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "stopped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "answer_status",
+          "everywhere",
+          "root_id",
+          "parent_id",
+          "changed_step",
+          "created_at"
+        ],
+        "title": "QuestionListed",
+        "type": "object"
+      },
+      "QuestionMade": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "QuestionMade",
+        "type": "object"
+      },
+      "QuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestionAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answer_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "answered",
+                  "partly",
+                  "not_held"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Status"
+          },
+          "cases": {
+            "description": "The cases it was asked of; empty when it was asked of all.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionCase"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "changed_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step that was changed or run again; null for a question of its own or a further one.",
+            "title": "Changed Step"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/QuestionCost"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Class"
+          },
+          "everywhere": {
+            "description": "Asked of every case.",
+            "title": "Everywhere",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Cases it was asked of and didn't use, because of their AI policy.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "line": {
+            "description": "Every question of its line, this one included, the first one first.",
+            "items": {
+              "$ref": "#/components/schemas/QuestionListed"
+            },
+            "title": "Line",
+            "type": "array"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "root_id": {
+            "description": "The first question of its line, which can be deleted.",
+            "title": "Root Id",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "stopped"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "status",
+          "answer_status",
+          "everywhere",
+          "root_id",
+          "parent_id",
+          "changed_step",
+          "created_at",
+          "cases",
+          "left_out",
+          "steps",
+          "answer",
+          "error_class",
+          "error",
+          "model",
+          "cost",
+          "started_at",
+          "ended_at",
+          "line"
+        ],
+        "title": "QuestionOut",
+        "type": "object"
+      },
+      "QuestionSentence": {
+        "properties": {
+          "cites": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "entity": "#/components/schemas/QuestionCiteEntity",
+                  "evidence": "#/components/schemas/QuestionCiteEvidence",
+                  "note": "#/components/schemas/QuestionCiteNote",
+                  "step": "#/components/schemas/QuestionCiteStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionCiteEntity"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteEvidence"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteNote"
+                },
+                {
+                  "$ref": "#/components/schemas/QuestionCiteStep"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Cites",
+            "type": "array"
+          },
+          "text": {
+            "description": "Plain text, never markup.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "cites"
+        ],
+        "title": "QuestionSentence",
+        "type": "object"
+      },
+      "QuestionStep": {
+        "properties": {
+          "by": {
+            "enum": [
+              "model",
+              "operator"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "input": {
+            "additionalProperties": true,
+            "title": "Input",
+            "type": "object"
+          },
+          "ran_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it waits or runs.",
+            "title": "Ran At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the model was given, cut where it was long.",
+            "title": "Result"
+          },
+          "seq": {
+            "description": "Cited as this number; the model calls it S and the number.",
+            "title": "Seq",
+            "type": "integer"
+          },
+          "tool": {
+            "description": "`find`, `count`, `find_chains` and `most_connected` take the bodies of `POST /api/explore`, `/counts`, `/chains` and `/connected`; `look_at` what `GET /api/entities/{id}/across` takes. The others are `list_cases`, `list_types`, `search_text`, `timeline` and `read_evidence`.",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "tool",
+          "input",
+          "by",
+          "result",
+          "error",
+          "ran_at"
+        ],
+        "title": "QuestionStep",
+        "type": "object"
+      },
+      "QuestionStepIn": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to run instead, in the form of the step's own input; without it the same runs again.",
+            "title": "Input"
+          }
+        },
+        "title": "QuestionStepIn",
         "type": "object"
       },
       "RecipeAnswerIn": {
@@ -23374,6 +25681,124 @@
         ]
       }
     },
+    "/api/aois/{aoi_id}/alerts": {
+      "delete": {
+        "description": "Ends the alerts on an area. The area and the alerts raised stay.",
+        "operationId": "delete_area_alert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "title": "Aoi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Area Alert",
+        "tags": [
+          "monitors"
+        ]
+      },
+      "put": {
+        "description": "Sets the alerts on an area, in place of those it had. What happened before isn't told.",
+        "operationId": "set_area_alert",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "aoi_id",
+            "required": true,
+            "schema": {
+              "title": "Aoi Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AreaAlertIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaAlertOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Area Alert",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
+    "/api/area-alerts": {
+      "get": {
+        "description": "What the operator wants to be told about each area: of every area, or of those of a case (GEO-007).",
+        "operationId": "list_area_alerts",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaAlertsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Area Alerts",
+        "tags": [
+          "monitors"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "description": "Sign in with password and authenticator code (NFR-002). Sets the session and CSRF cookies.",
@@ -25844,6 +28269,65 @@
         "summary": "List Near Duplicates",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/nearby": {
+      "post": {
+        "description": "Asks the outside sources what else was there then, as one job of the case with a run for each. A source that is off or doesn't reach that time is named as not asked (GEO-030).",
+        "operationId": "start_nearby_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyJobIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such case"
+          },
+          "409": {
+            "description": "The case is archived, or no source can be asked"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Nearby Job",
+        "tags": [
+          "nearby"
         ]
       }
     },
@@ -29819,6 +32303,172 @@
         ]
       }
     },
+    "/api/helper/plans/{plan}/sign-in": {
+      "post": {
+        "description": "Starts signing in to a subscription the local helper runs. The first time builds its image, which takes minutes. Where the provider doesn't clearly allow this use, `accept_risk` is required.",
+        "operationId": "start_plan_sign_in",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "title": "Plan",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSignInIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Plan Sign In",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/plans/{plan}/sign-out": {
+      "post": {
+        "description": "Deletes the sign-in from the operator's computer, or only forgets it here when the helper isn't connected.",
+        "operationId": "sign_out_of_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "title": "Plan",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignOutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign Out Of Plan",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/sign-in": {
+      "delete": {
+        "description": "Gives up the sign-in under way.",
+        "operationId": "stop_plan_sign_in",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stop Plan Sign In",
+        "tags": [
+          "helper"
+        ]
+      },
+      "get": {
+        "description": "The sign-in to a subscription on the operator's computer that is under way, and how the last one ended (AI-014). The helper isn't asked.",
+        "operationId": "get_plan_sign_in",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSignInOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Plan Sign In",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
+    "/api/helper/sign-in/code": {
+      "post": {
+        "description": "Passes on the code the provider's page gave the operator.",
+        "operationId": "send_plan_sign_in_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSignInCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Plan Sign In Code",
+        "tags": [
+          "helper"
+        ]
+      }
+    },
     "/api/helper/status": {
       "post": {
         "description": "Asks the helper how it and its Docker are.",
@@ -30936,6 +33586,84 @@
         ]
       }
     },
+    "/api/nearby": {
+      "post": {
+        "description": "What Heimdall already holds about a place and a window of time, of every case (GEO-030). Asks nobody.",
+        "operationId": "search_nearby",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NearbyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Nearby",
+        "tags": [
+          "nearby"
+        ]
+      }
+    },
+    "/api/nearby/{job_id}": {
+      "get": {
+        "description": "What the runs of such a job found so far, and how each source did (GEO-030).",
+        "operationId": "get_nearby_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such search"
+          }
+        },
+        "summary": "Get Nearby Job",
+        "tags": [
+          "nearby"
+        ]
+      }
+    },
     "/api/notes/{note_id}": {
       "delete": {
         "operationId": "delete_note",
@@ -31018,6 +33746,348 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/questions": {
+      "get": {
+        "description": "The questions asked, newest first, at most 100 (AI-015); with a case, those that were asked of it or hold something of it.",
+        "operationId": "list_questions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Questions",
+        "tags": [
+          "questions"
+        ]
+      },
+      "post": {
+        "description": "Asks in plain words. The ai worker has the model search with tools that only read; follow it with `GET`. Cases whose AI policy isn't `hosted` are left out.",
+        "operationId": "ask_question",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The AI policy of every case asked keeps it from hosted models."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}": {
+      "delete": {
+        "description": "Deletes it with its steps and its conversation. Questions made from it stay.",
+        "operationId": "delete_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Question",
+        "tags": [
+          "questions"
+        ]
+      },
+      "get": {
+        "description": "A question with its steps, its answer, what was left out and what it cost.",
+        "operationId": "get_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/follow-up": {
+      "post": {
+        "description": "Asks something more in the same conversation, as a new question.",
+        "operationId": "follow_up_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionFurtherIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "409": {
+            "description": "It has no answer to go on from, or what it read can't be sent again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Follow Up Question",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/steps/{seq}": {
+      "post": {
+        "description": "Runs a step again, changed when there is an `input`, and has the model go on from there. The answer is a new question; this one stays as it is.",
+        "operationId": "change_step",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "seq",
+            "required": true,
+            "schema": {
+              "title": "Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionStepIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionMade"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question or step."
+          },
+          "409": {
+            "description": "It hasn't ended, or what it read can't be sent again."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Step",
+        "tags": [
+          "questions"
+        ]
+      }
+    },
+    "/api/questions/{question_id}/stop": {
+      "post": {
+        "description": "Stops it. One that has ended stays as it is.",
+        "operationId": "stop_question",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "title": "Question Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such question."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Question",
+        "tags": [
+          "questions"
         ]
       }
     },

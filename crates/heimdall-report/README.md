@@ -24,7 +24,7 @@ And dossiers (card Q9a, CORE-017): documents of a case made of text and live blo
 | `dossier::map` | A map block as SVG |
 | `dossier::routes` | `/cases/{case_id}/dossiers`, `/dossiers/{dossier_id}` |
 
-**A new kind of block** (Q3a's chain of links) is a variant of `Show` with its fields and limits, one of `Now` with what it shows, and an arm each in `Reader::read`, `change::facts`, `freeze::Shown::block` (what of the case it gives away), `freeze::manifest`, `html::dossier` and the two unions in `data/openapi.json`. The compiler names all but the last.
+**A new kind of block** is a variant of `Show` with its fields and limits, one of `Now` with what it shows, and an arm each in `Reader::read`, `change::facts`, `freeze::Shown::block` (what of the case it gives away), `freeze::manifest`, `html::dossier` and the two unions in `data/openapi.json`. The compiler names all but the last.
 
 **The narrative** is drafted from `gather::Contents`, so the model reads only what the report would hold. `check` compares the draft's choice with the export's (`ExportInput::covers`) and `tell` looks up every cited source in `Contents`. Keep both: without them a draft of the whole case could name in a partial export what was left out. The text the operator writes themselves is not checked.
 

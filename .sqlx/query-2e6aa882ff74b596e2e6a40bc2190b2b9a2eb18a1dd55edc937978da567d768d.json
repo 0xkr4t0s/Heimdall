@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.kind, coalesce(a.icao24, w.identifier) AS \"id!\", w.label,\n                  ($1::varchar IS NULL OR w.case_id IS NULL OR w.case_id = $1) AS \"here!\"\n           FROM geo.watch w LEFT JOIN core.\"case\" c ON c.id = w.case_id\n             LEFT JOIN geo.aircraft a ON w.kind = 'aircraft'\n               AND ((w.id_type = 'icao24' AND a.icao24 = w.identifier)\n                 OR (w.id_type = 'registration' AND a.registration = w.identifier)\n                 OR (w.id_type = 'callsign' AND a.callsign = w.identifier))\n           WHERE w.active AND (c.id IS NULL OR c.status <> 'archived')\n             AND (w.kind = 'vessel' OR a.icao24 IS NOT NULL)\n           ORDER BY w.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "label",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "geo.watch",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "here!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "2e6aa882ff74b596e2e6a40bc2190b2b9a2eb18a1dd55edc937978da567d768d"
+}

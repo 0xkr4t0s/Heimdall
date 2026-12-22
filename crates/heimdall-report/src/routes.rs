@@ -278,6 +278,8 @@ struct ExportOut {
     finished_at: Option<OffsetDateTime>,
     /// Why it failed.
     error: Option<String>,
+    /// The dossier it is of, also before it is done.
+    dossier_id: Option<String>,
     /// The run's `CaseExport`; none until it is done.
     result: Option<Value>,
     /// The files are still evidence of the case (the operator can delete them).
@@ -302,7 +304,8 @@ async fn read_exports(db: &Database, case_id: &str) -> Result<Option<Vec<ExportO
         .await?;
     let Some(case_title) = title else { return Ok(None) };
     let rows = sqlx::query!(
-        r#"SELECT j.id, j.status, j.input->>'title' AS title, j.created_at, j.finished_at,
+        r#"SELECT j.id, j.status, j.input->>'title' AS title,
+                  j.input->'dossier'->>'id' AS dossier_id, j.created_at, j.finished_at,
                   r.error_message AS "error_message?", x.payload AS "payload?",
                   EXISTS (SELECT 1 FROM evidence.item i WHERE i.case_id = j.case_id AND i.deleted_at IS NULL
                             AND i.sha256 = x.payload->>'report_sha256') AS "report_available!",
@@ -328,6 +331,7 @@ async fn read_exports(db: &Database, case_id: &str) -> Result<Option<Vec<ExportO
                 created_at: row.created_at,
                 finished_at: row.finished_at,
                 error: row.error_message,
+                dossier_id: row.dossier_id,
                 result: row.payload,
                 report_available: row.report_available,
                 zip_available: row.zip_available,

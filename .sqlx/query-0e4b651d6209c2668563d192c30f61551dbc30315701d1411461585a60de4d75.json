@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.question_case (question_id, case_id, asked, shown, left_out)\n         SELECT $1, case_id, asked, shown, left_out FROM core.question_case WHERE question_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e4b651d6209c2668563d192c30f61551dbc30315701d1411461585a60de4d75"
+}

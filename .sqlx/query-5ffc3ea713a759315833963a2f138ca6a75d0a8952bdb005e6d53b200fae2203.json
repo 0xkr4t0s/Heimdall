@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO core.ai_usage (case_id, job_id, run_id, adapter, provider, model, prompt, hosted, images,\n                                    image_tokens, input_tokens, output_tokens, cost_micros, pending)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, true)\n         RETURNING id",
+  "query": "INSERT INTO core.ai_usage (case_id, job_id, run_id, adapter, provider, model, prompt, hosted, images,\n                                    image_tokens, input_tokens, output_tokens, cost_micros, pending, question_id)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $12, true, $13)\n         RETURNING id",
   "describe": {
     "columns": [
       {
@@ -28,12 +28,13 @@
         "Int4",
         "Int8",
         "Int8",
-        "Int8"
+        "Int8",
+        "Varchar"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "cda398bdd2be3bd513dacad3c55a64425087c1373b656a5a16e8c35d32fbcacc"
+  "hash": "5ffc3ea713a759315833963a2f138ca6a75d0a8952bdb005e6d53b200fae2203"
 }

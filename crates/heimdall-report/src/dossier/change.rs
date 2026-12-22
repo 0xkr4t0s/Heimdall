@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 
-use super::live::{EntityNow, Now, Value};
+use super::live::{ChainLink, EntityNow, Now, OneChain, Value};
 
 /// Changes told of one block; the rest are counted.
 pub const MAX_CHANGES: usize = 100;
@@ -117,6 +117,33 @@ fn name(caption: &str) -> &str {
     if caption.is_empty() { "(no name)" } else { caption }
 }
 
+/// A link in words, without its direction.
+pub fn link_words(link: &ChainLink) -> String {
+    let label = if link.label.is_empty() { "linked" } else { &link.label };
+    if link.values.is_empty() {
+        label.to_owned()
+    } else {
+        format!("same {label}: {}", link.values.join(", "))
+    }
+}
+
+/// A chain from one end to the other, with an arrow where a link has a direction.
+fn chain_words(chain: &OneChain) -> String {
+    let mut out = String::new();
+    for (n, thing) in chain.things.iter().enumerate() {
+        if let Some(links) = n.checked_sub(1).and_then(|n| chain.links.get(n)) {
+            let words = links.iter().map(|link| match link.forward {
+                Some(true) => format!("{} →", link_words(link)),
+                Some(false) => format!("← {}", link_words(link)),
+                None => link_words(link),
+            });
+            out.push_str(&format!(" ({}) ", words.collect::<Vec<_>>().join("; ")));
+        }
+        out.push_str(name(&thing.is.caption));
+    }
+    out
+}
+
 /// What the block shows, taken apart. None for text, which changes only by the operator's hand.
 pub fn facts(now: &Now) -> Vec<Fact> {
     match now {
@@ -140,6 +167,42 @@ pub fn facts(now: &Now) -> Vec<Fact> {
                 let caption = name(&row.is.caption);
                 out.push(fact(&row.is.id, None, caption, vec![format!("{caption} ({})", row.kind)]));
                 out.extend(cells(row, Some(&row.is.id), &format!("{caption}: ")));
+            }
+            out
+        }
+        Now::Chain(x) => {
+            let total = if x.more { format!("at least {}", x.total) } else { x.total.to_string() };
+            let mut out = vec![
+                fact("=total", None, "Chains", vec![total]),
+                fact("=both", None, "In both", vec![x.both.to_string()]),
+            ];
+            let mut told = BTreeSet::new();
+            for chain in &x.chains {
+                let ids: Vec<&str> = chain.things.iter().map(|thing| thing.is.id.as_str()).collect();
+                let key = ids.join(">");
+                let end = |thing: Option<&super::live::Station>| {
+                    thing.map_or_else(String::new, |thing| name(&thing.is.caption).to_owned())
+                };
+                let label = format!("{} to {}", end(chain.things.first()), end(chain.things.last()));
+                out.push(fact(&key, None, label, vec![chain_words(chain)]));
+                // What a relationship says of itself, once for all the chains it is in.
+                for (two, link) in chain
+                    .things
+                    .windows(2)
+                    .zip(&chain.links)
+                    .flat_map(|(two, links)| links.iter().map(move |link| (two, link)))
+                {
+                    let Some(relation) = &link.relation else { continue };
+                    if !told.insert(relation) {
+                        continue;
+                    }
+                    let between = format!("{}, {}", name(&two[0].is.caption), name(&two[1].is.caption));
+                    for prop in &link.props {
+                        let values = prop.values.iter().map(shown).collect();
+                        let label = format!("{between}: {}", prop.label);
+                        out.push(fact(format!("{relation}/{}", prop.name), Some(&key), label, values));
+                    }
+                }
             }
             out
         }
