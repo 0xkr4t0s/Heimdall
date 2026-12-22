@@ -113,6 +113,8 @@ describe("global search (CORE-007)", () => {
     expect(router.state.location.search).toEqual({ q: "volna" })
     await user.click(screen.getByRole("button", { name: "Notes" }))
     await waitFor(() => expect(seen.at(-1)?.getAll("kind")).toEqual(["note"]))
+    await user.click(screen.getByRole("button", { name: "Entities" }))
+    await waitFor(() => expect(seen.at(-1)?.getAll("kind")).toEqual(["entity"]))
     await user.click(screen.getByLabelText("Case"))
     await user.click(
       await screen.findByRole("option", { name: "Grain terminal fire" })
