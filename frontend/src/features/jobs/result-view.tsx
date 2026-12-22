@@ -1,9 +1,9 @@
 import type { ResultOut } from "@/api/gen/types.gen"
 import { shortHash } from "@/lib/format"
 
-// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001: metadata, fact-check, forensic
-// checks, OCR, Content Credentials, extraction and username results get a readable view; other
-// kinds show their JSON.
+// MV-007 / MV-010 / MV-011 / MV-016 / MV-017 / AI-001 / INV-001 / TI-003: metadata, fact-check,
+// forensic checks, OCR, Content Credentials, extraction, username and breach results get a readable
+// view; other kinds show their JSON.
 export function ResultView({
   result,
   caseId,
@@ -20,6 +20,8 @@ export function ResultView({
     )
   if (result.kind === "AccountHit")
     return <AccountView data={result.payload as unknown as AccountHit} />
+  if (result.kind === "BreachHit")
+    return <BreachView data={result.payload as unknown as BreachHit} />
   if (result.kind === "ContentCredentials")
     return (
       <CredentialsView data={result.payload as unknown as ContentCredentials} />
@@ -101,6 +103,22 @@ type FactCheckHit = {
   claimant: string | null
   claim_date: string | null
   review_date: string | null
+}
+
+type BreachHit = {
+  email: string
+  name: string
+  title: string | null
+  domain: string | null
+  breach_date: string | null
+  accounts: number | null
+  data_classes: string[]
+  description: string | null
+  verified: boolean
+  fabricated: boolean
+  spam_list: boolean
+  malware: boolean
+  stealer_log: boolean
 }
 
 type OcrText = {
@@ -560,6 +578,51 @@ function AccountView({ data }: { data: AccountHit }) {
           )}
         </dl>
       ) : null}
+    </div>
+  )
+}
+
+function BreachView({ data }: { data: BreachHit }) {
+  const notes = [
+    data.fabricated
+      ? "Probably made up"
+      : data.verified
+        ? null
+        : "Not verified",
+    data.spam_list && "A spam list, not a breach of a service",
+    data.stealer_log
+      ? "Taken from people's machines by password-stealing malware"
+      : data.malware && "Data from malware",
+  ].filter(Boolean)
+  return (
+    <div className="flex flex-col gap-1 font-sans break-normal">
+      <div className="font-medium">{data.title ?? data.name}</div>
+      <div className="text-muted-foreground">
+        {[
+          data.domain,
+          data.breach_date,
+          data.accounts != null &&
+            `${data.accounts.toLocaleString("en")} accounts`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      {notes.map((note) => (
+        <p key={String(note)} className="font-medium">
+          {note}
+        </p>
+      ))}
+      {data.description && <p>{data.description}</p>}
+      <dl className="flex flex-col gap-1">
+        <Row label="Address">{data.email}</Row>
+        {data.data_classes.length > 0 && (
+          <Row label="Data leaked">{data.data_classes.join(" · ")}</Row>
+        )}
+      </dl>
+      <p className="text-sm text-muted-foreground">
+        The breach as a whole held this data; which of it is about this address
+        isn't known. Source: Have I Been Pwned.
+      </p>
     </div>
   )
 }

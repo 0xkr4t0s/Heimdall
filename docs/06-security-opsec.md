@@ -42,6 +42,7 @@ These actions are visible to third parties and are **off by default**. They're s
 - urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
 - Web search (`web_search`, GEO-023): every run sends the operator's search terms to a search engine, and read mode opens result pages, which may be target-owned.
 - Fact-check lookup (`fact_google`, MV-010): every run sends the claim, or the first sentences of the evidence text, to Google under the operator's API key.
+- Not noisy: breach lookup (`ti_hibp`, TI-003). Have I Been Pwned sees the address under the operator's API key, but nobody connected with the address is told, as with a search of existing urlscan.io scans.
 - Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.
 
 ## 5. Platform access (NFR-002)

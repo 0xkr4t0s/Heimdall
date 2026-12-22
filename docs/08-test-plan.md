@@ -788,6 +788,17 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Frontend (`features/satellite/satellite.test.tsx`, `features/jobs/schema-form.test.tsx`): the divider clips both pictures, so missing data never shows the other one; "after" is always later; saving starts `geo_compare` and opens its page; a pass is listed once; at most six scenes are drawn; the page says why drawing is off; lists and days can be typed in New job.
 - Left: `cargo test -p heimdall-adapter-geo-cdse -- --ignored canary_draws`, once an account is set.
 
+### Critical test cases, `heimdall-adapter-ti-hibp` (card W2.15)
+
+New in Rust, so there is no parity to prove. The answer in `tests/fixtures/` is written by hand.
+
+- TI-003: each breach is a result and an `HdBreach` linked to the holder of the address, with evidence and a confidence that follows whether the breach is verified; the holder carries the address and no name. An address in no breach is an answer, not an error.
+- NFR-008: the key is in the request header and in no capture, result, log line or error. A refused key is `NotConfigured`; a 429 keeps its `Retry-After` (NFR-005).
+- The address is one path segment whatever it holds; the request names the application.
+- CORE-012: off without its key. GRAPH-007: an email value is offered as `EmailAddress`, AI proposals not (`heimdall-jobs/tests/pivots.rs`).
+- Frontend (`features/jobs/result-view.test.tsx`): a breach that isn't verified says so.
+- The canary needs no key of the operator's: it uses the service's public test key and test addresses. It has not been run yet.
+
 ### Critical test cases, `heimdall-inbox` (card V3a)
 
 New in Rust, so there are no Python fixtures; the rules are in the crate's README. All in `tests/inbox.rs` (Postgres), through the route, with every answer held to the crate's OpenAPI part.

@@ -1984,6 +1984,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-ti-hibp"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-ti-rdap"
 version = "0.1.0"
 dependencies = [
@@ -2060,6 +2076,7 @@ dependencies = [
  "heimdall-adapter-sdk",
  "heimdall-adapter-ti-crtsh",
  "heimdall-adapter-ti-dns",
+ "heimdall-adapter-ti-hibp",
  "heimdall-adapter-ti-rdap",
  "heimdall-adapter-web-search",
  "heimdall-browser",

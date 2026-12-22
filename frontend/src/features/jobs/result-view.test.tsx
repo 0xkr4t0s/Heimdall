@@ -57,6 +57,40 @@ describe("result views", () => {
     ).toBeInTheDocument()
   })
 
+  it("shows a breach and says when it isn't verified (TI-003)", () => {
+    const breach = {
+      email: "alice@example.com",
+      name: "ExampleForum",
+      title: "Example Forum",
+      domain: "forum.example.com",
+      breach_date: "2019-05-01",
+      accounts: 1234567,
+      data_classes: ["Email addresses", "Passwords"],
+      description: "In May 2019, the forum was breached.",
+      verified: true,
+      fabricated: false,
+      spam_list: false,
+      malware: false,
+      stealer_log: false,
+    }
+    const { rerender } = render(
+      <ResultView caseId={CASE} result={result("BreachHit", breach)} />
+    )
+    expect(screen.getByText("Example Forum")).toBeInTheDocument()
+    expect(
+      screen.getByText("forum.example.com · 2019-05-01 · 1,234,567 accounts")
+    ).toBeInTheDocument()
+    expect(screen.getByText("Email addresses · Passwords")).toBeInTheDocument()
+    expect(screen.queryByText("Not verified")).not.toBeInTheDocument()
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("BreachHit", { ...breach, verified: false })}
+      />
+    )
+    expect(screen.getByText("Not verified")).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView

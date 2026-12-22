@@ -412,7 +412,7 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.12 | Social profile capture `capture_social_profile` with per-platform extractors by selector file (two platforms first) | INV-007 | — | W2-A | Fable 5.2 medium | — |
 | W2.13 | First-uploader finder: copies ranked by earliest verified date from fused results and platform metadata; the earliest account as a `UserAccount` linked to the media; feeds the timeline | INV-010 | — | W2-A | Fable 5.2 medium | — |
 | W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
-| W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
+| W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission). `ti_hibp` is **built** (2026-12-22, Rust; needs the owner's key, live check still to do) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
 
 ### W3 — Watch over time
