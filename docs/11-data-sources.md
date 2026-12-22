@@ -64,7 +64,7 @@ An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the d
 | Shodan / Censys | `ti_shodan`, `ti_censys` | Key-gated | ❓ |
 | Have I Been Pwned | `ti_hibp` | Paid API key | ◐ |
 | Ahmia (Tor search) | `ti_ahmia` | Free; through Tor | ◐ |
-| urlscan.io | `ti_urlscan` | Free search API with a key; use private submissions only | ❓ limits |
+| urlscan.io | `ti_urlscan` (TI-005, W2.15): `GET /api/v1/search` only, key in the `api-key` header. No scan is submitted; one added later must be private | Free with an account's API key (`HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY`). The quota is the account's and not published; the adapter takes 1 request per 2 s, burst 3, 1 concurrent (bucket `urlscan`), over `vpn`, 100 scans a request, paged with `search_after`. Free accounts may be limited to recent scans since 2026-10-01 (`search_date_limit_days` in the answer; the run's message says so). Query language and fields from its documentation, read 2026-12-22. Not checked live yet | ✅ protocol, ❓ limits, results |
 | SpiderFoot | (reference/vendored modules) | **Effectively unmaintained:** last release v4.0 (2022-04-07), last commit on the default branch 2023-11-05. MIT. A fork, "Mirage" (poppopjmp/spiderfoot), exists but hasn't been evaluated. | ✅ |
 
 ## Investigations

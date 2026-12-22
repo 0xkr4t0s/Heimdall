@@ -47,6 +47,7 @@ heimdall-adapter-revimg-yandex.workspace = true
 heimdall-adapter-ti-crtsh.workspace = true
 heimdall-adapter-ti-dns.workspace = true
 heimdall-adapter-ti-rdap.workspace = true
+heimdall-adapter-ti-urlscan.workspace = true
 heimdall-adapter-web-search.workspace = true
 
 [dev-dependencies]

@@ -57,6 +57,42 @@ describe("result views", () => {
     ).toBeInTheDocument()
   })
 
+  it("shows a past scan with a link to its report and none to the site (TI-005)", () => {
+    render(
+      <ResultView
+        caseId={CASE}
+        result={result("WebsiteScan", {
+          report_url: "https://urlscan.io/result/0195a000/",
+          scanned_at: "2026-11-20T08:00:00.000Z",
+          url: "http://example.com/",
+          final_url: "https://www.example.com/",
+          title: "Example Domain",
+          status: 200,
+          ip: "93.184.215.14",
+          asn: "AS15133",
+          asn_org: "EDGECAST, US",
+          country: "US",
+          server: null,
+          visibility: "public",
+          source: "phishtank",
+          tags: ["phishing"],
+        })}
+      />
+    )
+    expect(screen.getAllByRole("link")).toHaveLength(1)
+    expect(
+      screen.getByRole("link", { name: "Example Domain" })
+    ).toHaveAttribute("href", "https://urlscan.io/result/0195a000/")
+    expect(
+      screen.getByText("scanned 2026-11-20 08:00 UTC · HTTP 200")
+    ).toBeInTheDocument()
+    expect(screen.getByText("https://www.example.com/")).toBeInTheDocument()
+    expect(
+      screen.getByText("93.184.215.14 · AS15133 · EDGECAST, US · US")
+    ).toBeInTheDocument()
+    expect(screen.getByText("phishtank · phishing")).toBeInTheDocument()
+  })
+
   it("highlights GPS, device, software and dates of a metadata result (MV-007)", () => {
     render(
       <ResultView

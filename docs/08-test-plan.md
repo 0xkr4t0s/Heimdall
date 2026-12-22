@@ -797,3 +797,14 @@ New in Rust, so there are no Python fixtures; the rules are in the crate's READM
 - UI-007, proposals and merge suggestions: the same proposals as the case's own list, one item per run; decided or withdrawn statements and entities already merged don't count; archived cases ask for nothing.
 - UI-007, what ended: only after the time asked for, newest first, failures with their error; the last 24 hours without a time; 422 for one that can't be read.
 - A list longer than 200 is cut and its total isn't.
+
+### Critical test cases, `heimdall-adapter-ti-urlscan` (card W2.15)
+
+New in Rust, so there is no parity fixture. The runs reach the SDK's `ScriptedServer` as the proxy of `ctx.http`; the answers are written by hand until a key is there (`tests/fixtures/README.md`).
+
+- TI-005 (`tests/adapter.rs`): a two-page search gives one result per scan, one `HdWebResult` per submitted address first seen at its earliest scan, and names in scope with the IP addresses they were served from, each citing its captured answer; a redirect off the site, a private IP address and an address on a bare IP add no infrastructure. Every request is a `GET` of the search, so no scan can be submitted.
+- The query can't be widened by the input; a public suffix, an internal host and an address with a password are refused. A search that repeats a page or lists nothing readable ends.
+- A later page that fails keeps what was found and the message says so; a first page that fails is the run's typed error. An account limited to recent scans is named in the message.
+- NFR-008: the key is in the request header and in no URL, capture, result, log line or error. CORE-012: the adapter is off without it.
+- Frontend (`features/jobs/result-view.test.tsx`): a scan links to urlscan's report and never to the scanned site.
+- The canary is `#[ignore = "live: …"]` and needs the key.

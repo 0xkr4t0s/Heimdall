@@ -39,7 +39,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 
 These actions are visible to third parties and are **off by default**. They're switched on per case (`noisy_actions`, `PATCH /api/cases/{id}`, audited) and shown with a 📣 icon in the UI. An adapter marks such inputs with `noisy(inp)` (04 §3), and job creation refuses them with 409 while the case's toggle is off:
 - Internet Archive / archive.today submission (EVD-004)
-- urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default.
+- urlscan.io *submission* (search of existing scans is fine; public submission is noisy). Only `private` visibility is allowed by default. `ti_urlscan` (TI-005) only searches, so it isn't noisy.
 - Web search (`web_search`, GEO-023): every run sends the operator's search terms to a search engine, and read mode opens result pages, which may be target-owned.
 - Fact-check lookup (`fact_google`, MV-010): every run sends the claim, or the first sentences of the evidence text, to Google under the operator's API key.
 - Any adapter that sends requests directly to target-owned infrastructure (e.g. page capture of a target's site) shows an indicator, and runs through `vpn`.

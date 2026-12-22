@@ -81,6 +81,7 @@ heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yand
 heimdall-adapter-ti-crtsh = { path = "adapters/heimdall-adapter-ti-crtsh" }
 heimdall-adapter-ti-dns = { path = "adapters/heimdall-adapter-ti-dns" }
 heimdall-adapter-ti-rdap = { path = "adapters/heimdall-adapter-ti-rdap" }
+heimdall-adapter-ti-urlscan = { path = "adapters/heimdall-adapter-ti-urlscan" }
 heimdall-adapter-web-search = { path = "adapters/heimdall-adapter-web-search" }
 
 # Async runtime

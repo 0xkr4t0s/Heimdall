@@ -87,6 +87,7 @@ catalogue! {
     ti_crtsh => heimdall_adapter_ti_crtsh,
     ti_dns => heimdall_adapter_ti_dns,
     ti_rdap => heimdall_adapter_ti_rdap,
+    ti_urlscan => heimdall_adapter_ti_urlscan,
     web_search => heimdall_adapter_web_search,
 }
 
@@ -105,6 +106,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "geo_weather",           // W1.3
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "ti_urlscan",            // W2.15
 ];
 
 /// An adapter as the registry, API and runner hold it.

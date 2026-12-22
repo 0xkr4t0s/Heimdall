@@ -1,0 +1,36 @@
+# W2.15 (TI-005): past scans of a website from urlscan.io's search. It never submits a scan.
+name = "ti_urlscan"
+version = "1.0.0"
+kind = "api"
+title = "Past website scans (urlscan.io)"
+inputs = ["HdDomain", "Url"]
+outputs = ["HdDomain", "HdIpAddress", "HdResolvesTo", "HdWebResult"]
+source_key = "urlscan"
+enabled_by_default = true
+requires = ["HEIMDALL_ADAPTER__TI_URLSCAN__API_KEY"]
+
+[rate_limit]
+# 11-data-sources: the quota is the account's and not published; one token per request.
+rate = 1
+per_seconds = 2
+burst = 3
+concurrency = 1
+
+[timeouts]
+run_s = 300
+
+[egress]
+default_route = "vpn"  # the query names the site under investigation
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+HdDomain = "domain"
+Url = "url"
+
+[config]
+endpoint = "https://urlscan.io/api/v1/search"
+page_size = 100         # scans asked for in one request
+max_bytes = 10000000
