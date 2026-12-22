@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.entity e SET fingerprint = n.fingerprint FROM unnest($1::varchar[], $2::varchar[]) AS n(id, fingerprint) WHERE e.id = n.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "VarcharArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "692eca2c57a4897daabf668e1628a0cdf40b6897210f967c7a06e997b5904521"
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id FROM graph.entity WHERE case_id = $1 AND fingerprint = ANY($2::varchar[]) AND NOT (id = ANY($3::varchar[]))",
+  "query": "SELECT id FROM graph.entity WHERE case_id = $1 AND fingerprint = ANY($2::varchar[])",
   "describe": {
     "columns": [
       {
@@ -18,7 +18,6 @@
     "parameters": {
       "Left": [
         "Text",
-        "VarcharArray",
         "VarcharArray"
       ]
     },
@@ -26,5 +25,5 @@
       false
     ]
   },
-  "hash": "bde5b2291b9d1b7fcb7a4d74b54a74d00123b4c9d83d0b32f3b505fa671e2f61"
+  "hash": "6bdc7d97cbbeca6f41fa6ec64a985f3086f86358b1d675b2f9180d5913e25222"
 }

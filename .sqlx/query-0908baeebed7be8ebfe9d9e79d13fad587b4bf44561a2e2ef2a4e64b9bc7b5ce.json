@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT value FROM graph.statement WHERE prop_type = 'entity' AND value = ANY($1::text[]) AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0908baeebed7be8ebfe9d9e79d13fad587b4bf44561a2e2ef2a4e64b9bc7b5ce"
+}

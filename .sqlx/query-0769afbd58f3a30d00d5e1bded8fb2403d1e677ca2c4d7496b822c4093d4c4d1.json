@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, schema FROM graph.entity WHERE id = ANY($1::varchar[]) AND case_id = $2",
+  "query": "SELECT id, base_schema FROM graph.entity WHERE id = ANY($1::varchar[]) AND fingerprint IS NULL",
   "describe": {
     "columns": [
       {
@@ -16,20 +16,19 @@
       },
       {
         "ordinal": 1,
-        "name": "schema",
+        "name": "base_schema",
         "type_info": "Varchar",
         "origin": {
           "Table": {
             "table": "graph.entity",
-            "name": "schema"
+            "name": "base_schema"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
-        "VarcharArray",
-        "Text"
+        "VarcharArray"
       ]
     },
     "nullable": [
@@ -37,5 +36,5 @@
       false
     ]
   },
-  "hash": "9d4806f4457bf26d6a7a5692280566d2fa2f1fd9eefccad8cf5b6ae98eb8cc1d"
+  "hash": "0769afbd58f3a30d00d5e1bded8fb2403d1e677ca2c4d7496b822c4093d4c4d1"
 }

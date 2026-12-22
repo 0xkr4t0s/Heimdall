@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT schema, count(*) AS \"n!\" FROM graph.entity\n           WHERE case_id = $1 AND merged_into IS NULL AND NOT (schema = ANY($2::varchar[]))\n           GROUP BY schema",
+  "query": "SELECT e.schema, count(*) AS \"n!\" FROM graph.entity e\n           WHERE e.case_id = $1 AND e.merged_into IS NULL AND NOT (e.schema = ANY($2::varchar[]))\n             AND NOT e.emptied\n           GROUP BY e.schema",
   "describe": {
     "columns": [
       {
@@ -32,5 +32,5 @@
       null
     ]
   },
-  "hash": "8b472415af48aa3a50f93de1fd107e775e7154c30a0e112cb3875914d6c276bc"
+  "hash": "3f1ccd83fa9203c2a64d371b15cc78dcb484536f13d070d10640c4113213ee85"
 }

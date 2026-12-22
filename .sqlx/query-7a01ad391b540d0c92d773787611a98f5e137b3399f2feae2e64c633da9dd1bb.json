@@ -1,28 +1,28 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT fingerprint AS \"fingerprint!\" FROM graph.entity WHERE id = ANY($1::varchar[]) AND fingerprint IS NOT NULL",
+  "query": "SELECT schema FROM graph.entity WHERE merged_into = $1 AND NOT graph.emptied_by_undo(id)",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "fingerprint!",
+        "name": "schema",
         "type_info": "Varchar",
         "origin": {
           "Table": {
             "table": "graph.entity",
-            "name": "fingerprint"
+            "name": "schema"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
-        "VarcharArray"
+        "Text"
       ]
     },
     "nullable": [
-      true
+      false
     ]
   },
-  "hash": "8ed344f8d6f18d87f51f113529f93e61329fd8fc74fd8452d232f470e96aa832"
+  "hash": "7a01ad391b540d0c92d773787611a98f5e137b3399f2feae2e64c633da9dd1bb"
 }

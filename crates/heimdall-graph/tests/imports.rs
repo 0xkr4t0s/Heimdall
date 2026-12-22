@@ -231,13 +231,11 @@ async fn graph010_a_value_leads_to_its_place_in_the_file() {
     api.drop().await;
 }
 
+/// Sheet, id, row, schema and values.
+type Row<'a> = (&'a str, &'a str, u32, &'a str, &'a [(&'a str, &'a str)]);
+
 /// A spreadsheet's rows, as card Q1b will give them.
-async fn load_rows(
-    api: &Api,
-    case_id: &str,
-    sha256: &str,
-    rows: &[(&str, &str, u32, &str, &[(&str, &str)])],
-) -> Import {
+async fn load_rows(api: &Api, case_id: &str, sha256: &str, rows: &[Row<'_>]) -> Import {
     let mut batch = Batch::new();
     for (sheet, id, line, schema, props) in rows {
         batch.count_line();
@@ -549,7 +547,7 @@ fn random_entity(rng: &mut Rng, id: &str) -> Value {
                     .push(json!(format!("t{thing}.{n}@example.com")));
             }
         }
-        props.insert("jurisdiction".into(), json!([if thing % 2 == 0 { "gb" } else { "de" }]));
+        props.insert("jurisdiction".into(), json!([if thing.is_multiple_of(2) { "gb" } else { "de" }]));
     } else if rng.chance(40) {
         props.insert("phone".into(), json!([format!("+4420794600{thing}0")]));
     }

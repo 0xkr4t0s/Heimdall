@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.statement (key, entity_id, case_id, prop, prop_type, value, value_norm, origin,\n                   adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status, ai_meta)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $13, $14, $15)\n               ON CONFLICT (key) WHERE retracted_at IS NULL DO UPDATE\n                 SET last_seen = $13, confidence = greatest(graph.statement.confidence, excluded.confidence),\n                     import_only = false\n               RETURNING (xmax = 0) AS \"inserted!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "inserted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Text",
+        "Text",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Varchar",
+        "Float4",
+        "Timestamptz",
+        "Varchar",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e6f8200f6441d7eb2e9cf3687252bb2cd00d72ce889e5154faa005e382651b54"
+}

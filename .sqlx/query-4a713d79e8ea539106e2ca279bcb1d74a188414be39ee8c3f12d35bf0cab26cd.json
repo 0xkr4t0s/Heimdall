@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, entity_id, case_id, prop, prop_type, value, value_norm, lang, origin, adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status FROM graph.statement WHERE id = ANY($1::bigint[]) AND entity_id = ANY($2::varchar[]) AND retracted_at IS NULL ORDER BY id",
+  "query": "SELECT id, entity_id, case_id, prop, prop_type, value, value_norm, lang, origin, adapter, run_id, evidence_sha256, confidence, observed_at, first_seen, last_seen, ai_status, import_only FROM graph.statement WHERE id = ANY($1::bigint[]) AND entity_id = ANY($2::varchar[]) AND retracted_at IS NULL ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -189,6 +189,17 @@
             "name": "ai_status"
           }
         }
+      },
+      {
+        "ordinal": 17,
+        "name": "import_only",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "import_only"
+          }
+        }
       }
     ],
     "parameters": {
@@ -214,8 +225,9 @@
       false,
       false,
       false,
-      true
+      true,
+      false
     ]
   },
-  "hash": "2d566c331df8e487cda9dac7cc8c84bbb8c8b8bc4f076419c5b6a67bdf43a825"
+  "hash": "4a713d79e8ea539106e2ca279bcb1d74a188414be39ee8c3f12d35bf0cab26cd"
 }

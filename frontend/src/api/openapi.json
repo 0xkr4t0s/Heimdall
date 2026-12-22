@@ -5591,23 +5591,75 @@
         "title": "ImportIn",
         "type": "object"
       },
+      "ImportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ImportList",
+        "type": "object"
+      },
       "ImportOut": {
         "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
           "created": {
-            "description": "Entities new to the case",
+            "description": "Entities the case shows since this import",
             "title": "Created",
             "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
           },
           "evidence_sha256": {
             "title": "Evidence Sha256",
             "type": "string"
           },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name the file was uploaded under",
+            "title": "File Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What was read: ftm for an entity stream",
+            "title": "Kind",
+            "type": "string"
+          },
           "lines": {
+            "description": "Lines or rows of the file that hold something",
             "title": "Lines",
             "type": "integer"
           },
+          "merged": {
+            "description": "Entities merged because of what the import stated",
+            "title": "Merged",
+            "type": "integer"
+          },
           "problems": {
-            "description": "What was left out and why, at most the first 200",
+            "description": "What was left out and why, at most the first 200; not in the list of imports",
             "items": {
               "$ref": "#/components/schemas/ImportProblem"
             },
@@ -5623,29 +5675,85 @@
             "title": "Skipped",
             "type": "integer"
           },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
           "statements": {
+            "description": "Values added",
             "title": "Statements",
             "type": "integer"
           },
+          "suggested": {
+            "description": "Pairs suggested as one thing",
+            "title": "Suggested",
+            "type": "integer"
+          },
+          "suggestions_left_out": {
+            "description": "Such pairs beyond the 2,000 an import suggests",
+            "title": "Suggestions Left Out",
+            "type": "integer"
+          },
           "unchanged": {
+            "description": "Entities the case already showed with everything the file says",
             "title": "Unchanged",
             "type": "integer"
           },
+          "undone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UndoOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What undoing it did"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          },
           "updated": {
-            "description": "Entities the case already had that got statements",
+            "description": "Entities the case already showed that got statements",
             "title": "Updated",
             "type": "integer"
           }
         },
         "required": [
+          "id",
+          "case_id",
+          "kind",
           "evidence_sha256",
+          "file_name",
+          "source",
+          "created_at",
+          "undone_at",
+          "undone",
           "lines",
           "created",
           "updated",
           "unchanged",
           "skipped",
           "statements",
-          "problems",
+          "merged",
+          "suggested",
+          "suggestions_left_out",
           "problems_total"
         ],
         "title": "ImportOut",
@@ -5671,6 +5779,11 @@
           },
           "message": {
             "title": "Message",
+            "type": "string"
+          },
+          "sheet": {
+            "description": "The sheet, for a file that has sheets",
+            "title": "Sheet",
             "type": "string"
           }
         },
@@ -10592,6 +10705,37 @@
         "title": "SplitIn",
         "type": "object"
       },
+      "StatementImport": {
+        "properties": {
+          "import_id": {
+            "title": "Import Id",
+            "type": "string"
+          },
+          "line": {
+            "description": "The line of a text file or the row of a sheet, counted from 1",
+            "title": "Line",
+            "type": "integer"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          }
+        },
+        "required": [
+          "import_id",
+          "sheet",
+          "line"
+        ],
+        "title": "StatementImport",
+        "type": "object"
+      },
       "StatementOut": {
         "properties": {
           "adapter": {
@@ -10658,6 +10802,14 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "imports": {
+            "description": "The imports that state it, and where in their file; left out when none does",
+            "items": {
+              "$ref": "#/components/schemas/StatementImport"
+            },
+            "title": "Imports",
+            "type": "array"
           },
           "last_seen": {
             "format": "date-time",
@@ -11747,6 +11899,38 @@
           "source"
         ],
         "title": "TrackPoint",
+        "type": "object"
+      },
+      "UndoOut": {
+        "properties": {
+          "kept": {
+            "description": "Values of the file that stay, because another import or the operator states them too",
+            "title": "Kept",
+            "type": "integer"
+          },
+          "removed": {
+            "description": "Entities nothing is stated about any more",
+            "title": "Removed",
+            "type": "integer"
+          },
+          "retracted": {
+            "description": "Values taken back",
+            "title": "Retracted",
+            "type": "integer"
+          },
+          "unmerged": {
+            "description": "Merges taken back",
+            "title": "Unmerged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "retracted",
+          "kept",
+          "removed",
+          "unmerged"
+        ],
+        "title": "UndoOut",
         "type": "object"
       },
       "UsageTotals": {
@@ -14474,6 +14658,49 @@
           }
         },
         "summary": "Import Graph",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/imports": {
+      "get": {
+        "description": "The case's imports, newest first, undone ones included, without the problems of each (GRAPH-010).",
+        "operationId": "list_imports",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Imports",
         "tags": [
           "graph"
         ]
@@ -17279,6 +17506,92 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/imports/{import_id}": {
+      "get": {
+        "description": "One import with what it did and the problems it reported.",
+        "operationId": "get_import",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Import",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
+    "/api/imports/{import_id}/undo": {
+      "post": {
+        "description": "Take an import back in one step: values only it states are retracted and merges it caused\ncome apart; what anything else states stays (GRAPH-010).",
+        "operationId": "undo_import",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Import",
+        "tags": [
+          "graph"
         ]
       }
     },

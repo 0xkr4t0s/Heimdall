@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT entity_id, prop, value_norm AS \"value_norm!\" FROM graph.statement\n           WHERE entity_id = ANY($1::varchar[]) AND prop = ANY($2::varchar[]) AND value_norm IS NOT NULL\n             AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted')",
+  "query": "SELECT entity_id, prop, value FROM graph.statement WHERE entity_id = ANY($1::varchar[]) AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -27,27 +27,26 @@
       },
       {
         "ordinal": 2,
-        "name": "value_norm!",
+        "name": "value",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "graph.statement",
-            "name": "value_norm"
+            "name": "value"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
-        "VarcharArray",
         "VarcharArray"
       ]
     },
     "nullable": [
       false,
       false,
-      true
+      false
     ]
   },
-  "hash": "eb003f99f27d4d73c2f534895dd2decf3f37ee9da7de4b3536def03adc67811b"
+  "hash": "2828fe0ff409d4c0e4399d5050ed35c03a43cc11f24c50cb63bd0533eaa1e788"
 }

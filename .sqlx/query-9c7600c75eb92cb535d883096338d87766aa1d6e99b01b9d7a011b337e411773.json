@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH same AS MATERIALIZED (\n                       SELECT entity_id, case_id, prop FROM graph.statement\n                       WHERE value_norm = ANY($3::text[]) AND retracted_at IS NULL\n                         AND (ai_status IS NULL OR ai_status = 'accepted')\n                   )\n                   SELECT DISTINCT entity_id AS \"entity_id!\" FROM same\n                   WHERE case_id = $1 AND prop = ANY($2::varchar[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9c7600c75eb92cb535d883096338d87766aa1d6e99b01b9d7a011b337e411773"
+}
