@@ -27,8 +27,9 @@ use heimdall_core::config::Settings;
 use heimdall_geoint::service::{self, GeointError, Investigation, Live};
 use heimdall_geoint_types::datetime::PyDateTime;
 use heimdall_geoint_types::{
-    AgentState, Budget, CallState, InvestigationView, MAX_CALLS_PER_ROUND, OutsideTools, Phase, ToolApproval,
-    ToolBox, ToolCall, ToolEvidence, ToolOffer, ToolResult, ToolStatus, Usage, Wait, WaitReason,
+    AgentState, Budget, CallState, InvestigationView, MAX_CALLS_PER_ROUND, OutsideTools, Phase, PrivateKind,
+    PrivateValue, ReleasedValue, ToolApproval, ToolBox, ToolCall, ToolEvidence, ToolOffer, ToolResult,
+    ToolStatus, Usage, Wait, WaitReason,
 };
 use heimdall_jobs::Enqueuer;
 use heimdall_jobs::error::JobError;
@@ -41,6 +42,8 @@ use redis::aio::ConnectionManager;
 use serde_json::{Map, Value, json};
 use sqlx::{Acquire, PgConnection};
 
+use crate::guard::private::Private;
+use crate::guard::{self, case};
 use crate::rules::{self, DETAIL_CHARS, EVIDENCE_MAX, RESULTS_MAX, cut};
 use crate::session::budget::{self, Spend};
 use crate::session::recover;
@@ -128,6 +131,8 @@ struct Tx<'c> {
     /// What an investigation that has had a session may still spend (AI-012): it takes the place of
     /// the limits in `budget`.
     session: Option<Spend>,
+    /// What is private in the case, read for the first call that leaves the machine.
+    private: Option<Private>,
     post: Post,
 }
 
@@ -194,6 +199,8 @@ enum Op {
     Cancel,
     Allow,
     Withdraw,
+    /// These held calls may send the private details they were held for.
+    Release(Vec<String>),
     Finish(heimdall_jobs::agent::RoundEnd),
     Advance,
 }
@@ -227,8 +234,8 @@ impl AgentRuntime {
         self.run(investigation_id, Op::Start).await
     }
 
-    /// Run exactly one more round, then wait, whatever the mode. Calls held for the outside-tool
-    /// approval are dropped: the operator chose to go on without them.
+    /// Run exactly one more round, then wait, whatever the mode. The held calls it waits for are
+    /// dropped: the operator chose to go on without them.
     pub async fn next_round(&self, investigation_id: &str) -> Result<InvestigationView> {
         self.run(investigation_id, Op::Next).await
     }
@@ -259,6 +266,16 @@ impl AgentRuntime {
     /// waits for the operator again.
     pub async fn withdraw_outside_tools(&self, investigation_id: &str) -> Result<InvestigationView> {
         self.run(investigation_id, Op::Withdraw).await
+    }
+
+    /// Let calls that were held for private details of the case send them (AI-013). The same details may
+    /// go to the same tool again in this investigation without asking.
+    pub async fn release_held(
+        &self,
+        investigation_id: &str,
+        calls: Vec<String>,
+    ) -> Result<InvestigationView> {
+        self.run(investigation_id, Op::Release(calls)).await
     }
 
     /// What the agent is offered now and what is left of the budget (`ctx.geoint.tools`). With
@@ -342,7 +359,8 @@ impl AgentRuntime {
             let used = parse_used(&inv.used)?;
             let budget = parse_budget(&inv.budget)?;
             let session = budget::of_investigation(conn, &self.settings, &inv.id).await?;
-            let mut tx = Tx { conn, inv, case, st, used, budget, session, post: Post::default() };
+            let mut tx =
+                Tx { conn, inv, case, st, used, budget, session, private: None, post: Post::default() };
             let before = tx.snapshot()?;
             tx.used = count_ledger(tx.conn, &tx.inv.id.clone(), &mut tx.st, tx.used).await?;
             self.apply(&mut tx, op).await?;
@@ -383,7 +401,7 @@ impl AgentRuntime {
                     return Err(refused(409, "the agent is still running; wait for it, or pause it"));
                 }
                 tx.st.once = true;
-                let details = declining(tx);
+                let details = go_on_without(tx).await?;
                 self.operator(tx, "agent.next", details).await?;
                 self.continue_(tx).await
             }
@@ -410,7 +428,7 @@ impl AgentRuntime {
                 if !tx.st.paused {
                     tx.st.once = false;
                 }
-                let details = declining(tx);
+                let details = go_on_without(tx).await?;
                 self.operator(tx, "agent.resume", details).await?;
                 self.continue_(tx).await
             }
@@ -460,7 +478,7 @@ impl AgentRuntime {
                         tx.st
                             .calls
                             .iter()
-                            .filter(|c| c.state == CallState::Held)
+                            .filter(|c| c.state == CallState::Held && c.outside)
                             .map(|c| c.id.clone())
                             .collect::<Vec<_>>()
                     ),
@@ -500,6 +518,39 @@ impl AgentRuntime {
                 details.insert("jobs".into(), json!(cancelled));
                 self.operator(tx, "outside_tools.withdraw", details).await?;
                 if tx.st.phase == Phase::Tools {
+                    self.advance_(tx).await?;
+                }
+                Ok(())
+            }
+            Op::Release(ids) => {
+                operable(tx)?;
+                let holds = |c: &&ToolCall| c.state == CallState::Held && !c.private.is_empty();
+                let held: Vec<ToolCall> =
+                    tx.st.calls.iter().filter(holds).filter(|c| ids.contains(&c.id)).cloned().collect();
+                if let Some(id) = ids.iter().find(|id| !held.iter().any(|c| c.id == **id)) {
+                    return Err(refused(
+                        409,
+                        format!("call {id} isn't held for private details of the case"),
+                    ));
+                }
+                for c in &held {
+                    for value in &c.private {
+                        let released = ReleasedValue { tool: c.tool.clone(), value: value.value.clone() };
+                        if !tx.st.released.contains(&released) {
+                            tx.st.released.push(released);
+                        }
+                    }
+                }
+                // What was released is in the trail with the wait; the audit log says of which kind it was.
+                let released: Vec<Value> = held
+                    .iter()
+                    .map(|c| json!({"call_id": c.id, "tool": c.tool, "kinds": kinds(c)}))
+                    .collect();
+                self.operator(tx, "private.release", object(json!({"calls": released}))).await?;
+                if tx.st.phase == Phase::Tools {
+                    if tx.st.wait.as_ref().is_some_and(|w| w.reason == WaitReason::PrivateValues) {
+                        tx.clear_wait();
+                    }
                     self.advance_(tx).await?;
                 }
                 Ok(())
@@ -555,14 +606,22 @@ impl AgentRuntime {
         if !detail.is_empty() {
             payload.insert("detail".into(), json!(detail));
         }
-        if reason == WaitReason::OutsideTools {
+        let approval = reason == WaitReason::OutsideTools;
+        if approval || reason == WaitReason::PrivateValues {
             payload.insert("tools".into(), json!(tools));
             let held: Vec<Value> = tx
                 .st
                 .calls
                 .iter()
-                .filter(|c| c.state == CallState::Held)
-                .map(|c| json!({"call_id": c.id, "tool": c.tool, "input": c.input, "reason": c.reason}))
+                .filter(|c| c.state == CallState::Held && needs_approval(&tx.st, c) == approval)
+                .map(|c| {
+                    let mut call =
+                        json!({"call_id": c.id, "tool": c.tool, "input": c.input, "reason": c.reason});
+                    if !c.private.is_empty() {
+                        call["private"] = json!(c.private);
+                    }
+                    call
+                })
                 .collect();
             payload.insert("calls".into(), Value::Array(held));
         }
@@ -603,12 +662,15 @@ impl AgentRuntime {
         if tx.st.paused {
             return self.wait(tx, WaitReason::Paused, "", &[]).await;
         }
-        let mut held: Vec<String> =
-            tx.st.calls.iter().filter(|c| c.state == CallState::Held).map(|c| c.tool.clone()).collect();
-        if !held.is_empty() {
-            held.sort();
-            held.dedup();
-            return self.wait(tx, WaitReason::OutsideTools, "", &held).await;
+        for (reason, approval) in [(WaitReason::OutsideTools, true), (WaitReason::PrivateValues, false)] {
+            let held = tx.st.calls.iter().filter(|c| c.state == CallState::Held);
+            let mut held: Vec<String> =
+                held.filter(|c| needs_approval(&tx.st, c) == approval).map(|c| c.tool.clone()).collect();
+            if !held.is_empty() {
+                held.sort();
+                held.dedup();
+                return self.wait(tx, reason, "", &held).await;
+            }
         }
         // Every call of the round has its result: the round is over.
         tx.st.phase = Phase::Idle;
@@ -778,8 +840,9 @@ impl AgentRuntime {
         Ok(())
     }
 
-    /// Start the call as a job, or hold it for the approval (both: true), or refuse it with the
-    /// reason as its result (false).
+    /// Start the call as a job, or hold it for the operator (both: true), or refuse it with the
+    /// reason as its result (false). The one place where a tool call becomes a job, in rounds and
+    /// sessions alike.
     async fn dispatch(&self, tx: &mut Tx<'_>, c: &mut ToolCall) -> Result<bool> {
         let reg = self.registry.get(&c.tool);
         let Some(reg) = reg.filter(|_| rules::is_tool(&c.tool)) else {
@@ -814,10 +877,15 @@ impl AgentRuntime {
             if tx.st.outside_tools == OutsideTools::Declined {
                 return refuse(tx, c, "outside tools were not allowed for this investigation".into()).await;
             }
-            if tx.st.outside_tools == OutsideTools::Ask {
-                c.state = CallState::Held;
-                return Ok(true);
-            }
+        }
+        c.private = if c.outside || guard::leaves(reg.adapter.meta()) {
+            private_values(tx, c).await?
+        } else {
+            Vec::new()
+        };
+        if needs_approval(&tx.st, c) || !c.private.is_empty() {
+            c.state = CallState::Held;
+            return Ok(true);
         }
         if tx.session.is_none() && tx.used.tool_calls >= tx.budget.max_tool_calls {
             tx.st.budget_stop = true;
@@ -968,6 +1036,7 @@ pub(crate) fn end_round(
             state: CallState::Requested,
             job_id: None,
             requested_by: Some(end.run_id.clone()),
+            private: Vec::new(),
         })
         .collect();
     st.done = end.done.map(|d| {
@@ -985,14 +1054,74 @@ fn operable(tx: &Tx<'_>) -> Result<()> {
     }
 }
 
-/// Going on while calls are held for the approval means going on without outside tools.
-fn declining(tx: &mut Tx<'_>) -> Map<String, Value> {
+/// Whether the call waits for the approval of outside tools; a held call that doesn't is held for what is
+/// private in it.
+fn needs_approval(st: &AgentState, c: &ToolCall) -> bool {
+    c.outside && st.outside_tools == OutsideTools::Ask
+}
+
+/// What the call would send of the case that the operator hasn't released for this tool.
+async fn private_values(tx: &mut Tx<'_>, c: &ToolCall) -> Result<Vec<PrivateValue>> {
+    if tx.private.is_none() {
+        tx.private = Some(case::load(tx.conn, &tx.inv.case_id, &tx.inv.id).await?);
+    }
+    let released = &tx.st.released;
+    let mut found = tx.private.as_ref().map_or_else(Vec::new, |p| p.find(&c.tool, &c.input, released));
+    let files = case::other_evidence(tx.conn, &tx.inv.case_id, &tx.inv.id, &c.input).await?;
+    found.extend(
+        files.into_iter().filter(|f| !released.iter().any(|r| r.tool == c.tool && r.value == f.value)),
+    );
+    Ok(found)
+}
+
+/// The kinds of private details in a held call, each once.
+fn kinds(c: &ToolCall) -> Vec<PrivateKind> {
+    let mut kinds: Vec<PrivateKind> = Vec::new();
+    for value in &c.private {
+        if !kinds.contains(&value.kind) {
+            kinds.push(value.kind);
+        }
+    }
+    kinds
+}
+
+/// A kind of private detail in words for the agent, which doesn't get to see the detail named.
+fn what(kind: PrivateKind) -> &'static str {
+    match kind {
+        PrivateKind::Name => "a name",
+        PrivateKind::Address => "an address",
+        PrivateKind::Contact => "a contact",
+        PrivateKind::Number => "a number",
+        PrivateKind::Note => "words of a note",
+        PrivateKind::Evidence => "other evidence",
+    }
+}
+
+/// Going on while calls are held means going on without what the investigation waits for: without
+/// outside tools, or without the calls that hold private details.
+async fn go_on_without(tx: &mut Tx<'_>) -> Result<Map<String, Value>> {
     let mut details = Map::new();
-    if tx.st.outside_tools == OutsideTools::Ask && tx.st.calls.iter().any(|c| c.state == CallState::Held) {
+    if tx.st.calls.iter().any(|c| c.state == CallState::Held && needs_approval(&tx.st, c)) {
         tx.st.outside_tools = OutsideTools::Declined;
         details.insert("outside_tools".into(), json!("declined"));
+    } else if tx.st.wait.as_ref().is_some_and(|w| w.reason == WaitReason::PrivateValues) {
+        let (held, rest) = std::mem::take(&mut tx.st.calls)
+            .into_iter()
+            .partition::<Vec<_>, _>(|c| c.state == CallState::Held && !c.private.is_empty());
+        tx.st.calls = rest;
+        for c in &held {
+            let what: Vec<&str> = kinds(c).iter().map(|k| what(*k)).collect();
+            let detail = format!(
+                "not sent: it would have told {} private details of the case ({}), and the operator went on \
+                 without it",
+                c.tool,
+                what.join(", ")
+            );
+            record(tx, c, ToolStatus::Refused, detail, None).await?;
+        }
+        details.insert("not_sent".into(), json!(held.iter().map(|c| &c.id).collect::<Vec<_>>()));
     }
-    details
+    Ok(details)
 }
 
 fn in_flight(tx: &Tx<'_>) -> Vec<String> {
