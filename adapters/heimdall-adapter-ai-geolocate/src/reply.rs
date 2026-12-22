@@ -62,21 +62,21 @@ pub struct ChallengeReply {
 }
 
 /// An object with every key required.
-fn object(properties: &[(&str, Value)]) -> Value {
+pub(crate) fn object(properties: &[(&str, Value)]) -> Value {
     let names: Vec<&str> = properties.iter().map(|(name, _)| *name).collect();
     let map: Map<String, Value> = properties.iter().map(|(k, v)| ((*k).to_owned(), v.clone())).collect();
     json!({"type": "object", "properties": map, "required": names, "additionalProperties": false})
 }
 
-fn string(description: &str) -> Value {
+pub(crate) fn string(description: &str) -> Value {
     json!({"type": "string", "description": description})
 }
 
-fn number(description: &str) -> Value {
+pub(crate) fn number(description: &str) -> Value {
     json!({"type": "number", "description": description})
 }
 
-fn list(items: Value) -> Value {
+pub(crate) fn list(items: Value) -> Value {
     json!({"type": "array", "items": items})
 }
 
@@ -86,6 +86,41 @@ fn tool_calls() -> Value {
         ("input", string("The tool's input: a JSON object, written as a string")),
         ("reason", string("What the result will decide")),
     ]))
+}
+
+/// A clue, as a round and a session's `add_clues` give it.
+pub(crate) fn clue_item(picture: &str, pixels: &str) -> Value {
+    let pair = object(&[("key", string("What was read")), ("value", string("The reading"))]);
+    let constraint = object(&[
+        ("kind", json!({"type": "string", "enum": CONSTRAINT_KINDS})),
+        ("value", string("The value, as JSON in a string")),
+    ]);
+    object(&[
+        ("ref", string("Your name for the clue: n1, n2, ...")),
+        ("type", json!({"type": "string", "enum": CLUE_TYPES})),
+        ("summary", string("One line")),
+        ("reading", list(pair)),
+        ("picture", string(picture)),
+        ("box", list(number(pixels))),
+        ("confidence", number("0 to 1")),
+        ("skill", string("The id of the loaded skill it was read with, or empty")),
+        ("constraints", list(constraint)),
+    ])
+}
+
+/// A candidate place, as a round and a session's `add_places` give it.
+pub(crate) fn place_item() -> Value {
+    object(&[
+        ("label", string("The place, for a person")),
+        ("lat", number("Latitude in degrees")),
+        ("lon", number("Longitude in degrees")),
+        ("radius_m", number("Uncertainty in metres")),
+        ("confidence", number("0 to 1")),
+        ("supports", list(string("A clue that singles this place out: C1 or n1"))),
+        ("fits", list(string("A clue that many other places fit as well: C1 or n1"))),
+        ("contradicts", list(string("A clue: C1 or n1"))),
+        ("reasoning", string("Why here, and what speaks against it")),
+    ])
 }
 
 impl StructuredOutput for TriageReply {
@@ -116,27 +151,13 @@ impl StructuredOutput for RoundReply {
     const NAME: &'static str = "RoundReply";
 
     fn json_schema() -> Value {
-        let pair = object(&[("key", string("What was read")), ("value", string("The reading"))]);
-        let constraint = object(&[
-            ("kind", json!({"type": "string", "enum": CONSTRAINT_KINDS})),
-            ("value", string("The value, as JSON in a string")),
-        ]);
+        let clue = clue_item(
+            "The label of the picture it is in, or empty",
+            "left, top, right, bottom in the picture's pixels",
+        );
         object(&[
             ("assessment", string("For the investigator, plain sentences")),
-            (
-                "clues",
-                list(object(&[
-                    ("ref", string("Your name for the clue: n1, n2, ...")),
-                    ("type", json!({"type": "string", "enum": CLUE_TYPES})),
-                    ("summary", string("One line")),
-                    ("reading", list(pair)),
-                    ("picture", string("The label of the picture it is in, or empty")),
-                    ("box", list(number("left, top, right, bottom in the picture's pixels"))),
-                    ("confidence", number("0 to 1")),
-                    ("skill", string("The id of the loaded skill it was read with, or empty")),
-                    ("constraints", list(constraint)),
-                ])),
-            ),
+            ("clues", list(clue)),
             (
                 "leads",
                 list(object(&[
@@ -148,19 +169,7 @@ impl StructuredOutput for RoundReply {
                     ("reasoning", string("Why the page is about this picture's place")),
                 ])),
             ),
-            (
-                "places",
-                list(object(&[
-                    ("label", string("The place, for a person")),
-                    ("lat", number("Latitude in degrees")),
-                    ("lon", number("Longitude in degrees")),
-                    ("radius_m", number("Uncertainty in metres")),
-                    ("confidence", number("0 to 1")),
-                    ("supports", list(string("A clue: C1 or n1"))),
-                    ("contradicts", list(string("A clue: C1 or n1"))),
-                    ("reasoning", string("Why here, and what speaks against it")),
-                ])),
-            ),
+            ("places", list(place_item())),
             ("tool_calls", tool_calls()),
             ("skills", list(string("The id of a further skill to load"))),
             (

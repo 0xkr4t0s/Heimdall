@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.setting SET value = jsonb_set(value, '{last_used_at}', to_jsonb($2::text)) WHERE key = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "564a6e071cbc61720b94e462fcc7bf245ba78e8121236d636135be4734c44494"
+}

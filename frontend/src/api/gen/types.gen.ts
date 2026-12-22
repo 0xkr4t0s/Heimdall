@@ -5435,6 +5435,116 @@ export type MapConfig = {
 };
 
 /**
+ * McpAccessIn
+ */
+export type McpAccessIn = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+};
+
+/**
+ * McpAccessOut
+ */
+export type McpAccessOut = {
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Tokens
+     *
+     * Oldest first
+     */
+    tokens: Array<McpToken>;
+};
+
+/**
+ * McpNewToken
+ */
+export type McpNewToken = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Used At
+     *
+     * To about a minute
+     */
+    last_used_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * It may start and cancel jobs; without that it only reads
+     */
+    runs: boolean;
+    /**
+     * Token
+     *
+     * Shown once; Heimdall can't show it again
+     */
+    token: string;
+};
+
+/**
+ * McpToken
+ */
+export type McpToken = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Last Used At
+     *
+     * To about a minute
+     */
+    last_used_at: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * It may start and cancel jobs; without that it only reads
+     */
+    runs: boolean;
+};
+
+/**
+ * McpTokenIn
+ */
+export type McpTokenIn = {
+    /**
+     * Name
+     *
+     * What the assistant is called in the audit log
+     */
+    name: string;
+    /**
+     * Runs
+     *
+     * Whether it may start and cancel jobs
+     */
+    runs?: boolean;
+};
+
+/**
  * Me
  */
 export type Me = {
@@ -12283,6 +12393,126 @@ export type GetTileResponses = {
      */
     200: unknown;
 };
+
+export type McpData = {
+    body: {
+        [key: string]: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/mcp';
+};
+
+export type McpResponses = {
+    /**
+     * Successful Response
+     */
+    200: {
+        [key: string]: unknown;
+    };
+    /**
+     * A notification was taken
+     */
+    202: unknown;
+};
+
+export type McpResponse = McpResponses[keyof McpResponses];
+
+export type GetMcpAccessData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/access';
+};
+
+export type GetMcpAccessResponses = {
+    /**
+     * Successful Response
+     */
+    200: McpAccessOut;
+};
+
+export type GetMcpAccessResponse = GetMcpAccessResponses[keyof GetMcpAccessResponses];
+
+export type SetMcpAccessData = {
+    body: McpAccessIn;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/access';
+};
+
+export type SetMcpAccessErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetMcpAccessError = SetMcpAccessErrors[keyof SetMcpAccessErrors];
+
+export type SetMcpAccessResponses = {
+    /**
+     * Successful Response
+     */
+    200: McpAccessOut;
+};
+
+export type SetMcpAccessResponse = SetMcpAccessResponses[keyof SetMcpAccessResponses];
+
+export type CreateMcpTokenData = {
+    body: McpTokenIn;
+    path?: never;
+    query?: never;
+    url: '/api/mcp/tokens';
+};
+
+export type CreateMcpTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMcpTokenError = CreateMcpTokenErrors[keyof CreateMcpTokenErrors];
+
+export type CreateMcpTokenResponses = {
+    /**
+     * Successful Response
+     */
+    201: McpNewToken;
+};
+
+export type CreateMcpTokenResponse = CreateMcpTokenResponses[keyof CreateMcpTokenResponses];
+
+export type RevokeMcpTokenData = {
+    body?: never;
+    path: {
+        /**
+         * Token Id
+         */
+        token_id: string;
+    };
+    query?: never;
+    url: '/api/mcp/tokens/{token_id}';
+};
+
+export type RevokeMcpTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RevokeMcpTokenError = RevokeMcpTokenErrors[keyof RevokeMcpTokenErrors];
+
+export type RevokeMcpTokenResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeMcpTokenResponse = RevokeMcpTokenResponses[keyof RevokeMcpTokenResponses];
 
 export type UndoMergeData = {
     body?: never;
