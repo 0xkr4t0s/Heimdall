@@ -389,6 +389,36 @@ describe("result views", () => {
     expect(screen.queryByRole("link")).toBeNull()
   })
 
+  it("shows an avatar from the case's copy and why it isn't compared (INV-003)", () => {
+    const avatar = {
+      account: "hd-1",
+      platform: "GitHub",
+      username: "alice_example",
+      url: "https://avatars.example/u/1",
+      sha256: SHA,
+      phash: "00ff00ff00ff00ff",
+      width: 460,
+      height: 460,
+      compared: true,
+      note: null as string | null,
+    }
+    const { rerender } = render(
+      <ResultView caseId={CASE} result={result("AccountAvatar", avatar)} />
+    )
+    expect(
+      screen.getByRole("img", { name: "Avatar of alice_example on GitHub" })
+    ).toHaveAttribute("src", `/api/evidence/${SHA}/content?case_id=${CASE}`)
+    expect(screen.getByText(/· compared with/)).toBeInTheDocument()
+    const note = "a plain picture, such as an initial on a colour"
+    rerender(
+      <ResultView
+        caseId={CASE}
+        result={result("AccountAvatar", { ...avatar, compared: false, note })}
+      />
+    )
+    expect(screen.getByText(new RegExp(`not compared: ${note}`))).toBeVisible()
+  })
+
   const check = {
     check: "copied_areas",
     title: "Copied areas",

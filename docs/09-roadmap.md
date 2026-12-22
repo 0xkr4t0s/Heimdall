@@ -292,7 +292,7 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 `inv_username` (Maigret+Sherlock, recursive) · avatar phash linking · `inv_email` (holehe + Gravatar) · `inv_phone` · `inv_companies_house` · `inv_gleif` · `inv_opencorporates` (key-gated) · OpenSanctions bulk loader plus matcher · `capture_social_profile` with per-platform extractors.
 Reqs: INV-001…007, INV-009. **Exit:** username sweep → accounts with parsed fields in the graph; company lookup → company, officers and ownership graph; sanctions matches shown.
 
-**Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Not in scope: avatar capture and same-avatar links (INV-003) and the `username_sweep` recipe.
+**Status (2026-10-12), `inv_username`:** done (INV-001, INV-002). Maigret and Sherlock run as tools from their own hash-locked venvs in the backend image, each search through the run's egress route; hits merge by platform into `UserAccount` entities with each tool's report as evidence, Maigret's parsed fields on the account and profile links as `HdWebResult`s joined by the new `HdProfileLink`. Recursion follows identifiers found on profiles for `depth` hops (default 1, max 3). It is a pivot from any `UserAccount` in the graph, and the job view shows each account with its fields. Avatar capture and same-avatar links (INV-003) came with W2.7; the `username_sweep` recipe is W2.4.
 
 ## M4 — Threat intel
 
@@ -481,6 +481,8 @@ The investigation agent, and the people and infrastructure lookups.
 | W2.14 | IP enrichment and passive DNS: `ti_ip_enrich` (reverse DNS, ASN, hosting, location), one key-gated passive DNS adapter, optional key-gated host lookups | TI-001 (rest), TI-002 | — | W2-A | Opus 5.5 medium | — |
 | W2.15 | Breach lookup `ti_hibp` (key-gated) and `ti_urlscan` search (no public submission) | TI-003, TI-005 | — | W2-A | Opus 5.5 medium | — |
 | W2.16 | Dark web search `ti_ahmia` over Tor and Tor page capture, failing closed when Tor is down | TI-004 | — | W2-A | Fable 5.2 medium | — |
+
+**Status (2026-12-22), W2.7:** done (INV-003). The new adapter `inv_avatar` captures the avatars a username search found, with their pHash, in a run the job runner adds to the search's job (in the `username_sweep` recipe it is the second step). When it ends, accounts whose avatars match, in this search or an earlier one of the case, get an `HdSameAvatar` link and a merge suggestion "same avatar". Stand-in pictures and one- or two-colour avatars are kept but not compared. The job view shows each avatar from the case's copy.
 
 ### W3 — Watch over time
 

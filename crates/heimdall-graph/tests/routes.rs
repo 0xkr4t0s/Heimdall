@@ -414,3 +414,53 @@ async fn entities_merge_is_also_an_entity_id_for_get_and_patch() {
     assert_eq!((r.status, r.body["detail"].as_str()), (404, Some("entity not found")));
     api.db.drop().await;
 }
+
+#[tokio::test]
+async fn inv003_accounts_sharing_an_avatar_are_suggested_never_merged() {
+    let Some(api) = Api::new().await else { return };
+    let cid = api.case("Avatars").await;
+    let mut accounts = Vec::new();
+    for service in ["GitHub", "Reddit", "Steam"] {
+        let a = api.entity(&cid, "UserAccount", json!({"username": ["alice"], "service": [service]})).await;
+        accounts.push(a["id"].as_str().unwrap().to_owned());
+    }
+    let suggestions = format!("/api/cases/{cid}/merge-suggestions");
+    assert_eq!(
+        api.get(&suggestions).await.body["items"],
+        json!([]),
+        "a shared username alone suggests nothing"
+    );
+
+    let link = |a: usize, b: usize| json!({"subject": [accounts[a]], "object": [accounts[b]], "phashDistance": ["2"]});
+    let first = api.entity(&cid, "HdSameAvatar", link(0, 1)).await;
+    let again = api.entity(&cid, "HdSameAvatar", link(1, 0)).await;
+    assert_eq!(first["id"], again["id"], "one link whichever account is named first");
+    api.entity(&cid, "HdSameAvatar", link(0, 2)).await;
+    let open = api.get(&suggestions).await.body["items"].clone();
+    let open = open.as_array().unwrap();
+    assert_eq!(open.len(), 2);
+    assert!(open.iter().all(|s| s["reason"] == "same avatar"));
+
+    // Accepted: one account, and no link from it to itself.
+    let of = |id: &str| {
+        let names = |s: &Value, key: &str| s[key]["id"] == id;
+        open.iter().find(|s| names(s, "entity_a") || names(s, "entity_b")).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let accept = format!("/api/cases/{cid}/merge-suggestions/{}/accept", of(&accounts[1]));
+    let accepted = api.send("POST", &accept, None).await;
+    assert!(accepted.status < 300, "{}", accepted.body);
+    let graph = api.get(&format!("/api/cases/{cid}/graph")).await.body;
+    let edges = graph["edges"].as_array().unwrap();
+    assert_eq!(edges.len(), 1);
+    assert_ne!(edges[0]["source_id"], edges[0]["target_id"]);
+
+    // Rejected: stating the link again doesn't ask again.
+    let reject = format!("/api/cases/{cid}/merge-suggestions/{}/reject", of(&accounts[2]));
+    let rejected = api.send("POST", &reject, None).await;
+    assert!(rejected.status < 300, "{}", rejected.body);
+    api.entity(&cid, "HdSameAvatar", link(1, 2)).await;
+    assert_eq!(api.get(&suggestions).await.body["items"], json!([]));
+}

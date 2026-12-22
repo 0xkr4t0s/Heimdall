@@ -89,6 +89,15 @@ fn role_link(props: &Props) -> KeyResult {
     }
 }
 
+/// Two accounts that share an avatar are one link whichever is named first (INV-003).
+fn same_avatar(props: &Props) -> KeyResult {
+    let mut key = pair(props, ("subject", plain), ("object", plain))?;
+    if let Some(ends) = &mut key {
+        ends.sort();
+    }
+    Ok(key)
+}
+
 fn web_result(props: &Props) -> KeyResult {
     let url = first(props, "canonicalUrl").or_else(|| first(props, "url"));
     Ok(url.map(|url| vec![n::canonical_url(url)]))
@@ -151,7 +160,7 @@ const fn legal(schema: &'static str) -> StrongId {
 }
 
 /// The schemata that have a strong identifier.
-pub const STRONG_IDS: [StrongId; 21] = [
+pub const STRONG_IDS: [StrongId; 22] = [
     // Heimdall extensions (03 §2.2)
     strong("HdDomain", |p| one(p, "name", n::domain)),
     strong("HdIpAddress", |p| one(p, "ipAddress", n::ip)),
@@ -162,6 +171,7 @@ pub const STRONG_IDS: [StrongId; 21] = [
     strong("HdWebResult", web_result),
     strong("HdMediaFrame", media_frame),
     strong("HdProfileLink", |p| pair(p, ("account", plain), ("page", plain))),
+    strong("HdSameAvatar", same_avatar),
     strong("HdOnionService", |p| one(p, "onionAddress", n::onion)),
     strong("HdConflictEvent", |p| pair(p, ("source", n::platform), ("sourceEventId", plain))),
     strong("HdAirplane", |p| one(p, "icao24", n::icao24)),

@@ -887,3 +887,12 @@ New in Rust, so there are no Python fixtures. The engine's tests run the real ti
 - EVD-005, CORE-006: the weekly check and `heimdall verify` raise the critical alerts (`heimdall-worker/tests/worker.rs`, `heimdall-cli`), and so does the Verify button (`heimdall-api/tests/integrity.rs`).
 - Frontend (`features/monitors/monitors.test.tsx`): only `http(s)` addresses become links; an alert leaves the list once seen; pause, check now, delete after a question, and a new monitor with a tool that can be watched and is on. In "Waiting for you" (`features/inbox/`), alerts show what they found, also without a case, and are marked as seen there.
 - Left: one push to a real ntfy topic and Telegram chat ([10 §3](10-runbook.md)).
+
+### Critical test cases, `heimdall-adapter-inv-avatar` (card W2.7)
+
+New in Rust, so no parity fixtures. The pictures are drawn by the tests; the image hosts are the SDK's scripted server, reached as the run's proxy.
+
+- INV-003 (`tests/adapter.rs`): each avatar is evidence with its address, type and pHash, one request per address; the same picture at another size and in another format is within 6 bits; a plain picture and a stand-in address are kept but marked not compared; redirects never lead to internal hosts; what is gone, too big, not an image, refused or unreachable is left out; the run is retried only when nothing came and trying again may help; a slow host ends with the fetch budget and costs nothing already fetched. Canary: GitHub's public mascot avatar.
+- INV-003 (`src/picture.rs`): a blank square and a letter on a colour are plain, a scene is not; addresses that name a stand-in, and those that only look like it.
+- INV-003 (`heimdall-jobs`, `src/avatars.rs` and `tests/avatars.rs`): a run's avatars match each other and the case's earlier ones, never two of the older; a picture several accounts of one platform list matches nobody; accounts already merged aren't linked; past the limit every account stays connected; through the runner, the job waits for the added run, the link cites both pictures, a second search links across jobs without repeating, and no run is added without avatars or with the adapter off.
+- INV-003 (`heimdall-graph`, `tests/routes.rs`): a link suggests a merge and never makes one, is one link in either order, isn't drawn from a merged account to itself, and doesn't ask again about a rejected pair.

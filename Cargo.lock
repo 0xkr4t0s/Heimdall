@@ -1719,6 +1719,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-inv-avatar"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "futures",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "heimdall-adapter-inv-email"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "heimdall-geoint-types",
+ "pretty_assertions",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-inv-phone"
 version = "0.1.0"
 dependencies = [
@@ -2075,6 +2109,8 @@ dependencies = [
  "heimdall-adapter-geo-terrain",
  "heimdall-adapter-geo-tiles",
  "heimdall-adapter-geo-weather",
+ "heimdall-adapter-inv-avatar",
+ "heimdall-adapter-inv-email",
  "heimdall-adapter-inv-phone",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
@@ -2680,6 +2716,7 @@ dependencies = [
  "heimdall-imaging",
  "heimdall-maps",
  "heimdall-store",
+ "image",
  "pretty_assertions",
  "redis",
  "regex",

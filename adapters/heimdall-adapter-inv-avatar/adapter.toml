@@ -1,0 +1,38 @@
+# W2.7 (INV-003): fetch the avatars a username search found into the case, for their pHash. The job
+# runner adds a run to the search's job, and links the accounts whose avatars match when it ends.
+name = "inv_avatar"
+version = "1.0.0"
+kind = "api"
+title = "Account avatars"
+inputs = ["UserAccount"]
+outputs = ["HdSameAvatar"]
+source_key = "avatars"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# The platforms' image CDNs, one or two requests each (11 §Investigations).
+rate = 4
+per_seconds = 1
+burst = 8
+concurrency = 2
+
+[timeouts]
+run_s = 300
+
+[egress]
+# The same exit as the search that listed them (06 §2).
+default_route = "vpn"
+
+[retry]
+max_attempts = 2
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[config]
+max_bytes = 5000000       # an avatar; anything bigger is skipped
+max_pixels = 25000000     # refuse to decode anything bigger (decompression bombs)
+max_redirects = 3
+request_timeout_s = 10
+fetch_budget_s = 200      # no new request after this long; what was fetched is kept
+phash_max_distance = 6    # bits of 64: avatars this alike count as shared (as fusion and near-duplicates)
+max_links = 200           # links made per run, the closest pairs first

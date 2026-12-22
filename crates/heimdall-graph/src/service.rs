@@ -44,6 +44,9 @@ impl Origin {
     }
 }
 
+/// The link between two accounts that show the same avatar (INV-003).
+pub const SAME_AVATAR: &str = "HdSameAvatar";
+
 /// Provenance shared by every statement of one write (GRAPH-002).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Source {
@@ -751,6 +754,10 @@ pub async fn refresh_entity(conn: &mut PgConnection, entity_id: &str) -> Result<
         .execute(&mut *conn)
         .await?;
     for e in edges_for(&entity.schema, &entity.id, &values) {
+        // Accounts merged because they share an avatar don't share it with themselves (INV-003).
+        if e.schema == SAME_AVATAR && e.source_id == e.target_id {
+            continue;
+        }
         sqlx::query!(
             "INSERT INTO graph.edge (case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",

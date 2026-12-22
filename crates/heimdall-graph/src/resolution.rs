@@ -13,7 +13,8 @@
 //!
 //! Strong matches merge on their own: the same strong identifier (03 §3 fingerprint) or, for people
 //! and organisations, the same email. Weaker matches only become suggestions ([`RULES`]). Two
-//! entities whose strong identifiers differ are never matched, and schemata merge only when one is
+//! entities whose strong identifiers differ are never matched (accounts that share an avatar apart,
+//! [`SAME_AVATAR_RULE`]), and schemata merge only when one is
 //! a kind of the other.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -26,9 +27,9 @@ use sqlx::PgConnection;
 use crate::error::{GraphError, Result};
 use crate::models::{Entity, MergeLog, MergeSuggestion};
 use crate::service::{
-    Audit, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked, get_entity_row, is_a,
-    key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity, root_of, roots_of,
-    set_fingerprint,
+    Audit, SAME_AVATAR, cluster_of, clusters_of, compatible, entities_by_id, get_entity_locked,
+    get_entity_row, is_a, key_of, lock_case, now, obj, own_props, recompute_fingerprint, refresh_entity,
+    root_of, roots_of, set_fingerprint,
 };
 
 pub const SYSTEM: &str = "system";
@@ -54,6 +55,9 @@ pub const RULES: [(&[&str], f32, &str); 5] = [
     (&["name", "address"], 0.7, "same name and address"),
     (&["name", "country"], 0.6, "same name and country"),
 ];
+
+/// The rule of [`suggest_same_avatar`]: score and reason.
+pub const SAME_AVATAR_RULE: (f32, &str) = (0.6, "same avatar");
 
 /// The properties of which every rule in [`RULES`] needs one.
 const ANCHORS: [&str; 3] = ["name", "phone", "email"];
@@ -677,23 +681,64 @@ async fn suggest(conn: &mut PgConnection, root: &Entity) -> Result<()> {
         if kept_apart(conn, &members, &other_members).await? {
             continue;
         }
-        let (first, second) = pair(&root.id, &other.id);
-        sqlx::query!(
-            "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
+        open_suggestion(conn, &root.case_id, &root.id, &other.id, reason, *score).await?;
+    }
+    Ok(())
+}
+
+/// Record a weak match as an open suggestion, or raise the score of the one there is.
+async fn open_suggestion(
+    conn: &mut PgConnection,
+    case_id: &str,
+    a: &str,
+    b: &str,
+    reason: &str,
+    score: f32,
+) -> Result<()> {
+    let (first, second) = pair(a, b);
+    sqlx::query!(
+        "INSERT INTO graph.merge_suggestion AS s (id, case_id, entity_a, entity_b, reason, score) \
              VALUES ($1, $2, $3, $4, $5, $6) \
              ON CONFLICT (entity_a, entity_b) DO UPDATE \
                SET reason = excluded.reason, score = excluded.score, updated_at = $7 \
                WHERE s.status = 'open' AND s.score < excluded.score",
-            new_id(),
-            root.case_id,
-            first,
-            second,
-            reason,
-            score,
-            now(),
-        )
-        .execute(&mut *conn)
-        .await?;
+        new_id(),
+        case_id,
+        first,
+        second,
+        reason,
+        score,
+        now(),
+    )
+    .execute(&mut *conn)
+    .await?;
+    Ok(())
+}
+
+/// Suggest merging the two accounts of a live [`SAME_AVATAR`] link (INV-003). The one weak rule that
+/// holds between different strong identifiers: accounts on two platforms always have those, and one
+/// person using both is what a shared avatar hints at. Never merges on its own.
+async fn suggest_same_avatar(conn: &mut PgConnection, link: &Entity) -> Result<()> {
+    let props = own_props(conn, &link.id).await?;
+    for subject in props.get("subject") {
+        for object in props.get("object") {
+            let roots = roots_of(conn, [subject.as_str(), object.as_str()]).await?;
+            let (a, b) = (&roots[subject], &roots[object]);
+            if a == b {
+                continue;
+            }
+            let (a, b) = (entity(conn, a).await?, entity(conn, b).await?);
+            let (a_members, b_members) = (cluster_of(conn, &a.id).await?, cluster_of(conn, &b.id).await?);
+            if compatible(&a.schema, &b.schema).is_none()
+                || !has_live(conn, &a_members).await?
+                || !has_live(conn, &b_members).await?
+                || kept_apart(conn, &a_members, &b_members).await?
+            {
+                continue;
+            }
+            let (score, reason) = SAME_AVATAR_RULE;
+            open_suggestion(conn, &link.case_id, &a.id, &b.id, reason, score).await?;
+        }
     }
     Ok(())
 }
@@ -727,7 +772,11 @@ pub(crate) async fn resolve_audited(
         let (kept, gone) = (kept.id.clone(), gone.id.clone());
         root = merge_audited(conn, &kept, &gone, SYSTEM, reason, None, audit).await?.kept;
     }
-    suggest(conn, &root).await?;
+    if root.schema == SAME_AVATAR {
+        suggest_same_avatar(conn, &root).await?;
+    } else {
+        suggest(conn, &root).await?;
+    }
     refresh_entity(conn, &root.id).await
 }
 
