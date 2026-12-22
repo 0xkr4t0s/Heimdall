@@ -20,6 +20,7 @@ pub struct Settings {
     /// The `docker` program, when it isn't in one of the usual places.
     pub docker: Option<PathBuf>,
     pub limits: LimitSettings,
+    pub code: CodeSettings,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -33,6 +34,75 @@ pub struct LimitSettings {
     pub at_once: u32,
 }
 
+/// The coding container (AI-016).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CodeSettings {
+    /// Where the source is copied from: a public repository, over HTTPS.
+    pub repository: String,
+    pub branch: String,
+    pub memory_mb: u32,
+    pub cpus: f64,
+    pub processes: u32,
+    /// What one session may have on disk before it is stopped.
+    pub disk_gb: u32,
+    /// How long a session may run at a time.
+    pub hours: u32,
+}
+
+impl Default for CodeSettings {
+    fn default() -> Self {
+        Self {
+            repository: "https://github.com/0xkr4t0s/Heimdall".to_owned(),
+            branch: "main".to_owned(),
+            memory_mb: 8192,
+            cpus: 4.0,
+            processes: 2048,
+            disk_gb: 60,
+            hours: 12,
+        }
+    }
+}
+
+impl CodeSettings {
+    /// `host:port` of the repository, or why the source can't be copied from there.
+    pub fn repository_host(&self) -> Result<String> {
+        let uri: Uri = self.repository.parse().context("code.repository isn't an address")?;
+        let authority = uri.authority().filter(|_| uri.scheme_str() == Some("https"));
+        let authority = authority.context("code.repository must start with https://")?;
+        ensure!(!authority.as_str().contains('@'), "code.repository can't hold a name or password");
+        ensure!(uri.path().len() > 1 && uri.query().is_none(), "code.repository must name a repository");
+        Ok(format!("{}:{}", authority.host(), authority.port_u16().unwrap_or(443)))
+    }
+
+    fn check(&self) -> Result<()> {
+        self.repository_host()?;
+        ensure!(
+            !self.branch.is_empty() && !self.branch.starts_with('-'),
+            "code.branch must be the name of a branch"
+        );
+        ensure!(self.memory_mb >= 2048, "the coding container needs 2048 MB of memory");
+        ensure!(self.cpus >= 0.01 && self.cpus.is_finite(), "code.cpus must be at least 0.01");
+        ensure!(self.processes >= 128, "the coding container needs 128 processes");
+        ensure!(self.disk_gb >= 1 && self.hours >= 1, "code.disk_gb and code.hours must be at least 1");
+        Ok(())
+    }
+}
+
+impl From<&CodeSettings> for Limits {
+    fn from(c: &CodeSettings) -> Self {
+        Self {
+            memory_mb: c.memory_mb,
+            cpus: c.cpus,
+            processes: c.processes,
+            // Only what doesn't follow TMPDIR to the session's volume.
+            scratch_mb: 512,
+            timeout_s: c.hours.saturating_mul(3600),
+            at_once: 1,
+        }
+    }
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
@@ -40,6 +110,7 @@ impl Default for Settings {
             actions: None,
             docker: None,
             limits: LimitSettings::default(),
+            code: CodeSettings::default(),
         }
     }
 }
@@ -77,6 +148,7 @@ impl Settings {
         ensure!(l.cpus >= 0.01 && l.cpus.is_finite(), "cpus must be at least 0.01");
         ensure!(l.processes >= 8, "a container needs 8 processes");
         ensure!(l.timeout_s >= 1 && l.at_once >= 1, "timeout_s and at_once must be at least 1");
+        settings.code.check()?;
         Ok(settings)
     }
 
@@ -142,6 +214,14 @@ mod tests {
     }
 
     #[test]
+    fn the_source_comes_from_one_host() {
+        let code = CodeSettings::default();
+        assert_eq!(code.repository_host().unwrap(), "github.com:443");
+        let own = CodeSettings { repository: "https://git.example.org:8443/me/h.git".into(), ..code };
+        assert_eq!(own.repository_host().unwrap(), "git.example.org:8443");
+    }
+
+    #[test]
     fn heimdall_is_on_this_computer_only() {
         for url in [
             "http://example.org:8080",
@@ -170,6 +250,14 @@ mod tests {
             "[limits]\nprocesses = -1",
             "[limits]\ntimeout_s = 0",
             "[limits]\nmemory = 5",
+            "[code]\nrepository = \"/home/me/heimdall\"",
+            "[code]\nrepository = \"http://github.com/a/b\"",
+            "[code]\nrepository = \"https://token@github.com/a/b\"",
+            "[code]\nrepository = \"https://github.com\"",
+            "[code]\nbranch = \"--upload-pack=x\"",
+            "[code]\nmemory_mb = 512",
+            "[code]\ndisk_gb = 0",
+            "[code]\nhours = 0",
         ] {
             assert!(Settings::parse(text).is_err(), "{text}");
         }

@@ -9,6 +9,7 @@
 #   mute     the proxy never says it is ready
 #   exit     the container's exit code
 #   left     what an earlier helper left behind
+#   volumes, inspect, df-volumes, df-images, images   what it answers about its volumes and images
 here=$(dirname "$0")
 echo "$*" >>"$here/log"
 if [ -e "$here/refuse" ]; then
@@ -17,12 +18,20 @@ fi
 case "$1 $2" in
 "version --format") cat "$here/version" 2>/dev/null || echo 28.0.1 ;;
 "ps --all" | "network ls") cat "$here/left" 2>/dev/null ;;
+"volume ls") cat "$here/volumes" 2>/dev/null ;;
+"volume inspect") cat "$here/inspect" ;;
+"system df")
+    case "$*" in *Volumes*) cat "$here/df-volumes" ;; *) cat "$here/df-images" ;; esac
+    ;;
+"image ls") cat "$here/images" 2>/dev/null ;;
 "start --attach")
-    case "$3" in
+    case "$*" in
     *-proxy)
         [ -e "$here/mute" ] || echo ready
         exec sleep 60
         ;;
+    # Its input is open: what comes in goes out, until it is closed.
+    *--interactive*) [ -e "$here/hang" ] || exec cat ;;
     esac
     cat "$here/output" 2>/dev/null
     [ -e "$here/hang" ] && exec sleep 60

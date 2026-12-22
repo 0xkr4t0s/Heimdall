@@ -61,6 +61,14 @@ Local helper (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local
 
 Its limits are in `config.toml` in its folder (`~/Library/Application Support/heimdall-helper`, or `~/.config/heimdall-helper` on Linux); restart it after a change. After an update of Heimdall, install it again and restart it. To end the pairing, press **Disconnect** in Settings or run `heimdall-helper disconnect`. After restoring a backup on another computer, or with a new `HEIMDALL_SECRETS_KEY`, disconnect on both sides and pair again.
 
+Code panel (optional, [06 §11](06-security-opsec.md#11-coding-agent-and-local-helper-ai-016-nfr-013)): Claude Code on a copy of Heimdall's source, in a sealed container of the helper. It needs the helper connected and a Claude account that includes Claude Code.
+
+1. Give Docker at least 8 GB of memory and 80 GB of disk (Docker Desktop: **Settings → Resources**). A session that built everything has about 40 GB and is stopped at 60.
+2. In **Code**, press **New session**. The first one builds the container's image (about 4 GB), which takes several minutes.
+3. Sign in once: pick how in the terminal, press `c` for the link, open it with the button that appears, and paste the code you get back into the terminal.
+
+Closing the tab leaves the session at work; **Stop** ends it and keeps its changes, and **Go on** opens it again with its conversation. Nothing can be pushed from the container. **Free build files** gives most of a session's disk back. Its other limits are under `[code]` in the helper's `config.toml` (`tools/helper/README.md`). If the container is out of memory, a build ends with `signal: 9`; build fewer crates at once or raise `memory_mb`.
+
 ## 3. Daily operation
 
 - The **Adapter health** page shows canary results and recent failure rates. Red means follow §5.

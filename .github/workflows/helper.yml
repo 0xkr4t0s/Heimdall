@@ -57,6 +57,10 @@ jobs:
         run: |
           docker version --format 'Docker {{.Server.Version}}'
           cargo run --locked -- test
+      # Builds the coding image and starts Claude Code in it, up to its sign-in (AI-016).
+      - if: runner.os == 'Linux'
+        name: Start a coding session
+        run: cargo test --locked --test docker -- --ignored --nocapture
 
   deny:
     runs-on: ubuntu-24.04

@@ -36,6 +36,9 @@ const CLEAN_UP: Duration = Duration::from_secs(90);
 const LAST_MESSAGES: Duration = Duration::from_secs(5);
 /// Requests at a time, whatever they are.
 const REQUESTS: usize = 32;
+/// Messages waiting for one request. One that falls further behind is cancelled: waiting for it here
+/// would keep everything else from coming in.
+const MESSAGES: usize = 1024;
 /// Answers waiting to be sent. An action that is faster than the connection waits for it.
 const WAITING: usize = 64;
 
@@ -156,7 +159,7 @@ impl Link {
         // Apart from the reading, so that a large answer on its way out never keeps a cancel from
         // coming in.
         let mut sender = tokio::spawn(answer(sink, self.writer, answers));
-        let mut requests = Requests { actions, say, running: JoinSet::new(), cancels: HashMap::new() };
+        let mut requests = Requests { actions, say, running: JoinSet::new(), under_way: HashMap::new() };
         let ended = tokio::select! {
             ended = requests.receive(&mut stream, self.reader) => ended,
             _ = &mut sender => Ended::Lost,
@@ -239,7 +242,12 @@ struct Requests<'a> {
     actions: &'a Arc<Actions>,
     say: mpsc::Sender<FromHelper>,
     running: JoinSet<u64>,
-    cancels: HashMap<u64, CancellationToken>,
+    under_way: HashMap<u64, UnderWay>,
+}
+
+struct UnderWay {
+    cancel: CancellationToken,
+    messages: mpsc::Sender<Value>,
 }
 
 impl Requests<'_> {
@@ -248,7 +256,7 @@ impl Requests<'_> {
             let message = tokio::select! {
                 Some(done) = self.running.join_next() => {
                     if let Ok(id) = done {
-                        self.cancels.remove(&id);
+                        self.under_way.remove(&id);
                     }
                     continue;
                 }
@@ -261,9 +269,16 @@ impl Requests<'_> {
             };
             match reader.open::<ToHelper>(&sealed) {
                 Ok(ToHelper::Request { id, action, input }) => self.start(id, action, input).await,
+                Ok(ToHelper::Message { id, message }) => {
+                    if let Some(request) = self.under_way.get(&id)
+                        && let Err(mpsc::error::TrySendError::Full(_)) = request.messages.try_send(message)
+                    {
+                        request.cancel.cancel();
+                    }
+                }
                 Ok(ToHelper::Cancel { id }) => {
-                    if let Some(cancel) = self.cancels.get(&id) {
-                        cancel.cancel();
+                    if let Some(request) = self.under_way.get(&id) {
+                        request.cancel.cancel();
                     }
                 }
                 Ok(ToHelper::Forget) => return Ended::Forgotten,
@@ -273,22 +288,24 @@ impl Requests<'_> {
     }
 
     async fn start(&mut self, id: u64, action: String, input: Value) {
-        if self.cancels.contains_key(&id) {
+        if self.under_way.contains_key(&id) {
             return;
         }
-        if self.cancels.len() >= REQUESTS {
+        if self.under_way.len() >= REQUESTS {
             let failure = Failure::new(FailureCode::Busy, "the helper has too many requests at once");
             let _ = self.say.send(FromHelper::Failed { id, failure }).await;
             return;
         }
         let cancel = CancellationToken::new();
-        self.cancels.insert(id, cancel.clone());
+        let (messages, given) = mpsc::channel(MESSAGES);
+        self.under_way.insert(id, UnderWay { cancel: cancel.clone(), messages });
         let (actions, say) = (Arc::clone(self.actions), self.say.clone());
         self.running.spawn(async move {
             let (events, mut parts) = mpsc::channel(1);
             let run = async {
-                let ended =
-                    AssertUnwindSafe(actions.run(&action, input, &cancel, &events)).catch_unwind().await;
+                let ended = AssertUnwindSafe(actions.run(&action, input, given, &cancel, &events))
+                    .catch_unwind()
+                    .await;
                 drop(events);
                 ended
                     .unwrap_or_else(|_| Err(Failure::new(FailureCode::Internal, "the helper made a mistake")))
@@ -311,8 +328,8 @@ impl Requests<'_> {
 
     /// Cancels everything and waits until it has cleaned up after itself.
     async fn end(mut self) {
-        for cancel in self.cancels.values() {
-            cancel.cancel();
+        for request in self.under_way.values() {
+            request.cancel.cancel();
         }
         let _ = timeout(CLEAN_UP, async { while self.running.join_next().await.is_some() {} }).await;
     }
