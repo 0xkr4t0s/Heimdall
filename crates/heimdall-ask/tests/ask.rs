@@ -419,6 +419,28 @@ async fn ai015_what_was_read_isnt_sent_again_when_the_policy_changed() {
 }
 
 #[tokio::test]
+async fn ai015_a_call_isnt_made_again_when_the_policy_changed_meanwhile() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let kit = Kit::new(&db).await;
+    let id = kit.ask("Who?", json!(["c1"])).await;
+    let away = AiError {
+        retry_after: Some(std::time::Duration::from_millis(500)),
+        ..AiError::source_unavailable("away")
+    };
+    let model =
+        Arc::new(FakeProvider::conversing([ScriptedTurn::fails(away), answers("not_held", &[], "it")]));
+    let closing = async {
+        while model.conversations().is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        kit.policy("c1", "local_only").await;
+    };
+    tokio::join!(kit.work_with(&model), closing);
+    assert_eq!(kit.ended(&id).await, ("failed".into(), "AiDisabled".into()));
+    assert_eq!(model.conversations().len(), 1);
+}
+
+#[tokio::test]
 async fn ai011_a_question_keeps_to_the_caps_and_its_calls_are_in_the_ledger() {
     let Some(db) = TestDatabase::migrated().await else { return };
     let mut kit = Kit::new(&db).await;

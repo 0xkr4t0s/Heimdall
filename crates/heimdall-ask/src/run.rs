@@ -279,7 +279,7 @@ impl Asking<'_> {
             // Right before anything is sent: a policy can change while a search runs.
             access = self.access(work.everywhere).await?;
             let before = talk.conversation.messages().len();
-            self.turn(&mut talk.conversation, provider, &access).await?;
+            self.turn(&mut talk.conversation, provider, &mut access, work.everywhere).await?;
             taken += 1;
             if talk.conversation.messages().len() == before {
                 // It said nothing, and would again.
@@ -578,7 +578,8 @@ impl Asking<'_> {
         &self,
         conversation: &mut Conversation,
         provider: &dyn LlmProvider,
-        access: &Access,
+        access: &mut Access,
+        everywhere: bool,
     ) -> Go<Turn> {
         let caller = Caller {
             // Its case's caps hold for a question about one case; across cases only those of the day.
@@ -609,6 +610,8 @@ impl Asking<'_> {
                 Err(TurnError::Ai(e)) => return Err(e.into()),
                 Err(TurnError::Ledger(e)) => return Err(broken(e)),
             }
+            // It is sent once more, and minutes can have gone by.
+            *access = self.access(everywhere).await?;
         }
     }
 
