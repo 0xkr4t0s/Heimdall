@@ -175,10 +175,15 @@ impl Rules<'_> {
         };
         let job_id = started.map(|b| b.staged.job.id.as_str());
         let investigation_id = started.and_then(|b| b.investigation_id.as_deref());
-        // Whether the operator has been told so today.
+        // Whether the operator has been told so today, and neither changed the rule nor saw it work since.
         let told = sqlx::query_scalar!(
-            r#"SELECT EXISTS (SELECT 1 FROM monitors.rule_start WHERE rule_id = $1 AND outcome = $2
-                 AND reason IS NOT DISTINCT FROM $3 AND ts >= date_trunc('day', $4::timestamptz, 'UTC')) AS "told!""#,
+            r#"SELECT EXISTS (
+                 SELECT 1 FROM monitors.rule_start s JOIN monitors.rule r ON r.id = s.rule_id
+                 WHERE s.rule_id = $1 AND s.outcome = $2 AND s.reason IS NOT DISTINCT FROM $3
+                   AND s.ts >= greatest(date_trunc('day', $4::timestamptz, 'UTC'), r.updated_at)
+                   AND NOT EXISTS (SELECT 1 FROM monitors.rule_start w
+                                   WHERE w.rule_id = s.rule_id AND w.outcome = 'started' AND w.ts > s.ts)
+               ) AS "told!""#,
             rule.id,
             outcome.name(),
             outcome.reason(),

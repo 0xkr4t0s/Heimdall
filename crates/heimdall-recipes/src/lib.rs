@@ -53,6 +53,11 @@ pub fn check_partly(recipe: &dyn Recipe, input: &Map<String, Value>, taken: &[&s
     for field in taken.iter().filter(|field| fields.get(**field).is_some_and(|f| !takes_text(f))) {
         errors.push(InputError::at(field, "this field can't be taken from an alert"));
     }
+    for field in recipe.named_by_rules() {
+        if input.get(*field).is_none_or(|v| v.is_null() || v.as_array().is_some_and(Vec::is_empty)) {
+            errors.push(InputError::at(field, "a rule has to name these: nobody is there to choose them"));
+        }
+    }
     if !errors.is_empty() {
         return errors;
     }
@@ -97,14 +102,26 @@ mod tests {
     fn core016_a_rules_input_is_checked_before_its_values_are_known() {
         assert_eq!(wrong("domain_pivot", json!({"max_subdomains": 5}), &["domain"]), [""; 0]);
         assert_eq!(wrong("username_sweep", json!({}), &["username"]), [""; 0]);
-        assert_eq!(wrong("new_video", json!({"frames": "auto"}), &["url"]), [""; 0]);
+        assert_eq!(wrong("new_video", json!({"engines": ["revimg_yandex"]}), &["url"]), [""; 0]);
         assert_eq!(wrong("domain_pivot", json!({}), &[]).len(), 1);
         for (recipe, input, taken, says) in [
             ("domain_pivot", json!({}), "place", "no such field"),
             ("domain_pivot", json!({"domain": "a.example"}), "max_subdomains", "can't be taken"),
-            ("new_video", json!({"url": "https://a.example/"}), "frames", "can't be taken"),
+            (
+                "new_video",
+                json!({"url": "https://a.example/", "engines": ["revimg_yandex"]}),
+                "frames",
+                "can't be taken",
+            ),
+            ("new_video", json!({"frames": "auto"}), "url", "has to name these"),
+            ("new_video", json!({"engines": []}), "url", "has to name these"),
             ("domain_pivot", json!({"max_subdomains": 500}), "domain", "max_subdomains"),
-            ("new_video", json!({"evidence_sha256": "0".repeat(64)}), "url", "give either"),
+            (
+                "new_video",
+                json!({"evidence_sha256": "0".repeat(64), "engines": ["revimg_yandex"]}),
+                "url",
+                "give either",
+            ),
         ] {
             let found = wrong(recipe, input, &[taken]);
             assert!(found.len() == 1 && found[0].contains(says), "{says}: {found:?}");

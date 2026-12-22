@@ -307,7 +307,7 @@ async fn core016_a_day_counts_what_ended_starts_spent_and_what_running_ones_may(
 #[tokio::test]
 async fn core016_refused_work_leaves_nothing_and_is_told_once() {
     let Some(env) = env().await else { return };
-    rule(&env, json!({})).await;
+    let uri = rule(&env, json!({})).await;
     news(&env, &["refuse"]).await;
     news(&env, &["refuse"]).await;
     assert_eq!(tick(&env, now()).await, did(0, 0, 2));
@@ -320,11 +320,25 @@ async fn core016_refused_work_leaves_nothing_and_is_told_once() {
     let (_, all) = env.call("GET", "/api/rules", None).await;
     assert_eq!((&all["items"][0]["today_starts"], &all["items"][0]["today_usd"]), (&json!(0), &json!(0.0)));
 
+    // Changing the rule clears the alert. If that didn't help, it says so again.
+    env.call("PATCH", &uri, Some(json!({"name": "Look again"}))).await;
+    assert_eq!(told(&env).await, []);
+    news(&env, &["refuse"]).await;
+    assert_eq!(tick(&env, now()).await, did(0, 0, 1));
+    assert_eq!(told(&env).await[0].1, "the tool is off");
+    // So it does when it had worked in between.
+    news(&env, &["Pier"]).await;
+    assert_eq!(tick(&env, now()).await, did(1, 0, 0));
+    assert_eq!(told(&env).await, []);
+    news(&env, &["refuse"]).await;
+    assert_eq!(tick(&env, now()).await, did(0, 0, 1));
+    assert_eq!(told(&env).await[0].1, "the tool is off");
+
     // A fault of our own is no answer: it is tried again, and stops nobody else.
     news(&env, &["break"]).await;
     news(&env, &["Quay"]).await;
     assert_eq!(tick(&env, now()).await, did(1, 0, 0));
-    assert_eq!((starts(&env).await.len(), jobs(&env).await.as_str()), (3, "1"));
+    assert_eq!((starts(&env).await.len(), jobs(&env).await.as_str()), (6, "2"));
     env.test.drop().await;
 }
 
