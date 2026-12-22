@@ -33,6 +33,29 @@ pub enum Set {
     Saved(String),
     /// Every entity that passes all the tests.
     Find(Find),
+    /// The place a search starts from, left open: [`Set::Run`] says what it is. A saved search of
+    /// several steps has it at the far end of its links.
+    Start(Start),
+    /// A set whose start is this.
+    Run(Box<Run>),
+}
+
+/// What [`Set::Start`] can be.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Start {
+    /// Schemata, with the kinds of them; anything when empty. Running it from something else is
+    /// an error.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub is: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Run {
+    /// A set with an open start, usually a saved one.
+    pub set: Set,
+    pub from: Set,
 }
 
 /// Every entity that passes all of `where`; with none, every entity there is.
@@ -320,4 +343,69 @@ impl Per {
             Self::Day => 10,
         }
     }
+}
+
+/// How two sets are connected: the shortest chains of links from something in `from` to something
+/// else in `to` (GRAPH-012).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Chains {
+    pub from: Set,
+    /// `from` itself when left out: how its entities are connected with each other.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<Set>,
+    /// Links in a chain, at most.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_links: Option<i64>,
+    /// Also the chains that are up to this many links longer than the shortest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub longer: Option<i64>,
+    /// Only links by one of these, named as in [`LinkTest::by`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub by: Vec<String>,
+    /// Two entities of a case that hold the same value in one of these properties count as linked.
+    /// Left out: [`crate::check::SHARED`], or none when `by` names links.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shared: Option<Vec<String>>,
+    /// Go on in another case where an entity of it is the same thing (GRAPH-006).
+    #[serde(default = "yes", skip_serializing_if = "is_yes")]
+    pub across: bool,
+    /// A thing with more links than this, or a value more entities share, connects everything and
+    /// says nothing: chains go round it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hub: Option<i64>,
+    /// Go through these however many links they have.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub through: Vec<String>,
+    /// Never go through these.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avoid: Option<Set>,
+    /// Chains to list, at most.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn is_yes(value: &bool) -> bool {
+    *value
+}
+
+/// Which entities of a set have links to the most different things (GRAPH-012).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Connected {
+    pub set: Set,
+    /// Only links to something in this set count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<Set>,
+    /// Only links by one of these, named as in [`LinkTest::by`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub by: Vec<String>,
+    #[serde(default, skip_serializing_if = "is_either")]
+    pub direction: Direction,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
 }

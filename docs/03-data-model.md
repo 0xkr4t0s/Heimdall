@@ -416,6 +416,8 @@ The one query over entities (GRAPH-011, `heimdall_explore`, [ADR-0056](adr/0056-
 - **Dates.** A date stands for the whole time it can mean: `1980` is the year. It is in a range when all of that time is, or with `maybe` when some of it is. `first_seen` and `last_seen` are Heimdall's own times and exact; a day means the day in UTC.
 - **Marks** ([12 §6](12-ui-design.md)). `needs_you`: an open merge suggestion names it. `not_checked`: it has a proposed value. `checked`: the operator stated a value or accepted one; a value that only an import states doesn't count (`import_only`). `ruled_out`: the operator turned a proposed value down. Retracted statements give no mark.
 - **Links** are `graph.edge`: both ends are roots, and a link from an entity to itself (after a merge) doesn't count. Links never leave a case.
+- **Open starts.** A saved set can leave open what it starts from (`start`). It is then a search and not yet a set: it finds nothing until a `run` says what it starts from.
+- **Chains** (GRAPH-012). Two entities are linked by a relationship, by a property that names an entity, by the same value in one case (`value_norm`, in a property whose values belong to few), or by a strong match across cases (GRAPH-006), which is computed and never stored. A chain goes through entities with a live statement, through none twice, and never through a relationship's own entity or a hub: a thing with more links, or a value with more holders, than the search allows (100 unless it says otherwise).
 
 ### 10.1 One thing across cases, and past dates
 

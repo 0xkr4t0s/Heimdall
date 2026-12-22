@@ -913,7 +913,7 @@ There is no Python adapter to match; a scripted server plays the catalogue, the 
 - Both pictures get the same tone curve, and a cloudy one doesn't keep the other dark.
 - Pictures of another area, moment or style, undated ones and a model that can't take pictures are refused before any call; pictures without common ground cost none.
 
-### Critical test cases, `heimdall-explore` (card Q2a)
+### Critical test cases, `heimdall-explore` (cards Q2a and Q3a)
 
 New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the crate's README. `tests/explore.rs` (Postgres) goes through the routes, on a graph written through the graph's own services; every request that is taken and every answer is held to the crate's OpenAPI part.
 
@@ -925,6 +925,9 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+- GRAPH-012, chains: the shortest with every link between each two and its evidence, the same from either end; round a thing or a shared value with too many links, unless it is asked for or is an end; what is to be avoided; between two sets, within one, and what is in both; nothing through what only a model proposed; merged entities as one until the merge is undone; into another case over a strong match or the operator's word, never where they said that the two are different, and never out of the scope.
+- GRAPH-012, runs: a saved search from one entity, a set, or its own answer; the wrong type, a missing start and a set made from itself are errors that say so.
+- GRAPH-012, random: chains, runs and rankings on a random graph against a second implementation (`tests/random.rs`).
 - The screen (card Q2b, `frontend/src/features/explore/`, `features/graph/graph.test.tsx`), GRAPH-011: an address keeps what it understands and drops the rest; a click on a count or a value sends its test and Back undoes it; every search and count of a case tab is limited to the case; a relationship is named by its ends; links are followed from the rows chosen; what is saved is what is shown; the graph draws the chosen entities only and says how many are missing; the map says how many have no coordinates; an error says what is wrong with the search.
 - GRAPH-007, a tool on a set (same place): at most 50 runs a job and one case a job, a value two entities share runs once, what is left out is named with the reason, nothing starts before the number is shown, and after a failure only the rest starts; more than 1,000 entities are refused.
 

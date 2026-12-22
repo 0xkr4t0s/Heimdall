@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use heimdall_ftm::props::NOT_PIVOTS;
 use heimdall_ftm::{PropertyType, Schema, model, pivot_forms, value_norm};
 use heimdall_graph::edges::edge_schemata;
 use heimdall_graph::routes::input::datetime;
@@ -16,8 +17,8 @@ use time::macros::format_description;
 use time::{Date, OffsetDateTime, Time};
 
 use crate::query::{
-    Bound, Count, CountField, CountKey, Direction, LinkTest, Mark, Of, Per, Set, Sort, SortField, SortKey,
-    Span, Test, TypeTest, ValueTest, View,
+    Bound, Chains, Count, CountField, CountKey, Direction, LinkTest, Mark, Of, Per, Set, Sort, SortField,
+    SortKey, Span, Start, Test, TypeTest, ValueTest, View,
 };
 
 /// Tests in one query, those of the saved sets it uses included.
@@ -134,6 +135,11 @@ pub fn saved_in(set: &Set) -> BTreeSet<String> {
                 out.insert(id.clone());
             }
             Set::Find(find) => find.tests.iter().for_each(|test| of_test(test, out)),
+            Set::Start(_) => {}
+            Set::Run(run) => {
+                of_set(&run.set, out);
+                of_set(&run.from, out);
+            }
         }
     }
     fn of_test(test: &Test, out: &mut BTreeSet<String>) {
@@ -179,32 +185,132 @@ pub fn cases_in(picks: &Picks) -> BTreeSet<String> {
     out
 }
 
+/// The types a set with an open start can be run from, empty for any; `None` when it has no open
+/// start. `saved` has the sets it uses; one that is missing has none.
+pub fn starts_from(set: &Set, saved: &BTreeMap<String, SavedSet>) -> Option<BTreeSet<String>> {
+    // What each saved set answers, `None` while it is being asked.
+    type Known = BTreeMap<String, Option<BTreeSet<String>>>;
+    fn both(a: Option<BTreeSet<String>>, b: Option<BTreeSet<String>>) -> Option<BTreeSet<String>> {
+        match (a, b) {
+            // Two that each name types: whatever suits one is offered.
+            (Some(mut a), Some(b)) => {
+                a.extend(b);
+                Some(a)
+            }
+            (a, b) => a.or(b),
+        }
+    }
+    fn of_set(set: &Set, saved: &BTreeMap<String, SavedSet>, known: &mut Known) -> Option<BTreeSet<String>> {
+        match set {
+            Set::Ids(_) => None,
+            Set::Start(start) => Some(start.is.iter().cloned().collect()),
+            Set::Run(run) => of_set(&run.from, saved, known),
+            Set::Find(find) => {
+                find.tests.iter().fold(None, |all, test| both(all, of_test(test, saved, known)))
+            }
+            Set::Saved(id) => {
+                if let Some(answer) = known.get(id) {
+                    return answer.clone();
+                }
+                known.insert(id.clone(), None);
+                let answer = saved.get(id)?.query.as_ref().and_then(|query| of_set(query, saved, known));
+                known.insert(id.clone(), answer.clone());
+                answer
+            }
+        }
+    }
+    fn of_test(
+        test: &Test,
+        saved: &BTreeMap<String, SavedSet>,
+        known: &mut Known,
+    ) -> Option<BTreeSet<String>> {
+        match test {
+            Test::Type(_) | Test::Case(_) | Test::Value(_) | Test::Mark(_) => None,
+            Test::In(set) => of_set(set, saved, known),
+            Test::Not(inner) => of_test(inner, saved, known),
+            Test::All(tests) | Test::Any(tests) => {
+                tests.iter().fold(None, |all, test| both(all, of_test(test, saved, known)))
+            }
+            Test::Linked(link) => {
+                let to = link.to.as_ref().and_then(|to| of_set(to, saved, known));
+                link.link.iter().fold(to, |all, test| both(all, of_test(test, saved, known)))
+            }
+        }
+    }
+    of_set(set, saved, &mut BTreeMap::new())
+}
+
+/// A set held to the model.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Checked {
+    pub picks: Picks,
+    /// What the database still has to say: that what each search starts from is of its types.
+    pub starts: Vec<Started>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Started {
+    pub from: Picks,
+    /// The types as named, for the error.
+    pub is: Vec<String>,
+    /// With the kinds of them.
+    pub schemata: Vec<String>,
+    /// Where the request says what it starts from.
+    pub loc: Loc,
+}
+
 /// Holds `set`, found at `loc` of the request, to the model. `saved` has every set it uses,
 /// directly or through another; `inside` is the saved set being written, which it can't use.
+/// `open` allows a start that nothing fills, in a search that is only being kept.
 pub fn check(
     set: &Set,
     loc: Loc,
     saved: &BTreeMap<String, SavedSet>,
     inside: Option<&str>,
-) -> Result<Picks, Vec<FieldError>> {
+    open: bool,
+) -> Result<Checked, Vec<FieldError>> {
     let mut checker = Checker {
         saved,
-        open: inside.map(str::to_owned).into_iter().collect(),
+        reading: inside.map(str::to_owned).into_iter().collect(),
+        runs: Vec::new(),
+        starts: Vec::new(),
+        open,
         tests: 0,
         depth: 0,
         errors: Vec::new(),
     };
     let picks = checker.set(set, &loc);
-    if checker.errors.is_empty() { Ok(picks) } else { Err(checker.errors) }
+    if checker.errors.is_empty() {
+        Ok(Checked { picks, starts: checker.starts })
+    } else {
+        Err(checker.errors)
+    }
 }
 
 struct Checker<'a> {
     saved: &'a BTreeMap<String, SavedSet>,
     /// The saved sets being read, outermost first.
-    open: Vec<String>,
+    reading: Vec<String>,
+    /// The runs being read, outermost first: each fills the start of what is inside it.
+    runs: Vec<Filled<'a>>,
+    starts: Vec<Started>,
+    open: bool,
     tests: usize,
     depth: usize,
     errors: Vec<FieldError>,
+}
+
+/// What a run starts from, with where that was said.
+#[derive(Clone)]
+struct Filled<'a> {
+    from: &'a Set,
+    loc: Loc,
+    /// The saved sets being read there, which aren't those being read where the start is.
+    reading: Vec<String>,
+    /// How deep the run is. What it starts from counts from there, so that a search can start from
+    /// the answer of another; [`MAX_TESTS`] holds for all of it together.
+    depth: usize,
+    used: bool,
 }
 
 /// Stands in for a part that has an error, which is reported in its place.
@@ -216,7 +322,7 @@ fn at(loc: &Loc, part: impl Into<LocPart>) -> Loc {
     loc
 }
 
-impl Checker<'_> {
+impl<'a> Checker<'a> {
     fn error(&mut self, loc: &Loc, message: impl Into<String>) {
         self.errors.push(FieldError { loc: loc.clone(), msg: message.into() });
     }
@@ -231,7 +337,7 @@ impl Checker<'_> {
         true
     }
 
-    fn set(&mut self, set: &Set, loc: &Loc) -> Picks {
+    fn set(&mut self, set: &'a Set, loc: &Loc) -> Picks {
         if !self.enter(loc) {
             return NOTHING;
         }
@@ -249,27 +355,85 @@ impl Checker<'_> {
                 Picks::Find { of: find.of, tests: self.tests(&find.tests, &loc) }
             }
             Set::Saved(id) => self.saved_set(id, &at(loc, "saved")),
+            Set::Start(start) => self.start(start, &at(loc, "start")),
+            Set::Run(run) => {
+                let loc = at(loc, "run");
+                let from = at(&loc, "from");
+                // Once here, for what is wrong with it. It counts where the start is.
+                let (before, tests, starts) = (self.errors.len(), self.tests, self.starts.len());
+                self.set(&run.from, &from);
+                self.tests = tests;
+                self.starts.truncate(starts);
+                if self.errors.len() > before {
+                    self.depth -= 1;
+                    return NOTHING;
+                }
+                let reading = self.reading.clone();
+                self.runs.push(Filled {
+                    from: &run.from,
+                    loc: from,
+                    reading,
+                    depth: self.depth,
+                    used: false,
+                });
+                let picks = self.set(&run.set, &at(&loc, "set"));
+                if self.runs.pop().is_some_and(|run| !run.used) && self.errors.len() == before {
+                    self.error(&at(&loc, "set"), "has no open start, so it can't be run from something");
+                }
+                picks
+            }
         };
         self.depth -= 1;
         picks
     }
 
+    /// The open place: what the innermost run around it starts from.
+    fn start(&mut self, start: &Start, loc: &Loc) -> Picks {
+        let schemata = if start.is.is_empty() {
+            Vec::new()
+        } else {
+            self.schemata(&TypeTest { is: start.is.clone(), exact: false }, loc)
+        };
+        let Some(mut run) = self.runs.pop() else {
+            if !self.open {
+                self.error(loc, "is open: say what the search starts from, with run");
+            }
+            return NOTHING;
+        };
+        run.used = true;
+        // What it starts from is read as if it stood where the run is.
+        let reading = std::mem::replace(&mut self.reading, run.reading.clone());
+        let depth = std::mem::replace(&mut self.depth, run.depth);
+        let from = self.set(run.from, &run.loc);
+        (self.reading, self.depth) = (reading, depth);
+        if !schemata.is_empty() {
+            let started =
+                Started { from: from.clone(), is: start.is.clone(), schemata, loc: run.loc.clone() };
+            if !self.starts.contains(&started) {
+                self.starts.push(started);
+            }
+        }
+        self.runs.push(run);
+        from
+    }
+
     fn saved_set(&mut self, id: &str, loc: &Loc) -> Picks {
-        if self.open.iter().any(|open| open == id) {
+        if self.reading.iter().any(|open| open == id) {
             self.error(loc, "a set can't be made from itself");
             return NOTHING;
         }
-        let Some(saved) = self.saved.get(id) else {
+        let all = self.saved;
+        let Some(saved) = all.get(id) else {
             self.error(loc, "there is no such saved set");
             return NOTHING;
         };
         let picks = match &saved.query {
             None => Picks::List(id.to_owned()),
             Some(query) => {
-                self.open.push(id.to_owned());
+                self.reading.push(id.to_owned());
                 let before = self.errors.len();
                 let picks = self.set(query, loc);
-                self.open.pop();
+                self.reading.pop();
                 // Its own places mean nothing in this request.
                 if let Some(first) = self.errors.get(before) {
                     let message = format!("the saved set \"{}\" can't be used: {}", saved.name, first.msg);
@@ -285,11 +449,11 @@ impl Checker<'_> {
         }
     }
 
-    fn tests(&mut self, tests: &[Test], loc: &Loc) -> Vec<Is> {
+    fn tests(&mut self, tests: &'a [Test], loc: &Loc) -> Vec<Is> {
         tests.iter().enumerate().map(|(n, test)| self.test(test, &at(loc, n))).collect()
     }
 
-    fn test(&mut self, test: &Test, loc: &Loc) -> Is {
+    fn test(&mut self, test: &'a Test, loc: &Loc) -> Is {
         self.tests += 1;
         if self.tests > MAX_TESTS {
             if self.tests == MAX_TESTS + 1 {
@@ -558,15 +722,11 @@ impl Checker<'_> {
         (from, to)
     }
 
-    fn linked(&mut self, test: &LinkTest, loc: &Loc) -> Linked {
-        self.few(&test.by, &at(loc, "by"));
-        let mut by = Vec::new();
-        for (n, name) in test.by.iter().enumerate() {
-            match relation(name) {
-                Ok(relation) => by.push(relation),
-                Err(message) => self.error(&at(&at(loc, "by"), n), message),
-            }
-        }
+    fn linked(&mut self, test: &'a LinkTest, loc: &Loc) -> Linked {
+        let by = check_by(&test.by, &at(loc, "by")).unwrap_or_else(|errors| {
+            self.errors.extend(errors);
+            Vec::new()
+        });
         if test.at_least == 0 {
             self.error(&at(loc, "at_least"), "at least 1; for no link at all, put the test in a not");
         }
@@ -813,4 +973,140 @@ pub fn check_counts(counts: &[Count], loc: &Loc) -> Result<Vec<Tally>, Vec<Field
         }
     }
     if errors.is_empty() { Ok(tallies) } else { Err(errors) }
+}
+
+/// The links a search may use, by name.
+pub fn check_by(names: &[String], loc: &Loc) -> Result<Vec<By>, Vec<FieldError>> {
+    if names.len() > MAX_VALUES {
+        return Err(vec![FieldError { loc: loc.clone(), msg: format!("at most {MAX_VALUES} values") }]);
+    }
+    let mut errors = Vec::new();
+    let mut by = Vec::new();
+    for (n, name) in names.iter().enumerate() {
+        match relation(name) {
+            Ok(relation) => by.push(relation),
+            Err(msg) => errors.push(FieldError { loc: at(loc, n), msg }),
+        }
+    }
+    if errors.is_empty() { Ok(by) } else { Err(errors) }
+}
+
+impl By {
+    /// Whether it names a link that says `schema` and, for a property, `prop`.
+    pub fn names(&self, schema: &str, prop: Option<&str>) -> bool {
+        match (self, prop) {
+            (Self::Relation(schemata), None) => schemata.iter().any(|s| s == schema),
+            (Self::Prop(name, holders), Some(prop)) => {
+                name == prop && holders.as_ref().is_none_or(|holders| holders.iter().any(|s| s == schema))
+            }
+            _ => false,
+        }
+    }
+}
+
+pub const MAX_LINKS: usize = 8;
+pub const MAX_LONGER: usize = 2;
+pub const MAX_CHAINS: usize = 100;
+/// Links a thing can have before chains go round it.
+pub const HUB: usize = 100;
+const MAX_HUB: usize = 100_000;
+
+/// The properties whose values belong to one person or thing, or to few: two entities that hold
+/// the same one have something to do with each other. Names, dates and countries don't, and
+/// `sourceUrl` says where a value is from, not what it is about.
+pub const SHARED: [&str; 34] = [
+    "accountNumber",
+    "address",
+    "callSign",
+    "canonicalUrl",
+    "contentHash",
+    "contextEmail",
+    "contextPhone",
+    "cryptoAddress",
+    "email",
+    "emailMentioned",
+    "full",
+    "iban",
+    "ibanMentioned",
+    "icao24",
+    "idNumber",
+    "imoNumber",
+    "innCode",
+    "ipAddress",
+    "ipMentioned",
+    "leiCode",
+    "licenseNumber",
+    "mmsi",
+    "ogrnCode",
+    "onionAddress",
+    "passportNumber",
+    "phone",
+    "phoneMentioned",
+    "publicKey",
+    "registrableDomain",
+    "registrationNumber",
+    "taxNumber",
+    "username",
+    "vatCode",
+    "website",
+];
+
+/// How to look for chains: a checked [`Chains`], its sets left out.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Way {
+    pub max_links: usize,
+    pub longer: usize,
+    pub by: Vec<By>,
+    pub shared: Vec<String>,
+    pub across: bool,
+    pub hub: usize,
+    pub limit: usize,
+}
+
+pub fn check_chains(asked: &Chains, loc: &Loc) -> Result<Way, Vec<FieldError>> {
+    let mut errors = Vec::new();
+    let mut number = |name: &str, value: Option<i64>, default: usize, from: usize, to: usize| {
+        let Some(value) = value else { return default };
+        usize::try_from(value).ok().filter(|n| (from..=to).contains(n)).unwrap_or_else(|| {
+            errors.push(FieldError { loc: at(loc, name), msg: format!("from {from} to {to}") });
+            default
+        })
+    };
+    let max_links = number("max_links", asked.max_links, 5, 1, MAX_LINKS);
+    let longer = number("longer", asked.longer, 0, 0, MAX_LONGER);
+    let hub = number("hub", asked.hub, HUB, 1, MAX_HUB);
+    let limit = number("limit", asked.limit, 10, 1, MAX_CHAINS);
+    let by = check_by(&asked.by, &at(loc, "by")).unwrap_or_else(|wrong| {
+        errors.extend(wrong);
+        Vec::new()
+    });
+    let shared = match &asked.shared {
+        Some(names) => names.clone(),
+        None if asked.by.is_empty() => SHARED.map(str::to_owned).to_vec(),
+        None => Vec::new(),
+    };
+    if shared.len() > MAX_VALUES {
+        errors.push(FieldError { loc: at(loc, "shared"), msg: format!("at most {MAX_VALUES} values") });
+    }
+    for (n, name) in shared.iter().enumerate().take(MAX_VALUES) {
+        let compared = |kind: PropertyType| kind != PropertyType::Entity && !NOT_PIVOTS.contains(&kind);
+        let wrong = match property(name) {
+            Err(message) => message,
+            Ok(()) if types_of(name).any(compared) => continue,
+            Ok(()) => format!("the values of {name} aren't compared"),
+        };
+        errors.push(FieldError { loc: at(&at(loc, "shared"), n), msg: wrong });
+    }
+    if asked.through.len() > MAX_IDS {
+        errors.push(FieldError { loc: at(loc, "through"), msg: format!("at most {MAX_IDS} entities") });
+    }
+    if asked.through.iter().any(|id| id.contains('\0')) {
+        errors
+            .push(FieldError { loc: at(loc, "through"), msg: "text can't contain a null character".into() });
+    }
+    if errors.is_empty() {
+        Ok(Way { max_links, longer, by, shared, across: asked.across, hub, limit })
+    } else {
+        Err(errors)
+    }
 }

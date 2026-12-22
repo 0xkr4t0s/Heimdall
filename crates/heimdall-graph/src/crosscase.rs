@@ -10,7 +10,7 @@
 //! New in Rust: the operator's own word on two entities (`graph.same_as`, GRAPH-013, written by
 //! `heimdall-explore`) goes before the rules, both ways.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use heimdall_ftm::model;
 use sqlx::PgConnection;
@@ -186,10 +186,11 @@ pub async fn cross_case_matches(
     }
     let mut pairs: Vec<((String, String), &'static str)> =
         words.iter().filter(|(_, same)| **same).map(|(pair, _)| (pair.clone(), STATED)).collect();
+    let mut known = HashSet::new();
     for (list, reason) in [(&strong, STRONG), (&email, EMAIL)] {
         for (a, b) in list {
             let key = (roots[a].clone(), roots[b].clone());
-            if words.get(&key) != Some(&false) && !pairs.iter().any(|(k, _)| *k == key) {
+            if !words.contains_key(&key) && known.insert(key.clone()) {
                 pairs.push((key, reason));
             }
         }

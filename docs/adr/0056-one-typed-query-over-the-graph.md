@@ -33,6 +33,6 @@ Two rules hold for every answer. What a model only proposed isn't in the graph (
 
 ## Consequences
 - The shape is a contract. Saved sets hold it in `graph.entity_set.query`: a kind of test can be added, but one that is renamed or removed needs a migration of what is saved.
-- Q3a adds a set whose start is left open, so that a search of several steps can be run from another entity. Q4a answers what an entity was on a past date and what it is the same as in another case beside the query, not as tests of it (03 §10.1); it respects the outer scope. Neither changes what is here.
+- Q3a added a set whose start is left open (`start`) and one that fills it (`run`), so that a search of several steps can be run from another entity. Chains between two sets are searched step by step from both ends in the crate and not in one statement, since a recursive query can't leave out hubs or stop at the shortest. Q4a answers what an entity was on a past date and what it is the same as in another case beside the query, not as tests of it (03 §10.1); it respects the outer scope. Neither changes what is here.
 - A query without a case reads every statement. At 1.26 million statements a whole-case page takes about a second and several counts up to four; at many times that a materialised row per entity becomes worth its upkeep.
 - An entity whose every value was taken back is no longer found, which is what undoing an import (GRAPH-010) needs.

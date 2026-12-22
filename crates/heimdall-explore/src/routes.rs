@@ -19,8 +19,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::across;
+use crate::chains::{self, Chain, Hub, Stopped, Thing};
+use crate::connected;
 use crate::error::ExploreError;
-use crate::query::{Count, Mark, Set, Sort, Test, View};
+use crate::links::Link;
+use crate::query::{Chains, Connected, Count, Mark, Set, Sort, Test, View};
 use crate::run::{self, Asked, Bucket, Cell, Counted, Counts, Item, Named, Page, Shown};
 use crate::same;
 use crate::sets::{self, EntitySet, NewSet, SetPatch};
@@ -42,6 +45,8 @@ where
     Router::new()
         .route("/explore", post(explore))
         .route("/explore/counts", post(explore_counts))
+        .route("/explore/chains", post(explore_chains))
+        .route("/explore/connected", post(explore_connected))
         .route("/explore/vocabulary", get(explore_vocabulary))
         .route("/entities/{entity_id}/across", get(entity_across))
         .route("/same-as", post(state_same_as))
@@ -286,6 +291,175 @@ async fn explore_counts(State(db): State<Database>, Json(body): Json<CountsIn>) 
     Ok(output::json(StatusCode::OK, &CountsOut::new(body.by, counts)))
 }
 
+#[derive(Serialize)]
+struct ThingOut {
+    id: String,
+    case: CaseOut,
+    schema: String,
+    caption: String,
+}
+
+impl From<Thing> for ThingOut {
+    fn from(thing: Thing) -> Self {
+        let case = CaseOut { id: thing.case_id, title: thing.case_title };
+        Self { id: thing.id, case, schema: thing.schema, caption: thing.caption }
+    }
+}
+
+#[derive(Serialize)]
+struct ChainsOut {
+    chains: Vec<ChainOut>,
+    total: usize,
+    more: bool,
+    from: usize,
+    to: usize,
+    both: usize,
+    in_both: Vec<ThingOut>,
+    searched: usize,
+    stopped: Option<&'static str>,
+    hubs: Vec<HubOut>,
+    hubs_total: usize,
+}
+
+#[derive(Serialize)]
+struct ChainOut {
+    length: usize,
+    things: Vec<ThingOut>,
+    links: Vec<Vec<LinkOut>>,
+}
+
+#[derive(Serialize)]
+struct LinkOut {
+    kind: &'static str,
+    name: String,
+    label: String,
+    forward: Option<bool>,
+    relation: Option<String>,
+    value: Option<String>,
+    values: std::collections::BTreeMap<String, Vec<String>>,
+    sources: Vec<String>,
+    evidence: Vec<String>,
+    #[serde(serialize_with = "output::opt_time")]
+    first_seen: Option<OffsetDateTime>,
+    #[serde(serialize_with = "output::opt_time")]
+    last_seen: Option<OffsetDateTime>,
+}
+
+#[derive(Serialize)]
+struct HubOut {
+    thing: Option<ThingOut>,
+    value: Option<HubValueOut>,
+    n: i64,
+}
+
+#[derive(Serialize)]
+struct HubValueOut {
+    case_id: String,
+    kind: String,
+    value: String,
+}
+
+impl From<Chain> for ChainOut {
+    fn from(chain: Chain) -> Self {
+        let link = |link: Link| LinkOut {
+            kind: link.kind.name(),
+            name: link.name,
+            label: link.label,
+            forward: link.forward,
+            relation: link.relation,
+            value: link.value,
+            values: link.values,
+            sources: link.sources,
+            evidence: link.evidence,
+            first_seen: link.seen.map(|(first, _)| first),
+            last_seen: link.seen.map(|(_, last)| last),
+        };
+        Self {
+            length: chain.links.len(),
+            things: chain.things.into_iter().map(ThingOut::from).collect(),
+            links: chain.links.into_iter().map(|links| links.into_iter().map(link).collect()).collect(),
+        }
+    }
+}
+
+/// How two sets are connected: the shortest chains of links, with the evidence of each (GRAPH-012).
+async fn explore_chains(State(db): State<Database>, Json(body): Json<Chains>) -> Answer {
+    let mut tx = run::begin(&db).await?;
+    let found = chains::chains(&mut tx, &body, &["body".into()], None).await?;
+    tx.commit().await?;
+    let hub = |hub| match hub {
+        Hub::Thing(thing, n) => HubOut { thing: Some(thing.into()), value: None, n },
+        Hub::Value { case_id, kind, value, n } => {
+            HubOut { thing: None, value: Some(HubValueOut { case_id, kind, value }), n }
+        }
+    };
+    let out = ChainsOut {
+        chains: found.chains.into_iter().map(ChainOut::from).collect(),
+        total: found.total,
+        more: found.more,
+        from: found.from,
+        to: found.to,
+        both: found.both,
+        in_both: found.in_both.into_iter().map(ThingOut::from).collect(),
+        searched: found.searched,
+        stopped: found.stopped.map(|why| match why {
+            Stopped::Size => "size",
+            Stopped::Time => "time",
+        }),
+        hubs: found.hubs.into_iter().map(hub).collect(),
+        hubs_total: found.hubs_total,
+    };
+    Ok(output::json(StatusCode::OK, &out))
+}
+
+#[derive(Serialize)]
+struct ConnectedOut {
+    total: i64,
+    linked: i64,
+    items: Vec<DegreeOut>,
+}
+
+#[derive(Serialize)]
+struct DegreeOut {
+    entity: ThingOut,
+    things: i64,
+    links: i64,
+    by: Vec<WayOut>,
+}
+
+#[derive(Serialize)]
+struct WayOut {
+    name: String,
+    label: String,
+    links: i64,
+}
+
+/// Which entities of a set have links to the most different things (GRAPH-012).
+async fn explore_connected(State(db): State<Database>, Json(body): Json<Connected>) -> Answer {
+    let limit = within("limit", body.limit, DEFAULT_BUCKETS, MAX_BUCKETS)?;
+    let mut tx = run::begin(&db).await?;
+    let ranked = connected::connected(&mut tx, &body, limit, &["body".into()], None).await?;
+    tx.commit().await?;
+    let way = |way: connected::Way| WayOut { name: way.name, label: way.label, links: way.links };
+    let item = |item: connected::Degree| DegreeOut {
+        entity: ThingOut {
+            id: item.id,
+            case: CaseOut { id: item.case_id, title: item.case_title },
+            schema: item.schema,
+            caption: item.caption,
+        },
+        things: item.things,
+        links: item.links,
+        by: item.by.into_iter().map(way).collect(),
+    };
+    let out = ConnectedOut {
+        total: ranked.total,
+        linked: ranked.linked,
+        items: ranked.items.into_iter().map(item).collect(),
+    };
+    Ok(output::json(StatusCode::OK, &out))
+}
+
 /// The types and properties a query can name.
 async fn explore_vocabulary() -> Response {
     output::json(StatusCode::OK, &vocabulary())
@@ -380,6 +554,7 @@ struct SetOut {
     columns: Vec<String>,
     sort: Vec<Sort>,
     size: Option<i64>,
+    starts_from: Option<Vec<String>>,
     #[serde(serialize_with = "time")]
     created_at: OffsetDateTime,
     #[serde(serialize_with = "time")]
@@ -398,6 +573,7 @@ impl From<EntitySet> for SetOut {
             columns: set.view.columns,
             sort: set.view.sort,
             size: set.size,
+            starts_from: set.starts_from,
             created_at: set.created_at,
             updated_at: set.updated_at,
         }
