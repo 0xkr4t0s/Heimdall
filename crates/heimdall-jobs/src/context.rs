@@ -686,6 +686,10 @@ impl RunContext for WorkerRunContext {
         let mut tx = self.db.begin().await.map_err(|e| self.db_error(e))?;
         let opts = WriteOptions {
             entity_id: None,
+            unkeyed_id: options
+                .record
+                .as_deref()
+                .map(|record| heimdall_ftm::record_id(&self.case_id, schema, &self.meta.name, record)),
             citations: cited.as_ref(),
             on_invalid: if options.skip_invalid { Some(&mut report) } else { None },
             resolve: true,

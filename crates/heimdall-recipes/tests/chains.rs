@@ -222,8 +222,15 @@ fn accounts(avatars: &'static [&'static str]) -> Arc<dyn DynAdapter> {
     stand_in(USERNAME, move |input| Does {
         finds: avatars
             .iter()
-            .map(|url| ("AccountHit", json!({"username": input["username"], "avatar_url": url})))
-            .chain([("AccountHit", json!({"username": input["username"], "avatar_url": null}))])
+            .map(|url| Some(*url))
+            .chain([None])
+            .map(|url| {
+                let hit = json!({
+                    "entity_id": "account-1", "platform": "GitHub", "username": input["username"],
+                    "avatar_url": url,
+                });
+                ("AccountHit", hit)
+            })
             .collect(),
         ..Does::default()
     })
@@ -238,20 +245,28 @@ async fn core013_username_sweep_saves_each_profile_picture_once() {
             "not an address",
             "https://b.example/2.png",
         ]),
-        stand_in(THUMBS, |_| Does::default()),
+        stand_in(AVATARS, |_| Does::default()),
     ];
     let Some(env) = env(tools, None).await else { return };
     let job = env.start("username_sweep", json!({"username": "ada", "depth": 2})).await.unwrap();
     env.work().await;
     let runs = env.runs(&job).await;
     assert_eq!(runs[0].1, json!({"username": "ada", "depth": 2}));
-    assert_eq!(runs[1].1, json!({"urls": ["https://a.example/1.png", "https://b.example/2.png"]}));
+    let of = |url: &str| json!({"account": "account-1", "platform": "GitHub", "username": "ada", "url": url});
+    assert_eq!(runs[1].0, "inv_avatar");
+    assert_eq!(
+        runs[1].1,
+        json!({"accounts": [of("https://a.example/1.png"), of("https://b.example/2.png")]})
+    );
+    // The recipe's step is the only one that asks for them (INV-003).
+    assert_eq!(runs.len(), 2);
     assert_eq!(env.job(&job).await.0, "succeeded");
 
     let job = env.start("username_sweep", json!({"username": "ada", "avatars": false})).await.unwrap();
     env.work().await;
     let (status, state) = env.job(&job).await;
     assert_eq!((status.as_str(), statuses(&state)), ("succeeded", vec!["done", "skipped"]));
+    assert_eq!(env.runs(&job).await.len(), 1);
     env.db.drop().await;
 }
 

@@ -44,6 +44,9 @@ impl Origin {
     }
 }
 
+/// The link between two accounts that show the same avatar (INV-003).
+pub const SAME_AVATAR: &str = "HdSameAvatar";
+
 /// Provenance shared by every statement of one write (GRAPH-002).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Source {
@@ -122,6 +125,10 @@ pub struct WriteOptions<'a> {
     /// Add statements to this existing entity (e.g. one without a strong identifier) instead of
     /// the one the props identify.
     pub entity_id: Option<String>,
+    /// The ID a new entity gets when it has no usable strong identifier, instead of a fresh `hd-u-`
+    /// one ([`heimdall_ftm::record_id`]). With it, a malformed strong identifier is reported through
+    /// `on_invalid` and doesn't fail the write: the value is stated, it just isn't the entity's key.
+    pub unkeyed_id: Option<String>,
     /// Each AI statement's cited passage, added to its `ai_meta`.
     pub citations: Option<&'a Citations>,
     /// Values that can't be stored are reported here and skipped instead of failing the write.
@@ -132,7 +139,7 @@ pub struct WriteOptions<'a> {
 
 impl Default for WriteOptions<'_> {
     fn default() -> Self {
-        Self { entity_id: None, citations: None, on_invalid: None, resolve: true }
+        Self { entity_id: None, unkeyed_id: None, citations: None, on_invalid: None, resolve: true }
     }
 }
 
@@ -482,7 +489,7 @@ pub async fn write_entity(
     opts: WriteOptions<'_>,
 ) -> Result<WriteResult> {
     let audit = &mut Audit::Now;
-    Ok(write_entity_as(conn, case_id, schema, props, source, opts, None, audit).await?.0)
+    Ok(write_entity_as(conn, case_id, schema, props, source, opts, audit).await?.0)
 }
 
 /// When a change's audit row is written. An append holds the one lock of the audit chain until the
@@ -514,10 +521,8 @@ impl Audit {
     }
 }
 
-/// [`write_entity`], with the id a new entity gets when it has no usable strong identifier, instead
-/// of a fresh `hd-u-` one. With `unkeyed_id`, a malformed strong identifier is reported through
-/// `on_invalid` and doesn't fail the write: the value is stated, it just isn't the entity's key.
-/// Also returns the id of the entity that holds the statements, which a merge can keep from showing.
+/// [`write_entity`], auditing when `audit` says. Also returns the id of the entity that holds the
+/// statements, which a merge can keep from showing.
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn write_entity_as(
     conn: &mut PgConnection,
@@ -526,10 +531,9 @@ pub(crate) async fn write_entity_as(
     props: &Props,
     source: &Source,
     opts: WriteOptions<'_>,
-    unkeyed_id: Option<&str>,
     audit: &mut Audit,
 ) -> Result<(WriteResult, String)> {
-    let WriteOptions { entity_id: given_id, citations, mut on_invalid, resolve } = opts;
+    let WriteOptions { entity_id: given_id, unkeyed_id, citations, mut on_invalid, resolve } = opts;
     let reporting = on_invalid.is_some();
     let mut sink = |message: String| {
         if let Some(report) = on_invalid.as_mut() {
@@ -553,7 +557,7 @@ pub(crate) async fn write_entity_as(
     };
     let (entity_id, existing) = match given_id {
         None => {
-            let keyed = match unkeyed_id.map(|_| heimdall_ftm::strong_key(schema, props)) {
+            let keyed = match unkeyed_id.as_ref().map(|_| heimdall_ftm::strong_key(schema, props)) {
                 None | Some(Ok(Some(_))) => true,
                 Some(Ok(None)) => false,
                 Some(Err(err)) => {
@@ -562,7 +566,7 @@ pub(crate) async fn write_entity_as(
                 }
             };
             let entity_id = match unkeyed_id {
-                Some(id) if !keyed => id.to_owned(),
+                Some(id) if !keyed => id,
                 _ => heimdall_ftm::entity_id(case_id, schema, props).map_err(identity_error)?,
             };
             // An identifier that is only an AI proposal gets its fingerprint once accepted (AI-001).
@@ -751,6 +755,10 @@ pub async fn refresh_entity(conn: &mut PgConnection, entity_id: &str) -> Result<
         .execute(&mut *conn)
         .await?;
     for e in edges_for(&entity.schema, &entity.id, &values) {
+        // Accounts merged because they share an avatar don't share it with themselves (INV-003).
+        if e.schema == SAME_AVATAR && e.source_id == e.target_id {
+            continue;
+        }
         sqlx::query!(
             "INSERT INTO graph.edge (case_id, entity_id, source_id, target_id, rel_entity_id, schema, prop, directed) \
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",

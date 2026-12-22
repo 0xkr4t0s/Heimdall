@@ -50,6 +50,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -168,6 +169,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -257,6 +259,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -345,6 +348,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 2;\n"
@@ -581,6 +585,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"50.000000 19.900000 50.000000 20.000000 50.100000 20.000000 50.000000 19.900000\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"50.000000 19.900000 50.000000 20.000000 50.100000 20.000000 50.000000 19.900000\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"50.000000 19.900000 50.000000 20.000000 50.100000 20.000000 50.000000 19.900000\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -707,6 +712,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -783,6 +789,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -859,6 +866,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -935,6 +943,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -1010,6 +1019,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"building:en\"=\"yes\"]->.f0;\nnwr[\"building\"=\"residential\"][\"name\"=\"yes\"][\"natural\"=\"residential\"][\"railway\"=\"christian\"][\"religion\"=\"rail\"][\"religion:en\"=\"place_of_worship\"]->.f1;\nnwr.f0(around.f1:12)->.f0;\n.f0 out tags center 3;\n"
@@ -1254,6 +1264,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"-60.404986 -40.157529 -60.387266 -40.116324 -60.388139 -40.161848 -60.170635 -39.877131 -60.284114 -40.090854 -60.069675 -40.006096 -60.327746 -40.174591 -60.216817 -40.179910 -60.317806 -40.208850 -60.046753 -40.316084 -60.300760 -40.259862 -60.142709 -40.435843 -60.180541 -40.508609 -60.275479 -40.490564 -60.387147 -40.283612 -60.404986 -40.209732 -60.418814 -40.264746 -60.469613 -40.344844 -60.550313 -40.399714 -60.569369 -40.347699 -60.452649 -40.227206 -60.444834 -40.212635 -60.496730 -40.209330 -60.560689 -40.183322 -60.738615 -40.091285 -60.695215 -40.032124 -60.653064 -39.976317 -60.438598 -40.153424 -60.565396 -39.839401 -60.469268 -39.897265 -60.404986 -40.157529\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"-60.404986 -40.157529 -60.387266 -40.116324 -60.388139 -40.161848 -60.170635 -39.877131 -60.284114 -40.090854 -60.069675 -40.006096 -60.327746 -40.174591 -60.216817 -40.179910 -60.317806 -40.208850 -60.046753 -40.316084 -60.300760 -40.259862 -60.142709 -40.435843 -60.180541 -40.508609 -60.275479 -40.490564 -60.387147 -40.283612 -60.404986 -40.209732 -60.418814 -40.264746 -60.469613 -40.344844 -60.550313 -40.399714 -60.569369 -40.347699 -60.452649 -40.227206 -60.444834 -40.212635 -60.496730 -40.209330 -60.560689 -40.183322 -60.738615 -40.091285 -60.695215 -40.032124 -60.653064 -39.976317 -60.438598 -40.153424 -60.565396 -39.839401 -60.469268 -39.897265 -60.404986 -40.157529\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"-60.404986 -40.157529 -60.387266 -40.116324 -60.388139 -40.161848 -60.170635 -39.877131 -60.284114 -40.090854 -60.069675 -40.006096 -60.327746 -40.174591 -60.216817 -40.179910 -60.317806 -40.208850 -60.046753 -40.316084 -60.300760 -40.259862 -60.142709 -40.435843 -60.180541 -40.508609 -60.275479 -40.490564 -60.387147 -40.283612 -60.404986 -40.209732 -60.418814 -40.264746 -60.469613 -40.344844 -60.550313 -40.399714 -60.569369 -40.347699 -60.452649 -40.227206 -60.444834 -40.212635 -60.496730 -40.209330 -60.560689 -40.183322 -60.738615 -40.091285 -60.695215 -40.032124 -60.653064 -39.976317 -60.438598 -40.153424 -60.565396 -39.839401 -60.469268 -39.897265 -60.404986 -40.157529\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -1483,6 +1494,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"building\"=\"residential\"][\"railway\"=\"residential\"](poly:\"-79.635555 -121.241756 -79.587041 -121.309280 -79.608189 -121.476054 -79.404286 -121.219204 -79.377394 -121.305069 -79.381738 -121.390977 -79.595357 -121.524457 -79.563008 -121.529893 -79.473153 -121.554587 -79.479790 -121.588128 -79.605484 -121.554879 -79.564684 -121.601330 -79.461056 -121.777695 -79.567236 -121.690963 -79.562791 -121.879841 -79.635555 -121.635968 -79.644274 -121.578537 -79.745686 -121.784877 -79.699658 -121.625748 -79.893762 -121.770008 -79.748443 -121.602693 -79.754952 -121.576312 -80.001525 -121.575983 -79.996653 -121.499565 -79.886746 -121.455900 -79.797623 -121.443947 -79.654548 -121.520416 -79.778580 -121.340661 -79.795781 -121.177642 -79.646330 -121.486824 -79.635555 -121.241756\")->.f0;\n.f0 out tags center 501;\n"
@@ -1639,6 +1651,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:19.901000,-131.424833,20.311498,-131.295766];\nnwr[\"building:en\"=\"place_of_worship\"][\"name\"=\"christian\"][\"natural\"=\"place_of_worship\"]->.f0;\n.f0 out tags center 1;\n"
@@ -1829,6 +1842,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"17.866355 102.820774 18.044608 102.822607 17.931607 102.598465 18.102773 102.500447 18.032525 102.348551 17.866355 102.380716 17.816248 102.508296 17.752658 102.540321 17.525041 102.688163 17.828961 102.628732 17.866355 102.820774\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"17.866355 102.820774 18.044608 102.822607 17.931607 102.598465 18.102773 102.500447 18.032525 102.348551 17.866355 102.380716 17.816248 102.508296 17.752658 102.540321 17.525041 102.688163 17.828961 102.628732 17.866355 102.820774\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"17.866355 102.820774 18.044608 102.822607 17.931607 102.598465 18.102773 102.500447 18.032525 102.348551 17.866355 102.380716 17.816248 102.508296 17.752658 102.540321 17.525041 102.688163 17.828961 102.628732 17.866355 102.820774\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 1;\n"
@@ -1904,6 +1918,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"highway\"=\"yes\"]->.f0;\n.f0 out tags center 501;\n"
@@ -1980,6 +1995,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:38.345000,147.254100,38.535323,147.518528];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -2221,6 +2237,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"rail\"][\"building\"=\"peak\"][\"highway\"=\"yes\"][\"natural:en\"=\"christian\"][\"railway:en\"=\"residential\"][\"religion\"=\"yes\"](poly:\"-6.639244 -55.474612 -6.563549 -55.203032 -6.554440 -55.368675 -6.533750 -55.413949 -6.516341 -55.448486 -6.518400 -55.489379 -6.556952 -55.532410 -6.607891 -55.555853 -6.378534 -55.586550 -6.464499 -55.615926 -6.534123 -55.619839 -6.594850 -55.599121 -6.631844 -55.569333 -6.562241 -55.732099 -6.604261 -55.723728 -6.639244 -55.954565 -6.687225 -55.784883 -6.731633 -55.766659 -6.824925 -55.814716 -6.836304 -55.736582 -6.897828 -55.708442 -6.885311 -55.639100 -6.920154 -55.588673 -6.888159 -55.532986 -6.779878 -55.513453 -6.941930 -55.384392 -6.934831 -55.293000 -6.677990 -55.505819 -6.685427 -55.455419 -6.679054 -55.371856 -6.639244 -55.474612\")->.f0;\n.f0 out tags center 501;\n"
@@ -2358,6 +2375,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"name\"=\"river\"][\"railway:en\"=\"river\"](poly:\"77.658505 -48.417355 77.982739 -48.504955 77.836315 -48.855040 77.424213 -48.932781 77.333739 -48.504782 77.658505 -48.417355\")->.f0;\n.f0 out tags center 501;\n"
@@ -2418,6 +2436,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-61.194000,-3.290000,-60.802125,-2.703965];\nnwr[\"highway:en\"=\"place_of_worship\"]->.f0;\n.f0 out tags center 501;\n"
@@ -2509,6 +2528,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:5.357000,-32.295010,5.362098,-31.699110];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -2719,6 +2739,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"christian\"][\"name\"=\"yes\"](poly:\"-15.021911 -18.299464 -14.867002 -18.467512 -15.021911 -18.834426 -15.350061 -18.467512 -15.021911 -18.299464\")->.f0;\n.f0 out tags center 501;\n"
@@ -2781,6 +2802,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:40.700000,-73.990000,40.800000,-73.940000];\nnwr[\"building:en\"=\"river\"][\"religion\"=\"rail\"]->.f0;\n.f0 out tags center 501;\n"
@@ -2882,6 +2904,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"building\"=\"rail\"][\"name\"=\"peak\"](poly:\"76.650640 -145.247100 76.960178 -145.356826 76.650640 -145.387617 76.618561 -145.356826 76.650640 -145.247100\")->.f0;\n.f0 out tags center 2;\n"
@@ -2991,6 +3014,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"railway:en\"=\"yes\"](poly:\"41.846888 109.881428 42.227053 109.621744 41.938745 109.371790 41.742349 109.354336 41.545901 109.596017 41.846888 109.881428\")->.f0;\nnwr[\"amenity\"=\"yes\"][\"highway\"=\"river\"][\"highway:en\"][\"railway\"=\"river\"][\"railway:en\"=\"place_of_worship\"][\"religion\"=\"rail\"][\"waterway\"=\"christian\"](poly:\"41.846888 109.881428 42.227053 109.621744 41.938745 109.371790 41.742349 109.354336 41.545901 109.596017 41.846888 109.881428\")->.f1;\nnwr.f0(around.f1:200)->.f0;\n.f0 out tags center 501;\n"
@@ -3201,6 +3225,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"railway:en\"=\"yes\"](poly:\"-29.502540 37.270259 -29.404978 37.049195 -29.477548 36.923033 -29.312533 36.853176 -29.492503 36.901098 -29.502540 36.883606 -29.621908 36.750617 -29.674544 36.859025 -29.860764 37.031307 -29.733853 37.233288 -29.502540 37.270259\")->.f0;\n.f0 out tags center 501;\n"
@@ -3288,6 +3313,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:51.300000,-0.500000,51.700000,0.300000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -3350,6 +3376,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-90.000000,-180.000000,-89.900000,-179.900000];\nnwr[\"amenity\"=\"yes\"][\"waterway\"=\"yes\"]->.f0;\n.f0 out tags center 501;\n"
@@ -3421,6 +3448,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-61.269000,113.730000,-60.960544,113.922859];\nnwr[\"name\"=\"yes\"]->.f0;\n.f0 out tags center 501;\n"
@@ -3556,6 +3584,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"name\"=\"residential\"](poly:\"63.169199 -111.091561 63.276859 -111.119130 63.467577 -111.170362 63.532601 -111.385388 63.390694 -111.572174 63.169199 -111.386340 63.039563 -111.445740 62.989764 -111.325613 63.029384 -111.221883 63.053707 -111.108350 63.169199 -111.091561\")->.f0;\n.f0 out tags center 501;\n"
@@ -3699,6 +3728,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"63.954282 134.044054 64.299801 134.139370 64.127363 133.788878 63.723358 133.709264 63.696898 134.110733 63.954282 134.044054\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"63.954282 134.044054 64.299801 134.139370 64.127363 133.788878 63.723358 133.709264 63.696898 134.110733 63.954282 134.044054\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"63.954282 134.044054 64.299801 134.139370 64.127363 133.788878 63.723358 133.709264 63.696898 134.110733 63.954282 134.044054\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -3829,6 +3859,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:-56.591000,-162.667600,-56.360941,-162.131271];\nnwr[\"amenity\"=\"peak\"][\"amenity:en\"=\"residential\"][\"name\"=\"place_of_worship\"][\"railway\"=\"place_of_worship\"][\"waterway\"=\"yes\"][\"waterway:en\"=\"residential\"]->.f0;\n.f0 out tags center 501;\n"
@@ -4027,6 +4058,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"highway\"=\"christian\"][\"railway\"=\"christian\"](poly:\"-18.025189 -53.355480 -17.977834 -53.421494 -17.998262 -53.583802 -17.987511 -53.592421 -18.008700 -53.629434 -17.976894 -53.616398 -17.865146 -53.592279 -17.746624 -53.615002 -17.820501 -53.665794 -17.798270 -53.718011 -17.919446 -53.705331 -17.747862 -53.893986 -17.874286 -53.851980 -17.959749 -53.791260 -17.955123 -53.973914 -18.025189 -53.733055 -18.052816 -53.774260 -18.056937 -53.715589 -18.071068 -53.707428 -18.208114 -53.808987 -18.135918 -53.708210 -18.297214 -53.732667 -18.113660 -53.653579 -18.349373 -53.610207 -18.166964 -53.598215 -18.121276 -53.588804 -18.273007 -53.421144 -18.143071 -53.482030 -18.171469 -53.315728 -18.076303 -53.403808 -18.025189 -53.355480\")->.f0;\n.f0 out tags center 501;\n"
@@ -4107,6 +4139,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"religion\"=\"peak\"](poly:\"-55.529921 35.880472 -55.333053 35.453550 -55.591603 35.531600 -55.529921 35.880472\")->.f0;\n.f0 out tags center 1;\n"
@@ -4189,6 +4222,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-60.534000,173.910000,-60.354990,174.236610];\nnwr[\"amenity\"=\"place_of_worship\"][\"highway:en\"=\"rail\"][\"name:en\"=\"river\"][\"natural\"=\"place_of_worship\"][\"religion\"=\"rail\"][\"waterway\"=\"peak\"]->.f0;\n.f0 out tags center 501;\n"
@@ -4266,6 +4300,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-78.442000,-93.003500,-78.404267,-92.538839];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 1;\n"
@@ -4475,6 +4510,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"highway\"=\"rail\"][\"natural\"=\"place_of_worship\"][\"waterway\"](poly:\"77.121026 19.311652 77.132095 19.068735 77.221301 19.241885 77.282632 19.239095 77.393954 19.262409 77.463272 19.214259 77.475982 19.131995 77.347870 19.040506 77.166643 19.011869 77.421615 18.918996 77.382976 18.865427 77.282141 18.871595 77.262884 18.821413 77.215814 18.803767 77.123474 19.005148 77.121026 18.799460 77.072770 18.789637 77.041082 18.837106 77.019766 18.877290 76.923843 18.839118 76.803345 18.833250 76.908570 18.947632 76.952842 18.998987 76.841242 19.046070 77.038708 19.043410 77.022437 19.073584 76.946608 19.173710 76.919414 19.294159 76.999720 19.289122 77.073678 19.239419 77.121026 19.311652\")->.f0;\n.f0 out tags center 501;\n"
@@ -4600,6 +4636,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:44.991000,16.020000,45.283537,16.302384];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 2;\n"
@@ -4805,6 +4842,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"27.352732 -129.506177 27.403655 -129.309093 27.505116 -129.206408 27.543641 -129.285904 27.446949 -129.463834 27.418251 -129.510840 27.690650 -129.438871 27.668610 -129.515467 27.665266 -129.581516 27.586767 -129.624710 27.648392 -129.719367 27.367576 -129.562033 27.479369 -129.722969 27.511216 -129.904627 27.380121 -129.677522 27.352732 -129.893012 27.335085 -129.631690 27.252263 -129.774325 27.236557 -129.708569 27.302214 -129.594154 27.065693 -129.714389 27.099855 -129.630832 27.275260 -129.556810 27.186533 -129.531199 27.115798 -129.471683 27.014156 -129.353191 27.104552 -129.325205 27.211176 -129.353832 27.227763 -129.267983 27.271501 -129.166505 27.352732 -129.506177\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"27.352732 -129.506177 27.403655 -129.309093 27.505116 -129.206408 27.543641 -129.285904 27.446949 -129.463834 27.418251 -129.510840 27.690650 -129.438871 27.668610 -129.515467 27.665266 -129.581516 27.586767 -129.624710 27.648392 -129.719367 27.367576 -129.562033 27.479369 -129.722969 27.511216 -129.904627 27.380121 -129.677522 27.352732 -129.893012 27.335085 -129.631690 27.252263 -129.774325 27.236557 -129.708569 27.302214 -129.594154 27.065693 -129.714389 27.099855 -129.630832 27.275260 -129.556810 27.186533 -129.531199 27.115798 -129.471683 27.014156 -129.353191 27.104552 -129.325205 27.211176 -129.353832 27.227763 -129.267983 27.271501 -129.166505 27.352732 -129.506177\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"27.352732 -129.506177 27.403655 -129.309093 27.505116 -129.206408 27.543641 -129.285904 27.446949 -129.463834 27.418251 -129.510840 27.690650 -129.438871 27.668610 -129.515467 27.665266 -129.581516 27.586767 -129.624710 27.648392 -129.719367 27.367576 -129.562033 27.479369 -129.722969 27.511216 -129.904627 27.380121 -129.677522 27.352732 -129.893012 27.335085 -129.631690 27.252263 -129.774325 27.236557 -129.708569 27.302214 -129.594154 27.065693 -129.714389 27.099855 -129.630832 27.275260 -129.556810 27.186533 -129.531199 27.115798 -129.471683 27.014156 -129.353191 27.104552 -129.325205 27.211176 -129.353832 27.227763 -129.267983 27.271501 -129.166505 27.352732 -129.506177\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -4906,6 +4944,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-62.496000,31.650000,-62.354815,31.744046];\nnwr[\"amenity:en\"=\"place_of_worship\"][\"natural\"=\"christian\"]->.f0;\n.f0 out tags center 501;\n"
@@ -5094,6 +5133,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"natural\"=\"yes\"](poly:\"-78.798900 92.227631 -78.791219 92.027515 -78.767262 92.062439 -78.701949 92.124821 -78.648829 92.126504 -78.767524 92.009494 -78.458791 92.101887 -78.518851 92.020813 -78.488693 91.958775 -78.494573 91.892497 -78.471934 91.802605 -78.717184 91.917801 -78.692477 91.844899 -78.764395 91.913879 -78.755251 91.786025 -78.798900 91.907882 -78.822603 91.879867 -78.869814 91.832103 -78.823673 91.957283 -78.811468 91.980063 -78.866387 91.952415 -78.811320 91.987344 -79.191587 91.950106 -78.958744 92.008179 -78.918582 92.030266 -78.898428 92.048841 -78.975085 92.150016 -78.805654 92.000675 -78.846935 92.099266 -78.858074 92.269767 -78.798900 92.227631\")->.f0;\n.f0 out tags center 501;\n"
@@ -5187,6 +5227,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:-18.151000,-169.037500,-17.855337,-168.502583];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -5304,6 +5345,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:21.117000,-35.607139,21.266938,-35.569872];\nnwr[\"amenity\"][\"building\"=\"place_of_worship\"][\"highway\"=\"place_of_worship\"][\"name\"=\"residential\"][\"natural\"=\"yes\"][\"railway\"=\"rail\"][\"religion\"=\"river\"][\"waterway\"=\"christian\"]->.f0;\nnwr[\"amenity:en\"][\"religion\"=\"peak\"]->.f1;\nnwr.f0(around.f1:300.5)->.f0;\n.f0 out tags center 501;\n"
@@ -5366,6 +5408,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:17.741000,-3.279800,18.241007,-2.852557];\nnwr[\"building\"=\"yes\"]->.f0;\n.f0 out tags center 501;\n"
@@ -5433,6 +5476,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:6.210000,-19.183100,6.498477,-18.960247];\nnwr[\"amenity\"=\"rail\"][\"highway\"=\"residential\"][\"name:en\"=\"rail\"][\"natural\"=\"place_of_worship\"][\"railway\"=\"christian\"][\"religion:en\"=\"peak\"][\"waterway:en\"=\"christian\"]->.f0;\n.f0 out tags center 501;\n"
@@ -5573,6 +5617,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"highway\"=\"residential\"][\"religion:en\"=\"peak\"](poly:\"-23.812401 -143.751255 -23.484096 -143.635037 -23.712007 -143.882546 -23.812401 -144.219748 -24.018695 -143.943688 -24.142800 -143.633828 -23.812401 -143.751255\")->.f0;\n.f0 out tags center 1;\n"
@@ -5664,6 +5709,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-63.403000,15.605600,-63.212870,15.777146];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -5743,6 +5789,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"railway\"=\"christian\"](poly:\"43.385613 -48.815271 43.455661 -48.949957 43.385613 -49.209645 43.255151 -48.949957 43.385613 -48.815271\")->.f0;\n.f0 out tags center 501;\n"
@@ -5831,6 +5878,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-32.770000,134.421675,-32.460626,134.476195];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -5933,6 +5981,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"rail\"][\"amenity:en\"][\"building\"=\"yes\"][\"highway\"=\"rail\"][\"name\"=\"yes\"][\"name:en\"=\"river\"][\"natural\"][\"religion\"=\"river\"][\"religion:en\"=\"christian\"][\"waterway\"](poly:\"-40.716352 141.955311 -40.642308 141.824441 -40.998392 141.704354 -40.716352 141.955311\")->.f0;\n.f0 out tags center 501;\n"
@@ -6012,6 +6061,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"amenity:en\"=\"christian\"][\"natural\"=\"residential\"](poly:\"61.170022 -74.121576 61.331100 -74.609004 60.831659 -74.711360 61.170022 -74.121576\")->.f0;\n.f0 out tags center 501;\n"
@@ -6111,6 +6161,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:55.386000,6.200000,55.701734,6.632618];\nnwr[\"name\"=\"residential\"]->.f0;\nnwr[\"name\"=\"rail\"][\"railway\"=\"residential\"]->.f1;\nnwr[\"amenity\"=\"christian\"][\"building:en\"=\"christian\"][\"name\"=\"residential\"][\"natural\"][\"natural:en\"=\"christian\"][\"railway:en\"=\"yes\"][\"religion\"=\"river\"][\"religion:en\"=\"yes\"][\"waterway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:300.5)->.f0;\nnwr.f0(around.f2:300.5)->.f0;\n.f0 out tags center 501;\n"
@@ -6247,6 +6298,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"amenity:en\"=\"peak\"][\"natural\"]->.f0;\nnwr[\"amenity\"=\"place_of_worship\"]->.f1;\nnwr.f0(around.f1:1)->.f0;\n.f0 out tags center 3;\n"
@@ -6324,6 +6376,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:51.300000,-0.500000,51.700000,0.300000];\nnwr[\"building:en\"=\"peak\"][\"religion\"=\"river\"]->.f0;\n.f0 out tags center 2;\n"
@@ -6569,6 +6622,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"railway\"=\"residential\"](poly:\"17.198348 -110.269053 17.519145 -110.486828 17.198348 -110.575259 16.959924 -110.486828 17.198348 -110.269053\")->.f0;\n.f0 out tags center 3;\n"
@@ -6669,6 +6723,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-81.356000,-100.559355,-81.212830,-100.268444];\nnwr[\"k0\"][\"k1\"][\"k2\"][\"k3\"][\"k4\"][\"k5\"][\"k6\"][\"k7\"][\"k8\"]->.f0;\n.f0 out tags center 1;\n"
@@ -6737,6 +6792,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:45.950000,7.700000,46.050000,7.800000];\nnwr[\"name\"=\"rail\"][\"railway\"=\"rail\"]->.f0;\nnwr[\"name\"=\"river\"][\"railway:en\"=\"yes\"]->.f1;\nnwr.f0(around.f1:200)->.f0;\n.f0 out tags center 501;\n"
@@ -6821,6 +6877,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:12.552000,-107.890360,12.727727,-107.318601];\nnwr[\"amenity\"=\"river\"][\"amenity:en\"=\"river\"][\"building\"=\"peak\"][\"building:en\"=\"christian\"][\"highway\"=\"peak\"][\"name:en\"=\"peak\"][\"natural\"=\"river\"][\"waterway\"=\"christian\"]->.f0;\n.f0 out tags center 1;\n"
@@ -6947,6 +7004,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity:en\"=\"river\"][\"name:en\"=\"peak\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f0;\nnwr[\"name\"=\"river\"][\"religion\"=\"river\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f1;\nnwr[\"amenity\"=\"rail\"][\"name\"=\"yes\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f2;\nnwr[\"building:en\"=\"yes\"][\"highway\"=\"peak\"][\"natural\"=\"rail\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f3;\nnwr[\"building\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f4;\nnwr[\"building\"=\"christian\"](poly:\"-9.379897 33.716990 -9.197216 33.628388 -9.195318 33.416350 -9.379897 33.295256 -9.544401 33.427940 -9.663234 33.686501 -9.379897 33.716990\")->.f5;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:50000)->.f0;\nnwr.f0(around.f3:200)->.f0;\nnwr.f0(around.f4:300.5)->.f0;\nnwr.f0(around.f5:200)->.f0;\n.f0 out tags center 501;\n"
@@ -7240,6 +7298,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"22.660561 -64.110314 22.726218 -64.163376 22.822789 -64.407998 22.547763 -64.339962 22.421295 -64.106967 22.660561 -64.110314\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"22.660561 -64.110314 22.726218 -64.163376 22.822789 -64.407998 22.547763 -64.339962 22.421295 -64.106967 22.660561 -64.110314\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"22.660561 -64.110314 22.726218 -64.163376 22.822789 -64.407998 22.547763 -64.339962 22.421295 -64.106967 22.660561 -64.110314\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 2;\n"
@@ -7368,6 +7427,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-59.261000,-73.990000,-59.255393,-73.621371];\nnwr[\"amenity\"=\"river\"]->.f0;\n.f0 out tags center 1;\n"
@@ -7481,6 +7541,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-90.000000,-180.000000,-89.900000,-179.900000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -7544,6 +7605,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:46.673000,-100.868408,46.906677,-100.651877];\nnwr[\"natural:en\"=\"christian\"][\"railway\"=\"rail\"][\"religion\"=\"yes\"]->.f0;\n.f0 out tags center 501;\n"
@@ -7780,6 +7842,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"highway\"=\"christian\"][\"name:en\"=\"river\"][\"natural\"=\"river\"][\"railway\"=\"rail\"][\"religion\"=\"peak\"][\"waterway:en\"=\"residential\"](poly:\"7.480239 119.598101 7.532325 119.681450 7.557841 119.610699 7.598956 119.599803 7.550004 119.499219 7.820994 119.633137 7.755450 119.525823 7.559266 119.444708 7.871936 119.395232 7.735718 119.353391 7.559290 119.390761 7.511202 119.408522 7.496741 119.413687 7.625101 119.111035 7.501195 119.337808 7.480239 119.232680 7.465861 119.368761 7.365021 119.177618 7.361325 119.272731 7.271359 119.248326 7.285680 119.324073 7.332563 119.388419 7.324936 119.420079 7.330531 119.452136 7.111308 119.556274 7.299719 119.540624 7.308290 119.591225 7.473620 119.445511 7.417497 119.577322 7.407711 119.777618 7.480239 119.598101\")->.f0;\nnwr[\"building:en\"=\"residential\"][\"natural\"=\"christian\"](poly:\"7.480239 119.598101 7.532325 119.681450 7.557841 119.610699 7.598956 119.599803 7.550004 119.499219 7.820994 119.633137 7.755450 119.525823 7.559266 119.444708 7.871936 119.395232 7.735718 119.353391 7.559290 119.390761 7.511202 119.408522 7.496741 119.413687 7.625101 119.111035 7.501195 119.337808 7.480239 119.232680 7.465861 119.368761 7.365021 119.177618 7.361325 119.272731 7.271359 119.248326 7.285680 119.324073 7.332563 119.388419 7.324936 119.420079 7.330531 119.452136 7.111308 119.556274 7.299719 119.540624 7.308290 119.591225 7.473620 119.445511 7.417497 119.577322 7.407711 119.777618 7.480239 119.598101\")->.f1;\nnwr[\"highway\"=\"rail\"](poly:\"7.480239 119.598101 7.532325 119.681450 7.557841 119.610699 7.598956 119.599803 7.550004 119.499219 7.820994 119.633137 7.755450 119.525823 7.559266 119.444708 7.871936 119.395232 7.735718 119.353391 7.559290 119.390761 7.511202 119.408522 7.496741 119.413687 7.625101 119.111035 7.501195 119.337808 7.480239 119.232680 7.465861 119.368761 7.365021 119.177618 7.361325 119.272731 7.271359 119.248326 7.285680 119.324073 7.332563 119.388419 7.324936 119.420079 7.330531 119.452136 7.111308 119.556274 7.299719 119.540624 7.308290 119.591225 7.473620 119.445511 7.417497 119.577322 7.407711 119.777618 7.480239 119.598101\")->.f2;\nnwr[\"amenity:en\"=\"river\"][\"building:en\"=\"residential\"](poly:\"7.480239 119.598101 7.532325 119.681450 7.557841 119.610699 7.598956 119.599803 7.550004 119.499219 7.820994 119.633137 7.755450 119.525823 7.559266 119.444708 7.871936 119.395232 7.735718 119.353391 7.559290 119.390761 7.511202 119.408522 7.496741 119.413687 7.625101 119.111035 7.501195 119.337808 7.480239 119.232680 7.465861 119.368761 7.365021 119.177618 7.361325 119.272731 7.271359 119.248326 7.285680 119.324073 7.332563 119.388419 7.324936 119.420079 7.330531 119.452136 7.111308 119.556274 7.299719 119.540624 7.308290 119.591225 7.473620 119.445511 7.417497 119.577322 7.407711 119.777618 7.480239 119.598101\")->.f3;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:30000)->.f0;\nnwr.f0(around.f3:12)->.f0;\n.f0 out tags center 501;\n"
@@ -7885,6 +7948,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:53.077000,55.260000,53.446210,55.270327];\nnwr[\"building\"=\"place_of_worship\"]->.f0;\nnwr[\"building\"=\"christian\"][\"natural\"]->.f1;\nnwr.f0(around.f1:200)->.f0;\n.f0 out tags center 501;\n"
@@ -7963,6 +8027,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:-1.000000,179.500000,0.000000,180.000000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -8044,6 +8109,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-35.071000,94.287600,-34.855512,94.494224];\nnwr[\"building\"=\"peak\"][\"highway\"=\"river\"][\"name\"=\"place_of_worship\"][\"railway\"=\"christian\"][\"waterway\"][\"waterway:en\"=\"residential\"]->.f0;\n.f0 out tags center 501;\n"
@@ -8123,6 +8189,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-50.649000,-81.097675,-50.431754,-80.866405];\nnwr[\"amenity\"][\"amenity:en\"=\"residential\"][\"building\"=\"river\"][\"building:en\"=\"rail\"][\"highway\"=\"rail\"][\"name\"=\"place_of_worship\"][\"religion\"][\"waterway\"][\"waterway:en\"=\"yes\"]->.f0;\n.f0 out tags center 2;\n"
@@ -8196,6 +8263,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:51.300000,-0.500000,51.700000,0.300000];\nnwr[\"building\"=\"rail\"][\"highway\"=\"christian\"]->.f0;\n.f0 out tags center 501;\n"
@@ -8267,6 +8335,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity:en\"=\"river\"]->.f0;\n.f0 out tags center 501;\n"
@@ -8389,6 +8458,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"building\"=\"peak\"][\"name\"=\"yes\"][\"natural\"=\"yes\"][\"natural:en\"=\"river\"][\"railway\"=\"peak\"][\"railway:en\"=\"river\"][\"religion\"][\"religion:en\"=\"peak\"][\"waterway\"]->.f0;\n.f0 out tags center 2;\n"
@@ -8591,6 +8661,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"natural\"=\"rail\"][\"waterway\"=\"residential\"](poly:\"-6.891889 81.843351 -6.662462 81.565042 -6.756454 81.304087 -7.112719 81.186550 -7.131846 81.568464 -6.891889 81.843351\")->.f0;\n.f0 out tags center 2;\n"
@@ -8687,6 +8758,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:56.837000,122.440000,57.281582,122.750005];\nnwr[\"k0\"][\"k1\"][\"k2\"][\"k3\"][\"k4\"][\"k5\"][\"k6\"][\"k7\"][\"k8\"][\"religion\"=\"residential\"]->.f0;\n.f0 out tags center 501;\n"
@@ -8854,6 +8926,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-27.295000,-21.128700,-27.140085,-21.019188];\nnwr[\"waterway\"=\"peak\"]->.f0;\n.f0 out tags center 501;\n"
@@ -8948,6 +9021,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:45.950000,7.700000,46.050000,7.800000];\nnwr[\"building:en\"=\"yes\"][\"natural\"]->.f0;\nnwr[\"railway\"=\"yes\"][\"waterway\"=\"residential\"]->.f1;\nnwr[\"building:en\"=\"river\"][\"railway\"=\"rail\"]->.f2;\nnwr[\"building:en\"=\"peak\"]->.f3;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:200)->.f0;\nnwr.f0(around.f3:200)->.f0;\n.f0 out tags center 501;\n"
@@ -9034,6 +9108,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:52.015000,153.784933,52.301262,154.040445];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -9200,6 +9275,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"7.460392 8.334931 7.549439 8.282104 7.460392 8.069513 7.277796 8.282104 7.460392 8.334931\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"7.460392 8.334931 7.549439 8.282104 7.460392 8.069513 7.277796 8.282104 7.460392 8.334931\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"7.460392 8.334931 7.549439 8.282104 7.460392 8.069513 7.277796 8.282104 7.460392 8.334931\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -9272,6 +9348,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:66.884000,163.626700,67.314496,163.826495];\nnwr[\"highway\"][\"natural\"=\"rail\"]->.f0;\n.f0 out tags center 501;\n"
@@ -9388,6 +9465,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:-28.650000,-169.384700,-28.505365,-169.283415];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -9541,6 +9619,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity:en\"=\"river\"][\"name\"][\"natural\"=\"river\"][\"natural:en\"][\"railway\"][\"religion\"=\"residential\"][\"waterway\"=\"rail\"](poly:\"-24.982129 -9.230290 -24.909842 -9.457029 -24.784933 -9.492452 -24.822194 -9.608491 -24.920061 -9.641955 -24.982129 -9.772792 -25.200971 -9.857734 -25.107462 -9.597248 -25.196325 -9.486928 -25.057975 -9.452132 -24.982129 -9.230290\")->.f0;\nnwr[\"waterway\"=\"yes\"](poly:\"-24.982129 -9.230290 -24.909842 -9.457029 -24.784933 -9.492452 -24.822194 -9.608491 -24.920061 -9.641955 -24.982129 -9.772792 -25.200971 -9.857734 -25.107462 -9.597248 -25.196325 -9.486928 -25.057975 -9.452132 -24.982129 -9.230290\")->.f1;\nnwr.f0(around.f1:1)->.f0;\n.f0 out tags center 501;\n"
@@ -9910,6 +9989,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity:en\"=\"peak\"][\"railway\"=\"christian\"][\"religion\"=\"place_of_worship\"](poly:\"-72.268062 5.887818 -72.228157 6.023285 -72.170553 6.054556 -72.037127 6.153404 -72.197332 5.899234 -72.066096 5.952154 -71.937278 5.943027 -71.874836 5.876878 -72.006970 5.808107 -71.961947 5.736086 -71.950064 5.651953 -72.166770 5.744345 -72.105466 5.611755 -72.215684 5.717905 -72.230102 5.656962 -72.268062 5.694839 -72.322610 5.578917 -72.374531 5.596415 -72.437703 5.602058 -72.518432 5.610114 -72.510367 5.695653 -72.316674 5.819754 -72.433512 5.818159 -72.321738 5.841190 -72.536642 5.922816 -72.569661 6.009677 -72.309890 5.873211 -72.475428 6.120963 -72.277955 5.857769 -72.290675 5.941937 -72.268062 5.887818\")->.f0;\n.f0 out tags center 501;\n"
@@ -10022,6 +10102,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"railway\"=\"river\"](poly:\"50.165553 -152.807238 50.525019 -153.012987 50.165553 -153.351730 49.872639 -153.012987 50.165553 -152.807238\")->.f0;\n.f0 out tags center 2;\n"
@@ -10100,6 +10181,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-44.389000,137.735185,-44.085032,137.910167];\nnwr[\"natural\"=\"yes\"][\"waterway\"=\"place_of_worship\"]->.f0;\n.f0 out tags center 501;\n"
@@ -10343,6 +10425,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"river\"][\"amenity:en\"=\"peak\"][\"building\"=\"residential\"][\"highway\"=\"river\"][\"name\"=\"christian\"][\"natural\"=\"river\"][\"railway\"=\"river\"][\"religion\"=\"residential\"][\"waterway:en\"=\"river\"](poly:\"-63.631093 111.169365 -63.610037 110.857393 -63.570462 110.767101 -63.725561 110.720527 -63.896630 110.936830 -63.631093 111.169365\")->.f0;\n.f0 out tags center 3;\n"
@@ -10607,6 +10690,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"amenity\"][\"railway:en\"=\"rail\"](poly:\"1.001286 -165.572332 1.247122 -165.855283 1.034929 -165.981464 0.820076 -166.184574 0.718986 -165.843435 1.001286 -165.572332\")->.f0;\n.f0 out tags center 501;\n"
@@ -10714,6 +10798,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"-0.562424 26.781392 -0.462350 26.712139 -0.562424 26.487949 -0.708069 26.712139 -0.562424 26.781392\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"-0.562424 26.781392 -0.462350 26.712139 -0.562424 26.487949 -0.708069 26.712139 -0.562424 26.781392\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"-0.562424 26.781392 -0.462350 26.712139 -0.562424 26.487949 -0.708069 26.712139 -0.562424 26.781392\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -10940,6 +11025,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"69.910827 171.432199 69.915898 171.346222 69.935336 171.377415 69.968817 171.402182 70.020599 171.421205 69.939077 171.338675 70.191238 171.413476 70.284862 171.361678 70.175832 171.294512 70.237832 171.216115 69.940226 171.305391 70.109296 171.143663 69.973485 171.236123 70.064936 170.976229 69.956488 171.107547 69.910827 170.935309 69.846246 171.018535 69.766820 170.998921 69.693247 171.022892 69.892876 171.306202 69.707308 171.204863 69.702128 171.254555 69.562195 171.285722 69.669631 171.347716 69.715108 171.385958 69.848059 171.358604 69.899963 171.332147 69.699066 171.613829 69.786382 171.601873 69.885339 171.442276 69.910827 171.432199\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"69.910827 171.432199 69.915898 171.346222 69.935336 171.377415 69.968817 171.402182 70.020599 171.421205 69.939077 171.338675 70.191238 171.413476 70.284862 171.361678 70.175832 171.294512 70.237832 171.216115 69.940226 171.305391 70.109296 171.143663 69.973485 171.236123 70.064936 170.976229 69.956488 171.107547 69.910827 170.935309 69.846246 171.018535 69.766820 170.998921 69.693247 171.022892 69.892876 171.306202 69.707308 171.204863 69.702128 171.254555 69.562195 171.285722 69.669631 171.347716 69.715108 171.385958 69.848059 171.358604 69.899963 171.332147 69.699066 171.613829 69.786382 171.601873 69.885339 171.442276 69.910827 171.432199\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"69.910827 171.432199 69.915898 171.346222 69.935336 171.377415 69.968817 171.402182 70.020599 171.421205 69.939077 171.338675 70.191238 171.413476 70.284862 171.361678 70.175832 171.294512 70.237832 171.216115 69.940226 171.305391 70.109296 171.143663 69.973485 171.236123 70.064936 170.976229 69.956488 171.107547 69.910827 170.935309 69.846246 171.018535 69.766820 170.998921 69.693247 171.022892 69.892876 171.306202 69.707308 171.204863 69.702128 171.254555 69.562195 171.285722 69.669631 171.347716 69.715108 171.385958 69.848059 171.358604 69.899963 171.332147 69.699066 171.613829 69.786382 171.601873 69.885339 171.442276 69.910827 171.432199\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 1;\n"
@@ -11054,6 +11140,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"65.991826 21.178687 66.259827 21.061997 65.991826 20.848035 65.939875 21.061997 65.991826 21.178687\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"65.991826 21.178687 66.259827 21.061997 65.991826 20.848035 65.939875 21.061997 65.991826 21.178687\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"65.991826 21.178687 66.259827 21.061997 65.991826 20.848035 65.939875 21.061997 65.991826 21.178687\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -11172,6 +11259,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"religion\"=\"peak\"](poly:\"-52.296859 -175.523727 -52.218108 -175.585699 -52.642048 -175.739528 -52.296859 -175.523727\")->.f0;\n.f0 out tags center 501;\n"
@@ -11358,6 +11446,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-88.673000,117.564876,-88.382231,117.663705];\nnwr[\"amenity:en\"=\"river\"][\"building\"=\"residential\"][\"building:en\"=\"christian\"][\"highway:en\"=\"christian\"][\"name\"][\"natural\"=\"christian\"][\"railway\"=\"christian\"][\"religion\"=\"christian\"][\"waterway\"=\"christian\"]->.f0;\nnwr[\"railway:en\"=\"place_of_worship\"]->.f1;\nnwr[\"religion:en\"=\"christian\"][\"waterway\"=\"yes\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:50000)->.f0;\n.f0 out tags center 501;\n"
@@ -11489,6 +11578,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"waterway:en\"=\"residential\"](poly:\"-46.676114 -166.548358 -46.499773 -166.587975 -46.676114 -166.671334 -46.809439 -166.587975 -46.676114 -166.548358\")->.f0;\n.f0 out tags center 501;\n"
@@ -11582,6 +11672,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-51.711000,-160.142037,-51.636011,-160.086658];\nnwr[\"railway\"]->.f0;\nnwr[\"building\"=\"river\"]->.f1;\nnwr.f0(around.f1:0.25)->.f0;\n.f0 out tags center 501;\n"
@@ -11647,6 +11738,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"building\"][\"railway\"=\"residential\"][\"religion\"=\"christian\"]->.f0;\n.f0 out tags center 501;\n"
@@ -11762,6 +11854,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"k0\"][\"k1\"][\"k2\"][\"k3\"][\"k4\"][\"k5\"][\"k6\"][\"k7\"][\"k8\"](poly:\"75.864179 -61.306652 75.911835 -61.545107 75.875915 -61.579397 75.864179 -61.678028 75.691399 -61.672376 75.639029 -61.442631 75.864179 -61.306652\")->.f0;\n.f0 out tags center 1;\n"
@@ -11840,6 +11933,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-82.104000,58.702312,-82.004813,58.707490];\nnwr[\"amenity\"=\"yes\"][\"name\"=\"place_of_worship\"][\"railway\"=\"peak\"]->.f0;\n.f0 out tags center 2;\n"
@@ -11982,6 +12076,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:-58.542000,-57.041300,-58.320896,-56.941464];\nnwr[\"highway:en\"=\"place_of_worship\"][\"name\"=\"place_of_worship\"][\"waterway\"=\"place_of_worship\"]->.f0;\nnwr[\"highway\"=\"place_of_worship\"][\"name\"=\"place_of_worship\"][\"natural\"=\"yes\"]->.f1;\nnwr.f0(around.f1:200)->.f0;\n.f0 out tags center 3;\n"
@@ -12155,6 +12250,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"yes\"][\"natural\"=\"yes\"](poly:\"48.278919 -142.868525 48.356089 -142.801502 48.634958 -142.792033 48.440881 -142.960342 48.315874 -142.958582 48.278919 -143.147307 48.079685 -143.181939 48.208468 -142.930608 47.976048 -142.809309 48.154216 -142.736079 48.278919 -142.868525\")->.f0;\n.f0 out tags center 3;\n"
@@ -12230,6 +12326,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:40.700000,-73.990000,40.800000,-73.940000];\nnwr[\"name\"=\"christian\"][\"railway:en\"=\"rail\"][\"waterway:en\"=\"peak\"]->.f0;\n.f0 out tags center 2;\n"
@@ -12430,6 +12527,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"73.334992 128.538691 73.481469 128.547230 73.561694 128.419281 73.555247 128.274056 73.348745 128.326692 73.334992 128.335253 73.317191 128.321120 73.262823 128.322172 73.274728 128.365202 73.200292 128.531020 73.334992 128.538691\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"73.334992 128.538691 73.481469 128.547230 73.561694 128.419281 73.555247 128.274056 73.348745 128.326692 73.334992 128.335253 73.317191 128.321120 73.262823 128.322172 73.274728 128.365202 73.200292 128.531020 73.334992 128.538691\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"73.334992 128.538691 73.481469 128.547230 73.561694 128.419281 73.555247 128.274056 73.348745 128.326692 73.334992 128.335253 73.317191 128.321120 73.262823 128.322172 73.274728 128.365202 73.200292 128.531020 73.334992 128.538691\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -12533,6 +12631,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"amenity\"=\"rail\"][\"natural\"=\"river\"][\"railway\"=\"yes\"][\"railway:en\"][\"waterway\"=\"peak\"]->.f0;\n.f0 out tags center 1;\n"
@@ -12669,6 +12768,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"-50.765956 100.239919 -50.746755 100.060836 -50.734633 100.044584 -50.523458 99.955614 -50.712709 99.961118 -50.765956 99.645246 -50.787362 100.004945 -50.840661 100.010134 -51.011612 100.114225 -50.841762 100.138744 -50.765956 100.239919\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"-50.765956 100.239919 -50.746755 100.060836 -50.734633 100.044584 -50.523458 99.955614 -50.712709 99.961118 -50.765956 99.645246 -50.787362 100.004945 -50.840661 100.010134 -51.011612 100.114225 -50.841762 100.138744 -50.765956 100.239919\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"-50.765956 100.239919 -50.746755 100.060836 -50.734633 100.044584 -50.523458 99.955614 -50.712709 99.961118 -50.765956 99.645246 -50.787362 100.004945 -50.840661 100.010134 -51.011612 100.114225 -50.841762 100.138744 -50.765956 100.239919\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -12870,6 +12970,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"name:en\"=\"yes\"][\"railway\"=\"river\"](poly:\"1.202737 77.951969 1.224168 77.761400 1.222456 77.704861 1.426350 77.968349 1.497808 77.926256 1.333655 77.736157 1.462911 77.745108 1.466126 77.688255 1.340338 77.646110 1.257170 77.642886 1.532793 77.470014 1.240721 77.626371 1.288348 77.542738 1.327845 77.379574 1.224163 77.559769 1.202737 77.398018 1.145629 77.391902 1.087065 77.400769 1.101513 77.521249 1.187049 77.646447 0.962876 77.522088 0.874849 77.554035 1.008334 77.640140 0.866463 77.695916 1.124892 77.685866 1.061187 77.742296 1.174231 77.686239 1.102394 77.798683 1.136136 77.810161 1.164349 77.841172 1.202737 77.951969\")->.f0;\n.f0 out tags center 501;\n"
@@ -12977,6 +13078,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:35.600000,139.600000,35.750000,139.800000];\nnwr[\"building\"=\"rail\"][\"name\"=\"river\"][\"waterway\"]->.f0;\nnwr[\"waterway\"=\"christian\"]->.f1;\nnwr[\"railway\"=\"place_of_worship\"][\"waterway\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:300.5)->.f0;\n.f0 out tags center 1;\n"
@@ -13150,6 +13252,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"18.892927 52.586717 19.104174 52.491310 19.175719 52.292438 18.959719 52.178851 19.052257 51.981254 18.892927 51.874038 18.705521 51.942611 18.579871 52.098835 18.873084 52.207000 18.709963 52.452381 18.892927 52.586717\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"18.892927 52.586717 19.104174 52.491310 19.175719 52.292438 18.959719 52.178851 19.052257 51.981254 18.892927 51.874038 18.705521 51.942611 18.579871 52.098835 18.873084 52.207000 18.709963 52.452381 18.892927 52.586717\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"18.892927 52.586717 19.104174 52.491310 19.175719 52.292438 18.959719 52.178851 19.052257 51.981254 18.892927 51.874038 18.705521 51.942611 18.579871 52.098835 18.873084 52.207000 18.709963 52.452381 18.892927 52.586717\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -13333,6 +13436,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"56.538195 -128.988528 56.585822 -129.265678 56.495506 -129.262827 56.538195 -128.988528\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"56.538195 -128.988528 56.585822 -129.265678 56.495506 -129.262827 56.538195 -128.988528\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"56.538195 -128.988528 56.585822 -129.265678 56.495506 -129.262827 56.538195 -128.988528\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -13536,6 +13640,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"building\"=\"yes\"][\"natural\"=\"residential\"](poly:\"71.158124 -160.575562 71.357483 -160.357842 71.316109 -160.580904 71.282892 -160.672776 71.340370 -160.883076 71.158124 -160.961317 70.981656 -160.875123 70.948353 -160.700395 71.055032 -160.598740 71.067828 -160.507955 71.158124 -160.575562\")->.f0;\nnwr[\"highway\"=\"rail\"](poly:\"71.158124 -160.575562 71.357483 -160.357842 71.316109 -160.580904 71.282892 -160.672776 71.340370 -160.883076 71.158124 -160.961317 70.981656 -160.875123 70.948353 -160.700395 71.055032 -160.598740 71.067828 -160.507955 71.158124 -160.575562\")->.f1;\nnwr[\"railway\"=\"river\"](poly:\"71.158124 -160.575562 71.357483 -160.357842 71.316109 -160.580904 71.282892 -160.672776 71.340370 -160.883076 71.158124 -160.961317 70.981656 -160.875123 70.948353 -160.700395 71.055032 -160.598740 71.067828 -160.507955 71.158124 -160.575562\")->.f2;\nnwr.f0(around.f1:0.25)->.f0;\nnwr.f0(around.f2:50000)->.f0;\n.f0 out tags center 501;\n"
@@ -13660,6 +13765,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"highway\"=\"river\"][\"railway:en\"=\"rail\"](poly:\"-53.994400 -28.704526 -53.689203 -29.114753 -54.283095 -29.105226 -53.994400 -28.704526\")->.f0;\n.f0 out tags center 501;\n"
@@ -13794,6 +13900,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"18.963137 -161.434164 19.181720 -161.919713 18.803138 -161.885889 18.963137 -161.434164\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"18.963137 -161.434164 19.181720 -161.919713 18.803138 -161.885889 18.963137 -161.434164\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"18.963137 -161.434164 19.181720 -161.919713 18.803138 -161.885889 18.963137 -161.434164\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 2;\n"
@@ -13906,6 +14013,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"natural\"=\"christian\"][\"religion:en\"=\"river\"](poly:\"45.420195 147.769009 45.468111 147.660449 45.620140 147.369679 45.237810 147.393848 45.201859 147.715822 45.420195 147.769009\")->.f0;\n.f0 out tags center 501;\n"
@@ -13994,6 +14102,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:49.950000,19.800000,50.120000,20.100000];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -14116,6 +14225,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:-39.541000,46.886090,-39.271841,47.161571];\nnwr[\"amenity\"=\"place_of_worship\"][\"building:en\"=\"place_of_worship\"][\"religion:en\"=\"yes\"]->.f0;\nnwr[\"k0\"][\"k1\"][\"k2\"][\"k3\"][\"k4\"][\"k5\"][\"k6\"][\"k7\"][\"k8\"]->.f1;\nnwr[\"highway\"=\"rail\"][\"railway\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:200)->.f0;\n.f0 out tags center 3;\n"
@@ -14322,6 +14432,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"24.644166 64.386229 24.657764 64.256236 24.649019 64.203165 24.766960 64.361278 24.901571 64.424035 24.971714 64.381377 24.952945 64.292595 24.825879 64.211366 24.669750 64.189578 24.986220 64.081127 24.941279 64.020729 24.864233 63.994118 24.687809 64.132198 24.662774 64.150474 24.683879 64.005434 24.644166 63.947143 24.570777 63.846996 24.545648 63.970991 24.424512 63.889939 24.396391 63.969169 24.439499 64.074102 24.626153 64.186414 24.549824 64.182351 24.346315 64.223573 24.507592 64.236643 24.455195 64.301370 24.447558 64.369294 24.523173 64.358801 24.606240 64.277450 24.607714 64.363761 24.644166 64.386229\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"24.644166 64.386229 24.657764 64.256236 24.649019 64.203165 24.766960 64.361278 24.901571 64.424035 24.971714 64.381377 24.952945 64.292595 24.825879 64.211366 24.669750 64.189578 24.986220 64.081127 24.941279 64.020729 24.864233 63.994118 24.687809 64.132198 24.662774 64.150474 24.683879 64.005434 24.644166 63.947143 24.570777 63.846996 24.545648 63.970991 24.424512 63.889939 24.396391 63.969169 24.439499 64.074102 24.626153 64.186414 24.549824 64.182351 24.346315 64.223573 24.507592 64.236643 24.455195 64.301370 24.447558 64.369294 24.523173 64.358801 24.606240 64.277450 24.607714 64.363761 24.644166 64.386229\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"24.644166 64.386229 24.657764 64.256236 24.649019 64.203165 24.766960 64.361278 24.901571 64.424035 24.971714 64.381377 24.952945 64.292595 24.825879 64.211366 24.669750 64.189578 24.986220 64.081127 24.941279 64.020729 24.864233 63.994118 24.687809 64.132198 24.662774 64.150474 24.683879 64.005434 24.644166 63.947143 24.570777 63.846996 24.545648 63.970991 24.424512 63.889939 24.396391 63.969169 24.439499 64.074102 24.626153 64.186414 24.549824 64.182351 24.346315 64.223573 24.507592 64.236643 24.455195 64.301370 24.447558 64.369294 24.523173 64.358801 24.606240 64.277450 24.607714 64.363761 24.644166 64.386229\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 2;\n"
@@ -14500,6 +14611,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:45.950000,7.700000,46.050000,7.800000];\nnwr[\"amenity\"=\"place_of_worship\"]->.f0;\n.f0 out tags center 501;\n"
@@ -14678,6 +14790,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"railway\"=\"place_of_worship\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f0;\nnwr[\"building\"=\"christian\"][\"railway\"=\"peak\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f1;\nnwr[\"amenity:en\"=\"place_of_worship\"][\"building\"=\"river\"][\"natural\"=\"rail\"][\"religion\"=\"rail\"][\"waterway\"=\"river\"][\"waterway:en\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f2;\nnwr[\"railway\"=\"yes\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f3;\nnwr[\"amenity:en\"=\"peak\"][\"natural\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f4;\nnwr[\"name\"=\"christian\"][\"religion\"=\"christian\"](poly:\"28.367740 20.335715 28.554205 19.948787 28.243866 19.984924 28.367740 20.335715\")->.f5;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:200)->.f0;\nnwr.f0(around.f3:200)->.f0;\nnwr.f0(around.f4:300.5)->.f0;\nnwr.f0(around.f5:150)->.f0;\n.f0 out tags center 2;\n"
@@ -14902,6 +15015,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"amenity\"=\"river\"][\"building\"=\"christian\"][\"highway\"=\"yes\"][\"name\"=\"christian\"][\"name:en\"=\"rail\"][\"natural\"=\"river\"][\"religion\"=\"river\"][\"religion:en\"=\"rail\"][\"waterway\"=\"river\"](poly:\"-8.453727 152.301391 -8.430535 152.375201 -8.402039 152.382181 -8.289276 152.492436 -8.352186 152.357515 -8.318663 152.344067 -8.441426 152.270085 -8.061376 152.307325 -8.105787 152.229518 -8.433852 152.259630 -8.226240 152.134748 -8.281234 152.110774 -8.219578 151.943809 -8.352333 152.038352 -8.388273 151.958148 -8.453727 151.929070 -8.500142 152.047722 -8.482287 152.201940 -8.503787 152.197186 -8.706819 152.038202 -8.475617 152.253449 -8.542959 152.237094 -8.631098 152.247445 -8.656117 152.287360 -8.744570 152.360588 -8.708587 152.413231 -8.733032 152.517575 -8.548285 152.396235 -8.494840 152.358429 -8.488768 152.430942 -8.453727 152.301391\")->.f0;\n.f0 out tags center 501;\n"
@@ -14965,6 +15079,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-80.387000,-169.155490,-80.372145,-168.774643];\nnwr[\"natural\"=\"yes\"][\"religion\"=\"christian\"]->.f0;\n.f0 out tags center 501;\n"
@@ -15158,6 +15273,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:40.700000,-73.990000,40.800000,-73.940000];\nnwr[\"highway\"=\"river\"][\"religion\"=\"peak\"]->.f0;\nnwr[\"natural:en\"=\"river\"]->.f1;\nnwr[\"amenity\"=\"rail\"]->.f2;\nnwr[\"name\"=\"christian\"][\"name:en\"=\"rail\"]->.f3;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:200)->.f0;\nnwr.f0(around.f3:150)->.f0;\n.f0 out tags center 1;\n"
@@ -15329,6 +15445,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"building:en\"=\"residential\"][\"highway\"=\"rail\"][\"name\"=\"peak\"](poly:\"63.321295 -128.280249 63.646116 -128.621909 63.266171 -128.466200 63.321295 -128.280249\")->.f0;\n.f0 out tags center 501;\n"
@@ -15572,6 +15689,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"-62.957662 34.959865 -62.744022 34.651969 -62.937688 34.555061 -63.175061 34.283329 -63.044561 34.610788 -62.957662 34.959865\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"-62.957662 34.959865 -62.744022 34.651969 -62.937688 34.555061 -63.175061 34.283329 -63.044561 34.610788 -62.957662 34.959865\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"-62.957662 34.959865 -62.744022 34.651969 -62.937688 34.555061 -63.175061 34.283329 -63.044561 34.610788 -62.957662 34.959865\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 1;\n"
@@ -15665,6 +15783,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456][bbox:-2.570000,-22.620000,-2.216859,-22.509791];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 3;\n"
@@ -15828,6 +15947,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:25.061000,-136.691600,25.341136,-136.198214];\nnwr[\"building\"=\"yes\"][\"highway\"=\"yes\"][\"highway:en\"=\"place_of_worship\"][\"name:en\"=\"rail\"][\"railway\"=\"rail\"][\"religion\"=\"yes\"]->.f0;\nnwr[\"amenity\"]->.f1;\nnwr.f0(around.f1:300.5)->.f0;\n.f0 out tags center 501;\n"
@@ -16008,6 +16128,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-16.408000,-61.410000,-16.333424,-60.889380];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"]->.f0;\nnwr[\"waterway\"=\"river\"]->.f1;\nnwr[\"railway\"=\"rail\"]->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -16111,6 +16232,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000][bbox:5.369000,-18.100100,5.568630,-17.552535];\nnwr[\"railway\"=\"place_of_worship\"][\"religion:en\"=\"rail\"]->.f0;\n.f0 out tags center 501;\n"
@@ -16390,6 +16512,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"building\"=\"residential\"](poly:\"-22.608690 -156.562747 -22.540560 -156.517726 -22.443942 -156.557969 -22.591852 -156.616969 -22.390192 -156.912236 -22.608690 -156.669917 -22.626211 -156.635614 -22.951493 -156.722882 -22.844593 -156.534849 -22.638501 -156.570468 -22.608690 -156.562747\")->.f0;\n.f0 out tags center 1;\n"
@@ -16519,6 +16642,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-3.239000,-103.660000,-3.189634,-103.270981];\nnwr[\"natural:en\"=\"peak\"][\"waterway:en\"=\"residential\"]->.f0;\n.f0 out tags center 1;\n"
@@ -16608,6 +16732,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:45.950000,7.700000,46.050000,7.800000];\nnwr[\"natural:en\"=\"rail\"]->.f0;\nnwr[\"amenity\"=\"river\"]->.f1;\nnwr[\"amenity\"]->.f2;\nnwr.f0(around.f1:0.25)->.f0;\nnwr.f0(around.f2:30000)->.f0;\n.f0 out tags center 501;\n"
@@ -16748,6 +16873,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456];\nnwr[\"amenity\"=\"place_of_worship\"][\"religion\"=\"christian\"](poly:\"6.364859 49.639395 6.624018 49.244088 6.364859 48.848226 6.309027 49.244088 6.364859 49.639395\")->.f0;\nnwr[\"waterway\"=\"river\"](poly:\"6.364859 49.639395 6.624018 49.244088 6.364859 48.848226 6.309027 49.244088 6.364859 49.639395\")->.f1;\nnwr[\"railway\"=\"rail\"](poly:\"6.364859 49.639395 6.624018 49.244088 6.364859 48.848226 6.309027 49.244088 6.364859 49.639395\")->.f2;\nnwr.f0(around.f1:200)->.f0;\nnwr.f0(around.f2:150)->.f0;\n.f0 out tags center 501;\n"
@@ -16987,6 +17113,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:-90.000000,-180.000000,-89.900000,-179.900000];\nnwr[\"amenity:en\"][\"religion:en\"=\"peak\"]->.f0;\nnwr[\"building:en\"][\"railway\"][\"religion\"=\"yes\"]->.f1;\nnwr[\"name:en\"=\"residential\"][\"religion:en\"=\"residential\"]->.f2;\nnwr[\"natural\"=\"residential\"][\"natural:en\"=\"river\"][\"religion\"=\"river\"]->.f3;\nnwr.f0(around.f1:150)->.f0;\nnwr.f0(around.f2:200)->.f0;\nnwr.f0(around.f3:30000)->.f0;\n.f0 out tags center 501;\n"
@@ -17088,6 +17215,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:30][maxsize:268435456];\nnwr[\"railway\"=\"rail\"](poly:\"38.413905 -114.305984 38.697805 -114.554471 38.575425 -114.869029 38.319046 -114.777279 38.330786 -114.619709 38.413905 -114.305984\")->.f0;\n.f0 out tags center 3;\n"
@@ -17233,6 +17361,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:268435456][bbox:75.522000,-22.286012,75.785514,-21.875931];\nnwr[\"railway\"=\"rail\"]->.f0;\nnwr[\"railway:en\"=\"yes\"]->.f1;\nnwr[\"railway\"=\"yes\"]->.f2;\nnwr.f0(around.f1:12)->.f0;\nnwr.f0(around.f2:300.5)->.f0;\n.f0 out tags center 501;\n"
@@ -17340,6 +17469,7 @@
    {
     "method": "POST",
     "url": "https://overpass-api.de/api/interpreter",
+    "user_agent": "Heimdall-geolocation/1.0",
     "form": {
      "data": [
       "[out:json][timeout:90][maxsize:1000];\nnwr[\"amenity\"=\"peak\"][\"building\"=\"river\"](poly:\"55.891872 -163.732909 55.953862 -163.713998 56.099421 -163.731885 55.934220 -163.813081 56.012578 -163.965460 55.891872 -164.184395 55.863807 -163.837949 55.527324 -163.917770 55.762308 -163.757224 55.805123 -163.679922 55.891872 -163.732909\")->.f0;\n.f0 out tags center 501;\n"
