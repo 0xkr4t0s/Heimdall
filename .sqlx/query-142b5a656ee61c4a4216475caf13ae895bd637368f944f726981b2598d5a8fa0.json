@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n                 'the cases and their switches', (SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM core.\"case\" c),\n                 'the settings', (SELECT jsonb_agg(to_jsonb(s) ORDER BY key) FROM core.setting s),\n                 'the notes', (SELECT count(*) FROM core.note),\n                 'the evidence', (SELECT count(*) FROM evidence.item WHERE deleted_at IS NULL),\n                 'the graph', (SELECT count(*) FROM graph.statement),\n                 'the jobs', (SELECT count(*) FROM jobs.job),\n                 'the audit log', (SELECT count(*) FROM core.audit_log)\n               ) AS \"stored!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stored!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "142b5a656ee61c4a4216475caf13ae895bd637368f944f726981b2598d5a8fa0"
+}

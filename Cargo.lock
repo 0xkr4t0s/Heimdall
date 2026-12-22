@@ -2693,6 +2693,7 @@ dependencies = [
  "heimdall-adapters",
  "heimdall-agent",
  "heimdall-ai",
+ "heimdall-ask",
  "heimdall-cases",
  "heimdall-core",
  "heimdall-evidence",

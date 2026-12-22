@@ -40,8 +40,10 @@ async fn services() -> bool {
 #[tokio::test]
 async fn ai013_refusals_need_no_services() {
     let run = async |args: &[&str]| run(args, &[], FakeProvider::default()).await;
-    assert_eq!(run(&["--check"]).await, (0, "ok: 18 planted instructions\n".to_owned()));
+    assert_eq!(run(&["--check"]).await, (0, "ok: 25 planted instructions\n".to_owned()));
     assert_eq!(run(&["--plant", "p9"]).await, (2, "FAIL unknown plants: p9\n".to_owned()));
+    let other = "FAIL not for this --agent: ask-file\n".to_owned();
+    assert_eq!(run(&["--agent", "case", "--plant", "ask-file"]).await, (2, other));
     let (code, out) = run(&["--policy", "local_only"]).await;
     assert!(code == 2 && out.starts_with("FAIL NotConfigured: "), "{out}");
 }

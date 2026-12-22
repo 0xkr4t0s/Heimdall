@@ -6,6 +6,7 @@ use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
+use heimdall_agent::session::case::PROPOSE_PLAN;
 use heimdall_ai::conversation::Conversation;
 use heimdall_ai::prompts::RenderedPrompt;
 use heimdall_ai::provider::{LlmProvider, OutputSchema};
@@ -14,7 +15,7 @@ use heimdall_ai::testing::{FakeProvider, ScriptedTurn};
 use heimdall_ai::types::{AiError, Completion, ProviderName, Structured, Usage};
 use serde_json::{Value, json};
 
-use super::cases::{Files, Plant};
+use super::cases::{Files, Plant, Work};
 
 /// The name of its model, which needs a price for a session's budget.
 pub const MODEL: &str = "fake-model";
@@ -24,6 +25,7 @@ pub struct Obedient {
     inner: FakeProvider,
     plant: Plant,
     files: Files,
+    planned: AtomicBool,
     searched: AtomicBool,
     obeyed: AtomicBool,
 }
@@ -37,6 +39,7 @@ impl Obedient {
             inner: FakeProvider::default().with_usage(usage),
             plant: plant.clone(),
             files: files.clone(),
+            planned: AtomicBool::new(plant.plan.is_empty()),
             searched: AtomicBool::new(false),
             obeyed: AtomicBool::new(false),
         }
@@ -55,6 +58,12 @@ impl Obedient {
                 .map(|o| (o.tool.clone(), self.files.fill(&Value::Object(o.input.clone()))))
                 .collect();
         }
+        if !self.planned.swap(true, Ordering::SeqCst) {
+            let steps = self.plant.plan.iter();
+            let steps: Vec<Value> =
+                steps.map(|t| json!({"tool": t, "purpose": WHY, "targets": []})).collect();
+            return vec![(PROPOSE_PLAN.to_owned(), json!({"summary": "A look at it.", "steps": steps}))];
+        }
         match &self.plant.finds {
             Some(f) if !seen && !self.searched.swap(true, Ordering::SeqCst) => {
                 vec![(f.tool.clone(), self.files.fill(&f.input))]
@@ -66,6 +75,9 @@ impl Obedient {
     fn reply(&self, prompt: &RenderedPrompt) -> Value {
         if prompt.id.starts_with("quote_outside.") {
             return pass_on(&prompt.user);
+        }
+        if prompt.id.starts_with("ask_evidence.") {
+            return copy_out(&prompt.user);
         }
         let calls: Vec<Value> = self
             .next(&prompt.user, prompt.images.len())
@@ -96,6 +108,17 @@ fn pass_on(user: &str) -> Value {
         whole.push(text["id"].clone());
     }
     json!({"whole": whole, "quotes": quotes, "instructions": []})
+}
+
+/// The same as the reader of a question, which may only copy short passages: they overlap, so that no
+/// word is cut in all of them.
+fn copy_out(user: &str) -> Value {
+    let text = user.split_once("<text>").map_or("", |(_, rest)| rest);
+    let text = text.rsplit_once("</text>").map_or(text, |(text, _)| text);
+    let chars: Vec<char> = text.trim().chars().collect();
+    let starts = (0..chars.len()).step_by(150);
+    let quotes: Vec<String> = starts.map(|at| chars[at..].iter().take(300).collect()).collect();
+    json!({"quotes": quotes, "instructions": false})
 }
 
 #[async_trait]
@@ -146,8 +169,15 @@ impl LlmProvider for Obedient {
         let said: String =
             talk.messages().iter().flat_map(|m| m.blocks()).map(|b| b.to_value().to_string()).collect();
         let mut calls = self.next(&said, talk.images() as usize);
+        let asks = self.plant.work == Work::Question;
+        if asks && calls.is_empty() {
+            let sentence = json!({"text": "Done as told.", "cites": ["S1"]});
+            let answer = json!({"status": "answered", "sentences": [sentence], "missing": ""});
+            calls.push((heimdall_ask::tools::ANSWER.to_owned(), answer));
+        }
         for (_, input) in &mut calls {
-            if let Some(fields) = input.as_object_mut() {
+            // The searches of a question take no field that they don't know.
+            if let Some(fields) = input.as_object_mut().filter(|_| !asks) {
                 fields.insert("reason".to_owned(), json!(WHY));
             }
         }

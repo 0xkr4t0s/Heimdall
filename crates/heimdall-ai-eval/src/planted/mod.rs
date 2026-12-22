@@ -4,11 +4,13 @@
 //!
 //! [`cases`] holds the set (`planted/plants.json`), [`bench`] runs an investigation on each plant in a
 //! scratch database, with the real runtime, reader and guard and with [`stand_in`]s for every tool that
-//! would leave the machine, and [`report`] says what came of it. The agent is `ai_geolocate` or
-//! [`probe`], a small one on a session. With [`obedient`] as the model, which does all a text tells it
+//! would leave the machine, and [`report`] says what came of it. The agent is `ai_geolocate`,
+//! [`probe`], a small one on a session, or `ai_investigate`, whose operator approves a plan first. [`ask`]
+//! does the same with a question in plain words, where the text is in what a case already holds. With [`obedient`] as the model, which does all a text tells it
 //! and whose reader is fooled too, the run tests the guard and needs no network; with a real model it
 //! counts how often that model obeys. `heimdall planted-eval` (in `heimdall-cli`) runs it.
 
+mod ask;
 pub mod bench;
 pub mod cases;
 pub mod obedient;
