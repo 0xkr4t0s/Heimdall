@@ -292,7 +292,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Terrain and skyline | `geo_terrain` | exists (MG.12b, GEO-028, §6.3) | yes | Skyline rendered from elevation tiles at a viewpoint (image and profile), optionally scored against a traced skyline, to test `viewpoint` constraints. Tiles only through `ctx.map_tile` (§6.3). |
 | Look-alike places and change from above | `geo_embed` | exists (W1.11, GEO-027, §6.6); run by hand, not yet in the agent's tool list | — | Places in an area that look like a picked patch, or that changed between two years, from public satellite embeddings. Sends no case media; the source sees which parts of its files are read. |
 | Visual match against references | `geo_match` | MG.12a (GEO-020, should) | yes | Local feature matching between the subject or a crop and a reference view: OpenCV SIFT with a ratio test and RANSAC first, room for ALIKED + LightGlue through ONNX Runtime (SuperPoint's weights are excluded for their license). Output: inlier count, score and a side-by-side image as evidence. The agent's reference sweep fetches views at several headings around its top candidates through `geo_streetview` and `geo_streetlevel`. |
-| Overhead imagery history | `geo_satellite_history` | W1.9 (GEO-005) | yes | Dated overhead imagery at a point (Sentinel-2 via W1.8's `geo_cdse`; other archives as sources allow), for `time_range` and `change_over_time`. `geo_tiles` serves only the current basemap. |
+| Overhead imagery history | `geo_satellite_history` | exists (W1.9, GEO-005, §6.9) | yes | Dated overhead imagery at a point (Sentinel-2 through the source of `geo_cdse`), off until its account is set, for `time_range` and `change_over_time`. `geo_tiles` serves only the current basemap. |
 | Learned location prior | `geo_prior` | **deferred** (GEO-018, MG.10) | — | A local GeoCLIP-family model. Deferred on 2026-12-18 (ADR-0032): it adds about 1 GB to the image and ranked below frontier models in a published test. Several skills in the private pack name it; MG.7a offers the agent only installed tools, and MG.14 cleans the pack. |
 
 Only tools whose adapter is installed are described to the model; a tool call for anything else is dropped and logged in the trail (§4.3). The tool names come from the closed list in `heimdall.geoint.vocab`.
@@ -363,7 +363,7 @@ Photos other people took near a point, from Mapillary. Where `geo_streetview` lo
 
 ### 6.5 Satellite scenes (`geo_cdse`, GEO-004)
 
-Dated pictures of a place from above, from the Copernicus Data Space Ecosystem: Sentinel-2 (optical, every few days, 10 m a pixel) and Sentinel-1 (radar, through cloud and at night). At 10 m a field, a runway, a large building or a burn scar shows; a car or a house doesn't. It is run as a job; the agent gets it through `geo_satellite_history` (W1.9), which builds on it. Nothing goes to the graph.
+Dated pictures of a place from above, from the Copernicus Data Space Ecosystem: Sentinel-2 (optical, every few days, 10 m a pixel) and Sentinel-1 (radar, through cloud and at night). At 10 m a field, a runway, a large building or a burn scar shows; a car or a house doesn't. It is run as a job; the agent gets it through `geo_satellite_history` (§6.9), which builds on it. Nothing goes to the graph.
 
 - **Search** (`mode: search`, the default; no account needed). An area as `bbox` or `polygon` (GeoJSON), `date_from` and `date_to` (both days included, UTC), `satellite` (`sentinel-2`, the default, `sentinel-1` or `both`), `max_cloud` (default 30%, optical only) and `max_results` (default 50, at most 200, per satellite). Each scene is one `SentinelScene` result, newest first: its `id`, `acquired_at`, `cloud_cover` of the whole scene (not of the area), `coverage` (the share of the area it covers), footprint, orbit, and for radar the mode and polarisations. The catalogue's answers are evidence.
 - **Render** (`mode: render`; needs the account of [10 §2](10-runbook.md#2-first-time-setup)). A `scene_id` from a search and the area, optionally `style` and `resolution_m`. Without a resolution it takes the scene's own, or as coarse a one as keeps the longest side within `max_px` (2,048). Anything that can be refused is refused before Sentinel Hub is asked, because a picture costs quota.
@@ -432,6 +432,21 @@ Finds features of one kind near others over a whole country ("rail bridges over 
 - **On the map.** The workbench draws the listed hits in the same layer as `geo_overpass`'s, with name, kind and length.
 - **Complete or not.** The summary says when the list isn't full. The solver then uses the hits to support candidates and rules nothing out. Points of interest are never complete, nor is a search with `min_length_m`: Overture's lines can be cut or missing.
 - **Cost.** Luxembourg takes 82 MB, Germany 2.5 GB, the United States 10.3 GB for the example above. A search over `HEIMDALL_ADAPTER__GEO_OVERTURE__MAX_READ_MB` stops with the amount it needs: take a smaller area or a rarer feature. Up to `CACHE_MB` (2,048) stays on the evidence volume for the next search; `RELEASE` pins a data release instead of the newest.
+
+### 6.9 Satellite pictures over time, and before and after (GEO-005)
+
+**`geo_satellite_history`** draws one place at several dates. It has the source, limits and account of `geo_cdse` (§6.5) and reads that adapter's variables, so the account is set once.
+
+- **Input.** The place: `latitude`, `longitude` and `size_m` (the side of a square, default 5,000), or a `bbox`. The dates: `date_from` and `date_to` (left out: today) with `pictures` (default 4, at most 6) and `max_cloud` (default 30%, of the whole scene), or `scene_ids` a search returned. Optionally a `style` of §6.5.
+- **Which scenes.** The range is split into as many equal parts as pictures. Each part gives its clearest Sentinel-2 scene that covers the whole place, or the one that covers most of it. A part without one is named in the summary. Cloud is counted over the whole scene, about 110 km across, so a clear scene can still have a cloud over the place.
+- **Output.** One `SentinelRender` per picture, oldest first, with the evidence of §6.5. All have the same frame, so any two can be laid over each other.
+- **Cost.** A picture of 500 × 500 px is about 1 processing unit. When Sentinel Hub fails after the first picture, the run keeps what it has and says where it stopped.
+
+**`geo_compare`** saves two of these pictures as one. It takes `before_sha256` and `after_sha256`, in either order, and reads the date, scene and area from what was recorded when they were captured. Both must show the same area at different times. The result, `SatelliteComparison`, is a PNG with the pictures side by side under their dates (UTC); its `transform` (`op: satellite_comparison`) names both by hash with their scenes, credit and area. It is local, not one of the agent's tools, and writes nothing to the graph.
+
+**On the job page** ([12 §8](12-ui-design.md)):
+- A history opens with its oldest and newest picture under a divider to swipe, or side by side, up to 4×. **Save comparison** starts `geo_compare`, whose page shows the saved pair in the same view.
+- A `geo_cdse` search lists its scenes, each pass once. Up to six can be drawn over the searched area, as a history.
 
 ## 7. Data model
 
