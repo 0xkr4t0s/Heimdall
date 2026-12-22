@@ -42,6 +42,8 @@ pub struct Change {
     pub evidence_sha256: Option<String>,
     /// For a changed one, each field that changed.
     pub fields: Vec<FieldChange>,
+    /// What identifies it and what is watched; of one that is gone only the latter is known.
+    pub values: Map<String, Value>,
 }
 
 /// What a check brought.
@@ -70,6 +72,7 @@ pub fn diff(watch: &Watch, known: &HashMap<String, Known>, found: &[Found]) -> D
             url: item.url.clone(),
             evidence_sha256: item.evidence_sha256.clone(),
             fields,
+            values: item.values.clone(),
         };
         match known.get(&item.key).filter(|k| !k.gone) {
             None => {
@@ -98,6 +101,7 @@ pub fn diff(watch: &Watch, known: &HashMap<String, Known>, found: &[Found]) -> D
                 url: k.url.clone(),
                 evidence_sha256: None,
                 fields: Vec::new(),
+                values: k.watched.clone(),
             });
             out.gone.push(key.clone());
         }

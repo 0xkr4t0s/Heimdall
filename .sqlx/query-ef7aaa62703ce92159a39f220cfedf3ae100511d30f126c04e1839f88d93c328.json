@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max_cost_micros FROM jobs.job WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "max_cost_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "max_cost_micros"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "ef7aaa62703ce92159a39f220cfedf3ae100511d30f126c04e1839f88d93c328"
+}

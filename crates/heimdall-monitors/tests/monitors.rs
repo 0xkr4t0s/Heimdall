@@ -46,7 +46,7 @@ async fn core008_the_first_check_records_and_later_ones_report_what_is_new() {
     assert_eq!(
         a["payload"]["changes"],
         json!([{"change": "new", "title": "Page https://c.example/", "url": "https://c.example/",
-                "evidence_sha256": "ab", "fields": []}])
+                "evidence_sha256": "ab", "fields": [], "values": {"canonical_url": "https://c.example/"}}])
     );
     let m = env.monitor(&id).await;
     assert_eq!(

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT adapter, input FROM monitors.monitor WHERE id = $1 AND case_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "adapter",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "adapter"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "input"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "30f6e405db678c04d121bb01cd4527ce189e782179ff1d8c00bed2a9e4fc631a"
+}

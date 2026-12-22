@@ -12,6 +12,7 @@ use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, DynAdapter, InputError, Registry, RunContext,
     RunSummary,
 };
+use heimdall_http::FieldError;
 use heimdall_jobs::{Enqueuer, PgEnqueuer};
 use heimdall_monitors::Engine;
 use heimdall_monitors::engine::Tick;
@@ -19,7 +20,7 @@ use heimdall_monitors::routes::{MonitorsState, router};
 use heimdall_store::Database;
 use heimdall_store::testing::TestDatabase;
 use redis::aio::ConnectionManager;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use time::{Duration, OffsetDateTime};
 use tower::ServiceExt;
 
@@ -103,6 +104,22 @@ pub async fn env() -> Option<Env> {
     Some(env)
 }
 
+/// The one recipe there is: `echo`, which needs a `query` and takes a `depth`.
+fn check_recipe(name: &str, input: &Map<String, Value>, taken: &[&str]) -> Option<Vec<FieldError>> {
+    if name != "echo" {
+        return None;
+    }
+    let given = |field: &str| input.contains_key(field) || taken.contains(&field);
+    let mut errors = Vec::new();
+    if !given("query") {
+        errors.push(FieldError::new(["query"], "Field required"));
+    }
+    if given("place") {
+        errors.push(FieldError::new(["place"], "echo has no such field"));
+    }
+    Some(errors)
+}
+
 pub fn hit(url: &str) -> Value {
     json!({"canonical_url": url, "url": url, "title": format!("Page {url}"), "rank": 1, "evidence_sha256": "ab"})
 }
@@ -125,6 +142,7 @@ impl Env {
             redis: self.redis.clone(),
             registry: self.registry.clone(),
             enqueuer: self.enqueuer.clone(),
+            check_recipe,
         };
         let app: Router = Router::new().nest("/api", router(state));
         let mut request = Request::builder().method(method).uri(uri);
@@ -220,4 +238,25 @@ impl Env {
 
 pub fn hours(n: i64) -> Duration {
     Duration::hours(n)
+}
+
+/// Checks an answer against the crate's OpenAPI part: every required key, and none it doesn't name.
+pub fn documented(schema: &str, value: &Value) {
+    let document = heimdall_monitors::routes::openapi();
+    let schema = &document["components"]["schemas"][schema];
+    let properties = schema["properties"].as_object().unwrap();
+    let value = value.as_object().unwrap();
+    for name in schema["required"].as_array().unwrap() {
+        assert!(value.contains_key(name.as_str().unwrap()), "no {name}");
+    }
+    for name in value.keys() {
+        assert!(properties.contains_key(name), "{name} is not documented");
+    }
+    for (name, property) in properties {
+        if let (Some(reference), Some(items)) = (property["items"]["$ref"].as_str(), value.get(name)) {
+            for item in items.as_array().unwrap() {
+                documented(reference.rsplit('/').next().unwrap(), item);
+            }
+        }
+    }
 }

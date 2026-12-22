@@ -1,6 +1,8 @@
-//! `/monitors`, `/monitor-kinds` and `/alerts` (docs/07 §2). [`router`] is mounted by `heimdall-api`
+//! `/monitors`, `/monitor-kinds` and `/alerts` (docs/07 §2); [`rules`] has the rules' own. [`router`] is mounted by `heimdall-api`
 //! under `/api`, behind its operator sign-in layer. The routes never start a check themselves beyond
 //! staging it as a job; the workers do the rest.
+
+mod rules;
 
 use std::sync::Arc;
 
@@ -28,6 +30,7 @@ use time::OffsetDateTime;
 
 use crate::alerts::{self, Alert, Filter};
 use crate::engine::Engine;
+use crate::rules::CheckRecipe;
 use crate::schedule::{MAX_EVERY_S, MIN_EVERY_S};
 use crate::store::{self, Monitor, MonitorPatch, NewMonitor};
 use crate::watch::WATCHES;
@@ -44,6 +47,8 @@ pub struct MonitorsState {
     pub redis: ConnectionManager,
     pub registry: Arc<Registry>,
     pub enqueuer: Arc<dyn Enqueuer>,
+    /// Checks what a rule would start a recipe with.
+    pub check_recipe: CheckRecipe,
 }
 
 /// The routes, with their state applied. Paths are without `/api`.
@@ -58,6 +63,7 @@ where
         .route("/monitor-kinds", get(list_monitor_kinds))
         .route("/alerts", get(list_alerts))
         .route("/alerts/seen", post(mark_alerts_seen))
+        .merge(rules::router())
         .with_state(state)
 }
 
@@ -280,13 +286,18 @@ struct AlertsOut {
     unseen_total: i64,
 }
 
-fn cursor_of(alert: &Alert) -> String {
-    encode_cursor(&(pydantic_time(alert.ts), &alert.id))
+fn cursor_of(ts: OffsetDateTime, id: &str) -> String {
+    encode_cursor(&(pydantic_time(ts), id))
 }
 
-fn read_cursor(text: &str) -> Option<(OffsetDateTime, String)> {
-    let value = decode_cursor(text)?;
-    Some((datetime(value.get(0)?.as_str()?).ok()?, value.get(1)?.as_str()?.to_owned()))
+/// The last row of the page before, from the `cursor` parameter.
+fn after(query: &QueryParams) -> Result<Option<(OffsetDateTime, String)>, Problem> {
+    let read = |text: &str| {
+        let value = decode_cursor(text)?;
+        Some((datetime(value.get(0)?.as_str()?).ok()?, value.get(1)?.as_str()?.to_owned()))
+    };
+    let Some(cursor) = query.get("cursor").filter(|c| !c.is_empty()) else { return Ok(None) };
+    read(cursor).map(Some).ok_or_else(|| Problem::new(400, "invalid cursor"))
 }
 
 /// The alerts, newest first (CORE-009).
@@ -295,10 +306,7 @@ async fn list_alerts(State(state): State<MonitorsState>, query: QueryParams) -> 
     let limit = v.int(query.param("limit"), IntRule::with_default(50).ge(1).le(200));
     let seen = v.opt_bool(query.param("seen"));
     v.finish()?;
-    let after = match query.get("cursor").filter(|c| !c.is_empty()) {
-        Some(cursor) => Some(read_cursor(cursor).ok_or_else(|| Problem::new(400, "invalid cursor"))?),
-        None => None,
-    };
+    let after = after(&query)?;
     let filter = Filter {
         case_id: query.get("case_id").map(str::to_owned),
         monitor_id: query.get("monitor_id").map(str::to_owned),
@@ -308,7 +316,7 @@ async fn list_alerts(State(state): State<MonitorsState>, query: QueryParams) -> 
     let mut conn = state.db.acquire().await?;
     let rows = alerts::list(&mut conn, &filter, limit + 1).await?;
     let unseen_total = alerts::unseen(&mut conn).await?;
-    let page = Page::from_overfetch(rows, usize::try_from(limit).unwrap_or(0), cursor_of);
+    let page = Page::from_overfetch(rows, usize::try_from(limit).unwrap_or(0), |a| cursor_of(a.ts, &a.id));
     let out = AlertsOut { items: page.items, next_cursor: page.next_cursor, unseen_total };
     Ok(output::json(StatusCode::OK, &out))
 }

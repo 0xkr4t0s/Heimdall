@@ -193,6 +193,8 @@ impl Tx<'_> {
 /// An operation of the runtime, run in [`AgentRuntime::run`]'s transaction.
 enum Op {
     Start,
+    /// By a rule of the operator's.
+    StartUnattended,
     Next,
     Pause,
     Resume,
@@ -349,26 +351,20 @@ impl AgentRuntime {
 
     // ---------- the state machine ----------
 
+    /// Starts the agent in the caller's transaction, for a start that isn't the operator's (CORE-016).
+    /// The caller launches the first round after the commit.
+    pub(crate) async fn start_unattended(
+        &self,
+        conn: &mut PgConnection,
+        investigation_id: &str,
+    ) -> Result<StagedJob> {
+        let (_, mut post) = self.change(conn, investigation_id, Op::StartUnattended).await?;
+        post.staged.pop().ok_or_else(|| internal("a started agent has no round"))
+    }
+
     async fn run(&self, investigation_id: &str, op: Op) -> Result<InvestigationView> {
         let mut db_tx = self.db.begin().await?;
-        let (view, post) = {
-            let conn: &mut PgConnection = &mut db_tx;
-            let inv = service::locked(conn, investigation_id).await?;
-            let case = read_case(conn, &inv.case_id).await?;
-            let st = parse_agent(&inv.agent)?;
-            let used = parse_used(&inv.used)?;
-            let budget = parse_budget(&inv.budget)?;
-            let session = budget::of_investigation(conn, &self.settings, &inv.id).await?;
-            let mut tx =
-                Tx { conn, inv, case, st, used, budget, session, private: None, post: Post::default() };
-            let before = tx.snapshot()?;
-            tx.used = count_ledger(tx.conn, &tx.inv.id.clone(), &mut tx.st, tx.used).await?;
-            self.apply(&mut tx, op).await?;
-            if before != tx.snapshot()? {
-                tx.save().await?;
-            }
-            (tx.inv.view()?, tx.post)
-        };
+        let (view, post) = self.change(&mut db_tx, investigation_id, op).await?;
         db_tx.commit().await?;
         events::publish_all(&self.redis, &post.events).await.map_err(internal)?;
         for job_id in &post.cancels {
@@ -379,6 +375,29 @@ impl AgentRuntime {
             launch_job(&self.redis, self.enqueuer.as_ref(), staged).await.map_err(internal)?;
         }
         Ok(view)
+    }
+
+    /// Does `op` in the caller's transaction, and says what is left to do once it has committed.
+    async fn change(
+        &self,
+        conn: &mut PgConnection,
+        investigation_id: &str,
+        op: Op,
+    ) -> Result<(InvestigationView, Post)> {
+        let inv = service::locked(conn, investigation_id).await?;
+        let case = read_case(conn, &inv.case_id).await?;
+        let st = parse_agent(&inv.agent)?;
+        let used = parse_used(&inv.used)?;
+        let budget = parse_budget(&inv.budget)?;
+        let session = budget::of_investigation(conn, &self.settings, &inv.id).await?;
+        let mut tx = Tx { conn, inv, case, st, used, budget, session, private: None, post: Post::default() };
+        let before = tx.snapshot()?;
+        tx.used = count_ledger(tx.conn, &tx.inv.id.clone(), &mut tx.st, tx.used).await?;
+        self.apply(&mut tx, op).await?;
+        if before != tx.snapshot()? {
+            tx.save().await?;
+        }
+        Ok((tx.inv.view()?, tx.post))
     }
 
     async fn apply(&self, tx: &mut Tx<'_>, op: Op) -> Result<()> {
@@ -394,6 +413,15 @@ impl AgentRuntime {
                 details.insert("mode".into(), json!(tx.inv.mode));
                 self.operator(tx, "agent.start", details).await?;
                 self.start_round(tx, OPERATOR, true).await
+            }
+            Op::StartUnattended => {
+                operable(tx)?;
+                if tx.st.phase != Phase::Idle {
+                    return Err(refused(409, "the agent is already running"));
+                }
+                let payload = object(json!({"event": "started", "by": "rule", "mode": tx.inv.mode}));
+                tx.step("runtime", payload, None, None).await?;
+                self.start_round(tx, SYSTEM, true).await
             }
             Op::Next => {
                 operable(tx)?;
@@ -753,6 +781,12 @@ impl AgentRuntime {
         let mut refusal: Option<(WaitReason, String)> = None;
         if let Some(spend) = &tx.session {
             refusal = spend.exhausted();
+        } else if let Some(over) =
+            budget::of_rounds(tx.conn, &self.settings, &tx.inv.id, tx.case.llm_policy == "hosted")
+                .await?
+                .and_then(|spend| spend.exhausted())
+        {
+            refusal = Some(over);
         } else if tx.used.rounds >= tx.budget.max_rounds {
             refusal = Some((WaitReason::BudgetRounds, tx.spent("rounds")));
         } else if tx.used.input_tokens >= tx.budget.max_input_tokens {

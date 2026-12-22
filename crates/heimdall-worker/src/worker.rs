@@ -37,6 +37,7 @@ use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
 use heimdall_monitors::Engine;
 use heimdall_monitors::push::push_alerts;
+use heimdall_monitors::rules::Rules;
 use heimdall_store::Database;
 use redis::aio::ConnectionManager;
 use sqlx::postgres::PgListener;
@@ -530,6 +531,16 @@ pub async fn run_cron_task(deps: &Deps, sweep: Option<&Arc<dyn Sweep>>, task: Cr
                 enqueuer: deps.enqueuer.as_ref(),
             };
             engine.tick(now()).await?;
+        }
+        CronTask::RunRules => {
+            let starter = wiring::Starts::new(deps);
+            let rules = Rules {
+                db: &deps.db,
+                redis: &deps.redis,
+                enqueuer: deps.enqueuer.as_ref(),
+                starter: &starter,
+            };
+            rules.tick(now()).await?;
         }
         CronTask::PushAlerts => {
             push_alerts(&deps.db, &deps.settings, now()).await?;

@@ -228,3 +228,45 @@ async fn ai011_limits_saved_in_settings_win_whole() {
     drop(conn);
     test_db.drop().await;
 }
+
+/// A job with a limit of its own (CORE-016): only its own hosted calls count, and one without a price is
+/// refused.
+#[tokio::test]
+async fn core016_a_job_spends_no_more_than_its_own_limit() {
+    let Some(test) = TestDatabase::migrated().await else { return };
+    let db = test.runtime();
+    let case = make_case(&db).await;
+    for (id, max) in [("LIMITED", Some(1000_i64)), ("FREE", None), ("NOTHING", Some(0))] {
+        sqlx::query("INSERT INTO jobs.job (id, case_id, input, max_cost_micros) VALUES ($1, $2, '{}', $3)")
+            .bind(id)
+            .bind(&case)
+            .bind(max)
+            .execute(db.pool())
+            .await
+            .unwrap();
+    }
+    let mut ai = AiSettings::default();
+    ai.prices.insert("m".to_owned(), ModelPrice { input: 6.0, output: 6.0 });
+    let of = |job: &str, hosted: bool, model: &str| Call {
+        job_id: Some(job.to_owned()),
+        ..call(&case, hosted, model)
+    };
+    // About 100 tokens each: 600 millionths, and settled at 300.
+    let first = reserve(&db, &ai, &of("LIMITED", true, "m"), &prompt()).await.unwrap();
+    let usage = Usage { input_tokens: Some(40), output_tokens: Some(10) };
+    settle(&db, &ai, first, None, Some(usage)).await;
+    reserve(&db, &ai, &of("LIMITED", true, "m"), &prompt()).await.unwrap();
+    let why = |result: Result<i64, LedgerError>| match result {
+        Err(LedgerError::SpendCapReached(why)) => why,
+        other => panic!("{other:?}"),
+    };
+    let over = why(reserve(&db, &ai, &of("LIMITED", true, "m"), &prompt()).await);
+    assert!(over.contains("what this job may spend on AI is used up"), "{over}");
+    let unpriced = why(reserve(&db, &ai, &of("LIMITED", true, "other"), &prompt()).await);
+    assert!(unpriced.contains("there is no price for other"), "{unpriced}");
+    why(reserve(&db, &ai, &of("NOTHING", true, "m"), &prompt()).await);
+    // A local model costs nothing, and another job isn't held back.
+    reserve(&db, &ai, &of("NOTHING", false, "local"), &prompt()).await.unwrap();
+    reserve(&db, &ai, &of("FREE", true, "m"), &prompt()).await.unwrap();
+    test.drop().await;
+}

@@ -137,6 +137,9 @@ async fn run_op(deps: &Deps, state: &State, op: &str, args: &Value) -> Value {
             // A column the recording is older than (migration 0016); these jobs are no recipes.
             let recipe_state = row.as_object_mut().and_then(|r| r.remove("recipe_state"));
             assert!(recipe_state.is_none_or(|v| v.is_null()));
+            // Nor the limit a rule sets (CORE-016).
+            let max_cost = row.as_object_mut().and_then(|r| r.remove("max_cost_micros"));
+            assert!(max_cost.is_none_or(|v| v.is_null()));
             json!({
                 "job": row,
                 "runs": state.json_text("runs", Bind::Text(job.clone())).await,

@@ -1,0 +1,240 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.case_id, c.title AS case_title, r.name, r.active, r.active_since, r.alert_kind, r.monitor_id,\n                  m.name AS \"monitor_name?\", r.changes AS \"changes: Vec<String>\", r.action, r.recipe, r.input, r.take,\n                  r.run_micros, r.day_starts, r.day_micros, r.created_at,\n                  (SELECT max(s.ts) FROM monitors.rule_start s WHERE s.rule_id = r.id AND s.outcome = 'started')\n                    AS last_started_at\n           FROM monitors.rule r JOIN core.\"case\" c ON c.id = r.case_id\n           LEFT JOIN monitors.monitor m ON m.id = r.monitor_id\n           WHERE ($1::varchar IS NULL OR r.case_id = $1) AND ($2::varchar IS NULL OR r.id = $2)\n           ORDER BY lower(r.name), r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "case_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "case_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "case_title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "active"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "active_since",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "active_since"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "alert_kind",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "alert_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "monitor_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "monitor_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "monitor_name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.monitor",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "changes: Vec<String>",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "changes"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "action",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "recipe",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "recipe"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "input",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "input"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "take",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "take"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "run_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "run_micros"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "day_starts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "day_starts"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "day_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "day_micros"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "monitors.rule",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "last_started_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "0294b576c8ad3a98a53abbc7493be236ef8948e31b8ffa78b6d43377df54991c"
+}

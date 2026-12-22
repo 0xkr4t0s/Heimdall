@@ -145,7 +145,8 @@
               "changes",
               "monitor",
               "integrity",
-              "audit"
+              "audit",
+              "rule"
             ],
             "type": "string",
             "title": "Alert Kind",

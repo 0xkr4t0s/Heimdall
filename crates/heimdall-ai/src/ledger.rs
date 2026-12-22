@@ -11,14 +11,14 @@
 //! in tokens (input plus output) or in US dollars; dollars need a price for the model, and a dollar
 //! cap with no price for the model refuses the call rather than letting it through uncounted.
 //! Checking and reserving happen under one advisory lock, so parallel runs can't each slip under
-//! the same cap.
+//! the same cap. A job can have a limit of its own (`jobs.job.max_cost_micros`, CORE-016), in dollars.
 
 use heimdall_core::config::AiSettings;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde_json::{Value, json};
 use time::{OffsetDateTime, Time};
 
-use crate::limits::{MICROS, SpendLimits, refusal};
+use crate::limits::{MICROS, SpendLimits, job_refusal, refusal};
 use crate::prompts::RenderedPrompt;
 use crate::types::Usage;
 
@@ -287,6 +287,16 @@ pub async fn reserve_estimate(
             return Err(LedgerError::SpendCapReached(why));
         }
     }
+    if call.hosted
+        && let Some(job_id) = &call.job_id
+        && let Some(max) = job_limit(conn, job_id).await?
+    {
+        sqlx::query!("SELECT pg_advisory_xact_lock($1)", LOCK_KEY).execute(&mut *conn).await?;
+        let spent = totals(conn, None, None, Some(std::slice::from_ref(job_id))).await?.cost_micros;
+        if let Some(why) = job_refusal(max, spent, price, &call.model, input_tokens) {
+            return Err(LedgerError::SpendCapReached(why));
+        }
+    }
     let images = i32::try_from(images).unwrap_or(i32::MAX);
     let id = sqlx::query_scalar!(
         "INSERT INTO core.ai_usage (case_id, job_id, run_id, adapter, provider, model, prompt, hosted, images,
@@ -309,6 +319,14 @@ pub async fn reserve_estimate(
     .fetch_one(conn)
     .await?;
     Ok(id)
+}
+
+/// The most the job's hosted calls may cost, when whoever started it set a limit.
+async fn job_limit(conn: &mut PgConnection, job_id: &str) -> Result<Option<i64>, sqlx::Error> {
+    let row = sqlx::query_scalar!("SELECT max_cost_micros FROM jobs.job WHERE id = $1", job_id)
+        .fetch_optional(conn)
+        .await?;
+    Ok(row.flatten())
 }
 
 /// Replace the estimate with what the provider counted. Without `usage` (the provider answered but

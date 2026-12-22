@@ -166,8 +166,8 @@ heimdall/
 | 5 | `heimdall-report` | Case export (CORE-011): gathers what was chosen, renders the report, packs the ZIP; the `case_export` run and its routes | new in Rust (W1.1) |
 | 5 | `heimdall-inbox` | What waits for the operator across cases, what is running and what ended since a given time (UI-007), computed on read; its route | new in Rust (V3a) |
 | 5 | `heimdall-recipes` | Server-side recipes (CORE-013): the named chains, the engine that adds each step's runs to the job, their routes and the hook the runner calls when a job's last run ends (ADR-0039) | new in Rust (W2.4) |
-| 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); routes | new in Rust (W3.1) |
-| 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered | `workers/` |
+| 5 | `heimdall-monitors` | Monitors: an adapter's input run again on a schedule and compared with what was there (CORE-008); alerts, also from the integrity check, and the webhook (CORE-009); rules, by which an alert starts a recipe or the agent (CORE-016, ADR-0058); routes | new in Rust (W3.1, Q7a) |
+| 6 | `heimdall-worker` | Worker process: queues, the runner with the agent's hook registered, and what starts the work of a rule | `workers/` |
 | 6 | `heimdall-api` | The axum application: mounts each crate's router, serves the SPA, merges the OpenAPI document | `api/app.py`, `state.py` |
 | 6 | `heimdall-ai-eval` | Extraction eval, and the geolocation eval: the agent on photos with a known position, tool calls replayed from recordings (13 §10) | `ai_eval/` |
 | 7 | `heimdall-cli` | The one binary, `heimdall`: serve, worker, openapi, db, profiles, map, geoint, ai-eval, geoint-eval | `cli.py` |

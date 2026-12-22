@@ -452,7 +452,7 @@ export type AlertOut = {
     /**
      * Kind
      */
-    kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
     /**
      * Monitor Id
      */
@@ -477,6 +477,12 @@ export type AlertOut = {
      * When the webhook took it.
      */
     pushed_at: string | null;
+    /**
+     * Rule Start Id
+     *
+     * The start of a rule whose work raised it; such an alert starts nothing.
+     */
+    rule_start_id: string | null;
     /**
      * Seen At
      */
@@ -3298,7 +3304,7 @@ export type InboxAlerts = {
      *
      * The newest alert's.
      */
-    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit';
+    alert_kind: 'changes' | 'monitor' | 'integrity' | 'audit' | 'rule';
     /**
      * Alerts
      *
@@ -5671,6 +5677,386 @@ export type ResultOut = {
      * Run Id
      */
     run_id: string;
+};
+
+/**
+ * RuleIn
+ */
+export type RuleIn = {
+    /**
+     * Action
+     */
+    action: 'recipe' | 'agent';
+    /**
+     * Alert Kind
+     *
+     * One of `GET /rule-kinds`.
+     */
+    alert_kind?: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Changes
+     *
+     * What it looks at in an alert.
+     */
+    changes?: Array<'new' | 'changed' | 'gone'>;
+    /**
+     * Day Starts
+     *
+     * Starts a day (UTC).
+     */
+    day_starts: number;
+    /**
+     * Day Usd
+     *
+     * The most its starts of a day (UTC) may spend together; at least `run_usd`.
+     */
+    day_usd: number;
+    /**
+     * Input
+     *
+     * The recipe's fields that are always the same.
+     */
+    input?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Monitor Id
+     *
+     * Only this monitor's alerts; null: every monitor of the case. The rule is deleted with it.
+     */
+    monitor_id?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Recipe
+     *
+     * The recipe to start; left out for the agent.
+     */
+    recipe?: string | null;
+    /**
+     * Run Usd
+     *
+     * The most one start may spend on hosted AI.
+     */
+    run_usd: number;
+    /**
+     * Take
+     *
+     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
+     */
+    take?: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * RuleKindsOut
+ */
+export type RuleKindsOut = {
+    /**
+     * Alert Kinds
+     */
+    alert_kinds: Array<string>;
+    /**
+     * Max Day Starts
+     */
+    max_day_starts: number;
+    /**
+     * Max Day Usd
+     */
+    max_day_usd: number;
+    /**
+     * Max Run Usd
+     */
+    max_run_usd: number;
+    /**
+     * Sources
+     */
+    sources: Array<string>;
+    /**
+     * Values
+     */
+    values: Array<RuleValues>;
+};
+
+/**
+ * RuleOut
+ */
+export type RuleOut = {
+    /**
+     * Action
+     */
+    action: 'recipe' | 'agent';
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Active Since
+     *
+     * When it was last turned on.
+     */
+    active_since: string | null;
+    /**
+     * Alert Kind
+     */
+    alert_kind: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Case Title
+     */
+    case_title: string;
+    /**
+     * Changes
+     */
+    changes: Array<'new' | 'changed' | 'gone'>;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Day Starts
+     */
+    day_starts: number;
+    /**
+     * Day Usd
+     */
+    day_usd: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     *
+     * Fixed fields.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Last Started At
+     */
+    last_started_at: string | null;
+    /**
+     * Monitor Id
+     */
+    monitor_id: string | null;
+    /**
+     * Monitor Name
+     */
+    monitor_name: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Run Usd
+     */
+    run_usd: number;
+    /**
+     * Take
+     *
+     * Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.
+     */
+    take: {
+        [key: string]: string;
+    };
+    /**
+     * Today Starts
+     *
+     * Starts since midnight UTC.
+     */
+    today_starts: number;
+    /**
+     * Today Usd
+     *
+     * What today's starts have spent, or may still spend while they are at work.
+     */
+    today_usd: number;
+};
+
+/**
+ * RulePatch
+ */
+export type RulePatch = {
+    /**
+     * Active
+     *
+     * Turning it on makes it listen from now on.
+     */
+    active?: boolean | null;
+    /**
+     * Changes
+     */
+    changes?: Array<'new' | 'changed' | 'gone'> | null;
+    /**
+     * Day Starts
+     */
+    day_starts?: number | null;
+    /**
+     * Day Usd
+     */
+    day_usd?: number | null;
+    /**
+     * Input
+     */
+    input?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Run Usd
+     */
+    run_usd?: number | null;
+    /**
+     * Take
+     */
+    take?: {
+        [key: string]: string;
+    } | null;
+};
+
+/**
+ * RuleStartOut
+ */
+export type RuleStartOut = {
+    /**
+     * Alert Id
+     */
+    alert_id: string | null;
+    /**
+     * Alert Title
+     */
+    alert_title: string | null;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Input
+     *
+     * What it was, or would have been, started with.
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
+    /**
+     * Investigation Status
+     */
+    investigation_status: string | null;
+    /**
+     * Job Id
+     *
+     * The recipe's job, or the agent's first round.
+     */
+    job_id: string | null;
+    /**
+     * Job Status
+     */
+    job_status: string | null;
+    /**
+     * Left Out
+     *
+     * Further changes of the alert that the rule looks at: it starts once per alert.
+     */
+    left_out: number;
+    /**
+     * Max Usd
+     */
+    max_usd: number;
+    /**
+     * Outcome
+     *
+     * `skipped`: the alert had nothing for the rule; `limit`: over a daily limit; `failed`: refused.
+     */
+    outcome: 'started' | 'skipped' | 'limit' | 'failed';
+    /**
+     * Reason
+     */
+    reason: string | null;
+    /**
+     * Rule Id
+     *
+     * Null once the rule is deleted.
+     */
+    rule_id: string | null;
+    /**
+     * Rule Name
+     */
+    rule_name: string;
+    /**
+     * Spent Usd
+     */
+    spent_usd: number;
+    /**
+     * Ts
+     */
+    ts: string;
+};
+
+/**
+ * RuleStartsOut
+ */
+export type RuleStartsOut = {
+    /**
+     * Items
+     */
+    items: Array<RuleStartOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * RuleValues
+ */
+export type RuleValues = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Fields
+     *
+     * What `values.<field>` can name.
+     */
+    fields: Array<string>;
+};
+
+/**
+ * RulesOut
+ */
+export type RulesOut = {
+    /**
+     * Items
+     */
+    items: Array<RuleOut>;
 };
 
 /**
@@ -10881,6 +11267,187 @@ export type ListRecipesResponses = {
 };
 
 export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
+
+export type ListRuleKindsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/rule-kinds';
+};
+
+export type ListRuleKindsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleKindsOut;
+};
+
+export type ListRuleKindsResponse = ListRuleKindsResponses[keyof ListRuleKindsResponses];
+
+export type ListRuleStartsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+        /**
+         * Rule Id
+         *
+         * Only this rule.
+         */
+        rule_id?: string | null;
+        /**
+         * Alert Id
+         *
+         * Only this alert.
+         */
+        alert_id?: string | null;
+        /**
+         * Job Id
+         *
+         * Only the start with this job.
+         */
+        job_id?: string | null;
+        /**
+         * Investigation Id
+         *
+         * Only the start with this investigation.
+         */
+        investigation_id?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         *
+         * `next_cursor` of the page before.
+         */
+        cursor?: string | null;
+    };
+    url: '/api/rule-starts';
+};
+
+export type ListRuleStartsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRuleStartsError = ListRuleStartsErrors[keyof ListRuleStartsErrors];
+
+export type ListRuleStartsResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleStartsOut;
+};
+
+export type ListRuleStartsResponse = ListRuleStartsResponses[keyof ListRuleStartsResponses];
+
+export type ListRulesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Case Id
+         *
+         * Only this case.
+         */
+        case_id?: string | null;
+    };
+    url: '/api/rules';
+};
+
+export type ListRulesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RulesOut;
+};
+
+export type ListRulesResponse = ListRulesResponses[keyof ListRulesResponses];
+
+export type CreateRuleData = {
+    body: RuleIn;
+    path?: never;
+    query?: never;
+    url: '/api/rules';
+};
+
+export type CreateRuleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRuleError = CreateRuleErrors[keyof CreateRuleErrors];
+
+export type CreateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    201: RuleOut;
+};
+
+export type CreateRuleResponse = CreateRuleResponses[keyof CreateRuleResponses];
+
+export type DeleteRuleData = {
+    body?: never;
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/rules/{rule_id}';
+};
+
+export type DeleteRuleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRuleResponse = DeleteRuleResponses[keyof DeleteRuleResponses];
+
+export type UpdateRuleData = {
+    body: RulePatch;
+    path: {
+        /**
+         * Rule Id
+         */
+        rule_id: string;
+    };
+    query?: never;
+    url: '/api/rules/{rule_id}';
+};
+
+export type UpdateRuleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRuleError = UpdateRuleErrors[keyof UpdateRuleErrors];
+
+export type UpdateRuleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RuleOut;
+};
+
+export type UpdateRuleResponse = UpdateRuleResponses[keyof UpdateRuleResponses];
 
 export type StartHandoffData = {
     body?: never;

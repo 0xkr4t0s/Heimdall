@@ -709,6 +709,18 @@ pub async fn create_investigation(
     new: &NewInvestigation,
     default_budget: &Budget,
 ) -> Result<Investigation> {
+    open_investigation(conn, case_id, new, default_budget, &Writer::operator()).await
+}
+
+/// [`create_investigation`] for whoever `writer` is. One the operator didn't open starts its trail with a
+/// `runtime` step, `opened`.
+pub async fn open_investigation(
+    conn: &mut PgConnection,
+    case_id: &str,
+    new: &NewInvestigation,
+    default_budget: &Budget,
+    writer: &Writer,
+) -> Result<Investigation> {
     if !case_exists(conn, case_id).await? {
         return Err(GeointError::new(404, "case not found"));
     }
@@ -772,15 +784,17 @@ pub async fn create_investigation(
     };
     audit_entry(
         conn,
-        &Writer::operator(),
+        writer,
         "geoint.investigation.create",
         &inv,
         ("investigation", &inv.id.clone()),
         vec![("subject_sha256", json!(inv.subject_sha256)), ("subject_kind", json!(inv.subject_kind))],
     )
     .await?;
-    let payload = object(json!({"action": "open", "mode": inv.mode, "budget": inv.budget}));
-    add_step(conn, &mut inv, "operator", payload, None, None, &Live::default()).await?;
+    let (kind, what, name) =
+        if writer.is_operator() { ("operator", "action", "open") } else { ("runtime", "event", "opened") };
+    let payload = object(json!({what: name, "mode": inv.mode, "budget": inv.budget}));
+    add_step(conn, &mut inv, kind, payload, None, None, &Live::default()).await?;
     refreshed(conn, &inv.id).await
 }
 

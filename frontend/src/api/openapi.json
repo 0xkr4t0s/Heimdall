@@ -771,7 +771,8 @@
               "changes",
               "monitor",
               "integrity",
-              "audit"
+              "audit",
+              "rule"
             ],
             "title": "Kind",
             "type": "string"
@@ -817,6 +818,18 @@
             ],
             "description": "When the webhook took it.",
             "title": "Pushed At"
+          },
+          "rule_start_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The start of a rule whose work raised it; such an alert starts nothing.",
+            "title": "Rule Start Id"
           },
           "seen_at": {
             "anyOf": [
@@ -867,7 +880,8 @@
           "ts",
           "seen_at",
           "pushed_at",
-          "push_error"
+          "push_error",
+          "rule_start_id"
         ],
         "title": "AlertOut",
         "type": "object"
@@ -5740,7 +5754,8 @@
               "changes",
               "monitor",
               "integrity",
-              "audit"
+              "audit",
+              "rule"
             ],
             "title": "Alert Kind",
             "type": "string"
@@ -9602,6 +9617,683 @@
           "created_at"
         ],
         "title": "ResultOut",
+        "type": "object"
+      },
+      "RuleIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "recipe",
+              "agent"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "alert_kind": {
+            "default": "changes",
+            "description": "One of `GET /rule-kinds`.",
+            "title": "Alert Kind",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "changes": {
+            "default": [
+              "new"
+            ],
+            "description": "What it looks at in an alert.",
+            "items": {
+              "enum": [
+                "new",
+                "changed",
+                "gone"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Changes",
+            "type": "array"
+          },
+          "day_starts": {
+            "description": "Starts a day (UTC).",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Day Starts",
+            "type": "integer"
+          },
+          "day_usd": {
+            "description": "The most its starts of a day (UTC) may spend together; at least `run_usd`.",
+            "maximum": 10000,
+            "minimum": 0,
+            "title": "Day Usd",
+            "type": "number"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "The recipe's fields that are always the same.",
+            "title": "Input",
+            "type": "object"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this monitor's alerts; null: every monitor of the case. The rule is deleted with it.",
+            "title": "Monitor Id"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recipe to start; left out for the agent.",
+            "title": "Recipe"
+          },
+          "run_usd": {
+            "description": "The most one start may spend on hosted AI.",
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Run Usd",
+            "type": "number"
+          },
+          "take": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.",
+            "title": "Take",
+            "type": "object"
+          }
+        },
+        "required": [
+          "case_id",
+          "name",
+          "action",
+          "run_usd",
+          "day_starts",
+          "day_usd"
+        ],
+        "title": "RuleIn",
+        "type": "object"
+      },
+      "RuleKindsOut": {
+        "properties": {
+          "alert_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alert Kinds",
+            "type": "array"
+          },
+          "max_day_starts": {
+            "title": "Max Day Starts",
+            "type": "integer"
+          },
+          "max_day_usd": {
+            "title": "Max Day Usd",
+            "type": "number"
+          },
+          "max_run_usd": {
+            "title": "Max Run Usd",
+            "type": "number"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/RuleValues"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alert_kinds",
+          "sources",
+          "values",
+          "max_run_usd",
+          "max_day_starts",
+          "max_day_usd"
+        ],
+        "title": "RuleKindsOut",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "recipe",
+              "agent"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "active_since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last turned on.",
+            "title": "Active Since"
+          },
+          "alert_kind": {
+            "title": "Alert Kind",
+            "type": "string"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "case_title": {
+            "title": "Case Title",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "enum": [
+                "new",
+                "changed",
+                "gone"
+              ],
+              "type": "string"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "day_starts": {
+            "title": "Day Starts",
+            "type": "integer"
+          },
+          "day_usd": {
+            "title": "Day Usd",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "Fixed fields.",
+            "title": "Input",
+            "type": "object"
+          },
+          "last_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Started At"
+          },
+          "monitor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Id"
+          },
+          "monitor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitor Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe"
+          },
+          "run_usd": {
+            "title": "Run Usd",
+            "type": "number"
+          },
+          "take": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Fields taken from the alert: `{field: source}`. A source is `title`, `url`, `host`, `evidence_sha256`, `values.<field>` or `input.<field>` (the monitor's own input). The agent takes `subject_sha256`.",
+            "title": "Take",
+            "type": "object"
+          },
+          "today_starts": {
+            "description": "Starts since midnight UTC.",
+            "title": "Today Starts",
+            "type": "integer"
+          },
+          "today_usd": {
+            "description": "What today's starts have spent, or may still spend while they are at work.",
+            "title": "Today Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "case_id",
+          "case_title",
+          "name",
+          "active",
+          "active_since",
+          "alert_kind",
+          "monitor_id",
+          "monitor_name",
+          "changes",
+          "action",
+          "recipe",
+          "input",
+          "take",
+          "run_usd",
+          "day_starts",
+          "day_usd",
+          "today_starts",
+          "today_usd",
+          "last_started_at",
+          "created_at"
+        ],
+        "title": "RuleOut",
+        "type": "object"
+      },
+      "RulePatch": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Turning it on makes it listen from now on.",
+            "title": "Active"
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "new",
+                    "changed",
+                    "gone"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changes"
+          },
+          "day_starts": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Starts"
+          },
+          "day_usd": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Usd"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "run_usd": {
+            "anyOf": [
+              {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Usd"
+          },
+          "take": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Take"
+          }
+        },
+        "title": "RulePatch",
+        "type": "object"
+      },
+      "RuleStartOut": {
+        "properties": {
+          "alert_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Id"
+          },
+          "alert_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alert Title"
+          },
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "What it was, or would have been, started with.",
+            "title": "Input",
+            "type": "object"
+          },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation Id"
+          },
+          "investigation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation Status"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recipe's job, or the agent's first round.",
+            "title": "Job Id"
+          },
+          "job_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Status"
+          },
+          "left_out": {
+            "description": "Further changes of the alert that the rule looks at: it starts once per alert.",
+            "title": "Left Out",
+            "type": "integer"
+          },
+          "max_usd": {
+            "title": "Max Usd",
+            "type": "number"
+          },
+          "outcome": {
+            "description": "`skipped`: the alert had nothing for the rule; `limit`: over a daily limit; `failed`: refused.",
+            "enum": [
+              "started",
+              "skipped",
+              "limit",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null once the rule is deleted.",
+            "title": "Rule Id"
+          },
+          "rule_name": {
+            "title": "Rule Name",
+            "type": "string"
+          },
+          "spent_usd": {
+            "title": "Spent Usd",
+            "type": "number"
+          },
+          "ts": {
+            "format": "date-time",
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule_id",
+          "rule_name",
+          "case_id",
+          "alert_id",
+          "alert_title",
+          "outcome",
+          "reason",
+          "input",
+          "left_out",
+          "job_id",
+          "job_status",
+          "investigation_id",
+          "investigation_status",
+          "max_usd",
+          "spent_usd",
+          "ts"
+        ],
+        "title": "RuleStartOut",
+        "type": "object"
+      },
+      "RuleStartsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleStartOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "RuleStartsOut",
+        "type": "object"
+      },
+      "RuleValues": {
+        "properties": {
+          "adapter": {
+            "title": "Adapter",
+            "type": "string"
+          },
+          "fields": {
+            "description": "What `values.<field>` can name.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adapter",
+          "fields"
+        ],
+        "title": "RuleValues",
+        "type": "object"
+      },
+      "RulesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RulesOut",
         "type": "object"
       },
       "RunOut": {
@@ -18059,7 +18751,7 @@
     },
     "/api/monitors/{monitor_id}": {
       "delete": {
-        "description": "Deletes a monitor. Its alerts and the jobs of its checks stay in the case.",
+        "description": "Deletes a monitor and the rules that listen to it alone. Its alerts and the jobs of its checks stay in the case.",
         "operationId": "delete_monitor",
         "parameters": [
           {
@@ -18275,6 +18967,334 @@
         "summary": "List Recipes",
         "tags": [
           "recipes"
+        ]
+      }
+    },
+    "/api/rule-kinds": {
+      "get": {
+        "description": "What a rule can listen to and take from an alert, and the highest limits.",
+        "operationId": "list_rule_kinds",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleKindsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Rule Kinds",
+        "tags": [
+          "rules"
+        ]
+      }
+    },
+    "/api/rule-starts": {
+      "get": {
+        "description": "What rules did with alerts, newest first. Ask by `job_id` or `investigation_id` for the rule behind a job.",
+        "operationId": "list_rule_starts",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          },
+          {
+            "description": "Only this rule.",
+            "in": "query",
+            "name": "rule_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rule Id"
+            }
+          },
+          {
+            "description": "Only this alert.",
+            "in": "query",
+            "name": "alert_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Alert Id"
+            }
+          },
+          {
+            "description": "Only the start with this job.",
+            "in": "query",
+            "name": "job_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Job Id"
+            }
+          },
+          {
+            "description": "Only the start with this investigation.",
+            "in": "query",
+            "name": "investigation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Investigation Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`next_cursor` of the page before.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleStartsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rule Starts",
+        "tags": [
+          "rules"
+        ]
+      }
+    },
+    "/api/rules": {
+      "get": {
+        "description": "The rules of every case, or of one (CORE-016), by name.",
+        "operationId": "list_rules",
+        "parameters": [
+          {
+            "description": "Only this case.",
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Rules",
+        "tags": [
+          "rules"
+        ]
+      },
+      "post": {
+        "description": "Makes a rule: when an alert of a chosen kind comes in, start a recipe or the geolocation agent. It is off until it is turned on, starts at most once per alert, and an alert raised by what a rule started starts nothing.",
+        "operationId": "create_rule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Rule",
+        "tags": [
+          "rules"
+        ]
+      }
+    },
+    "/api/rules/{rule_id}": {
+      "delete": {
+        "description": "Deletes a rule. What it started stays, and so does the list of its starts.",
+        "operationId": "delete_rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Rule",
+        "tags": [
+          "rules"
+        ]
+      },
+      "patch": {
+        "description": "Turns a rule on or off, or changes its name, its values or its limits. What it listens to and what it starts stay as they are.",
+        "operationId": "update_rule",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rule_id",
+            "required": true,
+            "schema": {
+              "title": "Rule Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Rule",
+        "tags": [
+          "rules"
         ]
       }
     },
