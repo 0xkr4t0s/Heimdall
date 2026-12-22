@@ -28,8 +28,8 @@ the smallest plan, 10 requests a minute.
 | `src/input.rs` | The input and its schema |
 | `src/parse.rs` | Answers and refusals (pure) |
 | `src/lib.rs` | The run |
-| `tests/fixtures/breaches.json` | An answer written by hand after the documentation, with made-up breaches |
+| `tests/fixtures/` | Recorded answers and one written by hand; see its `README.md` |
 
 The canary (`cargo test -p heimdall-adapter-ti-hibp -- --ignored`) needs no plan: it uses the service's
-public test key and test addresses. It has not been run yet: haveibeenpwned.com could not be reached from
-where this was built. After it passes, record its answer over the hand-written fixture.
+public test key and test addresses. It passed on 2026-12-22. That key gets a 401 for any other address, so
+a lookup of a real address has not been run; it needs a paid key.
