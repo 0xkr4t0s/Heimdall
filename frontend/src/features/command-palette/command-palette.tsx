@@ -44,6 +44,7 @@ const SEARCH_DELAY_MS = 200
 const PAGES = [
   { to: "/", label: "Waiting for you" },
   { to: "/cases", label: "Cases" },
+  { to: "/explore", label: "Explorer" },
   { to: "/search", label: "Search" },
   { to: "/map", label: "Map" },
   { to: "/monitors", label: "Monitors" },
@@ -54,6 +55,7 @@ const PAGES = [
 const CASE_PAGES = [
   { to: "/cases/$caseId", label: "Case overview" },
   { to: "/cases/$caseId/graph", label: "Case graph" },
+  { to: "/cases/$caseId/explore", label: "Case explorer" },
   { to: "/cases/$caseId/proposals", label: "Case proposals" },
   { to: "/cases/$caseId/map", label: "Case map" },
   { to: "/cases/$caseId/timeline", label: "Case timeline" },

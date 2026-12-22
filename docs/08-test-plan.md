@@ -925,6 +925,8 @@ New in Rust, so there are no Python fixtures; the rules are in 03 §10 and the c
 - Saved sets: a query is asked again and a list stays; a set isn't made from itself, straight or through another; one in use isn't deleted; one of a case stays in it and goes with it; every change is audited.
 - A scope keeps a search out of the other cases whatever it says.
 - `tests/random.rs`: 300 random searches of a random graph (three cases with merges, undone merges, suggestions, proposals and retractions) find what a second implementation finds that walks through the tables, with their counts and pages. `HEIMDALL_EXPLORE_SEED` picks another graph.
+- The screen (card Q2b, `frontend/src/features/explore/`, `features/graph/graph.test.tsx`), GRAPH-011: an address keeps what it understands and drops the rest; a click on a count or a value sends its test and Back undoes it; every search and count of a case tab is limited to the case; a relationship is named by its ends; links are followed from the rows chosen; what is saved is what is shown; the graph draws the chosen entities only and says how many are missing; the map says how many have no coordinates; an error says what is wrong with the search.
+- GRAPH-007, a tool on a set (same place): at most 50 runs a job and one case a job, a value two entities share runs once, what is left out is named with the reason, nothing starts before the number is shown, and after a failure only the rest starts; more than 1,000 entities are refused.
 
 ### Critical test cases, `heimdall-adapter-inv-email` and `heimdall-holehe` (card W2.8)
 
