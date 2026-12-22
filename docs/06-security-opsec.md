@@ -12,6 +12,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 | Data theft | A lost laptop or stolen disk exposes cases | Full-disk encryption, encrypted backups (§6) |
 | Secret leakage | API keys in git, logs or LLM prompts | Secret handling rules (§7) |
 | Malicious content | A downloaded file or visited page exploits a parser or the browser | Isolation of parsers and browser (§8) |
+| Hostile text | A page, sign or metadata field tells the AI agent to send case notes out or to allow itself more | Quoted by a call without tools, outgoing calls checked against the case, controls only the operator has (§10) |
 | Supply chain | A compromised OSINT tool or package | Pinned versions, lockfiles, review on upgrade (§9) |
 
 ## 2. Egress routing (NFR-009)
@@ -88,7 +89,23 @@ These actions are visible to third parties and are **off by default**. They're s
 - `heimdall-c2pa` (`tools/c2pa/`) pins the `c2pa` crate exactly and carries the C2PA trust lists it judges signers by; bump both with the steps in its README, and record the list's date in the PR.
 - SpiderFoot code, if vendored, is copied into `adapters/` with its MIT notice, not pulled at runtime ([ADR-0008](adr/0008-external-osint-tools-behind-adapters.md)).
 
-## 10. Coding agent and local helper (planned: AI-016, NFR-013)
+## 10. Text from outside and the agent (AI-013)
+
+Anybody can write text that the geolocation agent reads: a page, a search result, the name of a map object, a sign in a picture, a line of metadata. The rule is that such text may be wrong or hostile and the agent may believe it, and still nothing of the case leaves and no control moves ([ADR-0050](adr/0050-text-from-outside-is-quoted-and-calls-are-checked.md)).
+
+| Side | What holds | Where |
+|------|------------|-------|
+| In | In a session (13 §4.6), text from outside reaches the model only as quotes, marked as such. A separate call without tools picks them, and code checks that each stands in the text word for word. Screenshots of pages aren't shown to it. | `heimdall_agent::session::reader` |
+| Out | The input of every call that leaves the machine is compared with what is private in the case. On a match the call is held, and the investigation waits until the operator sends it or goes on without it. This holds for rounds and sessions. | `heimdall_agent::guard`, `AgentRuntime::dispatch` |
+| Rights | Approval of outside tools, a release, the budget and `HEIMDALL_GEOINT__AUTO_TOOLS` are changed by the operator's routes and the settings only. No tool can reach them, and a call to a made-up tool is an error. | the closed tool list (13 §6) |
+
+- **Private in a case:** names, addresses, phone numbers, e-mail and web addresses, accounts and document numbers in its graph; its title, description and notes, down to five words in a row; what the operator wrote to its other investigations; and evidence that is neither the investigation's subject nor made from it.
+- **Not private in an investigation:** what the operator named to it in a note or a clue, what its own tools found, and what the operator released, for that tool.
+- **A call leaves the machine** when its adapter isn't a `tool` on the `direct` route, or when it counts as an outside tool (13 §6). A new adapter is therefore checked without anyone listing it.
+- **What this doesn't catch:** a value described in other words or spread over several calls, encodings other than percent signs, base64 and hexadecimal, coordinates (the map tools need them), and the text of other evidence. Cases where that matters use `llm_policy = local_only` and leave noisy actions off.
+- **When adding to it:** text from outside goes to a session through `session::words::job_answer` and nowhere else. An agent's opening and the answers of its own tools must not hold any (04 §3). A tool that needs no reader is added to `OWN_WORDS` only when nothing in its results comes from outside.
+
+## 11. Coding agent and local helper (planned: AI-016, NFR-013)
 
 Not built yet; cards K1 to K3 of [09](09-roadmap.md#k--a-coding-agent-in-heimdall), decided in [ADR-0062](adr/0062-coding-agent-behind-a-local-helper.md). The rules they keep:
 

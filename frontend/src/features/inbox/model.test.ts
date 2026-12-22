@@ -68,6 +68,11 @@ group("what an item asks (UI-007)", () => {
       "Yandex image search and Web search, 3 calls. It waits for your answer",
     ],
     [
+      { reason: "private_values", tools: ["web_search"], held_calls: 1 },
+      "Decide: may the agent send private details of the case for harbor.webp?",
+      "Web search, 1 call. It waits for your answer",
+    ],
+    [
       { reason: "budget.tool_calls" },
       "Decide: may the agent go on with harbor.webp?",
       "It has used up its tool calls: 2 places fit, led by South Quay",
