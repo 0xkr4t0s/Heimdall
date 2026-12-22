@@ -342,6 +342,30 @@ impl Program {
     }
 }
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_connection_that_breaks_while_answers_are_sent_is_only_lost() {
+    let heimdall = Heimdall::new().await;
+    let pairing = heimdall.pairing();
+    let settings = heimdall.settings();
+    let actions = std::sync::Arc::new(Actions::new(&settings, Path::new("/tmp"), "unit"));
+    // Whether the sending or the receiving half notices first is a matter of luck.
+    for _ in 0..200 {
+        let api = async {
+            let mut line = heimdall.connected(pairing.keys.public()).await;
+            for id in 0..200 {
+                line.ask(id, "no such action", json!({})).await;
+            }
+            // Dropped with answers unread, which resets the connection.
+        };
+        let helper = async {
+            let link = Link::connect(&heimdall.url(), &pairing, info(&settings)).await.unwrap();
+            link.serve(&actions, &CancellationToken::new()).await
+        };
+        let (ended, ()) = tokio::join!(helper, api);
+        assert_eq!(ended, Ended::Lost);
+    }
+}
+
 #[tokio::test]
 async fn the_program_pairs_connects_again_and_is_disconnected_from_settings() {
     let heimdall = Heimdall::new().await;

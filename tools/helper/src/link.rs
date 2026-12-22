@@ -166,7 +166,8 @@ impl Link {
             sender.abort();
         }
         requests.end().await;
-        if timeout(LAST_MESSAGES, &mut sender).await.is_err() {
+        // One that ended by itself was already waited for above, and can't be a second time.
+        if !sender.is_finished() && timeout(LAST_MESSAGES, &mut sender).await.is_err() {
             sender.abort();
         }
         ended
