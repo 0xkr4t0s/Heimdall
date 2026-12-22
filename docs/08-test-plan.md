@@ -934,7 +934,7 @@ New in Rust; the rules are in 03 §5.2. `tests/tables.rs` (Postgres) goes throug
 - GRAPH-009: dates that can be two days, numbers shortened by a spreadsheet program and national phone numbers are left out and named until the operator settles them.
 - GRAPH-009: a preview writes nothing; a mapping that doesn't fit is refused with its place; a saved one is offered for the same columns first, then where all it uses is there.
 - GRAPH-010: a table is undone as any import; loading it again adds nothing; the reading and mapping an import keeps can be sent again as they are.
-- Hostile files: a password, a cut file, a web page or picture under another name, a workbook that unpacks to more than the limit, cells at the far corners of a sheet, a file changed since its capture.
+- Hostile files: a password, a cut file, a web page or picture under another name, a workbook that unpacks to more than the limit (whatever its parts are called), one line of half a million broken quotes, cells at the far corners of a sheet, a file changed since its capture.
 - Units: encodings (UTF-8, UTF-16, Windows code pages), separators, broken quotes that cost one cell, and dates and numbers as written in several countries.
 - `speed` (`--ignored`, `--release`) is the measurement of 03 §5.2.
 

@@ -124,7 +124,7 @@ impl Table {
         let mut notes = Vec::new();
         let mut reading = Reading { header_row: wanted.header_row, ..Reading::default() };
         let (source, format, sheets) = if bytes.starts_with(b"PK\x03\x04") {
-            check_parts(&bytes)?;
+            check_parts(&bytes, MAX_SHEET_BYTES, MAX_OTHER_BYTES)?;
             let book = Xlsx::new(Cursor::new(bytes)).map_err(xlsx_error)?;
             let sheets = sheets_of(book.sheets_metadata());
             (Source::Xlsx(Box::new(book)), Format::Xlsx, sheets)
@@ -282,8 +282,7 @@ impl Table {
                 return Ok(true);
             }
             if cells.last().is_some_and(|(column, _)| *column >= MAX_COLUMNS) {
-                let message = format!("line {line} has more than {MAX_COLUMNS} columns");
-                return Err(TableError::refused(422, message));
+                return Err(too_wide(line));
             }
             f(Row { line, cells })
         };
@@ -309,6 +308,9 @@ impl Table {
                         line = row + 1;
                     }
                     cells.extend(cell_of(cell.get_value()).map(|cell| (column as usize, cell)));
+                    if cells.len() > MAX_COLUMNS {
+                        return Err(too_wide(line));
+                    }
                 }
                 give(line, in_order(cells))?;
             }
@@ -439,6 +441,10 @@ fn moment(at: ExcelDateTime) -> (String, Kind) {
     (text, Kind::Date)
 }
 
+fn too_wide(line: u32) -> TableError {
+    TableError::refused(422, format!("line {line} has more than {MAX_COLUMNS} columns"))
+}
+
 fn unreadable(why: &str) -> TableError {
     TableError::refused(422, format!("this workbook can't be read: {why}"))
 }
@@ -463,7 +469,7 @@ fn xls_error(error: XlsError) -> TableError {
 
 /// That a ZIP file is a workbook, and that it doesn't unpack to more than a machine can hold. The sizes
 /// it states of itself are not believed.
-fn check_parts(bytes: &[u8]) -> Result<()> {
+fn check_parts(bytes: &[u8], most_sheets: u64, most_others: u64) -> Result<()> {
     let damaged = |_| unreadable("it is damaged");
     let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(damaged)?;
     let names: Vec<String> =
@@ -484,10 +490,11 @@ fn check_parts(bytes: &[u8]) -> Result<()> {
         let part = zip.by_index(at).map_err(damaged)?;
         let name = part.name().map_err(damaged)?.replace('\\', "/").to_lowercase();
         let (sum, most) = match () {
-            () if name.contains("worksheets/") => (&mut sheets, MAX_SHEET_BYTES),
-            // Pictures and the like are never opened.
-            () if !name.ends_with(".xml") && !name.ends_with(".rels") => continue,
-            () => (&mut others, MAX_OTHER_BYTES),
+            // A workbook can say that any part is a sheet of it, also one that is named as a picture.
+            () if name.contains("worksheets/") || !(name.ends_with(".xml") || name.ends_with(".rels")) => {
+                (&mut sheets, most_sheets)
+            }
+            () => (&mut others, most_others),
         };
         let mut limited = part.take(most - *sum + 1);
         *sum += std::io::copy(&mut limited, &mut std::io::sink()).map_err(|_| unreadable("it is damaged"))?;
@@ -507,4 +514,31 @@ fn refuse_markup(text: &str) -> Result<()> {
         return Err(TableError::refused(422, detail));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write;
+
+    use super::*;
+
+    #[test]
+    fn every_part_of_a_workbook_counts() {
+        let book = |part: &str| {
+            let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            for (name, size) in [("xl/workbook.xml", 10), (part, 1_000)] {
+                zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+                zip.write_all(&vec![b' '; size]).unwrap();
+            }
+            zip.finish().unwrap().into_inner()
+        };
+        for (part, sheets, others) in [
+            ("xl/worksheets/sheet1.xml", 999, 10),
+            ("xl/media/a.png", 999, 10),
+            ("xl/sharedStrings.xml", 0, 1_009),
+        ] {
+            assert!(check_parts(&book(part), sheets, others).is_err(), "{part}");
+            assert!(check_parts(&book(part), sheets + 1, others + 1).is_ok(), "{part}");
+        }
+    }
 }

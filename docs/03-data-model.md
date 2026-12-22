@@ -332,7 +332,7 @@ A CSV or Excel file (`.xlsx`, `.xls`) that is evidence of the case becomes entit
 
 **A mapping** names the things each row speaks of (an entity of a type, or a link between two others), the column behind each property, and for each thing the columns that make it the same thing:
 
-- Two rows with the same values in those columns are one entity. Values are compared as §3 compares them, so `+44 20 7946 0001` and `+442079460001` are one number. Two things of one type that are told by the same value are one entity as well: whoever calls in one row and is called in another.
+- Two rows with the same values in those columns are one entity. Values are compared as §3 compares them, so `+44 20 7946 0001` and `+442079460001` are one number. Two things of one type that are told by the same value of the same property are one entity as well: whoever calls in one row and is called in another. Customer number 17 and employee number 17 stay two.
 - A thing without such columns, or with one of them empty in a row, is its own entity in each row.
 - A link may gather its rows: all rows about one pair become one link, with `summary` "12 times" and the first and last date as `startDate` and `endDate`. Direction counts where the type has one or the link has a `role`: "A called B" and "B called A" are two links.
 

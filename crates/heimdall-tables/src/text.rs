@@ -6,6 +6,7 @@ use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::{Encoding, UTF_8, UTF_16BE, UTF_16LE};
 
 use crate::error::{Result, TableError};
+use crate::table::MAX_COLUMNS;
 
 /// What a separator is looked for among, the least likely to stand inside a value first.
 const SEPARATORS: [char; 4] = ['\t', ';', '|', ','];
@@ -109,6 +110,8 @@ pub struct Records<'a> {
     line: u32,
     /// A quote was opened that nothing closes: from there on quotes are characters like any other.
     quotes_are_text: bool,
+    /// Up to here no quote closes a field: a line whose quotes are all broken is searched once.
+    none_closes_before: usize,
 }
 
 /// Where the first line `sep=;` ends, by which Excel is told the separator, and what it says.
@@ -132,7 +135,7 @@ impl<'a> Records<'a> {
         let at = declared_separator(text).map_or(0, |(_, end)| end);
         let line = if at == 0 { 1 } else { 2 };
         let separator = u8::try_from(separator).unwrap_or(b',');
-        Self { text, separator, at, line, quotes_are_text: false }
+        Self { text, separator, at, line, quotes_are_text: false, none_closes_before: 0 }
     }
 
     /// The field at `self.at`; moves to the separator or line end behind it.
@@ -184,8 +187,20 @@ impl<'a> Records<'a> {
             // `"The "Moskva" cruiser",` or `"Bob" Smith,`: up to a closing quote on the same line, or
             // the field as it stands.
             *odd = true;
-            let line_end = bytes[close..].iter().position(|b| *b == b'\n').map_or(bytes.len(), |n| close + n);
-            let later = (close + 1..line_end).find(|at| bytes[*at] == b'"' && ends(spaces(at + 1)));
+            let mut later = None;
+            if close >= self.none_closes_before {
+                let mut at = close + 1;
+                while bytes.get(at).is_some_and(|b| *b != b'\n') {
+                    if bytes[at] == b'"' && ends(spaces(at + 1)) {
+                        later = Some(at);
+                        break;
+                    }
+                    at += 1;
+                }
+                if later.is_none() {
+                    self.none_closes_before = at;
+                }
+            }
             match later {
                 Some(later) => close = later,
                 None => {
@@ -210,7 +225,11 @@ impl Iterator for Records<'_> {
             let mut record = Record { line: self.line, fields: Vec::new(), odd_quotes: false };
             loop {
                 let field = self.field(&mut record.odd_quotes);
-                record.fields.push(field);
+                // One field too many is enough to refuse the line, and empty ones there say nothing.
+                let kept = record.fields.len();
+                if kept < MAX_COLUMNS || (kept == MAX_COLUMNS && !field.trim().is_empty()) {
+                    record.fields.push(field);
+                }
                 match bytes.get(self.at) {
                     Some(b) if *b == self.separator => self.at += 1,
                     end => {
@@ -296,6 +315,17 @@ mod tests {
         assert_eq!(records(text, ','), want);
         let odd: Vec<bool> = Records::new(text, ',').map(|r| r.odd_quotes).collect();
         assert_eq!(odd, [true, true, false, true, false]);
+    }
+
+    #[test]
+    fn one_long_line_is_read_once() {
+        // Searched again for each field, either of these takes hours.
+        for broken in ["\"a\"b,", "\"a\"b\","] {
+            let read = records(&broken.repeat(500_000), ',');
+            assert_eq!((read.len(), read[0].1.len()), (1, MAX_COLUMNS + 1), "{broken}");
+        }
+        let read = records(&format!("a,b{}\nc", ",".repeat(500_000)), ',');
+        assert_eq!((read[0].1.len(), &read[1]), (MAX_COLUMNS, &row(2, &["c"])));
     }
 
     #[test]

@@ -284,7 +284,8 @@ impl Filler<'_> {
                 told.clear();
                 break;
             };
-            told.push(self.compared(plan, *column, *prop, cell));
+            // With its property: customer 17 isn't employee 17.
+            told.push((prop.map(|prop| &prop.name), self.compared(plan, *column, *prop, cell)));
         }
         if told.is_empty() {
             let sheet = self.sheet.as_deref().map(|sheet| format!(" of {sheet}")).unwrap_or_default();

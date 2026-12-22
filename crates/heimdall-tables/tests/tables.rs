@@ -234,6 +234,22 @@ async fn a_workbook_is_read_by_sheet_with_its_own_dates_and_numbers() {
     kit.drop().await;
 }
 
+/// Two kinds of number can be alike without being about the same thing.
+#[tokio::test]
+async fn numbers_of_two_kinds_do_not_make_one_thing() {
+    let kit = kit!();
+    let case = kit.case().await;
+    let sha256 = kit.evidence(&case, "Register,Tax\n17,18\n18,17\n17,17\n").await;
+    let company = |key: &str, prop: &str, column: &str| json!({"key": key, "schema": "Company", "same_by": [column], "props": {prop: [{"column": column}]}});
+    let mapping = json!({"things": [
+        company("owner", "registrationNumber", "Register"),
+        company("supplier", "taxNumber", "Tax"),
+    ]});
+    let preview = kit.preview(&case, &body(&sha256, mapping)).await;
+    assert_eq!(preview["schemata"], json!({"Company": 4}), "{preview}");
+    kit.drop().await;
+}
+
 /// Files a spreadsheet program wrote (LibreOffice, from made-up rows).
 #[tokio::test]
 async fn files_of_a_spreadsheet_program_say_the_same_in_both_formats() {
