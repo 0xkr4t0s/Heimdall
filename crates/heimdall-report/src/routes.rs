@@ -24,6 +24,7 @@ use redis::aio::ConnectionManager;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
+use crate::dossier;
 use crate::gather::{self, GatherError};
 use crate::input::ExportInput;
 use crate::run::{ADAPTER, ExportCase};
@@ -42,8 +43,9 @@ pub struct ReportState {
 }
 
 #[derive(Clone)]
-struct Shared {
-    db: Database,
+pub(crate) struct Shared {
+    pub(crate) db: Database,
+    pub(crate) store: FilesystemBlobStore,
     redis: ConnectionManager,
     enqueuer: Arc<dyn Enqueuer>,
     /// Holds the export alone: the API's own registry doesn't offer it.
@@ -53,13 +55,14 @@ struct Shared {
 /// The routes, for any outer state.
 pub fn router<S: Clone + Send + Sync + 'static>(state: ReportState) -> Router<S> {
     let ReportState { db, redis, store, settings, enqueuer } = state;
-    let export = ExportCase::new(db.clone(), store, settings);
+    let export = ExportCase::new(db.clone(), store.clone(), settings);
     // One adapter can't share a name with another.
     let registry = Arc::new(Registry::new(vec![Arc::new(export)], &[]).unwrap_or_default());
     Router::new()
         .route("/cases/{case_id}/export", post(start_export))
         .route("/cases/{case_id}/exports", get(list_exports))
-        .with_state(Shared { db, redis, enqueuer, registry })
+        .merge(dossier::routes::router())
+        .with_state(Shared { db, store, redis, enqueuer, registry })
 }
 
 /// These routes' part of the API's OpenAPI document.
@@ -67,7 +70,7 @@ pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }
 
-fn failed(error: impl std::fmt::Display) -> Response {
+pub(crate) fn failed(error: impl std::fmt::Display) -> Response {
     tracing::error!(module = "report", %error, "report.route_failed");
     internal_error()
 }
@@ -93,6 +96,10 @@ fn read_input(raw: &RawBody) -> Result<ExportInput, Vec<FieldError>> {
         RawBody::Json(value) => value,
         _ => return Err(vec![FieldError::new(["body"], heimdall_http::body::NOT_AN_OBJECT)]),
     };
+    if value.get("dossier").is_some() {
+        let msg = "a dossier is exported by POST /dossiers/{dossier_id}/export";
+        return Err(vec![FieldError::new(["body", "dossier"], msg)]);
+    }
     ExportInput::validate(value).map_err(|errors| errors.iter().map(in_body).collect())
 }
 
@@ -116,6 +123,11 @@ async fn start_export(State(state): State<Shared>, path: PathParams, raw: RawBod
         }
         Err(e) => return failed(e),
     }
+    start(&state, case_id, &input).await
+}
+
+/// Queues the job for an input that was looked at.
+pub(crate) async fn start(state: &Shared, case_id: String, input: &ExportInput) -> Response {
     let request = JobRequest {
         case_id,
         adapters: vec![ADAPTER.to_owned()],

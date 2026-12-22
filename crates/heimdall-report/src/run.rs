@@ -25,6 +25,7 @@ use heimdall_store::audit::{self, Entry};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
+use crate::dossier::{Now, map};
 use crate::gather::{Contents, GatherError, Item, gather};
 use crate::html::{Heading, Picture, Pictures, render};
 use crate::input::ExportInput;
@@ -41,6 +42,8 @@ const LARGE_EDGE: u32 = 1600;
 const SMALL_EDGE: u32 = 320;
 /// More previews than this make a page no browser likes. The items are listed all the same.
 const MAX_PREVIEWS: usize = 500;
+/// Large pictures of a dossier; the evidence list still has a preview of the others.
+const MAX_LARGE: usize = 150;
 /// A picture file larger than this gets no preview.
 const MAX_PICTURE: i64 = 200 * 1024 * 1024;
 
@@ -89,6 +92,9 @@ pub struct CaseExport {
     /// Evidence the report mentions and the ZIP doesn't hold.
     pub left_out: usize,
     pub timestamp: Stamp,
+    /// The dossier it is of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dossier_id: Option<String>,
 }
 
 impl From<GatherError> for AdapterError {
@@ -243,6 +249,27 @@ impl ExportCase {
                 }
             }
         }
+        for block in contents.dossier.iter().flat_map(|d| &d.blocks) {
+            match &block.now {
+                Now::Evidence(shown) if !out.large.contains_key(&shown.item.sha256) => {
+                    if out.large.len() < MAX_LARGE
+                        && let Some(picture) = self.picture(&shown.item, LARGE_EDGE).await
+                    {
+                        out.large.insert(shown.item.sha256.clone(), picture);
+                    }
+                }
+                Now::Map(shown) => {
+                    let shown = shown.clone();
+                    let drawn = blocking(move || {
+                        map::draw(&shown).map_err(|e| AdapterError::parse_error(e.to_string()))
+                    });
+                    if let Some(svg) = drawn.await? {
+                        out.maps.insert(block.id.clone(), svg);
+                    }
+                }
+                _ => {}
+            }
+        }
         let images = contents.evidence.iter().filter(|i| i.mime.starts_with("image/"));
         for (done, item) in images.take(MAX_PREVIEWS).enumerate() {
             if ctx.cancelled().is_set() {
@@ -321,7 +348,7 @@ impl ExportCase {
         result: &CaseExport,
     ) -> Result<(), AdapterError> {
         let mut tx = self.db.begin().await.map_err(database)?;
-        let entry = Entry::new(format!("adapter:{ADAPTER}"), "case.export")
+        let mut entry = Entry::new(format!("adapter:{ADAPTER}"), "case.export")
             .case(case_id)
             .subject("evidence", &result.zip_sha256)
             .detail("title", result.title.as_str())
@@ -332,6 +359,9 @@ impl ExportCase {
             .detail("evidence", result.evidence)
             .detail("notes", result.notes)
             .detail("locations", result.locations);
+        if let Some(dossier) = &input.dossier {
+            entry = entry.detail("dossier_id", dossier.id.as_str()).detail("revision", dossier.revision);
+        }
         audit::append(&mut tx, entry).await.map_err(database)?;
         tx.commit().await.map_err(database)
     }
@@ -381,7 +411,11 @@ impl Adapter for ExportCase {
             // The tokens are evidence of the case like the rest.
             contents = self.read(&case_id, &input).await?;
         }
-        if contents.entities.is_empty() && contents.evidence.is_empty() && contents.notes.is_empty() {
+        if contents.dossier.is_none()
+            && contents.entities.is_empty()
+            && contents.evidence.is_empty()
+            && contents.notes.is_empty()
+        {
             return Err(AdapterError::invalid_input("the selection holds nothing to export"));
         }
 
@@ -439,12 +473,13 @@ impl Adapter for ExportCase {
             zip_sha256,
             zip_size: zip.size,
             manifest_sha256: manifest.sha256,
-            entities: contents.entities.len(),
+            entities: contents.dossier.as_ref().map_or(contents.entities.len(), |d| d.entities),
             evidence: contents.evidence.len(),
             notes: contents.notes.len(),
             locations: contents.locations.len(),
             left_out: contents.left_out.len(),
             timestamp,
+            dossier_id: contents.dossier.as_ref().map(|d| d.id.clone()),
         };
         self.record(&case_id, &input, &result).await?;
         emit_result(ctx, &result).await?;

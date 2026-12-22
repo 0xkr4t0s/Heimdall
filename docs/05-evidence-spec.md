@@ -129,7 +129,20 @@ audit.jsonl                 # audit log rows, one {"id", "row_hash", "row"} per 
 
 **Time stamps (§6).** With an authority configured, included bundles without a token are stamped first and their tokens go into the ZIP. The ZIP is stamped last: its token is evidence beside it (`<name>.zip.tsr`), offered as a download of its own. A failure is reported with the export and doesn't stop it.
 
-**Checking an export offline.**
+### 7.1 Export of a dossier (CORE-017)
+
+A dossier ([ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answers.md)) goes out through the same job, with the same files. The job takes the document as it was when the export was asked for, and what its blocks show when the job reads the case. In place of a choice:
+
+- **Entities:** those a block shows. In `graph.ftm.jsonl` an entity has all its values only when a block shows it whole; otherwise it has the properties shown and the value its name comes from, without the ids merged into it. An entity that a shown value only names is in the report by name and nowhere else.
+- **Evidence:** with `shown`, the files of evidence blocks and the bundles of confirmed locations shown whole; with `cited`, also what the shown values and time claims rest on, the media of timelines, and what those were made from. The rest of what is cited is in `left_out`.
+- **No notes, and no picture of the graph.** Audit rows only about the files that go along, and none that names an entity or note no block shows: what was done to an entity says more of it than its block does.
+- A block that can't be shown (its file was deleted, its saved set is gone, its search took too long) refuses the export.
+- A map block becomes a drawing: numbered places on outlines of land and borders, with a scale, and a list under it.
+
+`selection` is `{"entities": "shown", "evidence": "shown" or "cited", "notes": "none"}`, and `manifest.json` has a further field `dossier`: its `id`, its `revision`, and for each block `id`, `kind` and the `entities` or `evidence` it shows. The version stays 1: the script checks such a ZIP as any other.
+
+### 7.2 Checking an export offline
+
 
 ```bash
 python3 scripts/verify_export.py export.zip                                              # also takes an unpacked folder

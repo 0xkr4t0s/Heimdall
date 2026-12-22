@@ -80,6 +80,8 @@ Tables are grouped by Postgres schema. Columns shown are essentials; migrations 
 case(id ulid pk, title, description, tags text[], status, noisy_actions bool,
      llm_policy ['hosted'|'local_only'|'disabled'] default 'hosted', created_at, updated_at)   -- ADR-0010
 note(id, case_id fk, entity_id null, body_md, created_at, updated_at, search_tsv tsvector generated)
+dossier(id, case_id fk, title, revision, created_at, updated_at)                 -- Q9a
+dossier_block(dossier_id fk, id, position, block jsonb, placed_at null, placed jsonb null)   -- Q9a
 audit_log(id bigserial, ts, actor ['operator'|'system'|'adapter:<name>'], action, case_id, subject_type,
           subject_id, details jsonb, prev_hash, row_hash)   -- hash-chained, see 05
 setting(key pk, value jsonb)                   -- e.g. adapter:<name> → {enabled, egress_route};
@@ -102,6 +104,8 @@ helper(id ulid pk, name, platform, version, helper_key, own_keys_sealed, paired_
 `ai_usage` (migration `0011`, MG.13) is written by `ctx.llm` before each provider call with an estimate of the prompt (`pending`), and settled with the provider's own token counts after; the caps per case and per UTC day are sums over it, so they hold across worker restarts, and a call cut off by a dying worker stays counted at its estimate. `model` is the model that answered. `image_tokens` is our estimate of the pictures' share of `input_tokens` (the provider counts them together). `input_tokens` is in tokens at the plain input price: Claude's cache writes count twice, cache reads at the fraction the model bills them ([ADR-0010](adr/0010-llm-provider-abstraction.md)). `cost_micros` is US dollars × 10⁶ by the price table at the time of the call, null when the model had no price; local-model rows have `hosted` false and no cost. Its foreign keys are `SET NULL`: what was spent stays on record when a case or job is gone.
 
 A case can be hard-deleted only while it has no jobs or evidence (the foreign keys `RESTRICT`); after that it's archived instead, because evidence stays on record (EVD-007).
+
+- **Dossiers** (CORE-017, migration `0034`, [ADR-0061](adr/0061-a-dossier-holds-questions-and-its-export-the-answers.md)). `block` is a block as `heimdall-report` writes it: what it shows (an entity, a set, a file), never what that was. `placed` holds the facts it showed at `placed_at`, to tell what changed since; nothing else reads it. `revision` goes up with each save, and a save names the one it was made from. A case's dossiers go with it.
 
 ### `jobs`
 ```

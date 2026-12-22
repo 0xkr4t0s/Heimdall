@@ -7,19 +7,22 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::Read;
 
+use ::time::OffsetDateTime;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::timestamp;
 use heimdall_ftm::{PropertyType, model};
 use heimdall_geoint::bundle;
+use heimdall_graph::routes::output::time;
 use heimdall_graph::service::clusters_of;
 use heimdall_graph::stream::{self, Export, Vocabulary};
 use heimdall_graph::{GraphError, models::Edge};
 use heimdall_store::audit::{self, AuditError, AuditRow, ChainReport};
+use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use sqlx::PgConnection;
-use time::OffsetDateTime;
 
+use crate::dossier::freeze::{self, Frozen};
 use crate::input::{EvidencePick, ExportInput, Pick};
 use crate::run::ADAPTER;
 
@@ -46,7 +49,7 @@ pub enum GatherError {
     Audit(#[from] AuditError),
 }
 
-type Result<T, E = GatherError> = std::result::Result<T, E>;
+pub(crate) type Result<T, E = GatherError> = std::result::Result<T, E>;
 
 /// An evidence item of the case.
 #[derive(Debug, Clone, PartialEq)]
@@ -83,13 +86,14 @@ impl Item {
 }
 
 /// Who says a value, and from what.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Source {
     pub evidence_sha256: Option<String>,
     pub origin: String,
     pub adapter: Option<String>,
     /// The model, for a value an AI proposed and the operator accepted.
     pub model: Option<String>,
+    #[serde(serialize_with = "time")]
     pub first_seen: OffsetDateTime,
 }
 
@@ -132,7 +136,7 @@ impl Entity {
 }
 
 /// What the operator marked for one clue of a location, as the bundle's manifest says.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Mark {
     pub summary: String,
     /// Whether the clue speaks against the place.
@@ -146,7 +150,7 @@ pub struct Mark {
 }
 
 /// A verification bundle (05 §2 rule 9), as its manifest says.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Bundle {
     pub manifest_sha256: String,
     pub subject_sha256: Option<String>,
@@ -163,7 +167,7 @@ pub struct Bundle {
 
 impl Bundle {
     /// Every file the manifest names.
-    fn files(&self) -> impl Iterator<Item = &String> {
+    pub(crate) fn files(&self) -> impl Iterator<Item = &String> {
         self.subject_sha256
             .iter()
             .chain(self.parts.iter().map(|(_, sha256)| sha256))
@@ -172,7 +176,7 @@ impl Bundle {
 }
 
 /// A confirmed geolocation.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Location {
     pub entity_id: String,
     pub name: String,
@@ -224,10 +228,10 @@ pub struct LeftOut {
     pub why: &'static str,
 }
 
-const NOT_CHOSEN: &str = "not chosen for this export";
-const DELETED: &str = "deleted from the case";
-const EXPORT: &str = "a file of an earlier export";
-const UNKNOWN: &str = "not evidence of this case";
+pub(crate) const NOT_CHOSEN: &str = "not chosen for this export";
+pub(crate) const DELETED: &str = "deleted from the case";
+pub(crate) const EXPORT: &str = "a file of an earlier export";
+pub(crate) const UNKNOWN: &str = "not evidence of this case";
 
 /// Everything an export holds.
 #[derive(Debug, Clone)]
@@ -250,6 +254,8 @@ pub struct Contents {
     pub left_out: Vec<LeftOut>,
     /// Bundle manifests no time-stamp authority was ever asked about.
     pub unstamped: Vec<String>,
+    /// The dossier the export is made of, block by block; none for an export of chosen things.
+    pub dossier: Option<Frozen>,
 }
 
 impl Contents {
@@ -327,17 +333,19 @@ pub async fn check(conn: &mut PgConnection, case_id: &str, input: &ExportInput) 
     Ok(title)
 }
 
-struct StatementRow {
-    root: String,
-    prop: String,
-    prop_type: String,
-    value: String,
-    source: Source,
+#[derive(Debug, Clone)]
+pub(crate) struct StatementRow {
+    pub(crate) root: String,
+    pub(crate) prop: String,
+    pub(crate) prop_type: String,
+    pub(crate) value: String,
+    pub(crate) source: Source,
 }
 
-struct EntityRow {
-    schema: String,
-    caption: String,
+#[derive(Debug, Clone)]
+pub(crate) struct EntityRow {
+    pub(crate) schema: String,
+    pub(crate) caption: String,
 }
 
 /// The live statements of the case (no retracted one, no AI proposal that wasn't accepted) under the
@@ -393,7 +401,7 @@ async fn read_graph(
     Ok((entities, roots, statements))
 }
 
-fn is_relationship(schema: &str) -> bool {
+pub(crate) fn is_relationship(schema: &str) -> bool {
     model().get(schema).is_some_and(|s| s.edge)
 }
 
@@ -406,6 +414,9 @@ pub async fn gather(
     input: &ExportInput,
 ) -> Result<Contents> {
     let case_title = check(conn, case_id, input).await?;
+    if let Some(dossier) = &input.dossier {
+        return freeze::gather(conn, store, case_id, case_title, dossier).await;
+    }
     let taken_at = sqlx::query_scalar!(r#"SELECT now() AS "now!""#).fetch_one(&mut *conn).await?;
     let (rows, roots, statements) = read_graph(conn, case_id).await?;
     let mut stated: HashMap<&str, Vec<&StatementRow>> = HashMap::new();
@@ -466,13 +477,7 @@ pub async fn gather(
     });
 
     // Which evidence.
-    let items = read_items(conn, case_id).await?;
-    let exported: HashSet<&str> =
-        items.values().filter(|i| i.adapter.as_deref() == Some(ADAPTER)).map(|i| i.sha256.as_str()).collect();
-    let of_export = |item: &Item| {
-        exported.contains(item.sha256.as_str())
-            || item.derived_from_sha256.as_deref().is_some_and(|sha| exported.contains(sha))
-    };
+    let items = read_items(conn, case_id, None).await?;
     let mut cited: BTreeSet<String> = BTreeSet::new();
     for st in chosen.iter().flat_map(|id| stated.get(id.as_str()).into_iter().flatten()) {
         cited.extend(st.source.evidence_sha256.clone());
@@ -501,18 +506,90 @@ pub async fn gather(
         EvidencePick::Cited => wanted.extend(cited.iter().cloned()),
     }
     if input.evidence == EvidencePick::Cited {
-        // What a cited file was made from, back to the original: without it the derivation can't be
-        // repeated.
-        let mut open: Vec<String> = wanted.iter().cloned().collect();
-        while let Some(sha256) = open.pop() {
-            let parent = items.get(&sha256).and_then(|i| i.derived_from_sha256.clone());
-            if let Some(parent) = parent.filter(|p| items.get(p).is_some_and(|i| i.deleted_at.is_none()))
-                && wanted.insert(parent.clone())
-            {
-                open.push(parent);
-            }
+        add_parents(&mut wanted, &items);
+    }
+    let Taken { evidence, tokens, left_out, unstamped } = take(&items, &wanted, &cited, &locations);
+
+    let (notes, other_notes) = read_notes(conn, case_id, input, &roots, &chosen).await?;
+    let graph = stream::export_selected(conn, case_id, Vocabulary::Heimdall, &chosen).await?;
+    let members: HashSet<String> =
+        clusters_of(conn, chosen.iter().cloned()).await?.into_values().flatten().collect();
+    let files: HashSet<String> =
+        evidence.iter().chain(tokens.values().flatten()).map(|i| i.sha256.clone()).collect();
+    // What is left out by its hash is named in the export anyway.
+    let named_files: HashSet<&str> = left_out.iter().map(|i| i.sha256.as_str()).collect();
+    let outside = roots
+        .keys()
+        .filter(|id| !members.contains(*id))
+        .chain(
+            items.keys().filter(|sha256| !files.contains(*sha256) && !named_files.contains(sha256.as_str())),
+        )
+        .cloned()
+        .chain(other_notes)
+        .collect();
+    let about = AboutIds {
+        whole: input.is_whole_case(),
+        outside,
+        entities: members,
+        evidence: files,
+        notes: notes.iter().map(|n| n.id.clone()).collect(),
+        investigations: locations.iter().filter_map(|l| l.investigation.clone()).collect(),
+    };
+    let audit = read_audit(conn, case_id, &about).await?;
+    Ok(Contents {
+        case_id: case_id.to_owned(),
+        case_title,
+        taken_at,
+        entities,
+        edges,
+        locations,
+        evidence,
+        tokens,
+        notes,
+        audit,
+        graph,
+        left_out,
+        unstamped,
+        dossier: None,
+    })
+}
+
+/// The files of an export, and those it only refers to.
+pub(crate) struct Taken {
+    pub(crate) evidence: Vec<Item>,
+    pub(crate) tokens: BTreeMap<String, Vec<Item>>,
+    pub(crate) left_out: Vec<LeftOut>,
+    pub(crate) unstamped: Vec<String>,
+}
+
+/// Adds what the wanted files were made from, back to the original: without it the derivation can't be
+/// repeated.
+pub(crate) fn add_parents(wanted: &mut BTreeSet<String>, items: &BTreeMap<String, Item>) {
+    let mut open: Vec<String> = wanted.iter().cloned().collect();
+    while let Some(sha256) = open.pop() {
+        let parent = items.get(&sha256).and_then(|i| i.derived_from_sha256.clone());
+        if let Some(parent) = parent.filter(|p| items.get(p).is_some_and(|i| i.deleted_at.is_none()))
+            && wanted.insert(parent.clone())
+        {
+            open.push(parent);
         }
     }
+}
+
+/// Takes the `wanted` files that are there to take, with their time stamps. What is `cited`, or named by
+/// a bundle or a file that goes along, is listed when it stays behind.
+pub(crate) fn take(
+    items: &BTreeMap<String, Item>,
+    wanted: &BTreeSet<String>,
+    cited: &BTreeSet<String>,
+    locations: &[Location],
+) -> Taken {
+    let exported: HashSet<&str> =
+        items.values().filter(|i| i.adapter.as_deref() == Some(ADAPTER)).map(|i| i.sha256.as_str()).collect();
+    let of_export = |item: &Item| {
+        exported.contains(item.sha256.as_str())
+            || item.derived_from_sha256.as_deref().is_some_and(|sha| exported.contains(sha))
+    };
     let live = |sha256: &str| items.get(sha256).filter(|i| i.deleted_at.is_none() && !of_export(i));
     let included: BTreeSet<&str> =
         wanted.iter().filter_map(|sha256| live(sha256)).map(|i| i.sha256.as_str()).collect();
@@ -556,48 +633,7 @@ pub async fn gather(
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect();
-
-    let (notes, other_notes) = read_notes(conn, case_id, input, &roots, &chosen).await?;
-    let graph = stream::export_selected(conn, case_id, Vocabulary::Heimdall, &chosen).await?;
-    let members: HashSet<String> =
-        clusters_of(conn, chosen.iter().cloned()).await?.into_values().flatten().collect();
-    let files: HashSet<String> =
-        evidence.iter().chain(tokens.values().flatten()).map(|i| i.sha256.clone()).collect();
-    // What is left out by its hash is named in the export anyway.
-    let named_files: HashSet<&str> = left_out.iter().map(|i| i.sha256.as_str()).collect();
-    let outside = roots
-        .keys()
-        .filter(|id| !members.contains(*id))
-        .chain(
-            items.keys().filter(|sha256| !files.contains(*sha256) && !named_files.contains(sha256.as_str())),
-        )
-        .cloned()
-        .chain(other_notes)
-        .collect();
-    let about = AboutIds {
-        whole: input.is_whole_case(),
-        outside,
-        entities: members,
-        evidence: files,
-        notes: notes.iter().map(|n| n.id.clone()).collect(),
-        investigations: locations.iter().filter_map(|l| l.investigation.clone()).collect(),
-    };
-    let audit = read_audit(conn, case_id, &about).await?;
-    Ok(Contents {
-        case_id: case_id.to_owned(),
-        case_title,
-        taken_at,
-        entities,
-        edges,
-        locations,
-        evidence,
-        tokens,
-        notes,
-        audit,
-        graph,
-        left_out,
-        unstamped,
-    })
+    Taken { evidence, tokens, left_out, unstamped }
 }
 
 fn describe(id: &str, row: &EntityRow, statements: &[&StatementRow], chosen: &BTreeSet<String>) -> Entity {
@@ -638,13 +674,19 @@ fn describe(id: &str, row: &EntityRow, statements: &[&StatementRow], chosen: &BT
     }
 }
 
-async fn read_items(conn: &mut PgConnection, case_id: &str) -> Result<BTreeMap<String, Item>> {
+/// The case's evidence by hash, deleted items included; with `only`, these items alone.
+pub(crate) async fn read_items(
+    conn: &mut PgConnection,
+    case_id: &str,
+    only: Option<&[String]>,
+) -> Result<BTreeMap<String, Item>> {
     let items = sqlx::query_as!(
         Item,
         "SELECT sha256, size, mime, original_name, captured_at, source_url, origin, adapter, adapter_version, \
                 run_id, derived_from_sha256, transform, archive_urls, deleted_at \
-         FROM evidence.item WHERE case_id = $1",
+         FROM evidence.item WHERE case_id = $1 AND ($2::varchar[] IS NULL OR sha256 = ANY($2))",
         case_id,
+        only as Option<&[String]>,
     )
     .fetch_all(&mut *conn)
     .await?;
@@ -700,7 +742,7 @@ fn text_at(value: &Value, pointer: &str) -> Option<String> {
 }
 
 /// A location's values, and the bundles its statements cite.
-fn locate(
+pub(crate) fn locate(
     store: &FilesystemBlobStore,
     id: &str,
     statements: &[&StatementRow],
@@ -776,15 +818,15 @@ fn read_bundle(store: &FilesystemBlobStore, sha256: &str) -> Result<Bundle> {
 }
 
 /// What an audit row may be about to go along.
-struct AboutIds {
-    whole: bool,
+pub(crate) struct AboutIds {
+    pub(crate) whole: bool,
     /// Entities, evidence and notes of the case that are not in the export. A row that names one
     /// anywhere stays out, whatever it is about.
-    outside: HashSet<String>,
-    entities: HashSet<String>,
-    evidence: HashSet<String>,
-    notes: HashSet<String>,
-    investigations: HashSet<String>,
+    pub(crate) outside: HashSet<String>,
+    pub(crate) entities: HashSet<String>,
+    pub(crate) evidence: HashSet<String>,
+    pub(crate) notes: HashSet<String>,
+    pub(crate) investigations: HashSet<String>,
 }
 
 impl AboutIds {
@@ -821,7 +863,11 @@ impl AboutIds {
     }
 }
 
-async fn read_audit(conn: &mut PgConnection, case_id: &str, about: &AboutIds) -> Result<AuditExtract> {
+pub(crate) async fn read_audit(
+    conn: &mut PgConnection,
+    case_id: &str,
+    about: &AboutIds,
+) -> Result<AuditExtract> {
     let chain = audit::verify_chain(conn).await?;
     let head = sqlx::query!("SELECT id, row_hash FROM core.audit_log ORDER BY id DESC LIMIT 1")
         .fetch_optional(&mut *conn)

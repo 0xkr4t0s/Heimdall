@@ -1,0 +1,24 @@
+.block{margin:20px 0}
+.of-text h2:first-child,.of-text h3:first-child,.of-text h4:first-child{margin-top:10px}
+.of-text p,.of-text ul{max-width:75ch}
+.block h3{margin-top:0}
+.type,.by{color:var(--soft);font-size:13px;font-weight:400}
+.wide{overflow-x:auto}
+.set{table-layout:auto}
+.set th,.set td{width:auto;padding:5px 12px 5px 0;border-bottom:1px solid var(--line)}
+.set .number{width:32px;font-variant-numeric:tabular-nums}
+.caption{color:var(--ink);display:block}
+.made{margin:14px 0}
+.map{display:block;width:100%;height:auto;background:#e4edf3;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.map .land path{fill:#f7f5ef;stroke:#a9b3bd;stroke-width:.8;fill-rule:evenodd}
+.map .grid line{stroke:#8fa0ae;stroke-width:.4;stroke-dasharray:2 4}
+.map .grid text,.map .scale text{font-size:10.5px;fill:var(--soft)}
+.map .around circle{fill:var(--link);fill-opacity:.14;stroke:var(--link);stroke-width:1}
+.map .inset rect{fill:#e4edf3;stroke:var(--ink);stroke-width:4}
+.map .inset .land path{stroke-width:3.5}
+.map .inset circle{fill:var(--link);stroke:#fff;stroke-width:6}
+.map .places circle{fill:var(--link);stroke:#fff;stroke-width:1.5}
+.map .places text{font-size:10.5px;font-weight:600;text-anchor:middle;fill:#fff}
+.map .scale path{fill:none;stroke:var(--ink);stroke-width:1.4}
+.map .scale text{text-anchor:end;fill:var(--ink)}
+@media print{.map,.made,.block figure{break-inside:avoid}.wide{overflow:visible}}

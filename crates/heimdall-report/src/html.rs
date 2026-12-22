@@ -1,6 +1,8 @@
 //! The report: one HTML file that loads nothing and runs nothing (its own policy forbids both), and
 //! that prints to PDF from any browser. Pure: the same contents give the same text.
 
+mod dossier;
+
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 
@@ -14,6 +16,7 @@ use crate::layout;
 use crate::package::file_name;
 
 const STYLE: &str = include_str!("report.css");
+const DOSSIER_STYLE: &str = include_str!("dossier.css");
 
 /// A picture as the report carries it: re-encoded without its metadata.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,10 +30,12 @@ pub struct Picture {
 /// The pictures made for the report, by evidence hash.
 #[derive(Debug, Clone, Default)]
 pub struct Pictures {
-    /// Of confirmed locations, large.
+    /// Of confirmed locations and a dossier's evidence blocks, large.
     pub large: HashMap<String, Picture>,
     /// For the evidence list.
     pub small: HashMap<String, Picture>,
+    /// A dossier's map blocks as SVG, by block.
+    pub maps: HashMap<String, String>,
 }
 
 /// What the report says about itself.
@@ -115,20 +120,25 @@ pub fn render(heading: Heading<'_>, contents: &Contents, pictures: &Pictures) ->
         captions: contents.entities.iter().map(|e| (e.id.as_str(), e.caption.as_str())).collect(),
     };
     let mut out = String::new();
+    let more = if contents.dossier.is_some() { DOSSIER_STYLE } else { "" };
     put!(
         out,
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
          <meta http-equiv=\"Content-Security-Policy\" \
          content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\">\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-         <meta name=\"referrer\" content=\"no-referrer\"><title>{}</title><style>{STYLE}</style></head><body><main>\n",
+         <meta name=\"referrer\" content=\"no-referrer\"><title>{}</title><style>{STYLE}{more}</style></head><body><main>\n",
         esc(heading.title)
     );
-    report.header(&mut out, heading);
-    report.locations(&mut out);
-    report.graph(&mut out);
-    report.entities(&mut out);
-    report.notes(&mut out);
+    if let Some(dossier) = &contents.dossier {
+        report.dossier(&mut out, heading, dossier);
+    } else {
+        report.header(&mut out, heading);
+        report.locations(&mut out);
+        report.graph(&mut out);
+        report.entities(&mut out);
+        report.notes(&mut out);
+    }
     report.evidence(&mut out);
     report.checking(&mut out);
     out.push_str("</main></body></html>\n");
@@ -136,13 +146,19 @@ pub fn render(heading: Heading<'_>, contents: &Contents, pictures: &Pictures) ->
 }
 
 impl Report<'_> {
-    fn header(&self, out: &mut String, heading: Heading<'_>) {
+    fn title(&self, out: &mut String, heading: Heading<'_>) {
         let c = self.contents;
-        put!(out, "<header><h1>{}</h1><p class=\"meta\">", esc(heading.title));
+        put!(out, "<h1>{}</h1><p class=\"meta\">", esc(heading.title));
         if heading.title != c.case_title {
             put!(out, "Case: {}. ", esc(&c.case_title));
         }
         put!(out, "Made {} with {}.</p>", when(c.taken_at), esc(heading.generator));
+    }
+
+    fn header(&self, out: &mut String, heading: Heading<'_>) {
+        let c = self.contents;
+        out.push_str("<header>");
+        self.title(out, heading);
         if !heading.opening.is_empty() {
             put!(out, "<div class=\"text\" dir=\"auto\">{}</div>", esc(heading.opening));
         }
@@ -166,6 +182,10 @@ impl Report<'_> {
     fn cite(&self, sha256: &str) -> String {
         match self.numbers.get(sha256) {
             Some(n) => format!("<a href=\"#e{n}\">E{n}</a>"),
+            // A dossier says it once, in the list at its end: as a rule it holds only the files it shows.
+            None if self.contents.dossier.is_some() => {
+                format!("<span class=\"gone\">{}…</span>", esc(prefix(sha256)))
+            }
             None => format!("<span class=\"gone\">{}… (not in this export)</span>", esc(prefix(sha256))),
         }
     }
@@ -213,7 +233,9 @@ impl Report<'_> {
             esc(&location.longitude),
             location.accuracy_m.as_ref().map_or_else(String::new, |m| format!(" ± {} m", esc(m))),
         );
-        if let Some(subject) = &location.subject {
+        if let Some(subject) = &location.subject
+            && self.captions.contains_key(subject.as_str())
+        {
             put!(out, "<dt>Located media</dt><dd>{}</dd>", self.entity_link(subject));
         }
         if let Some(method) = &location.method {
