@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { ExpandIcon, PlayIcon, Share2Icon, XIcon } from "lucide-react"
+import {
+  ExpandIcon,
+  LayersIcon,
+  PlayIcon,
+  Share2Icon,
+  XIcon,
+} from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
 import {
@@ -10,7 +16,7 @@ import {
 import type { PivotOut, StatementOut } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { shortHash } from "@/lib/format"
@@ -109,6 +115,14 @@ export function EntityPanel({
             <Share2Icon />
             {onExpand ? "Show only its network" : "Show in the graph"}
           </Button>
+          <Link
+            to="/entities/$entityId"
+            params={{ entityId }}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+          >
+            <LayersIcon />
+            See across cases
+          </Link>
         </div>
       )}
       {entity.isError ? (
@@ -219,7 +233,7 @@ function EntityLink({
   )
 }
 
-function Pivots({
+export function Pivots({
   caseId,
   pivots,
   loading,

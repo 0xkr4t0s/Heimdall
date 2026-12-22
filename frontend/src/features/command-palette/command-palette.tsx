@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import {
   ArrowRightIcon,
   FolderIcon,
+  LayersIcon,
   PlayIcon,
   SearchIcon,
   Share2Icon,
@@ -183,7 +184,7 @@ function Palette({
   onNewJob: (caseId: string, adapter: string) => void
 }) {
   const navigate = useNavigate()
-  const { caseId } = useParams({ strict: false })
+  const { caseId, entityId } = useParams({ strict: false })
   const [input, setInput] = React.useState("")
   // The item the operator moved to. Until they move, the first one is highlighted, also when
   // entities arrive after the rest.
@@ -201,6 +202,11 @@ function Palette({
   const adapters = useQuery({
     ...listAdaptersOptions(),
     enabled: caseId !== undefined,
+  })
+  // On a page of no case (one thing across cases, the Explorer) the selection says which it is.
+  const pivotCase = useQuery({
+    ...getCaseOptions({ path: { case_id: selection?.caseId ?? "" } }),
+    enabled: selection !== null,
   })
   const pivots = useQuery({
     ...listPivotsOptions({ path: { entity_id: selection?.entityId ?? "" } }),
@@ -239,15 +245,16 @@ function Palette({
       void navigate({ to: "/cases/$caseId", params: { caseId: c.id } }),
   })
   const pivotItem = (p: PivotOut): Item => {
-    const blocked = archived
-      ? "reopen the case to run jobs"
-      : pivotBlocked(p, kase.data?.noisy_actions ?? false)
+    const blocked =
+      pivotCase.data?.status === "archived"
+        ? "reopen the case to run jobs"
+        : pivotBlocked(p, pivotCase.data?.noisy_actions ?? false)
     return {
       id: `pivot:${p.adapter}:${p.kind}:${p.value}`,
       icon: PlayIcon,
       label: p.title,
       hint: blocked ? `Off: ${blocked}` : pivotValue(p),
-      disabled: blocked !== null || !kase.data,
+      disabled: blocked !== null || !pivotCase.data,
       run: () => {
         if (selection) void pivot.run(selection.caseId, p)
       },
@@ -258,15 +265,21 @@ function Palette({
     caseTitle?: string
   ): Item => ({
     id: `entity:${entity.id}`,
-    icon: Share2Icon,
+    // The open case's in its graph; any other on its own page, which has every case that knows it.
+    icon: entity.caseId === caseId ? Share2Icon : LayersIcon,
     label: entity.caption || schemaLabel(entity.schema),
     hint: [schemaLabel(entity.schema), caseTitle].filter(Boolean).join(", "),
     run: () =>
-      void navigate({
-        to: "/cases/$caseId/graph",
-        params: { caseId: entity.caseId },
-        search: { root: entity.id },
-      }),
+      entity.caseId === caseId
+        ? void navigate({
+            to: "/cases/$caseId/graph",
+            params: { caseId: entity.caseId },
+            search: { root: entity.id },
+          })
+        : void navigate({
+            to: "/entities/$entityId",
+            params: { entityId: entity.id },
+          }),
   })
   // What to say when a search shows no entities.
   const entityNote = (
@@ -304,6 +317,22 @@ function Palette({
               ? errorMessage(pivots.error)
               : "No tool takes this entity as input yet.",
     })
+    if (selection.entityId !== entityId && matches(query, "see across cases"))
+      groups.push({
+        heading: "Open entity",
+        items: [
+          {
+            id: "across",
+            icon: LayersIcon,
+            label: `See ${selection.caption} across cases`,
+            run: () =>
+              void navigate({
+                to: "/entities/$entityId",
+                params: { entityId: selection.entityId },
+              }),
+          },
+        ],
+      })
   }
   groups.push({
     heading: "Cases",
