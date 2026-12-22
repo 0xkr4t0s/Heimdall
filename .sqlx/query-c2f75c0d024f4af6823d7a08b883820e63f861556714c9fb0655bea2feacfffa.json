@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT payload -> 'solver' AS \"solver!\" FROM geoint.step\n           WHERE investigation_id = $1 AND kind = 'tool_result' AND jsonb_exists(payload, 'solver')\n           ORDER BY seq",
+  "query": "SELECT payload -> 'solver' AS \"solver!\" FROM geoint.step\n           WHERE investigation_id = $1 AND kind IN ('tool_result', 'runtime') AND jsonb_exists(payload, 'solver')\n           ORDER BY seq",
   "describe": {
     "columns": [
       {
@@ -19,5 +19,5 @@
       null
     ]
   },
-  "hash": "b878dadc4439c27d6e824f81649c134029f74655ac557d81cabc71397d4f6e5f"
+  "hash": "c2f75c0d024f4af6823d7a08b883820e63f861556714c9fb0655bea2feacfffa"
 }

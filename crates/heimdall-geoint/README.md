@@ -6,10 +6,20 @@ Layer 3 of the Rust backend (card R14, [ADR-0043](../../docs/adr/0043-rust-backe
 
 - `service`: `create_investigation` (takes `NewInvestigation` and the default `Budget`), `get_investigation`, `list_investigations`, `update_investigation` (takes `InvestigationChanges`), `add_feedback`, `record_run`, `run_step`, `add_clues`, `decide_clue` (takes the edits as sent, in `ClueDecision` field order), `add_candidates`, `score_candidates`, `confirm_candidate` (takes `Confirmation`), `reject_candidate`, `resolve`, `candidate_space`, `list_steps`, `read_state`, `locked`, `add_step`. Each takes the caller's `&mut PgConnection` and audits in the caller's transaction. Rows come back as `heimdall-geoint-types` views (`ClueView`, `CandidateView`, `StepView`, `GeointState`); `Investigation::view()` gives the `InvestigationView`. Refusals are `GeointError::Refused { status, detail }` with the Python texts; what the reference lets raise is `GeointError::Internal` (a 500).
 - `Writer { actor, run_id, job_id, ai_meta }`: the operator (`Writer::operator()`) or an adapter run. The run context's `ctx.geoint` calls (R18) are `record_run`, `run_step`, `add_clues`, `add_candidates`, `score_candidates` and `read_state` with the run's writer and case; they take the typed `ClueIn`, `CandidateIn`, `CandidateScore` and `Usage` of `heimdall-geoint-types`.
-- `routes::router::<S>()` (needs `GeointRoutes: FromRef<S>`): `GET/POST /cases/{case_id}/geoint/investigations`, `GET/PATCH /geoint/investigations/{id}`, `.../steps`, `.../space`, `.../feedback`, `.../clues`, `.../candidates`, `POST /geoint/clues/{id}/decide`, `POST /geoint/candidates/{id}/confirm` and `.../reject`. `heimdall-api` (R21) nests it under `/api` inside its operator sign-in layer, security headers and fallbacks, with `GeointRoutes { db, default_budget: GeointRoutes::budget_of(&settings.geoint), agent }`. `routes::openapi()` is these routes' part of the frozen OpenAPI document.
+- `routes::router::<S>()` (needs `GeointRoutes: FromRef<S>`): `GET/POST /cases/{case_id}/geoint/investigations`, `GET/PATCH /geoint/investigations/{id}`, `.../steps`, `.../space`, `.../feedback`, `.../clues`, `.../candidates`, `POST /geoint/clues/{id}/decide`, `POST /geoint/candidates/{id}/confirm`, `.../confirm-with-bundle` and `.../reject`. `heimdall-api` (R21) nests it under `/api` inside its operator sign-in layer, security headers and fallbacks, with `GeointRoutes { db, store, default_budget: GeointRoutes::budget_of(&settings.geoint), agent }`. `routes::openapi()` is these routes' part of the frozen OpenAPI document.
 - `AgentHook`: what the routes ask of the agent runtime (R20). Closing an investigation whose agent is not idle, and confirming a candidate, call `advance(investigation_id)` after the change is committed; closing then answers with the investigation read again. `NoAgent` does nothing. The agent's own routes (`run`, `next`, `pause`, `resume`, `cancel`, `outside-tools/allow|withdraw`, `tools`) are R20's.
 - `input`: request bodies checked as pydantic checks `InvestigationIn`, `InvestigationPatch`, `FeedbackIn`, `ClueIn`, `ClueDecision`, `CandidateIn`, `CandidateConfirm`, `CandidateReject` and `SolverFacts`, every error with pydantic's `loc` and `msg` in pydantic's order. Values are then read with `heimdall-geoint-types`.
 - `registry`: `load`, `lint_skill`, `SkillRegistry` (`catalogue`, `render_catalogue`, `select`, `render_skill`, `read_reference`, `resolve`), `read_lock`, `render_lock`, `check_lock`, `load_for_settings`. `pyval` holds the Python values the lint reasons about.
+
+## The verification bundle (card MG.8b, new in Rust)
+
+`bundle::confirm_with_bundle(db, store, candidate_id, request)` confirms a candidate with what the
+operator compared: subject crop, reference, side-by-side and trail, named by a manifest that the
+`HdGeolocation` cites (13 §7.1, 05 §2 rule 9). `picture` decodes, crops and draws. The route is
+`POST /api/geoint/candidates/{id}/confirm-with-bundle`; Python never had it, so it is documented in
+`data/openapi_added.json` (`openapi_added()`), beside the ported part. `GeointRoutes` therefore
+holds the blob store. To follow a bundle, start at the manifest: `type` is
+`geolocation_verification`, and `parts[]` names every item by role and SHA-256.
 
 ## How parity is proven
 

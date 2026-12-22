@@ -4,9 +4,11 @@
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use heimdall_core::evidence::EvidenceRef;
 use heimdall_evidence::FilesystemBlobStore;
 use heimdall_evidence::blobstore::{BlobError, link_or_copy_into_temp};
 use heimdall_evidence::neardup::{self, NearDupError};
@@ -99,6 +101,83 @@ async fn evd001_same_bytes_one_blob_one_row_per_case() {
         .await
         .unwrap();
     assert_eq!(rows, 2);
+    db.drop().await;
+}
+
+/// Two captures of the same bytes in one case, the second begun while the first is uncommitted. The
+/// first then commits or rolls back; the second's result is returned with the case.
+async fn overlapping_captures(
+    db: &TestDatabase,
+    store: &FilesystemBlobStore,
+    commit_first: bool,
+) -> (String, Result<EvidenceRef, EvidenceError>) {
+    let pool = db.runtime();
+    let mut conn = pool.acquire().await.unwrap();
+    let case_id = make_case(&mut conn, "A").await;
+    let mut first = pool.begin().await.unwrap();
+    service::capture_bytes(&mut first, store, &case_id, png(), &upload()).await.unwrap();
+
+    let mut second = pool.begin().await.unwrap();
+    let pid: i32 = sqlx::query_scalar("SELECT pg_backend_pid()").fetch_one(&mut *second).await.unwrap();
+    let task = tokio::spawn({
+        let (store, case_id) = (store.clone(), case_id.clone());
+        async move {
+            let captured = service::capture_bytes(&mut second, &store, &case_id, png(), &upload()).await;
+            if captured.is_ok() {
+                second.commit().await.unwrap();
+            }
+            captured
+        }
+    });
+    // The second has seen no row and now waits for the first's transaction to end.
+    let waits = async {
+        while !sqlx::query_scalar::<_, bool>("SELECT cardinality(pg_blocking_pids($1)) > 0")
+            .bind(pid)
+            .fetch_one(&mut *conn)
+            .await
+            .unwrap()
+        {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(30), waits).await.expect("the second capture never waited");
+    if commit_first {
+        first.commit().await.unwrap()
+    } else {
+        first.rollback().await.unwrap()
+    }
+    (case_id, task.await.unwrap())
+}
+
+async fn rows_and_captures(db: &TestDatabase, case_id: &str) -> (i64, i64) {
+    sqlx::query_as(
+        "SELECT (SELECT count(*) FROM evidence.item WHERE case_id = $1), \
+         (SELECT count(*) FROM core.audit_log WHERE case_id = $1 AND action = 'evidence.capture')",
+    )
+    .bind(case_id)
+    .fetch_one(db.runtime().pool())
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn evd001_captures_of_the_same_bytes_at_once_share_one_row() {
+    let Some((db, _dir, store)) = setup().await else { return };
+    let (case_id, second) = overlapping_captures(&db, &store, true).await;
+    let second = second.unwrap();
+    assert_eq!(second.sha256.as_str(), hex::encode(Sha256::digest(png())));
+    assert_eq!((second.case_id.as_str(), second.mime.as_str()), (case_id.as_str(), "image/png"));
+    // As when one capture follows the other: one row, one audit entry.
+    assert_eq!(rows_and_captures(&db, &case_id).await, (1, 1));
+    db.drop().await;
+}
+
+#[tokio::test]
+async fn evd001_a_capture_is_kept_when_the_one_it_waited_for_rolls_back() {
+    let Some((db, _dir, store)) = setup().await else { return };
+    let (case_id, second) = overlapping_captures(&db, &store, false).await;
+    second.unwrap();
+    assert_eq!(rows_and_captures(&db, &case_id).await, (1, 1));
     db.drop().await;
 }
 

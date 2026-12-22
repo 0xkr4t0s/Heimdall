@@ -13,14 +13,20 @@ import {
   centreOf,
   circlePolygon,
   CLUE_TYPES,
+  constraintName,
   describeStep,
+  eliminatedBy,
   formatDistance,
   label,
+  leadOf,
+  type OverlayColors,
   parseArea,
   parsePoint,
+  scoreParts,
   sortCandidates,
+  stepEvidence,
+  toolPictures,
   trailJobIds,
-  type OverlayColors,
 } from "./model"
 
 const colors: OverlayColors = {
@@ -33,6 +39,10 @@ const colors: OverlayColors = {
   notWithin: "red",
   draft: "black",
   ring: "white",
+  space: "teal",
+  hits: "purple",
+  sun: "orange",
+  street: "slate",
 }
 
 function clue(over: Partial<ClueView> = {}): ClueView {
@@ -346,10 +356,42 @@ describe("map overlay", () => {
   })
 })
 
+describe("shortlist", () => {
+  it("reads which clue ruled a candidate out, and how", () => {
+    expect(eliminatedBy("01JF#0:country_in")).toEqual({
+      clueId: "01JF",
+      kind: "country_in",
+    })
+    expect(eliminatedBy("01JF")).toEqual({ clueId: "01JF", kind: "" })
+    expect(constraintName("country_in")).toBe("not in the countries it allows")
+    expect(constraintName("")).toBe("")
+  })
+
+  it("keeps the parts of a score that count, and marks web leads", () => {
+    expect(
+      scoreParts(
+        candidate({ score_parts: { support: 1.5, prior: 0, challenge: -0.5 } })
+      )
+    ).toEqual([
+      { name: "Clues for it", value: 1.5 },
+      { name: "Challenge pass", value: -0.5 },
+    ])
+    expect(leadOf(candidate())).toBeNull()
+    expect(
+      leadOf(candidate({ ai_meta: { lead: "https://example.org/a" } }))
+    ).toEqual({
+      url: "https://example.org/a",
+      title: "https://example.org/a",
+      sha256: null,
+    })
+  })
+})
+
 describe("trail", () => {
   const names = {
     clue: (id: string) => `clue ${id}`,
     candidate: (id: string) => `candidate ${id}`,
+    tool: (id: string) => `tool ${id}`,
   }
 
   it("says what the operator did, naming the clue or candidate", () => {
@@ -400,18 +442,166 @@ describe("trail", () => {
         step({ kind: "round", payload: { round: 2, reasoning: "Cyrillic" } }),
         names
       )
-    ).toEqual({ actor: "Agent", title: "Round 2", detail: "Cyrillic" })
+    ).toMatchObject({ actor: "Agent", title: "Round 2", detail: "Cyrillic" })
     expect(
       describeStep(
         step({ kind: "tool_call", payload: { tool: "media_ocr" } }),
         names
       )
-    ).toMatchObject({ actor: "Tool", title: "Asked for media_ocr" })
-    expect(describeStep(step({ kind: "solver", payload: {} }), names)).toEqual({
-      actor: "Solver",
-      title: "Candidates re-ranked",
-      detail: undefined,
+    ).toMatchObject({ actor: "Tool", title: "Started tool media_ocr" })
+    expect(
+      describeStep(step({ kind: "solver", payload: {} }), names)
+    ).toMatchObject({ actor: "Solver", title: "Candidates re-ranked" })
+    expect(
+      describeStep(step({ kind: "runtime", payload: {} }), names).title
+    ).toBe("Runtime")
+  })
+
+  it("says what a round added, which skills it used and what it left out", () => {
+    const entry = describeStep(
+      step({
+        kind: "round",
+        payload: {
+          round: 3,
+          reasoning: "Two signs agree",
+          clue_ids: ["C1", "C2"],
+          candidate_ids: ["K1"],
+          tool_calls: [],
+          skills_loaded: ["road_marking"],
+          dropped: [{ what: "clue", why: "no region" }],
+        },
+      }),
+      names
+    )
+    expect(entry.notes).toEqual([
+      "Added 2 clues, 1 candidate",
+      "Skills used: Road marking",
+      "Left out 1 item: no region",
+    ])
+  })
+
+  it("tells a tool's result from a failure, a refusal and what went to the solver", () => {
+    const result = (payload: Record<string, unknown>) =>
+      describeStep(
+        step({ kind: "tool_result", payload: { tool: "x", ...payload } }),
+        names
+      )
+    expect(
+      result({ status: "succeeded", summary: "4 lines", results_total: 4 })
+    ).toMatchObject({ title: "Result from tool x", detail: "4 lines" })
+    expect(result({ status: "succeeded", results_total: 1 }).notes).toEqual([
+      "1 result",
+    ])
+    expect(result({ status: "failed", detail: "timed out" })).toMatchObject({
+      title: "tool x failed",
+      detail: "timed out",
+      failed: true,
     })
+    expect(result({ status: "refused", detail: "is off" }).title).toBe(
+      "tool x wasn't run"
+    )
+    expect(result({ solver: {}, summary: "3 places" }).title).toBe(
+      "Used what tool x found"
+    )
+  })
+
+  it("names what a solver pass ruled out, brought back and couldn't combine", () => {
+    const entry = describeStep(
+      step({
+        kind: "solver",
+        payload: {
+          text: "1 ruled out",
+          newly_eliminated: ["K2"],
+          eliminated: [
+            { id: "K1", clue_id: "C9", kind: "within", by: "C9#0:within" },
+            { id: "K2", clue_id: "C1", kind: "country_in", by: "C1#0" },
+          ],
+          restored: ["K3"],
+          conflicts: [
+            { a: "C1#0:country_in", b: "C2#1:within", what: "space" },
+          ],
+        },
+      }),
+      names
+    )
+    expect(entry.detail).toBe("1 ruled out")
+    expect(entry.notes).toEqual([
+      "Ruled out candidate K2: not in the countries it allows (clue C1)",
+      "Back in play: candidate K3",
+      "These can't both hold: clue C1; clue C2",
+    ])
+  })
+
+  it("reads the runtime's waits, the leads and the challenge", () => {
+    const runtime = (payload: Record<string, unknown>) =>
+      describeStep(step({ kind: "runtime", payload }), names)
+    expect(
+      runtime({
+        event: "waiting",
+        reason: "outside_tools",
+        calls: [{ tool: "web_search", reason: "a shop name" }],
+      })
+    ).toMatchObject({
+      title: "Asks to use outside tools",
+      notes: ["tool web_search: a shop name"],
+    })
+    expect(
+      runtime({ event: "round_failed", round: 2, error: "no answer" })
+    ).toMatchObject({
+      title: "Round 2 failed",
+      detail: "no answer",
+      failed: true,
+    })
+    expect(
+      runtime({
+        event: "leads",
+        leads: [{ place: "Pier 3", outcome: "added", title: "Harbour news" }],
+      }).notes
+    ).toEqual(["Pier 3: added: Harbour news"])
+    expect(
+      runtime({
+        event: "challenge",
+        candidate_id: "K1",
+        assessment: "The poles differ",
+        contradictions: [{ text: "Wooden poles", severity: "strong" }],
+      })
+    ).toMatchObject({
+      title: "Challenged candidate K1",
+      detail: "The poles differ",
+      notes: ["Strong: Wooden poles"],
+    })
+    expect(
+      runtime({ event: "challenge", candidate_id: "K1", error: "cap" }).failed
+    ).toBe(true)
+  })
+
+  it("finds the evidence of a step, and the tools' pictures newest first", () => {
+    const confirmed = step({
+      payload: {
+        action: "candidate.confirm",
+        evidence_sha256: "m",
+        bundle: [{ role: "trail", sha256: "t", mime: "application/json" }],
+      },
+    })
+    expect(stepEvidence(confirmed).map((e) => [e.sha256, e.name])).toEqual([
+      ["m", "Manifest"],
+      ["t", "Trail"],
+    ])
+    const shot = (sha256: string, mime = "image/png") =>
+      step({
+        kind: "tool_result",
+        payload: { tool: "geo_streetview", evidence: [{ sha256, mime }] },
+      })
+    expect(
+      toolPictures(
+        [shot("a"), shot("subject"), shot("p", "text/html"), shot("b")],
+        "subject",
+        names.tool
+      )
+    ).toEqual([
+      { sha256: "b", mime: "image/png", from: "tool geo_streetview" },
+      { sha256: "a", mime: "image/png", from: "tool geo_streetview" },
+    ])
   })
 
   it("picks the newest jobs the trail names, each once", () => {

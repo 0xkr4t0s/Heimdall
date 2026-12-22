@@ -1,0 +1,254 @@
+{
+  "paths": {
+    "/api/geoint/candidates/{candidate_id}/confirm-with-bundle": {
+      "post": {
+        "description": "Confirm a location with a verification bundle (GEO-012, 05 §2.9): the marked region of the subject, the reference, the two side by side and the investigation's trail are captured as evidence, a manifest lists them with their hashes, and the `HdGeolocation` cites the manifest. All of it happens or none of it. The agent stops, as with `confirm`.",
+        "operationId": "confirm_with_bundle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BundleConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundleConfirmed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm With Bundle",
+        "tags": [
+          "geoint"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BundleConfirm": {
+        "additionalProperties": false,
+        "properties": {
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "subject_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Box",
+            "description": "The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture"
+          },
+          "reference_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Sha256",
+            "description": "What it was compared with: live evidence of the case other than the subject"
+          },
+          "reference_box": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "minItems": 4,
+                "maxItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Box",
+            "description": "The region of the reference that shows the place"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "BundleConfirm",
+        "type": "object"
+      },
+      "BundleConfirmed": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/CandidateView"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/BundleView"
+          }
+        },
+        "required": [
+          "candidate",
+          "bundle"
+        ],
+        "title": "BundleConfirmed",
+        "type": "object"
+      },
+      "BundleView": {
+        "properties": {
+          "sha256": {
+            "title": "Sha256",
+            "type": "string",
+            "description": "The manifest's hash, which identifies the bundle"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/BundlePart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "left_out": {
+            "items": {
+              "$ref": "#/components/schemas/BundleLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sha256",
+          "parts",
+          "left_out"
+        ],
+        "title": "BundleView",
+        "type": "object"
+      },
+      "BundlePart": {
+        "properties": {
+          "role": {
+            "enum": [
+              "subject_crop",
+              "reference",
+              "side_by_side",
+              "trail"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "role",
+          "sha256",
+          "mime",
+          "size"
+        ],
+        "title": "BundlePart",
+        "type": "object"
+      },
+      "BundleLeftOut": {
+        "description": "A part the bundle could have had, and why it has none.",
+        "properties": {
+          "role": {
+            "enum": [
+              "subject_crop",
+              "reference",
+              "side_by_side"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "why"
+        ],
+        "title": "BundleLeftOut",
+        "type": "object"
+      }
+    }
+  }
+}
