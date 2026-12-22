@@ -31,6 +31,7 @@ import {
 } from "@/hooks/use-density"
 import { readPreference, writePreference } from "@/lib/preferences"
 
+import { AssistantsSection } from "./assistants"
 import { LocalHelperSection } from "./local-helper"
 import { SpendCapsField } from "./spend-caps"
 
@@ -163,6 +164,7 @@ export function SettingsPage() {
           />
         </section>
         <AiSection />
+        <AssistantsSection />
         <LocalHelperSection />
       </div>
     </>
