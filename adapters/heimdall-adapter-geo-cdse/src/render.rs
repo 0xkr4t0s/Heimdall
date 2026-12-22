@@ -9,6 +9,9 @@ use serde_json::{Value, json};
 use crate::area::Frame;
 use crate::scene::{Collection, Scene, Style, zulu};
 
+/// The `op` of a drawn scene's `transform`. `geo_compare` knows a satellite picture by it.
+pub const RENDER_OP: &str = "sentinel_render";
+
 /// Sentinel Hub's longest side of a picture, pixels.
 pub const HUB_MAX_PX: u32 = 2500;
 

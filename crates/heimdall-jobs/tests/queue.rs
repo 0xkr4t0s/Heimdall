@@ -8,6 +8,7 @@ mod common;
 use std::sync::Arc;
 
 use async_trait::async_trait;
+use heimdall_adapter_sdk::context::CaptureOptions;
 use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, InputError, Registry, RunContext, RunSummary,
 };
@@ -319,5 +320,40 @@ async fn geo027_an_adapters_cache_outlives_its_runs() {
         .collect();
     kept.sort();
     assert_eq!(kept, ["RUN1", "RUN2"]);
+    db.drop().await;
+}
+
+/// Captures a file with a transform and reads both it and a plain one back.
+struct Rereader(AdapterMeta);
+
+#[async_trait]
+impl Adapter for Rereader {
+    type Input = Nothing;
+
+    fn meta(&self) -> &AdapterMeta {
+        &self.0
+    }
+
+    async fn run(&self, ctx: &dyn RunContext, _: Nothing) -> Result<RunSummary, AdapterError> {
+        let transform = serde_json::json!({"op": "drawn", "bbox": [1.5, 2.0, 3.0, 4.0]});
+        for (data, transform) in [("drawn", transform.as_object().cloned()), ("plain", None)] {
+            let options = CaptureOptions { transform: transform.clone(), ..CaptureOptions::default() };
+            let saved = ctx.capture(data.as_bytes().to_vec().into(), options).await?;
+            let read = ctx.read_evidence(&saved.sha256.to_string()).await?.unwrap();
+            assert_eq!(read.transform, transform);
+        }
+        Ok(RunSummary::default())
+    }
+}
+
+#[tokio::test]
+async fn geo005_an_adapter_reads_what_a_capture_recorded() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    seed(&db, &[("RUN1", "default")]).await;
+    let meta = common::adapters()[0].meta().clone();
+    let registry = Arc::new(Registry::new(vec![Arc::new(Rereader(meta))], &[]).unwrap());
+    let store = tempfile::tempdir().unwrap();
+    let deps = deps(&db, store.path(), registry).await;
+    assert_eq!(execute_run(&deps, "RUN1").await.unwrap(), "succeeded");
     db.drop().await;
 }

@@ -284,6 +284,10 @@ fn hint(tool: &str) -> &'static str {
             "Finds OpenStreetMap features in a box or polygon of at most 2,500 km\u{b2}. The solver uses the \
              hits: a candidate inside the searched area with no hit near it is ruled out."
         }
+        "geo_satellite_history" => {
+            "Satellite pictures of one place at several dates, 10 m a pixel: shows when large buildings, \
+             fields, quarries or shorelines changed, not cars or houses."
+        }
         "geo_streetlevel" => "Fetches street-level photos near a point.",
         "geo_streetview" => "Looks around at a point in a street view viewer and returns screenshots.",
         "geo_suncalc" => "Sun position for a place and time, or the times or latitudes a shadow fits.",

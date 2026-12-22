@@ -60,9 +60,11 @@ catalogue! {
     fact_google => heimdall_adapter_fact_google,
     geo_cdse => heimdall_adapter_geo_cdse,
     geo_chronolocate => heimdall_adapter_geo_weather::chronolocate,
+    geo_compare => heimdall_adapter_geo_compare,
     geo_embed => heimdall_adapter_geo_embed,
     geo_nominatim => heimdall_adapter_geo_nominatim,
     geo_overpass => heimdall_adapter_geo_overpass,
+    geo_satellite_history => heimdall_adapter_geo_cdse::history,
     geo_streetlevel => heimdall_adapter_geo_streetlevel,
     geo_streetview => heimdall_adapter_geo_streetview,
     geo_suncalc => heimdall_adapter_geo_suncalc,
@@ -90,15 +92,17 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_geolocate",     // MG.7b
-    "fact_google",      // W1.6
-    "geo_cdse",         // W1.8
-    "geo_chronolocate", // W1.3
-    "geo_embed",        // W1.11
-    "geo_streetlevel",  // MG.5c
-    "geo_weather",      // W1.3
-    "media_c2pa",       // W1.5
-    "media_forensics",  // W1.7
+    "ai_geolocate",          // MG.7b
+    "fact_google",           // W1.6
+    "geo_cdse",              // W1.8
+    "geo_chronolocate",      // W1.3
+    "geo_compare",           // W1.9
+    "geo_embed",             // W1.11
+    "geo_satellite_history", // W1.9
+    "geo_streetlevel",       // MG.5c
+    "geo_weather",           // W1.3
+    "media_c2pa",            // W1.5
+    "media_forensics",       // W1.7
 ];
 
 /// An adapter as the registry, API and runner hold it.
@@ -161,6 +165,12 @@ mod tests {
         assert!(WITHOUT_REFERENCE.is_sorted_by(|a, b| a < b));
         let reference = reference_registry(&[]).unwrap();
         assert_eq!(reference.len() + WITHOUT_REFERENCE.len(), ADAPTER_NAMES.len());
+    }
+
+    /// `geo_compare` reads what `geo_cdse` recorded with a picture; an adapter crate can't use another.
+    #[test]
+    fn geo005_a_comparison_knows_the_pictures_geo_cdse_draws() {
+        assert_eq!(geo_compare::PICTURE_OP, geo_cdse::render::RENDER_OP);
     }
 
     /// The macro itself, over two stand-in adapter crates, since `main` holds none yet.

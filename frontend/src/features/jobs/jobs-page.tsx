@@ -30,6 +30,7 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isOverheadJob } from "@/features/map/overhead"
+import { satelliteJob } from "@/features/satellite/model"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
 import { ResultView } from "./result-view"
@@ -202,7 +203,10 @@ export function JobCard({
               Run again
             </Button>
           ) : null}
-          {isKeyframesJob(job) || isSearchJob(job) || isOverheadJob(job) ? (
+          {isKeyframesJob(job) ||
+          isSearchJob(job) ||
+          isOverheadJob(job) ||
+          satelliteJob(job) ? (
             <Link
               to="/cases/$caseId/jobs/$jobId"
               params={{ caseId, jobId: job.id }}
