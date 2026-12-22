@@ -39,7 +39,7 @@ export function Logo({ className = "size-8" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-lg bg-foreground text-[15px] font-bold text-background ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-lg bg-foreground text-base font-bold text-background ${className}`}
     >
       H
     </span>

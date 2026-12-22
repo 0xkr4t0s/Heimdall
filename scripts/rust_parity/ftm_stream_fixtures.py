@@ -5,7 +5,7 @@ every property the library lets an entity carry, serialised as `ftm` writes a st
 import all of it and export the same. The values are made up. It needs only `followthemoney` 4.11, not
 Heimdall's Python code.
 
-    PYTHONPATH=backend backend/.venv/bin/python scripts/rust_parity/ftm_stream_fixtures.py [--check]
+    uv run --no-project --python 3.12 --with followthemoney==4.11.0 python scripts/rust_parity/ftm_stream_fixtures.py [--check]
 """
 
 import argparse

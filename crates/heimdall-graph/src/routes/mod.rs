@@ -84,8 +84,8 @@ where
         .route("/cases/{case_id}/graph/import", post(stream::import_graph))
 }
 
-/// The OpenAPI part of [`stream_router`]. The routes of [`router`] are in the document frozen with the
-/// Python API, which `heimdall-api` holds.
+/// The OpenAPI part of [`stream_router`]. `heimdall-api` holds the part of [`router`]'s
+/// routes.
 pub fn openapi() -> serde_json::Value {
     serde_json::from_str(include_str!("../../data/openapi.json")).unwrap_or(serde_json::Value::Null)
 }

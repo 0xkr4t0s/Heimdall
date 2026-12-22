@@ -27,8 +27,7 @@ decodes in full. Skips are logged (`thumb.skipped`, URL and reason). The run fai
 
 ## Parity
 
-`scripts/rust_parity/media_thumbs_fixtures.py` (command in its docstring; `backend.yml` reruns it with
-`--check`) writes `tests/fixtures/`: pydantic's verdict on 264 raw inputs and the JSON schema;
+`scripts/rust_parity/media_thumbs_fixtures.py` (in the history, see [scripts/rust_parity](../../scripts/rust_parity/README.md)) writes `tests/fixtures/`: pydantic's verdict on 264 raw inputs and the JSON schema;
 `image_kind`'s verdict on 85 thumbnails drawn by Pillow (every accepted format in several modes,
 refused formats, non-images, broken files, headers claiming huge sizes, 20 files cut short) under six
 `max_pixels` limits; and 133 runs of the Python adapter against a made-up CDN (statuses, redirects of

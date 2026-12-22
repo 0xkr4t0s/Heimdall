@@ -29,8 +29,7 @@ where
     Router::new().route("/inbox", get(get_inbox))
 }
 
-/// This route's part of the API's OpenAPI document (paths and schemas). The Python API never had it;
-/// `frontend/openapi-ts.config.ts` reads the same file.
+/// This route's part of the API's OpenAPI document (paths and schemas).
 pub fn openapi() -> Value {
     serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)
 }

@@ -384,6 +384,118 @@ export type Budget = {
 };
 
 /**
+ * BundleConfirm
+ */
+export type BundleConfirm = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m?: number | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Note
+     */
+    note?: string;
+    /**
+     * Reference Box
+     *
+     * The region of the reference that shows the place
+     */
+    reference_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+    /**
+     * Reference Sha256
+     *
+     * What it was compared with: live evidence of the case other than the subject
+     */
+    reference_sha256?: string | null;
+    /**
+     * Subject Box
+     *
+     * The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture
+     */
+    subject_box?: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
+};
+
+/**
+ * BundleConfirmed
+ */
+export type BundleConfirmed = {
+    bundle: BundleView;
+    candidate: CandidateView;
+};
+
+/**
+ * BundleLeftOut
+ *
+ * A part the bundle could have had, and why it has none.
+ */
+export type BundleLeftOut = {
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side';
+    /**
+     * Why
+     */
+    why: string;
+};
+
+/**
+ * BundlePart
+ */
+export type BundlePart = {
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Role
+     */
+    role: 'subject_crop' | 'reference' | 'side_by_side' | 'trail';
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Size
+     */
+    size: number;
+};
+
+/**
+ * BundleView
+ */
+export type BundleView = {
+    /**
+     * Left Out
+     */
+    left_out: Array<BundleLeftOut>;
+    /**
+     * Parts
+     */
+    parts: Array<BundlePart>;
+    /**
+     * Sha256
+     *
+     * The manifest's hash, which identifies the bundle
+     */
+    sha256: string;
+};
+
+/**
  * CanaryOut
  *
  * The adapter's live canary (08 §5), as scripts/run_canaries.py last recorded it.
@@ -824,6 +936,23 @@ export type CasePatch = {
 };
 
 /**
+ * ChronolocateIn
+ */
+export type ChronolocateIn = {
+    seen?: SeenWeather | null;
+};
+
+/**
+ * ChronolocationStarted
+ */
+export type ChronolocationStarted = {
+    /**
+     * Job Id
+     */
+    job_id: string;
+};
+
+/**
  * ClueDecision
  *
  * Accept or reject a clue; the optional fields correct it first.
@@ -995,6 +1124,64 @@ export type ClueView = {
     value: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * ConfirmedLocation
+ *
+ * A location the operator confirmed for a media item, one of its frames or a crop of it.
+ */
+export type ConfirmedLocation = {
+    /**
+     * Accuracy M
+     */
+    accuracy_m: number | null;
+    /**
+     * Confirmed At
+     *
+     * As the graph states it; may be only a date.
+     */
+    confirmed_at: string | null;
+    /**
+     * Entity Id
+     *
+     * The `HdGeolocation`.
+     */
+    entity_id: string;
+    /**
+     * Evidence Sha256
+     *
+     * What the location cites, while the case has it.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Investigation Id
+     *
+     * `null` when the case has no such investigation.
+     */
+    investigation_id: string | null;
+    /**
+     * Latitude
+     */
+    latitude: number;
+    /**
+     * Longitude
+     */
+    longitude: number;
+    /**
+     * Method
+     */
+    method: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Subject Sha256
+     *
+     * The picture that was located: the media item, or a frame or crop of it.
+     */
+    subject_sha256: string;
 };
 
 /**
@@ -2035,6 +2222,800 @@ export type ImageryOut = {
 };
 
 /**
+ * ImportIn
+ */
+export type ImportIn = {
+    /**
+     * Evidence Sha256
+     *
+     * The uploaded file, evidence of the case
+     */
+    evidence_sha256: string;
+    /**
+     * Source
+     *
+     * Files imported under one source share their entity ids; without one a file's ids are its own
+     */
+    source?: string | null;
+};
+
+/**
+ * ImportOut
+ */
+export type ImportOut = {
+    /**
+     * Created
+     *
+     * Entities new to the case
+     */
+    created: number;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string;
+    /**
+     * Lines
+     */
+    lines: number;
+    /**
+     * Problems
+     *
+     * What was left out and why, at most the first 200
+     */
+    problems: Array<ImportProblem>;
+    /**
+     * Problems Total
+     */
+    problems_total: number;
+    /**
+     * Skipped
+     *
+     * Lines and entities not imported
+     */
+    skipped: number;
+    /**
+     * Statements
+     */
+    statements: number;
+    /**
+     * Unchanged
+     */
+    unchanged: number;
+    /**
+     * Updated
+     *
+     * Entities the case already had that got statements
+     */
+    updated: number;
+};
+
+/**
+ * ImportProblem
+ */
+export type ImportProblem = {
+    /**
+     * Entity
+     *
+     * The entity's id in the file
+     */
+    entity: string | null;
+    /**
+     * Line
+     */
+    line: number;
+    /**
+     * Message
+     */
+    message: string;
+};
+
+/**
+ * InboxAbout
+ *
+ * What a job or run works on, from its input.
+ */
+export type InboxAbout = {
+    /**
+     * Evidence
+     *
+     * The first evidence item the input names.
+     */
+    evidence: InboxEvidence | null;
+    /**
+     * Evidence Total
+     *
+     * How many different evidence items the input names.
+     */
+    evidence_total: number;
+    /**
+     * Text
+     *
+     * The query, username, domain or address it looks up.
+     */
+    text: string | null;
+};
+
+/**
+ * InboxCase
+ */
+export type InboxCase = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxEntity
+ */
+export type InboxEntity = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Schema
+     */
+    schema: string;
+};
+
+/**
+ * InboxEvidence
+ *
+ * An evidence item, with its original name when it has one.
+ */
+export type InboxEvidence = {
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+};
+
+/**
+ * InboxFailure
+ *
+ * A run that failed, and why.
+ */
+export type InboxFailure = {
+    /**
+     * Adapter
+     */
+    adapter: string;
+    /**
+     * Error Class
+     */
+    error_class: string | null;
+    /**
+     * Error Message
+     *
+     * At most 500 characters.
+     */
+    error_message: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+};
+
+/**
+ * InboxFinishedJob
+ *
+ * A job that ended.
+ */
+export type InboxFinishedJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Failures
+     */
+    failures: Array<InboxFailure>;
+    /**
+     * Finished At
+     */
+    finished_at: string;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Results
+     */
+    results: number;
+    /**
+     * Status
+     */
+    status: 'succeeded' | 'partial' | 'failed' | 'cancelled';
+};
+
+/**
+ * InboxInvestigation
+ *
+ * An investigation whose agent waits (docs/13 §4.2).
+ */
+export type InboxInvestigation = {
+    case: InboxCase;
+    /**
+     * Detail
+     */
+    detail: string;
+    /**
+     * Held Calls
+     */
+    held_calls: number;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Leading
+     */
+    leading: InboxLeading | null;
+    /**
+     * Open Candidates
+     *
+     * Candidates neither confirmed, rejected nor ruled out.
+     */
+    open_candidates: number;
+    /**
+     * Reason
+     *
+     * Null only when the stored state can't be read.
+     */
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed' | null;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Tools
+     *
+     * `outside_tools`: the tools the held calls would run.
+     */
+    tools: Array<string>;
+};
+
+/**
+ * InboxLeading
+ *
+ * The best place still open.
+ */
+export type InboxLeading = {
+    /**
+     * Candidate Id
+     */
+    candidate_id: string;
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Score
+     */
+    score: number | null;
+};
+
+/**
+ * InboxMerge
+ *
+ * An open merge suggestion (GRAPH-003).
+ */
+export type InboxMerge = {
+    a: InboxEntity;
+    b: InboxEntity;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'merge';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Score
+     */
+    score: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Suggestion Id
+     */
+    suggestion_id: string;
+};
+
+/**
+ * InboxOut
+ */
+export type InboxOut = {
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Finished
+     */
+    finished: Array<InboxFinishedJob>;
+    /**
+     * Finished Total
+     */
+    finished_total: number;
+    /**
+     * Running
+     */
+    running: Array<InboxRunningInvestigation | InboxRunningJob>;
+    /**
+     * Running Total
+     */
+    running_total: number;
+    /**
+     * Since
+     *
+     * From when `finished` lists jobs.
+     */
+    since: string;
+    /**
+     * Waiting
+     */
+    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
+    /**
+     * Waiting Total
+     *
+     * All that waits; a list holds at most 200 items of a kind.
+     */
+    waiting_total: number;
+};
+
+/**
+ * InboxProposals
+ *
+ * The open AI proposals of one run (AI-002).
+ */
+export type InboxProposals = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'proposals';
+    /**
+     * Proposal Ids
+     */
+    proposal_ids: Array<string>;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Schemas
+     *
+     * How many of the proposed entities have each schema.
+     */
+    schemas: {
+        [key: string]: number;
+    };
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Statements
+     */
+    statements: number;
+};
+
+/**
+ * InboxRun
+ *
+ * A run stopped at something only a person can pass (UI-003).
+ */
+export type InboxRun = {
+    about: InboxAbout;
+    /**
+     * Adapter
+     */
+    adapter: string;
+    case: InboxCase;
+    /**
+     * Expires At
+     *
+     * When the run gives up.
+     */
+    expires_at: string | null;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     *
+     * Set when the geolocation agent started the job.
+     */
+    investigation_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'run';
+    /**
+     * Reason
+     */
+    reason: string;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Since
+     */
+    since: string;
+};
+
+/**
+ * InboxRunningInvestigation
+ *
+ * An investigation whose agent is working; its rounds and tool calls are not listed as jobs.
+ */
+export type InboxRunningInvestigation = {
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string;
+    /**
+     * Kind
+     */
+    kind: 'investigation';
+    /**
+     * Phase
+     */
+    phase: 'idle' | 'round' | 'tools';
+    /**
+     * Round
+     */
+    round: number;
+    /**
+     * Since
+     */
+    since: string;
+    subject: InboxEvidence;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * InboxRunningJob
+ *
+ * A job that is queued or running.
+ */
+export type InboxRunningJob = {
+    about: InboxAbout;
+    /**
+     * Adapters
+     */
+    adapters: Array<string>;
+    case: InboxCase;
+    /**
+     * Id
+     *
+     * Names the item for as long as it is listed.
+     */
+    id: string;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Kind
+     */
+    kind: 'job';
+    /**
+     * Recipe
+     */
+    recipe: string | null;
+    /**
+     * Runs
+     */
+    runs: number;
+    /**
+     * Runs Ended
+     */
+    runs_ended: number;
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running';
+};
+
+/**
+ * IncidentIn
+ *
+ * A new incident.
+ */
+export type IncidentIn = {
+    /**
+     * Media
+     *
+     * Images and videos of the case, by SHA-256.
+     */
+    media?: Array<string>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+};
+
+/**
+ * IncidentMedia
+ *
+ * An image or video of an incident.
+ */
+export type IncidentMedia = {
+    /**
+     * Apart From
+     *
+     * The other media items (SHA-256) that can't be from the same moment, by the best estimates.
+     */
+    apart_from: Array<string>;
+    /**
+     * Locations
+     *
+     * Newest first.
+     */
+    locations: Array<ConfirmedLocation>;
+    media: MediaTimeline;
+};
+
+/**
+ * IncidentMediaIn
+ *
+ * Images and videos to add to an incident.
+ */
+export type IncidentMediaIn = {
+    /**
+     * Media
+     *
+     * By SHA-256; a frame or crop stands for its original.
+     */
+    media: Array<string>;
+};
+
+/**
+ * IncidentOut
+ *
+ * One event with its images and videos.
+ */
+export type IncidentOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Date
+     */
+    date: Array<string>;
+    /**
+     * End Date
+     */
+    end_date: Array<string>;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Location
+     */
+    location: Array<string>;
+    /**
+     * Media
+     *
+     * Sorted as the case's timeline is.
+     */
+    media: Array<IncidentMedia>;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Other Documents
+     */
+    other_documents: Array<OtherDocument>;
+    /**
+     * Schema
+     */
+    schema: string;
+    /**
+     * Spread M
+     *
+     * Metres between the two confirmed locations that are farthest apart; `null` with fewer than two.
+     */
+    spread_m: number | null;
+    /**
+     * Start Date
+     *
+     * The event's own dates and places, as the graph states them.
+     */
+    start_date: Array<string>;
+    /**
+     * Summary
+     */
+    summary: Array<string>;
+    /**
+     * `null` with fewer than two media items.
+     */
+    together: IncidentTogether | null;
+};
+
+/**
+ * IncidentSummary
+ *
+ * One event of the case.
+ */
+export type IncidentSummary = {
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Located
+     *
+     * How many of them have a confirmed location.
+     */
+    located: number;
+    /**
+     * Media
+     *
+     * Its images and videos.
+     */
+    media: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Schema
+     *
+     * `Event`, or a schema that extends it.
+     */
+    schema: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * IncidentTogether
+ *
+ * When all media items of an incident can be from the same moment. Empty: never.
+ */
+export type IncidentTogether = {
+    /**
+     * Best
+     *
+     * From each item's best estimate.
+     */
+    best: Array<TimeSpan>;
+    /**
+     * Firm
+     *
+     * From the estimates without low-trust claims.
+     */
+    firm: Array<TimeSpan>;
+};
+
+/**
+ * IncidentsOut
+ *
+ * The incidents of a case, those with media first, then by their newest change.
+ */
+export type IncidentsOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Items
+     *
+     * At most 500.
+     */
+    items: Array<IncidentSummary>;
+    /**
+     * Total
+     *
+     * How many incidents the case has.
+     */
+    total: number;
+};
+
+/**
  * InvestigationIn
  */
 export type InvestigationIn = {
@@ -2377,6 +3358,42 @@ export type Me = {
 };
 
 /**
+ * MediaTimeline
+ *
+ * One media item and every time claim the case holds about it.
+ */
+export type MediaTimeline = {
+    best: TimeEstimate;
+    /**
+     * Claims
+     *
+     * Most trusted first.
+     */
+    claims: Array<TimeClaim>;
+    firm: TimeEstimate;
+    /**
+     * Media Kind
+     */
+    media_kind: 'image' | 'video';
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
  * MergeIn
  */
 export type MergeIn = {
@@ -2698,6 +3715,26 @@ export type NotePatch = {
      * Body Md
      */
     body_md: string;
+};
+
+/**
+ * OtherDocument
+ *
+ * A document an event cites that is no image or video of the case.
+ */
+export type OtherDocument = {
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Schema
+     */
+    schema: string;
 };
 
 /**
@@ -3108,6 +4145,30 @@ export type SearchPage = {
      * Next Cursor
      */
     next_cursor?: string | null;
+};
+
+/**
+ * SeenWeather
+ *
+ * The weather a picture shows; what it doesn't show is left out.
+ */
+export type SeenWeather = {
+    /**
+     * Ground
+     */
+    ground?: 'dry' | 'wet' | 'snow' | null;
+    /**
+     * Precipitation
+     */
+    precipitation?: 'none' | 'rain' | 'snow' | null;
+    /**
+     * Sky
+     */
+    sky?: 'clear' | 'partly_cloudy' | 'overcast' | null;
+    /**
+     * Sun Out
+     */
+    sun_out?: boolean;
 };
 
 /**
@@ -3611,6 +4672,146 @@ export type SunValue = {
 };
 
 /**
+ * TimeClaim
+ *
+ * What one source says about when a media item was made (03 §7).
+ */
+export type TimeClaim = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Clue Id
+     */
+    clue_id: string | null;
+    /**
+     * Conflicts With
+     *
+     * Ids of the claims it can't be true together with.
+     */
+    conflicts_with: Array<string>;
+    /**
+     * Evidence Deleted
+     *
+     * Its evidence was deleted.
+     */
+    evidence_deleted: boolean;
+    /**
+     * Evidence Sha256
+     *
+     * The live evidence item that shows the claim.
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Investigation Id
+     */
+    investigation_id: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'capture' | 'upload' | 'first_seen' | 'file_metadata' | 'sun_window' | 'scene_clue' | 'imagery';
+    /**
+     * Reason
+     *
+     * Why it has that trust.
+     */
+    reason: string;
+    /**
+     * Relation
+     *
+     * `at`: made then. `before`: existed by then. `within`: made in one of the windows. `reference`: a date to compare with, which sets no limit.
+     */
+    relation: 'at' | 'before' | 'within' | 'reference';
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source
+     *
+     * Who says so.
+     */
+    source: string;
+    /**
+     * Stated
+     *
+     * The time as the source gives it.
+     */
+    stated: string | null;
+    /**
+     * Trust
+     */
+    trust: 'high' | 'medium' | 'low';
+    /**
+     * Url
+     */
+    url: string | null;
+    /**
+     * Used
+     *
+     * It fits the more trusted claims and counts for the best estimate.
+     */
+    used: boolean;
+    /**
+     * Windows
+     *
+     * The claim in UTC, uncertainty included.
+     */
+    windows: Array<TimeSpan>;
+    /**
+     * Zone
+     *
+     * Where the stated time's UTC offset comes from.
+     */
+    zone: 'explicit' | 'assumed_utc' | 'unknown' | null;
+};
+
+/**
+ * TimeEstimate
+ *
+ * When the media was made, as far as a set of claims says.
+ */
+export type TimeEstimate = {
+    /**
+     * Basis
+     *
+     * The ids of those claims.
+     */
+    basis: Array<string>;
+    /**
+     * Earliest
+     *
+     * `null`: no claim says how old the media can be.
+     */
+    earliest: string | null;
+    /**
+     * Latest
+     */
+    latest: string | null;
+    /**
+     * Trust
+     *
+     * The lowest trust among the claims it rests on.
+     */
+    trust: 'high' | 'medium' | 'low' | null;
+    /**
+     * Windows
+     *
+     * The spans left between the two, in order.
+     */
+    windows: Array<TimeSpan>;
+};
+
+/**
  * TimeRange
  */
 export type TimeRange = {
@@ -3633,6 +4834,42 @@ export type TimeRangeValue = {
      * Latest
      */
     latest?: string | null;
+};
+
+/**
+ * TimeSpan
+ *
+ * A span of time in UTC, both ends in it; `null` is an open end.
+ */
+export type TimeSpan = {
+    /**
+     * End
+     */
+    end: string | null;
+    /**
+     * Start
+     */
+    start: string | null;
+};
+
+/**
+ * TimelineOut
+ *
+ * The media items of a case, sorted by best estimate.
+ */
+export type TimelineOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Computed At
+     */
+    computed_at: string;
+    /**
+     * Items
+     */
+    items: Array<MediaTimeline>;
 };
 
 /**
@@ -3958,1243 +5195,6 @@ export type Within = {
     } & Polygon) | ({
         type: 'MultiPolygon';
     } & MultiPolygon);
-};
-
-/**
- * BundleConfirm
- */
-export type BundleConfirm = {
-    /**
-     * Accuracy M
-     */
-    accuracy_m?: number | null;
-    /**
-     * Label
-     */
-    label?: string | null;
-    /**
-     * Subject Box
-     *
-     * The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture
-     */
-    subject_box?: [
-        number,
-        number,
-        number,
-        number
-    ] | null;
-    /**
-     * Reference Sha256
-     *
-     * What it was compared with: live evidence of the case other than the subject
-     */
-    reference_sha256?: string | null;
-    /**
-     * Reference Box
-     *
-     * The region of the reference that shows the place
-     */
-    reference_box?: [
-        number,
-        number,
-        number,
-        number
-    ] | null;
-    /**
-     * Note
-     */
-    note?: string;
-};
-
-/**
- * BundleConfirmed
- */
-export type BundleConfirmed = {
-    candidate: CandidateView;
-    bundle: BundleView;
-};
-
-/**
- * BundleView
- */
-export type BundleView = {
-    /**
-     * Sha256
-     *
-     * The manifest's hash, which identifies the bundle
-     */
-    sha256: string;
-    /**
-     * Parts
-     */
-    parts: Array<BundlePart>;
-    /**
-     * Left Out
-     */
-    left_out: Array<BundleLeftOut>;
-};
-
-/**
- * BundlePart
- */
-export type BundlePart = {
-    /**
-     * Role
-     */
-    role: 'subject_crop' | 'reference' | 'side_by_side' | 'trail';
-    /**
-     * Sha256
-     */
-    sha256: string;
-    /**
-     * Mime
-     */
-    mime: string;
-    /**
-     * Size
-     */
-    size: number;
-};
-
-/**
- * BundleLeftOut
- *
- * A part the bundle could have had, and why it has none.
- */
-export type BundleLeftOut = {
-    /**
-     * Role
-     */
-    role: 'subject_crop' | 'reference' | 'side_by_side';
-    /**
-     * Why
-     */
-    why: string;
-};
-
-/**
- * ImportIn
- */
-export type ImportIn = {
-    /**
-     * Evidence Sha256
-     *
-     * The uploaded file, evidence of the case
-     */
-    evidence_sha256: string;
-    /**
-     * Source
-     *
-     * Files imported under one source share their entity ids; without one a file's ids are its own
-     */
-    source?: string | null;
-};
-
-/**
- * ImportOut
- */
-export type ImportOut = {
-    /**
-     * Created
-     *
-     * Entities new to the case
-     */
-    created: number;
-    /**
-     * Evidence Sha256
-     */
-    evidence_sha256: string;
-    /**
-     * Lines
-     */
-    lines: number;
-    /**
-     * Problems
-     *
-     * What was left out and why, at most the first 200
-     */
-    problems: Array<ImportProblem>;
-    /**
-     * Problems Total
-     */
-    problems_total: number;
-    /**
-     * Skipped
-     *
-     * Lines and entities not imported
-     */
-    skipped: number;
-    /**
-     * Statements
-     */
-    statements: number;
-    /**
-     * Unchanged
-     */
-    unchanged: number;
-    /**
-     * Updated
-     *
-     * Entities the case already had that got statements
-     */
-    updated: number;
-};
-
-/**
- * ImportProblem
- */
-export type ImportProblem = {
-    /**
-     * Entity
-     *
-     * The entity's id in the file
-     */
-    entity: string | null;
-    /**
-     * Line
-     */
-    line: number;
-    /**
-     * Message
-     */
-    message: string;
-};
-
-/**
- * TimeSpan
- *
- * A span of time in UTC, both ends in it; `null` is an open end.
- */
-export type TimeSpan = {
-    /**
-     * Start
-     */
-    start: string | null;
-    /**
-     * End
-     */
-    end: string | null;
-};
-
-/**
- * TimeEstimate
- *
- * When the media was made, as far as a set of claims says.
- */
-export type TimeEstimate = {
-    /**
-     * Earliest
-     *
-     * `null`: no claim says how old the media can be.
-     */
-    earliest: string | null;
-    /**
-     * Latest
-     */
-    latest: string | null;
-    /**
-     * Windows
-     *
-     * The spans left between the two, in order.
-     */
-    windows: Array<TimeSpan>;
-    /**
-     * Trust
-     *
-     * The lowest trust among the claims it rests on.
-     */
-    trust: 'high' | 'medium' | 'low' | null;
-    /**
-     * Basis
-     *
-     * The ids of those claims.
-     */
-    basis: Array<string>;
-};
-
-/**
- * TimeClaim
- *
- * What one source says about when a media item was made (03 §7).
- */
-export type TimeClaim = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Kind
-     */
-    kind: 'capture' | 'upload' | 'first_seen' | 'file_metadata' | 'sun_window' | 'scene_clue' | 'imagery';
-    /**
-     * Relation
-     *
-     * `at`: made then. `before`: existed by then. `within`: made in one of the windows. `reference`: a date to compare with, which sets no limit.
-     */
-    relation: 'at' | 'before' | 'within' | 'reference';
-    /**
-     * Trust
-     */
-    trust: 'high' | 'medium' | 'low';
-    /**
-     * Reason
-     *
-     * Why it has that trust.
-     */
-    reason: string;
-    /**
-     * Source
-     *
-     * Who says so.
-     */
-    source: string;
-    /**
-     * Stated
-     *
-     * The time as the source gives it.
-     */
-    stated: string | null;
-    /**
-     * Zone
-     *
-     * Where the stated time's UTC offset comes from.
-     */
-    zone: 'explicit' | 'assumed_utc' | 'unknown' | null;
-    /**
-     * Windows
-     *
-     * The claim in UTC, uncertainty included.
-     */
-    windows: Array<TimeSpan>;
-    /**
-     * Used
-     *
-     * It fits the more trusted claims and counts for the best estimate.
-     */
-    used: boolean;
-    /**
-     * Conflicts With
-     *
-     * Ids of the claims it can't be true together with.
-     */
-    conflicts_with: Array<string>;
-    /**
-     * Evidence Sha256
-     *
-     * The live evidence item that shows the claim.
-     */
-    evidence_sha256: string | null;
-    /**
-     * Evidence Deleted
-     *
-     * Its evidence was deleted.
-     */
-    evidence_deleted: boolean;
-    /**
-     * Url
-     */
-    url: string | null;
-    /**
-     * Adapter
-     */
-    adapter: string | null;
-    /**
-     * Run Id
-     */
-    run_id: string | null;
-    /**
-     * Job Id
-     */
-    job_id: string | null;
-    /**
-     * Investigation Id
-     */
-    investigation_id: string | null;
-    /**
-     * Clue Id
-     */
-    clue_id: string | null;
-};
-
-/**
- * MediaTimeline
- *
- * One media item and every time claim the case holds about it.
- */
-export type MediaTimeline = {
-    /**
-     * Sha256
-     */
-    sha256: string;
-    /**
-     * Media Kind
-     */
-    media_kind: 'image' | 'video';
-    /**
-     * Mime
-     */
-    mime: string;
-    /**
-     * Name
-     */
-    name: string | null;
-    /**
-     * Source Url
-     */
-    source_url: string | null;
-    best: TimeEstimate;
-    firm: TimeEstimate;
-    /**
-     * Claims
-     *
-     * Most trusted first.
-     */
-    claims: Array<TimeClaim>;
-};
-
-/**
- * TimelineOut
- *
- * The media items of a case, sorted by best estimate.
- */
-export type TimelineOut = {
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Items
-     */
-    items: Array<MediaTimeline>;
-    /**
-     * Computed At
-     */
-    computed_at: string;
-};
-
-/**
- * IncidentSummary
- *
- * One event of the case.
- */
-export type IncidentSummary = {
-    /**
-     * Entity Id
-     */
-    entity_id: string;
-    /**
-     * Schema
-     *
-     * `Event`, or a schema that extends it.
-     */
-    schema: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Media
-     *
-     * Its images and videos.
-     */
-    media: number;
-    /**
-     * Located
-     *
-     * How many of them have a confirmed location.
-     */
-    located: number;
-    /**
-     * Updated At
-     */
-    updated_at: string;
-};
-
-/**
- * IncidentsOut
- *
- * The incidents of a case, those with media first, then by their newest change.
- */
-export type IncidentsOut = {
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Items
-     *
-     * At most 500.
-     */
-    items: Array<IncidentSummary>;
-    /**
-     * Total
-     *
-     * How many incidents the case has.
-     */
-    total: number;
-};
-
-/**
- * ConfirmedLocation
- *
- * A location the operator confirmed for a media item, one of its frames or a crop of it.
- */
-export type ConfirmedLocation = {
-    /**
-     * Entity Id
-     *
-     * The `HdGeolocation`.
-     */
-    entity_id: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Latitude
-     */
-    latitude: number;
-    /**
-     * Longitude
-     */
-    longitude: number;
-    /**
-     * Accuracy M
-     */
-    accuracy_m: number | null;
-    /**
-     * Method
-     */
-    method: string | null;
-    /**
-     * Confirmed At
-     *
-     * As the graph states it; may be only a date.
-     */
-    confirmed_at: string | null;
-    /**
-     * Investigation Id
-     *
-     * `null` when the case has no such investigation.
-     */
-    investigation_id: string | null;
-    /**
-     * Evidence Sha256
-     *
-     * What the location cites, while the case has it.
-     */
-    evidence_sha256: string | null;
-    /**
-     * Subject Sha256
-     *
-     * The picture that was located: the media item, or a frame or crop of it.
-     */
-    subject_sha256: string;
-};
-
-/**
- * IncidentMedia
- *
- * An image or video of an incident.
- */
-export type IncidentMedia = {
-    media: MediaTimeline;
-    /**
-     * Locations
-     *
-     * Newest first.
-     */
-    locations: Array<ConfirmedLocation>;
-    /**
-     * Apart From
-     *
-     * The other media items (SHA-256) that can't be from the same moment, by the best estimates.
-     */
-    apart_from: Array<string>;
-};
-
-/**
- * OtherDocument
- *
- * A document an event cites that is no image or video of the case.
- */
-export type OtherDocument = {
-    /**
-     * Entity Id
-     */
-    entity_id: string;
-    /**
-     * Schema
-     */
-    schema: string;
-    /**
-     * Caption
-     */
-    caption: string;
-};
-
-/**
- * IncidentTogether
- *
- * When all media items of an incident can be from the same moment. Empty: never.
- */
-export type IncidentTogether = {
-    /**
-     * Best
-     *
-     * From each item's best estimate.
-     */
-    best: Array<TimeSpan>;
-    /**
-     * Firm
-     *
-     * From the estimates without low-trust claims.
-     */
-    firm: Array<TimeSpan>;
-};
-
-/**
- * IncidentOut
- *
- * One event with its images and videos.
- */
-export type IncidentOut = {
-    /**
-     * Case Id
-     */
-    case_id: string;
-    /**
-     * Entity Id
-     */
-    entity_id: string;
-    /**
-     * Schema
-     */
-    schema: string;
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Summary
-     */
-    summary: Array<string>;
-    /**
-     * Start Date
-     *
-     * The event's own dates and places, as the graph states them.
-     */
-    start_date: Array<string>;
-    /**
-     * End Date
-     */
-    end_date: Array<string>;
-    /**
-     * Date
-     */
-    date: Array<string>;
-    /**
-     * Location
-     */
-    location: Array<string>;
-    /**
-     * Media
-     *
-     * Sorted as the case's timeline is.
-     */
-    media: Array<IncidentMedia>;
-    /**
-     * Other Documents
-     */
-    other_documents: Array<OtherDocument>;
-    /**
-     * `null` with fewer than two media items.
-     */
-    together: IncidentTogether | null;
-    /**
-     * Spread M
-     *
-     * Metres between the two confirmed locations that are farthest apart; `null` with fewer than two.
-     */
-    spread_m: number | null;
-    /**
-     * Computed At
-     */
-    computed_at: string;
-};
-
-/**
- * IncidentIn
- *
- * A new incident.
- */
-export type IncidentIn = {
-    /**
-     * Name
-     */
-    name: string;
-    /**
-     * Summary
-     */
-    summary?: string | null;
-    /**
-     * Media
-     *
-     * Images and videos of the case, by SHA-256.
-     */
-    media?: Array<string>;
-};
-
-/**
- * IncidentMediaIn
- *
- * Images and videos to add to an incident.
- */
-export type IncidentMediaIn = {
-    /**
-     * Media
-     *
-     * By SHA-256; a frame or crop stands for its original.
-     */
-    media: Array<string>;
-};
-
-/**
- * InboxAbout
- *
- * What a job or run works on, from its input.
- */
-export type InboxAbout = {
-    /**
-     * Evidence
-     *
-     * The first evidence item the input names.
-     */
-    evidence: InboxEvidence | null;
-    /**
-     * Evidence Total
-     *
-     * How many different evidence items the input names.
-     */
-    evidence_total: number;
-    /**
-     * Text
-     *
-     * The query, username, domain or address it looks up.
-     */
-    text: string | null;
-};
-
-/**
- * InboxCase
- */
-export type InboxCase = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Title
-     */
-    title: string;
-};
-
-/**
- * InboxEntity
- */
-export type InboxEntity = {
-    /**
-     * Id
-     */
-    id: string;
-    /**
-     * Schema
-     */
-    schema: string;
-    /**
-     * Caption
-     */
-    caption: string;
-};
-
-/**
- * InboxEvidence
- *
- * An evidence item, with its original name when it has one.
- */
-export type InboxEvidence = {
-    /**
-     * Sha256
-     */
-    sha256: string;
-    /**
-     * Name
-     */
-    name: string | null;
-};
-
-/**
- * InboxFailure
- *
- * A run that failed, and why.
- */
-export type InboxFailure = {
-    /**
-     * Run Id
-     */
-    run_id: string;
-    /**
-     * Adapter
-     */
-    adapter: string;
-    /**
-     * Error Class
-     */
-    error_class: string | null;
-    /**
-     * Error Message
-     *
-     * At most 500 characters.
-     */
-    error_message: string | null;
-};
-
-/**
- * InboxFinishedJob
- *
- * A job that ended.
- */
-export type InboxFinishedJob = {
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Finished At
-     */
-    finished_at: string;
-    /**
-     * Job Id
-     */
-    job_id: string;
-    /**
-     * Recipe
-     */
-    recipe: string | null;
-    /**
-     * Adapters
-     */
-    adapters: Array<string>;
-    /**
-     * Status
-     */
-    status: 'succeeded' | 'partial' | 'failed' | 'cancelled';
-    about: InboxAbout;
-    /**
-     * Results
-     */
-    results: number;
-    /**
-     * Failures
-     */
-    failures: Array<InboxFailure>;
-};
-
-/**
- * InboxInvestigation
- *
- * An investigation whose agent waits (docs/13 §4.2).
- */
-export type InboxInvestigation = {
-    /**
-     * Kind
-     */
-    kind: 'investigation';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Investigation Id
-     */
-    investigation_id: string;
-    /**
-     * Title
-     */
-    title: string;
-    subject: InboxEvidence;
-    /**
-     * Reason
-     *
-     * Null only when the stored state can't be read.
-     */
-    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'round_failed' | null;
-    /**
-     * Detail
-     */
-    detail: string;
-    /**
-     * Tools
-     *
-     * `outside_tools`: the tools the held calls would run.
-     */
-    tools: Array<string>;
-    /**
-     * Held Calls
-     */
-    held_calls: number;
-    /**
-     * Open Candidates
-     *
-     * Candidates neither confirmed, rejected nor ruled out.
-     */
-    open_candidates: number;
-    /**
-     * Leading
-     */
-    leading: InboxLeading | null;
-};
-
-/**
- * InboxLeading
- *
- * The best place still open.
- */
-export type InboxLeading = {
-    /**
-     * Candidate Id
-     */
-    candidate_id: string;
-    /**
-     * Label
-     */
-    label: string;
-    /**
-     * Score
-     */
-    score: number | null;
-};
-
-/**
- * InboxMerge
- *
- * An open merge suggestion (GRAPH-003).
- */
-export type InboxMerge = {
-    /**
-     * Kind
-     */
-    kind: 'merge';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Suggestion Id
-     */
-    suggestion_id: string;
-    /**
-     * Reason
-     */
-    reason: string;
-    /**
-     * Score
-     */
-    score: number;
-    a: InboxEntity;
-    b: InboxEntity;
-};
-
-/**
- * InboxOut
- */
-export type InboxOut = {
-    /**
-     * Waiting
-     */
-    waiting: Array<InboxRun | InboxInvestigation | InboxProposals | InboxMerge>;
-    /**
-     * Waiting Total
-     *
-     * All that waits; a list holds at most 200 items of a kind.
-     */
-    waiting_total: number;
-    /**
-     * Running
-     */
-    running: Array<InboxRunningInvestigation | InboxRunningJob>;
-    /**
-     * Running Total
-     */
-    running_total: number;
-    /**
-     * Finished
-     */
-    finished: Array<InboxFinishedJob>;
-    /**
-     * Finished Total
-     */
-    finished_total: number;
-    /**
-     * Since
-     *
-     * From when `finished` lists jobs.
-     */
-    since: string;
-    /**
-     * Computed At
-     */
-    computed_at: string;
-};
-
-/**
- * InboxProposals
- *
- * The open AI proposals of one run (AI-002).
- */
-export type InboxProposals = {
-    /**
-     * Kind
-     */
-    kind: 'proposals';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Run Id
-     */
-    run_id: string;
-    /**
-     * Job Id
-     */
-    job_id: string;
-    /**
-     * Adapter
-     */
-    adapter: string;
-    about: InboxAbout;
-    /**
-     * Proposal Ids
-     */
-    proposal_ids: Array<string>;
-    /**
-     * Schemas
-     *
-     * How many of the proposed entities have each schema.
-     */
-    schemas: {
-        [key: string]: number;
-    };
-    /**
-     * Statements
-     */
-    statements: number;
-};
-
-/**
- * InboxRun
- *
- * A run stopped at something only a person can pass (UI-003).
- */
-export type InboxRun = {
-    /**
-     * Kind
-     */
-    kind: 'run';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Expires At
-     *
-     * When the run gives up.
-     */
-    expires_at: string | null;
-    /**
-     * Run Id
-     */
-    run_id: string;
-    /**
-     * Job Id
-     */
-    job_id: string;
-    /**
-     * Investigation Id
-     *
-     * Set when the geolocation agent started the job.
-     */
-    investigation_id: string | null;
-    /**
-     * Adapter
-     */
-    adapter: string;
-    /**
-     * Reason
-     */
-    reason: string;
-    about: InboxAbout;
-};
-
-/**
- * InboxRunningInvestigation
- *
- * An investigation whose agent is working; its rounds and tool calls are not listed as jobs.
- */
-export type InboxRunningInvestigation = {
-    /**
-     * Kind
-     */
-    kind: 'investigation';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Investigation Id
-     */
-    investigation_id: string;
-    /**
-     * Title
-     */
-    title: string;
-    subject: InboxEvidence;
-    /**
-     * Round
-     */
-    round: number;
-    /**
-     * Phase
-     */
-    phase: 'idle' | 'round' | 'tools';
-};
-
-/**
- * InboxRunningJob
- *
- * A job that is queued or running.
- */
-export type InboxRunningJob = {
-    /**
-     * Kind
-     */
-    kind: 'job';
-    /**
-     * Id
-     *
-     * Names the item for as long as it is listed.
-     */
-    id: string;
-    case: InboxCase;
-    /**
-     * Since
-     */
-    since: string;
-    /**
-     * Job Id
-     */
-    job_id: string;
-    /**
-     * Recipe
-     */
-    recipe: string | null;
-    /**
-     * Adapters
-     */
-    adapters: Array<string>;
-    /**
-     * Status
-     */
-    status: 'queued' | 'running';
-    about: InboxAbout;
-    /**
-     * Runs
-     */
-    runs: number;
-    /**
-     * Runs Ended
-     */
-    runs_ended: number;
-};
-
-/**
- * ChronolocateIn
- */
-export type ChronolocateIn = {
-    seen?: SeenWeather | null;
-};
-
-/**
- * ChronolocationStarted
- */
-export type ChronolocationStarted = {
-    /**
-     * Job Id
-     */
-    job_id: string;
-};
-
-/**
- * SeenWeather
- *
- * The weather a picture shows; what it doesn't show is left out.
- */
-export type SeenWeather = {
-    /**
-     * Sky
-     */
-    sky?: 'clear' | 'partly_cloudy' | 'overcast' | null;
-    /**
-     * Precipitation
-     */
-    precipitation?: 'none' | 'rain' | 'snow' | null;
-    /**
-     * Ground
-     */
-    ground?: 'dry' | 'wet' | 'snow' | null;
-    /**
-     * Sun Out
-     */
-    sun_out?: boolean;
 };
 
 export type ListAdaptersData = {
@@ -6172,6 +6172,41 @@ export type GetGraphResponses = {
 
 export type GetGraphResponse = GetGraphResponses[keyof GetGraphResponses];
 
+export type ExportGraphData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Vocabulary
+         */
+        vocabulary?: 'heimdall' | 'ftm';
+    };
+    url: '/api/cases/{case_id}/graph/export';
+};
+
+export type ExportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportGraphError = ExportGraphErrors[keyof ExportGraphErrors];
+
+export type ExportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: string;
+};
+
+export type ExportGraphResponse = ExportGraphResponses[keyof ExportGraphResponses];
+
 export type GetGraphFacetsData = {
     body?: never;
     path: {
@@ -6201,6 +6236,157 @@ export type GetGraphFacetsResponses = {
 };
 
 export type GetGraphFacetsResponse = GetGraphFacetsResponses[keyof GetGraphFacetsResponses];
+
+export type ImportGraphData = {
+    body: ImportIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/graph/import';
+};
+
+export type ImportGraphErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ImportGraphError = ImportGraphErrors[keyof ImportGraphErrors];
+
+export type ImportGraphResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImportOut;
+};
+
+export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
+
+export type ListIncidentsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type ListIncidentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentsOut;
+};
+
+export type ListIncidentsResponse = ListIncidentsResponses[keyof ListIncidentsResponses];
+
+export type CreateIncidentData = {
+    body: IncidentIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents';
+};
+
+export type CreateIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    201: IncidentOut;
+};
+
+export type CreateIncidentResponse = CreateIncidentResponses[keyof CreateIncidentResponses];
+
+export type GetIncidentData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}';
+};
+
+export type GetIncidentResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type GetIncidentResponse = GetIncidentResponses[keyof GetIncidentResponses];
+
+export type AddIncidentMediaData = {
+    body: IncidentMediaIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media';
+};
+
+export type AddIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type AddIncidentMediaResponse = AddIncidentMediaResponses[keyof AddIncidentMediaResponses];
+
+export type RemoveIncidentMediaData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+        /**
+         * Event Id
+         */
+        event_id: string;
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}';
+};
+
+export type RemoveIncidentMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: IncidentOut;
+};
+
+export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
 
 export type ListJobsData = {
     body?: never;
@@ -6475,6 +6661,27 @@ export type CreateNoteResponses = {
 };
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
+
+export type GetTimelineData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/timeline';
+};
+
+export type GetTimelineResponses = {
+    /**
+     * Successful Response
+     */
+    200: TimelineOut;
+};
+
+export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
 
 export type MergeEntitiesData = {
     body: MergeIn;
@@ -6910,6 +7117,36 @@ export type ConfirmCandidateResponses = {
 
 export type ConfirmCandidateResponse = ConfirmCandidateResponses[keyof ConfirmCandidateResponses];
 
+export type ConfirmWithBundleData = {
+    body: BundleConfirm;
+    path: {
+        /**
+         * Candidate Id
+         */
+        candidate_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle';
+};
+
+export type ConfirmWithBundleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ConfirmWithBundleError = ConfirmWithBundleErrors[keyof ConfirmWithBundleErrors];
+
+export type ConfirmWithBundleResponses = {
+    /**
+     * Successful Response
+     */
+    200: BundleConfirmed;
+};
+
+export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
+
 export type RejectCandidateData = {
     body: CandidateReject;
     path: {
@@ -7094,6 +7331,30 @@ export type AddCandidateResponses = {
 };
 
 export type AddCandidateResponse = AddCandidateResponses[keyof AddCandidateResponses];
+
+export type ChronolocateInvestigationData = {
+    /**
+     * Body
+     */
+    body?: ChronolocateIn | null;
+    path: {
+        /**
+         * Investigation Id
+         */
+        investigation_id: string;
+    };
+    query?: never;
+    url: '/api/geoint/investigations/{investigation_id}/chronolocate';
+};
+
+export type ChronolocateInvestigationResponses = {
+    /**
+     * Successful Response
+     */
+    202: ChronolocationStarted;
+};
+
+export type ChronolocateInvestigationResponse = ChronolocateInvestigationResponses[keyof ChronolocateInvestigationResponses];
 
 export type AddClueData = {
     body: ClueIn;
@@ -7449,6 +7710,38 @@ export type HealthResponses = {
 };
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type GetInboxData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Since
+         *
+         * List the jobs that ended after this time; the last 24 hours when left out.
+         */
+        since?: string | null;
+    };
+    url: '/api/inbox';
+};
+
+export type GetInboxErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetInboxError = GetInboxErrors[keyof GetInboxErrors];
+
+export type GetInboxResponses = {
+    /**
+     * Successful Response
+     */
+    200: InboxOut;
+};
+
+export type GetInboxResponse = GetInboxResponses[keyof GetInboxResponses];
 
 export type GetJobData = {
     body?: never;
@@ -7922,296 +8215,3 @@ export type GetThumbResponses = {
      */
     200: unknown;
 };
-
-export type ConfirmWithBundleData = {
-    body: BundleConfirm;
-    path: {
-        /**
-         * Candidate Id
-         */
-        candidate_id: string;
-    };
-    query?: never;
-    url: '/api/geoint/candidates/{candidate_id}/confirm-with-bundle';
-};
-
-export type ConfirmWithBundleErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ConfirmWithBundleError = ConfirmWithBundleErrors[keyof ConfirmWithBundleErrors];
-
-export type ConfirmWithBundleResponses = {
-    /**
-     * Successful Response
-     */
-    200: BundleConfirmed;
-};
-
-export type ConfirmWithBundleResponse = ConfirmWithBundleResponses[keyof ConfirmWithBundleResponses];
-
-export type ExportGraphData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: {
-        /**
-         * Vocabulary
-         */
-        vocabulary?: 'heimdall' | 'ftm';
-    };
-    url: '/api/cases/{case_id}/graph/export';
-};
-
-export type ExportGraphErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ExportGraphError = ExportGraphErrors[keyof ExportGraphErrors];
-
-export type ExportGraphResponses = {
-    /**
-     * Successful Response
-     */
-    200: string;
-};
-
-export type ExportGraphResponse = ExportGraphResponses[keyof ExportGraphResponses];
-
-export type ImportGraphData = {
-    body: ImportIn;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/graph/import';
-};
-
-export type ImportGraphErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ImportGraphError = ImportGraphErrors[keyof ImportGraphErrors];
-
-export type ImportGraphResponses = {
-    /**
-     * Successful Response
-     */
-    200: ImportOut;
-};
-
-export type ImportGraphResponse = ImportGraphResponses[keyof ImportGraphResponses];
-
-export type GetTimelineData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/timeline';
-};
-
-export type GetTimelineResponses = {
-    /**
-     * Successful Response
-     */
-    200: TimelineOut;
-};
-
-export type GetTimelineResponse = GetTimelineResponses[keyof GetTimelineResponses];
-
-export type ListIncidentsData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/incidents';
-};
-
-export type ListIncidentsResponses = {
-    /**
-     * Successful Response
-     */
-    200: IncidentsOut;
-};
-
-export type ListIncidentsResponse = ListIncidentsResponses[keyof ListIncidentsResponses];
-
-export type CreateIncidentData = {
-    body: IncidentIn;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/incidents';
-};
-
-export type CreateIncidentResponses = {
-    /**
-     * Successful Response
-     */
-    201: IncidentOut;
-};
-
-export type CreateIncidentResponse = CreateIncidentResponses[keyof CreateIncidentResponses];
-
-export type GetIncidentData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-        /**
-         * Event Id
-         */
-        event_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/incidents/{event_id}';
-};
-
-export type GetIncidentResponses = {
-    /**
-     * Successful Response
-     */
-    200: IncidentOut;
-};
-
-export type GetIncidentResponse = GetIncidentResponses[keyof GetIncidentResponses];
-
-export type AddIncidentMediaData = {
-    body: IncidentMediaIn;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-        /**
-         * Event Id
-         */
-        event_id: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/incidents/{event_id}/media';
-};
-
-export type AddIncidentMediaResponses = {
-    /**
-     * Successful Response
-     */
-    200: IncidentOut;
-};
-
-export type AddIncidentMediaResponse = AddIncidentMediaResponses[keyof AddIncidentMediaResponses];
-
-export type RemoveIncidentMediaData = {
-    body?: never;
-    path: {
-        /**
-         * Case Id
-         */
-        case_id: string;
-        /**
-         * Event Id
-         */
-        event_id: string;
-        /**
-         * Sha256
-         */
-        sha256: string;
-    };
-    query?: never;
-    url: '/api/cases/{case_id}/incidents/{event_id}/media/{sha256}';
-};
-
-export type RemoveIncidentMediaResponses = {
-    /**
-     * Successful Response
-     */
-    200: IncidentOut;
-};
-
-export type RemoveIncidentMediaResponse = RemoveIncidentMediaResponses[keyof RemoveIncidentMediaResponses];
-
-export type GetInboxData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Since
-         *
-         * List the jobs that ended after this time; the last 24 hours when left out.
-         */
-        since?: string | null;
-    };
-    url: '/api/inbox';
-};
-
-export type GetInboxErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type GetInboxError = GetInboxErrors[keyof GetInboxErrors];
-
-export type GetInboxResponses = {
-    /**
-     * Successful Response
-     */
-    200: InboxOut;
-};
-
-export type GetInboxResponse = GetInboxResponses[keyof GetInboxResponses];
-
-export type ChronolocateInvestigationData = {
-    /**
-     * Body
-     */
-    body?: ChronolocateIn | null;
-    path: {
-        /**
-         * Investigation Id
-         */
-        investigation_id: string;
-    };
-    query?: never;
-    url: '/api/geoint/investigations/{investigation_id}/chronolocate';
-};
-
-export type ChronolocateInvestigationResponses = {
-    /**
-     * Successful Response
-     */
-    202: ChronolocationStarted;
-};
-
-export type ChronolocateInvestigationResponse = ChronolocateInvestigationResponses[keyof ChronolocateInvestigationResponses];

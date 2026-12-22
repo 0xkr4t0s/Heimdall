@@ -10,7 +10,8 @@
 //!   `heimdall-evidence` carry their own check; the routers of `heimdall-cases`, `heimdall-graph`,
 //!   `heimdall-geoint`, `heimdall-agent`, `heimdall-jobs`, `heimdall-fusion`, `heimdall-maps`,
 //!   `heimdall-timeline`, `heimdall-inbox` and the browser hand-off of `heimdall-browser` are nested
-//!   under `/api` inside this crate's. The live
+//!   under `/api` inside this crate's, beside its own case summary and suggestion routes
+//!   ([`case_ai`]). The live
 //!   view's WebSocket (`heimdall-browser`) checks the session itself and is mounted outside it.
 //! - FastAPI's own pages: the merged OpenAPI document and the Swagger pages ([`openapi`]).
 //! - Routing as uvicorn and Starlette route ([`paths`]): the decoded path, no empty parameters, the
@@ -27,6 +28,7 @@
 //! peer, as the Python server ran with `proxy_headers=False`: behind a reverse proxy every client is
 //! the proxy (an open question for the owner, kept as Python has it).
 
+pub mod case_ai;
 pub mod chronolocation;
 pub mod health;
 pub mod mimetypes;
@@ -102,6 +104,7 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_browser::routes::handoff_router::<AppState>(live_view.clone()))
         .merge(heimdall_timeline::router::<AppState>())
         .merge(heimdall_inbox::router::<AppState>())
+        .merge(case_ai::router())
         .route_layer(guard)
         .with_state(state.clone());
 

@@ -1,6 +1,6 @@
 # heimdall-inbox
 
-What waits for the operator, across cases (card V3a, UI-007), with what is running now and what ended since a given time. One route, `GET /api/inbox?since=`; the screen over it is card V3b. New in Rust; the Python backend never had it.
+What waits for the operator, across cases (card V3a, UI-007), with what is running now and what ended since a given time. One route, `GET /api/inbox?since=`; the screen over it is card V3b.
 
 | Module | Holds |
 |--------|-------|
