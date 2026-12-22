@@ -289,6 +289,13 @@ function ChangeRow({ change }: { change: Change }) {
           <span className="truncate">{change.title}</span>
         )}
       </span>
+      {change.photos?.length ? (
+        <span className="pl-[4.5rem] text-sm text-text-secondary">
+          {change.photos.length === 1
+            ? "1 photo saved"
+            : `${change.photos.length} photos saved`}
+        </span>
+      ) : null}
       {change.fields.map((f) => (
         <span
           key={f.field}

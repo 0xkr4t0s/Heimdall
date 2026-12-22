@@ -24,6 +24,12 @@ export const CHANGE_KINDS: ChangeKind[] = ["new", "changed", "gone"]
 
 /** What a new rule may use until the operator says otherwise. */
 export const DEFAULT_LIMITS = { run: "1", starts: "5", day: "5" }
+/** The agent uses $1.50 to $1.70 a photo with the default model: less would stop most halfway. */
+export const AGENT_LIMITS = { run: "2", starts: "5", day: "10" }
+
+/** The geolocation agent's one field, and where it comes from (`rules::SUBJECT`, `rules::values`). */
+export const SUBJECT = "subject_sha256"
+export const PHOTO = "photo_sha256"
 
 // ---------- what a rule listens to ----------
 
@@ -73,6 +79,7 @@ export function sourceText(source: string): string {
     url: "Its web address",
     host: "The site in its web address",
     evidence_sha256: "The file saved from it",
+    [PHOTO]: "Its first new photo",
   }
   if (fixed[source]) return fixed[source]
   if (source.startsWith("values."))
@@ -120,6 +127,8 @@ export function readSource(
       return text(change.url)
     case "evidence_sha256":
       return text(change.evidence_sha256)
+    case PHOTO:
+      return text(change.photos?.[0])
     case "host":
       return change.url && URL.canParse(change.url)
         ? text(new URL(change.url).hostname)

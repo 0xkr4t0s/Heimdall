@@ -810,16 +810,23 @@ fn telegram(url: &str) -> (u16, Vec<u8>) {
     (200, page.into_bytes())
 }
 
-/// The whole way of a followed channel: the real adapter, monitor and recipe on a scripted Telegram.
+/// The whole way of a followed channel: the real adapter, monitor, recipe and rule on a scripted Telegram.
 #[tokio::test]
 async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
     let (port, asked) = upstream(telegram).await;
     let routes = format!(r#"{{"vpn": {{"proxy": "http://127.0.0.1:{port}"}}}}"#);
-    let Some(mut env) = env(&[("HEIMDALL_EGRESS__ROUTES", routes)]).await else { return };
+    let price = r#"{"fake-model": {"input": 1, "output": 1}}"#.to_owned();
+    let vars = [
+        ("HEIMDALL_EGRESS__ROUTES", routes),
+        ("HEIMDALL_AI__PRICES", price),
+        ("HEIMDALL_AI__MODEL", "fake-model".to_owned()),
+    ];
+    let Some(mut env) = env(&vars).await else { return };
     let config = [("HEIMDALL_ADAPTER__CAPTURE_CHANNEL__TELEGRAM_URL".to_owned(), "http://t.me".to_owned())];
     env.deps.registry = Arc::new(Registry::new(heimdall_adapters::adapters(), &config).unwrap());
+    let case_id = make_case(&env).await;
     let new = NewMonitor {
-        case_id: make_case(&env).await,
+        case_id: case_id.clone(),
         name: "Harbour".to_owned(),
         adapter: "capture_channel".to_owned(),
         input: object(json!({"channel": "@harbour"})),
@@ -828,8 +835,23 @@ async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
         media: Some(Media::Geolocate),
     };
     let mut tx = env.deps.db.begin().await.unwrap();
-    let (_, staged) =
+    let (monitor_id, staged) =
         store::create(&mut tx, &env.deps.registry, new, heimdall_jobs::models::now()).await.unwrap();
+    // CORE-016: the agent on the new photos of this channel.
+    let rule = NewRule {
+        case_id,
+        name: "Locate the photos".to_owned(),
+        alert_kind: "changes".to_owned(),
+        monitor_id: Some(monitor_id),
+        changes: vec!["new".to_owned()],
+        action: Action::Agent,
+        input: Map::new(),
+        take: [(rules::SUBJECT.to_owned(), rules::values::PHOTO.to_owned())].into(),
+        limits: Limits { run_usd: 1.0, day_starts: 5, day_usd: 5.0 },
+    };
+    let on = RulePatch { active: Some(true), ..RulePatch::default() };
+    let rule = rules::store::create(&mut tx, |_, _, _| None, rule).await.unwrap();
+    rules::store::update(&mut tx, |_, _, _| None, &rule, &on, heimdall_jobs::models::now()).await.unwrap();
     tx.commit().await.unwrap();
     env.deps.enqueuer.enqueue(&staged.runs[0].id, "default", 1, 0.0).await.unwrap();
 
@@ -870,6 +892,16 @@ async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
             .await
             .unwrap();
     assert_eq!(recipes, [json!({"evidence_sha256": photo, "frames": "auto", "geolocate": true})]);
+    // The rule places the third post's photo, and none of those that were there before.
+    heimdall_worker::worker::run_cron_task(&env.deps, None, CronTask::RunRules).await.unwrap();
+    let placed: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT i.subject_sha256, i.title, i.status FROM geoint.investigation i \
+         JOIN monitors.rule_start s ON s.investigation_id = i.id",
+    )
+    .fetch_all(env.deps.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(placed, [(photo, "Locate the photos".to_owned(), "running".to_owned())]);
     env.db.drop().await;
 }
 #[tokio::test]

@@ -23,7 +23,7 @@ Monitors, alerts and rules. Monitors and alerts (card W3.1, CORE-008, CORE-009, 
 1. Add its row to `WATCHES`, in name order: the result kind, the key fields, the watched fields, how to title a result. If a run emits too much or too little to compare, give the adapter a switch that emits a result for comparing (`switches`, as `geo_cdse`, `ti_crtsh` and `ti_dns` have) and name the input fields it makes useless (`unused`). If the source gives only a part of what it has, name the date of a result (`dated`).
 2. Add a result to `result_of` in `tests/watch.rs`, made from the adapter's own type, so a renamed field fails there.
 
-If its results have photos or videos, name the field that lists them in `media`: `[{kind, url, sha256, left_out}]`, as `capture_channel` writes it. Its monitors can then search and geolocate new ones.
+If its results have photos or videos, name the field that lists them in `media`: `[{kind, url, sha256, left_out}]`, as `capture_channel` writes it. Its monitors can then search and geolocate new ones, and its alerts name the saved photos, which a rule can hand the agent.
 
 Nothing else changes: the API, the form and the worker read the table. Choose the key so that it survives a rerun (no rank, time or evidence hash in it), and set `gone` only when the source's answer is complete.
 
@@ -35,7 +35,7 @@ Nothing else changes: the API, the form and the worker read the table. Choose th
 
 ## Letting rules listen to a new kind of alert
 
-1. Give its payload `changes` with the fields of `diff::Change` (`change`, `title`, `url`, `evidence_sha256`, `values`), and `counts` if it names only some.
+1. Give its payload `changes` with the fields of `diff::Change` (`change`, `title`, `url`, `evidence_sha256`, `values`, and `photos` if it has saved some), and `counts` (and `photos`, a number) if it names only some.
 2. Add the kind to `rules::LISTENS_TO`, and to the enums of `data/openapi.json` here and in `heimdall-inbox`.
 
 ## A recipe that looks before the operator is told
@@ -62,6 +62,7 @@ A new satellite picture is no news until someone has looked at it. While an acti
 
 - Off until turned on; hears what is raised from then on, for a day; once per alert (`rule_start`, unique).
 - Limits per start and per UTC day. A running start counts at its budget, an ended one at its cost.
+- The agent gets a photo once per case (`photo_sha256`), whichever rule took it. Two rules of a case take turns at this.
 - An alert with a `rule_start_id` starts nothing. `alerts::raise` sets it.
 - Over a limit or refused: one alert of kind `rule` per reason and day. A database fault leaves no row and is tried again.
 

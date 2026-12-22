@@ -28,7 +28,7 @@ import { inputClass, useGeointMutation } from "./parts"
 const MAX_USD = 10_000
 const MAX_MINUTES = 100_000
 
-/** The investigation's conversation and what it has used; undefined while it works in rounds. */
+/** What the investigation has used in dollars and minutes; `session` is null while it works in rounds. */
 export function useSession(inv: InvestigationView): SessionView | undefined {
   const queryClient = useQueryClient()
   const path = { investigation_id: inv.id }
@@ -41,7 +41,7 @@ export function useSession(inv: InvestigationView): SessionView | undefined {
       queryKey: getSessionQueryKey({ path: { investigation_id: id } }),
     })
   }, [moved, id, queryClient])
-  return view.data?.session ? view.data : undefined
+  return view.data
 }
 
 export function SessionBudgetDialog({
@@ -75,11 +75,18 @@ export function SessionBudgetDialog({
   const minutes = parseCount(typed.minutes)
   const badUsd = usd === null || usd > MAX_USD
   const badMinutes = minutes === null || minutes > MAX_MINUTES
-  const bad = badUsd || badMinutes
+  // In rounds only the dollars hold, for one that a rule started with an amount (CORE-016).
+  const rounds = view.session === null
+  const bad = badUsd || (badMinutes && !rounds)
   const submit = (goOn: boolean) => {
     if (bad) return
     save.mutate(
-      { path, body: { max_usd: usd, max_minutes: minutes } },
+      {
+        path,
+        body: rounds
+          ? { max_usd: usd }
+          : { max_usd: usd, max_minutes: minutes },
+      },
       { onSuccess: () => (goOn ? resume.mutate({ path }) : onClose()) }
     )
   }
@@ -101,8 +108,9 @@ export function SessionBudgetDialog({
           <DialogHeader>
             <DialogTitle>Budget for this investigation</DialogTitle>
             <DialogDescription>
-              The agent stops and asks when one of these runs out. A turn that
-              has started is finished, so it can end a little over.
+              {rounds
+                ? "The agent stops and asks when this runs out. A round that has started is finished, so it can end a little over."
+                : "The agent stops and asks when one of these runs out. A turn that has started is finished, so it can end a little over."}
             </DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1 text-base font-medium">
@@ -118,26 +126,28 @@ export function SessionBudgetDialog({
               Used so far: {spent.used}
             </span>
           </label>
-          <label className="flex flex-col gap-1 text-base font-medium">
-            Minutes
-            <input
-              inputMode="numeric"
-              value={typed.minutes}
-              aria-invalid={badMinutes}
-              onChange={(e) =>
-                setTyped((t) => ({ ...t, minutes: e.target.value }))
-              }
-              className={cn(inputClass, "font-mono tabular-nums")}
-            />
-            <span className="text-xs font-normal text-muted-foreground">
-              Used so far: {time.used}
-            </span>
-          </label>
+          {rounds ? null : (
+            <label className="flex flex-col gap-1 text-base font-medium">
+              Minutes
+              <input
+                inputMode="numeric"
+                value={typed.minutes}
+                aria-invalid={badMinutes}
+                onChange={(e) =>
+                  setTyped((t) => ({ ...t, minutes: e.target.value }))
+                }
+                className={cn(inputClass, "font-mono tabular-nums")}
+              />
+              <span className="text-xs font-normal text-muted-foreground">
+                Used so far: {time.used}
+              </span>
+            </label>
+          )}
           {bad ? (
             <p role="alert" className="text-base text-destructive">
               {[
                 badUsd ? "Dollars: an amount from 0 to 10,000." : null,
-                badMinutes
+                badMinutes && !rounds
                   ? "Minutes: a whole number from 0 to 100,000."
                   : null,
               ]

@@ -191,6 +191,9 @@ fn problems(
                     format!("this monitor's results have {}", has.join(", "))
                 })
             }
+            (Some(Source::Photo), Some(m)) if watch_of(&m.adapter).is_none_or(|w| w.media.is_none()) => {
+                Some("this monitor's results have no photos".to_owned())
+            }
             (Some(Source::Input(name)), Some(m)) if m.input.get(&name).is_none() => {
                 Some("this monitor's input has no such field".to_owned())
             }
