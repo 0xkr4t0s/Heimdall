@@ -405,6 +405,49 @@ fn registry_applies_env_overrides_and_requirements() {
     assert_eq!(duplicate.0, "demo_echo");
 }
 
+/// An adapter whose manifest is `DEMO_TOML` under another name, reading `demo_echo`'s variables.
+struct Shares(AdapterMeta);
+
+#[async_trait]
+impl Adapter for Shares {
+    type Input = CaseInput;
+
+    fn meta(&self) -> &AdapterMeta {
+        &self.0
+    }
+
+    async fn run(&self, _ctx: &dyn RunContext, _input: CaseInput) -> Result<RunSummary, AdapterError> {
+        Ok(RunSummary::default())
+    }
+}
+
+#[test]
+fn an_adapter_can_take_anothers_variables_and_its_own_win() {
+    let toml = DEMO_TOML
+        .replace("name = \"demo_echo\"", "name = \"demo_more\"\nconfig_from = \"demo_echo\"")
+        .replace("HEIMDALL_DEMO_TOKEN", "HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY");
+    let adapters: Vec<Arc<dyn DynAdapter>> =
+        vec![Arc::new(Demo), Arc::new(Shares(AdapterMeta::from_toml(&toml).unwrap()))];
+    let with = |vars: &[(&str, &str)]| {
+        let registry = Registry::new(adapters.clone(), &pairs(vars)).unwrap();
+        let of = |name: &str| registry.get(name).unwrap().clone();
+        (of("demo_echo"), of("demo_more"))
+    };
+    let (_, unset) = with(&[]);
+    assert_eq!(unset.config["prefix"], json!("echo"));
+    assert_eq!(unset.missing_requirements, ["HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY"]);
+
+    let shared =
+        [("HEIMDALL_ADAPTER__DEMO_ECHO__API_KEY", "k"), ("HEIMDALL_ADAPTER__DEMO_ECHO__PREFIX", "hi")];
+    let (_, more) = with(&shared);
+    assert!(more.missing_requirements.is_empty());
+    assert_eq!((&more.config["api_key"], &more.config["prefix"]), (&json!("k"), &json!("hi")));
+
+    // Its own go over them, and stay its own.
+    let (demo, more) = with(&[shared[0], shared[1], ("HEIMDALL_ADAPTER__DEMO_MORE__PREFIX", "yo")]);
+    assert_eq!((&demo.config["prefix"], &more.config["prefix"]), (&json!("hi"), &json!("yo")));
+}
+
 #[test]
 fn job_inputs_are_validated_through_the_trait_object() {
     let demo: Arc<dyn DynAdapter> = Arc::new(Demo);

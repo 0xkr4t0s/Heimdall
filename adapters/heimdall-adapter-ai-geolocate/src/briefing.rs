@@ -289,6 +289,10 @@ fn hint(tool: &str) -> &'static str {
              that cross a river. Knows roads, railways, water, land use, buildings and common places, not every \
              OpenStreetMap tag. The solver uses the hits as it uses those of geo_overpass."
         }
+        "geo_satellite_history" => {
+            "Satellite pictures of one place at several dates, 10 m a pixel: shows when large buildings, \
+             fields, quarries or shorelines changed, not cars or houses."
+        }
         "geo_streetlevel" => "Fetches street-level photos near a point.",
         "geo_streetview" => "Looks around at a point in a street view viewer and returns screenshots.",
         "geo_suncalc" => "Sun position for a place and time, or the times or latitudes a shadow fits.",
