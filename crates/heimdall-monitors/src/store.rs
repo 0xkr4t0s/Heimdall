@@ -68,7 +68,7 @@ pub struct NewMonitor {
     pub input: Map<String, Value>,
     pub every_s: i32,
     pub severity: AlertSeverity,
-    /// `None` is what the adapter's watch suggests: all of it where there are photos and videos.
+    /// `None` keeps them: they go to the search engines only when the operator chose that.
     pub media: Option<Media>,
 }
 
@@ -108,7 +108,7 @@ pub async fn create(
     new: NewMonitor,
     now: OffsetDateTime,
 ) -> Result<(String, StagedJob)> {
-    let Some(watch) = watch_of(&new.adapter) else {
+    if watch_of(&new.adapter).is_none() {
         let can: Vec<&str> = WATCHES.iter().map(|w| w.adapter).collect();
         return Err(Error::with_errors(
             422,
@@ -118,8 +118,8 @@ pub async fn create(
                 msg: format!("choose one of {}", can.join(", ")),
             }],
         ));
-    };
-    let media = new.media.unwrap_or(if watch.media.is_some() { Media::Geolocate } else { Media::Keep });
+    }
+    let media = new.media.unwrap_or(Media::Keep);
     check_media(&new.adapter, media)?;
     let request = check_request(&new.case_id, &new.adapter, new.input.clone());
     let staged = stage_job(&mut *conn, registry, &request).await?;

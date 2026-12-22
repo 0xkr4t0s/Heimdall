@@ -311,7 +311,7 @@ describe("followed channels (CORE-015)", () => {
     )
   })
 
-  it("asks what to do with new photos, and searches and geolocates unless told otherwise", async () => {
+  it("asks what to do with new photos, and only saves them unless told otherwise", async () => {
     const user = userEvent.setup()
     const bodies: unknown[] = []
     server.use(
@@ -322,7 +322,7 @@ describe("followed channels (CORE-015)", () => {
     )
     monitors = []
     await renderApp("/monitors")
-    for (const choice of [null, "Only save them"]) {
+    for (const choice of [null, "Search them and open a geolocation"]) {
       await user.click(screen.getByRole("button", { name: "New monitor" }))
       await user.type(await screen.findByLabelText("Name"), "Harbour")
       await user.type(screen.getByLabelText(/^Message/), "@harbour")
@@ -331,7 +331,7 @@ describe("followed channels (CORE-015)", () => {
       await user.click(screen.getByRole("button", { name: "Start watching" }))
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     }
-    expect(bodies).toMatchObject([{ media: "geolocate" }, { media: "keep" }])
+    expect(bodies).toMatchObject([{ media: "keep" }, { media: "geolocate" }])
   })
 
   it("shows how many wait and changes what happens to them", async () => {

@@ -20,7 +20,7 @@ use crate::watch::Found;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Media {
-    /// They are evidence, and that is all.
+    /// They are evidence, and that is all. What a monitor does unless the operator chose otherwise.
     Keep,
     /// Reverse search on every engine.
     Search,

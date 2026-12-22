@@ -18,8 +18,13 @@ fn post(n: u32, photos: &[&str]) -> (&'static str, Value) {
 }
 
 impl Env {
+    /// Follows a channel, and has its new photos searched and geolocated.
     async fn follow(&self, name: &str) -> String {
-        self.watch(name, "capture_channel").await
+        let body = json!({"case_id": "CASE", "name": name, "adapter": "capture_channel",
+                          "input": {"query": name}, "every_s": 3600, "media": "geolocate"});
+        let (status, answer) = self.call("POST", "/api/monitors", Some(body)).await;
+        assert_eq!(status, 201, "{answer}");
+        answer["id"].as_str().unwrap().to_owned()
     }
 
     /// A check that finds these posts, newest first; what the tick that settles it did.
@@ -51,7 +56,6 @@ impl Env {
 async fn core015_new_photos_are_searched_one_at_a_time_the_oldest_first() {
     let Some(env) = env().await else { return };
     let id = env.follow("Harbour").await;
-    assert_eq!(env.monitor(&id).await["media"], "geolocate", "what CORE-015 asks for unless told otherwise");
     // What was there before is saved and no more.
     assert_eq!(env.check(&id, 0, &[post(1, &["old"])]).await.media, 0);
     assert_eq!(env.queued().await, "");
@@ -119,6 +123,23 @@ async fn core015_one_that_cannot_be_started_says_so_and_the_next_goes_on() {
     let (status, m) = env.call("PATCH", &uri, Some(json!({"media": "search"}))).await;
     assert_eq!((status, &m["media"], &m["media_waiting"]), (200, &json!("search"), &json!(1)));
     assert!(env.alerts().await.iter().all(|a| a["kind"] != "monitor" || !a["seen_at"].is_null()));
+    env.test.drop().await;
+}
+
+#[tokio::test]
+async fn core015_no_photo_leaves_unless_the_operator_chose_it() {
+    let Some(env) = env().await else { return };
+    let id = env.watch("Harbour", "capture_channel").await;
+    assert_eq!(env.monitor(&id).await["media"], "keep");
+    env.check(&id, 0, &[]).await;
+    assert_eq!(env.check(&id, 1, &[post(1, &["a"])]).await.media, 0);
+    assert_eq!(env.queued().await, "");
+    assert_eq!(env.text("SELECT count(*)::text FROM jobs.job WHERE recipe = 'new_video'").await, "0");
+
+    // Chosen later, it is for what comes then.
+    env.call("PATCH", &format!("/api/monitors/{id}"), Some(json!({"media": "search"}))).await;
+    assert_eq!(env.check(&id, 2, &[post(2, &["b"]), post(1, &["a"])]).await.media, 1);
+    assert_eq!(env.queued().await, "Post 2 b started");
     env.test.drop().await;
 }
 

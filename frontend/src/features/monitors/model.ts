@@ -14,11 +14,11 @@ export const SEVERITY: Record<AlertOut["severity"], string> = {
   critical: "Critical",
 }
 
-/** What can happen to the photos and videos of new posts (CORE-015). */
+/** What can happen to the photos and videos of new posts (CORE-015). Nothing leaves with the first. */
 export const MEDIA: Record<MonitorOut["media"], string> = {
-  geolocate: "Search them and open a geolocation",
-  search: "Search them on the reverse image engines",
   keep: "Only save them",
+  search: "Search them on the reverse image engines",
+  geolocate: "Search them and open a geolocation",
 }
 
 export const INTERVALS: { value: number; label: string }[] = [

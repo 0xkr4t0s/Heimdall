@@ -26,6 +26,7 @@ use heimdall_jobs::service::{JobRequest, create_job};
 use heimdall_jobs::tile_queue::RedisTileRequester;
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer};
 use heimdall_maps::{TileCache, TileRequestError, TileRequester, TileService};
+use heimdall_monitors::Media;
 use heimdall_monitors::store::{self, NewMonitor};
 use heimdall_store::audit::{Entry, append};
 use heimdall_store::testing::TestDatabase;
@@ -690,7 +691,7 @@ async fn core015_a_new_post_is_saved_once_and_its_photo_goes_to_the_recipe() {
         input: object(json!({"channel": "@harbour"})),
         every_s: 900,
         severity: AlertSeverity::Info,
-        media: None,
+        media: Some(Media::Geolocate),
     };
     let mut tx = env.deps.db.begin().await.unwrap();
     let (_, staged) =

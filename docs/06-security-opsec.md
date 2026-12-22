@@ -30,7 +30,7 @@ Version 0.1 · 2026-10-03. Scope: protect the **operator** and the **platform**:
 - The timestamp authority (EVD-006, off until configured) is reached through `HEIMDALL_TIMESTAMP__ROUTE` (default `vpn`). It learns the SHA-256 of a capture manifest and when it was stamped, nothing about the page, so it isn't behind the noisy-actions toggle.
 - The alert webhook (CORE-009, off until configured) is reached through `HEIMDALL_ALERTS__WEBHOOK_ROUTE` (default `vpn`) and fails closed like the rest; no redirect is followed. By default the message says how many alerts there are and how serious, and nothing about the case. `HEIMDALL_ALERTS__WEBHOOK_DETAILS=true` adds their titles, which can name what is being investigated, so the push service then learns it.
 - A monitor's checks are ordinary runs: the adapter's route, rate limit and noisy-actions toggle hold for them. A monitor whose tool may not run is paused, not run another way.
-- A monitor on a channel sends the new photos and video frames to the reverse image engines on its own unless its `media` is `keep` (CORE-015). The operator chooses that when creating it; nothing asks again for each photo. The site of the channel sees one reader over the route, never an account.
+- A monitor on a channel only saves new photos and videos, unless the operator chose `media` `search` or `geolocate` for it (CORE-015). Then it sends the photos and video frames to the reverse image engines on its own, without asking for each. Going back to `keep` stops that and drops what waits. The site of the channel sees one reader over the route, never an account.
 
 ## 3. Browser profiles and research accounts
 

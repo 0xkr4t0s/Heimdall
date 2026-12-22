@@ -68,7 +68,7 @@ export function NewMonitorDialog({
   const [tool, setTool] = React.useState("")
   const [everyS, setEveryS] = React.useState(86_400)
   const [severity, setSeverity] = React.useState<AlertOut["severity"]>("info")
-  const [media, setMedia] = React.useState<MonitorOut["media"]>("geolocate")
+  const [media, setMedia] = React.useState<MonitorOut["media"]>("keep")
   // Form values per tool, starting from each tool's schema defaults.
   const [edited, setEdited] = React.useState<Record<string, FormValues>>({})
   const inCase = openCases.find((c) => c.id === caseId) ?? openCases[0]
@@ -204,8 +204,8 @@ export function NewMonitorDialog({
                   </select>
                   <FieldDescription>
                     Searching sends the photo, or frames of the video, to the
-                    search engines without asking each time. One is searched at
-                    a time.
+                    outside search engines without asking each time, one at a
+                    time. A video on YouTube is saved only when it is searched.
                   </FieldDescription>
                 </Field>
               ) : null}
