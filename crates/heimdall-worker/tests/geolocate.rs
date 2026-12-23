@@ -7,6 +7,7 @@
 use std::io::Cursor;
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use heimdall_ai::provider::LlmProvider;
@@ -45,11 +46,19 @@ struct Env {
     dir: tempfile::TempDir,
 }
 
+/// The same Redis, another of its 16 databases for each environment. The calls of a model take turns by
+/// a token bucket in Redis; sharing one, tests that run at once would wait for each other's calls.
+fn own_redis(url: &str) -> String {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let server = url.rsplit_once('/').filter(|(_, db)| db.parse::<u8>().is_ok()).map_or(url, |(s, _)| s);
+    format!("{}/{}", server.trim_end_matches('/'), 1 + NEXT.fetch_add(1, Ordering::Relaxed) % 15)
+}
+
 async fn env(extra: &[(&str, String)]) -> Option<Env> {
     let db = TestDatabase::migrated().await?;
     let url =
         std::env::var("HEIMDALL_TEST_REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:56379/0".to_owned());
-    let client = redis::Client::open(url).unwrap();
+    let client = redis::Client::open(own_redis(&url)).unwrap();
     let redis = ConnectionManager::new(client.clone())
         .await
         .expect("Redis for tests: docker compose -f deploy/docker-compose.test.yml up -d --wait");
@@ -165,15 +174,30 @@ async fn settled(env: &Env, id: &str, within: Duration) -> GeointState {
     let started = Instant::now();
     loop {
         let now = state(env, id).await;
-        if now.investigation.status.as_str() != "running" || started.elapsed() > within {
+        if now.investigation.status.as_str() != "running" {
             return now;
+        }
+        if started.elapsed() > within {
+            // Says whether the runs are only slow or nothing is left to go on with.
+            let runs: Vec<(String, String, i32, Option<String>)> = sqlx::query_as(
+                "SELECT adapter, status, attempts, error_message FROM jobs.adapter_run ORDER BY id",
+            )
+            .fetch_all(env.deps.db.pool())
+            .await
+            .unwrap();
+            panic!("still running after {within:?}: {:?}, runs {runs:?}", now.investigation.agent);
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
 }
 
 fn photo() -> Vec<u8> {
-    let img = image::RgbImage::from_fn(2400, 1600, |x, y| image::Rgb([(x % 251) as u8, (y % 241) as u8, 90]));
+    picture(2400, 1600)
+}
+
+fn picture(width: u32, height: u32) -> Vec<u8> {
+    let img =
+        image::RgbImage::from_fn(width, height, |x, y| image::Rgb([(x % 251) as u8, (y % 241) as u8, 90]));
     let mut out = Cursor::new(Vec::new());
     img.write_to(&mut out, image::ImageFormat::Png).unwrap();
     out.into_inner()
@@ -315,7 +339,7 @@ async fn shortlisted(
     };
     let triage = json!({"assessment": "A road.", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": [
         {"tool": "media_crop", "reason": "Look.",
-         "input": "{\"image_sha256\":\"subject\",\"x\":0,\"y\":0,\"width\":300,\"height\":200}"}]});
+         "input": "{\"image_sha256\":\"subject\",\"x\":0,\"y\":0,\"width\":100,\"height\":100}"}]});
     let round = json!({"assessment": "Settled.", "clues": [], "places": places.iter().map(place).collect::<Vec<_>>(),
         "tool_calls": [], "skills": [], "references": [], "leads": [], "work_done": true,
         "work_done_reason": "Nothing left."});
@@ -326,7 +350,7 @@ async fn shortlisted(
         let hosted = hosted.clone();
         Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
     }));
-    let id = open(&env, photo(), 8).await;
+    let id = open(&env, picture(300, 200), 8).await;
     let workers = [start(&env, "ai"), start(&env, "default")];
     env.runtime.start(&id).await.unwrap();
     let end = settled(&env, &id, Duration::from_secs(60)).await;
@@ -335,7 +359,12 @@ async fn shortlisted(
     let challenged = challenged.map(|s| label(&s.payload["candidate_id"])).collect();
     let mut ranked: Vec<_> = end.candidates.iter().map(|c| (c.rank, c.label.clone())).collect();
     ranked.sort();
-    assert_eq!(model.prompts().len(), 2 + challenges.len().min(3), "every reply was asked for");
+    assert_eq!(
+        model.prompts().len(),
+        2 + challenges.len().min(3),
+        "every reply was asked for: {}",
+        serde_json::to_string_pretty(&end).unwrap()
+    );
     for w in workers {
         let _ = w.stop.send(());
         w.handle.await.unwrap().unwrap();
@@ -344,7 +373,9 @@ async fn shortlisted(
     Some((challenged, ranked.into_iter().map(|(_, label)| label).collect()))
 }
 
-#[tokio::test]
+// Four investigations at once: on one thread, the work of one can hold up another's Redis call until it
+// times out. The small picture keeps that work short.
+#[tokio::test(flavor = "multi_thread")]
 async fn geo024_whoever_takes_the_lead_is_challenged_too() {
     let against = |weight: &str| {
         json!({"assessment": "Hm.", "contradictions": [
