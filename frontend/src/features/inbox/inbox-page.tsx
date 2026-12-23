@@ -36,8 +36,9 @@ import {
   ago,
   count,
   describe,
-  evidenceName,
   inOrder,
+  investigationTitle,
+  isCaseInvestigation,
   nextAfter,
   outcome,
   summary,
@@ -329,7 +330,11 @@ function Thumb({ item }: { item: WaitingItem }) {
   // A video's file is no picture; then the icon stands in for it.
   const [broken, setBroken] = React.useState(false)
   const Icon = ICON[item.kind]
-  return item.kind === "investigation" && !broken ? (
+  // One of a goal or a text has no picture.
+  return item.kind === "investigation" &&
+    item.subject &&
+    !isCaseInvestigation(item) &&
+    !broken ? (
     <img
       src={evidenceUrl(item.subject.sha256, item.case.id)}
       alt=""
@@ -415,7 +420,11 @@ function Running({ out }: { out: InboxOut }) {
         <li key={r.id}>
           {r.kind === "investigation" ? (
             <Link
-              to="/cases/$caseId/geolocate/$investigationId"
+              to={
+                isCaseInvestigation(r)
+                  ? "/cases/$caseId/investigations/$investigationId"
+                  : "/cases/$caseId/geolocate/$investigationId"
+              }
               params={{
                 caseId: r.case.id,
                 investigationId: r.investigation_id,
@@ -423,7 +432,7 @@ function Running({ out }: { out: InboxOut }) {
               className={rowClass}
             >
               <RowText
-                title={`Where was ${evidenceName(r.subject)} taken?`}
+                title={investigationTitle(r)}
                 sub={
                   <>
                     {r.case.title}
@@ -432,7 +441,11 @@ function Running({ out }: { out: InboxOut }) {
                 }
               />
               <span className="text-sm text-muted-foreground">
-                {r.round ? `Round ${r.round}` : "Starting"}
+                {!r.round
+                  ? "Starting"
+                  : isCaseInvestigation(r)
+                    ? "Running"
+                    : `Round ${r.round}`}
               </span>
             </Link>
           ) : (
@@ -479,14 +492,15 @@ function Paused({ inbox, now }: { inbox: Inbox; now: string }) {
       {inbox.paused.map((p) => (
         <li key={p.id}>
           <Link
-            to="/cases/$caseId/geolocate/$investigationId"
+            to={
+              isCaseInvestigation(p)
+                ? "/cases/$caseId/investigations/$investigationId"
+                : "/cases/$caseId/geolocate/$investigationId"
+            }
             params={{ caseId: p.case.id, investigationId: p.investigation_id }}
             className={rowClass}
           >
-            <RowText
-              title={`Where was ${evidenceName(p.subject)} taken?`}
-              sub={p.case.title}
-            />
+            <RowText title={investigationTitle(p)} sub={p.case.title} />
             <span className="text-sm text-muted-foreground">
               Paused {ago(p.since, now)}
               {ago(p.since, now) === "now" ? "" : " ago"}

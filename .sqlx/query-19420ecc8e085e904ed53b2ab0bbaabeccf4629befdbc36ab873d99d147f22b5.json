@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title,\n                  i.subject_sha256 AS \"subject_sha256!\", i.agent, i.updated_at,\n                  s.original_name AS subject_name, p.open AS \"open!\", l.id AS \"candidate_id?\",\n                  l.label AS \"label?\", l.score::float8 AS score, count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS open FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n           ) p\n           LEFT JOIN LATERAL (\n               SELECT id, label, score FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n               ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1\n           ) l ON true\n           WHERE i.status = 'waiting' AND i.goal IS NULL AND c.status = 'open'\n           ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE \"C\", i.id\n           LIMIT $1",
+  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title, i.goal,\n                  i.subject_sha256, i.agent, i.updated_at,\n                  s.original_name AS \"subject_name?\", p.open AS \"open!\", l.id AS \"candidate_id?\",\n                  l.label AS \"label?\", l.score::float8 AS score, count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           LEFT JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS open FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n           ) p\n           LEFT JOIN LATERAL (\n               SELECT id, label, score FROM geoint.candidate\n               WHERE investigation_id = i.id AND status = 'proposed'\n               ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1\n           ) l ON true\n           WHERE i.status = 'waiting' AND c.status = 'open'\n           ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE \"C\", i.id\n           LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -49,7 +49,18 @@
       },
       {
         "ordinal": 4,
-        "name": "subject_sha256!",
+        "name": "goal",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "goal"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "subject_sha256",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "agent",
         "type_info": "Jsonb",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -81,8 +92,8 @@
         }
       },
       {
-        "ordinal": 7,
-        "name": "subject_name",
+        "ordinal": 8,
+        "name": "subject_name?",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -92,13 +103,13 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "open!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "candidate_id?",
         "type_info": "Varchar",
         "origin": {
@@ -109,7 +120,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "label?",
         "type_info": "Varchar",
         "origin": {
@@ -120,13 +131,13 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "score",
         "type_info": "Float8",
         "origin": "Expression"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "total!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -143,6 +154,7 @@
       false,
       false,
       true,
+      true,
       false,
       false,
       true,
@@ -153,5 +165,5 @@
       null
     ]
   },
-  "hash": "86b0d7a40a9d9d68cc3c6b25b2184583cc66cbd3ba39b8c21578d2c77afaae4e"
+  "hash": "19420ecc8e085e904ed53b2ab0bbaabeccf4629befdbc36ab873d99d147f22b5"
 }

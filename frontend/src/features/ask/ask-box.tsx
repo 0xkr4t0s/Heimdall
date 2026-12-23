@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 
 import { getCaseOptions } from "@/api/gen/@tanstack/react-query.gen"
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,7 @@ export function QuestionForm({
   disabled,
   compact,
   beside,
+  other,
   children,
   onAsk,
 }: {
@@ -35,6 +36,8 @@ export function QuestionForm({
   compact?: boolean
   /** After the button. */
   beside?: React.ReactNode
+  /** A second thing to do with what is written, also when nothing is. */
+  other?: { label: string; onUse: (text: string) => void }
   /** Under the line: what asking does. */
   children?: React.ReactNode
   onAsk: (question: string) => void
@@ -82,6 +85,17 @@ export function QuestionForm({
           {pending ? <Spinner /> : null}
           {action}
         </Button>
+        {other ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-9"
+            disabled={disabled || pending}
+            onClick={() => other.onUse(question)}
+          >
+            {other.label}
+          </Button>
+        ) : null}
         {beside}
       </div>
       {error ? (
@@ -113,6 +127,7 @@ export function AskBox({
   const model = useHostedName()
   const ask = useAsk()
   const open = useOpenQuestion()
+  const navigate = useNavigate()
   const policy = caseId ? kase.data?.llm_policy : "hosted"
   const closed = policy === "local_only" || policy === "disabled"
   // Inside a sentence, colour alone doesn't tell a link.
@@ -146,6 +161,20 @@ export function AskBox({
         compact && showEarlier ? (
           <span className="flex h-9 items-center px-1">{earlier}</span>
         ) : null
+      }
+      other={
+        // It starts nothing: the form it opens says what an investigation is and costs.
+        caseId
+          ? {
+              label: "Investigate…",
+              onUse: (goal) =>
+                void navigate({
+                  to: "/cases/$caseId/investigations",
+                  params: { caseId },
+                  search: goal ? { goal } : {},
+                }),
+            }
+          : undefined
       }
       onAsk={(question) =>
         ask.mutate(

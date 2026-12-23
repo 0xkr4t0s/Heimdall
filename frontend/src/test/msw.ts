@@ -306,6 +306,9 @@ export const handlers = [
   http.get(api("/cases/:id/geoint/investigations"), () =>
     HttpResponse.json({ items: [] })
   ),
+  http.get(api("/cases/:id/investigations"), () =>
+    HttpResponse.json({ items: [] })
+  ),
   http.post(api("/explore"), () =>
     HttpResponse.json({ items: [], next_cursor: null, total: 0 })
   ),

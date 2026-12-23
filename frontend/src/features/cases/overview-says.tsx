@@ -5,10 +5,11 @@ import { Link } from "@tanstack/react-router"
 import {
   getInvestigationOptions,
   latestSummaryOptions,
+  listCaseInvestigationsOptions,
   listInvestigationsOptions,
   listProposalsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { CaseOut } from "@/api/gen/types.gen"
+import type { CaseOut, InvestigationView } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ import {
   ACCEPTED,
   checkedOptions,
   findingLine,
+  isOfGoal,
   openPlace,
   placeLine,
   proposedLines,
@@ -46,8 +48,12 @@ export function CaseSays({
   const links = useQuery(checkedOptions(caseId, "links"))
   const proposals = useQuery(listProposalsOptions({ path }))
   const investigations = useQuery(listInvestigationsOptions({ path }))
+  const ofCase = useQuery(listCaseInvestigationsOptions({ path }))
   const summary = useQuery(latestSummaryOptions({ path }))
-  const open = stillOpen(investigations.data?.items ?? [])
+  const all = [investigations.data, ofCase.data].flatMap((d) => d?.items ?? [])
+  const open = stillOpen(all).sort((a, b) =>
+    b.updated_at.localeCompare(a.updated_at)
+  )
   const states = useQueries({
     queries: open.slice(0, SHOWN).map((inv) =>
       getInvestigationOptions({
@@ -65,6 +71,7 @@ export function CaseSays({
     { what: "the accepted links", ...pick(links) },
     { what: "the proposals", ...pick(proposals) },
     { what: "the open investigations", ...pick(investigations) },
+    { what: "the investigations of the case", ...pick(ofCase) },
     { what: "the open questions", ...pick(summary) },
     ...states.map((s) => ({ what: "an open investigation", ...pick(s) })),
   ]
@@ -73,7 +80,7 @@ export function CaseSays({
 
   const findings = [things.data, links.data].flatMap((d) => d?.items ?? [])
   findings.sort((a, b) => b.updated_at.localeCompare(a.updated_at))
-  const located = new Set(investigations.data?.items.map((i) => i.id))
+  const byId = new Map(all.map((i) => [i.id, i]))
   const proposed = proposedLines(proposals.data?.items ?? [])
   const latest = summary.data?.latest
   const questions = latest?.open_questions ?? []
@@ -90,19 +97,16 @@ export function CaseSays({
   const rows = [
     ...(places.data?.items ?? []).map((item) => {
       const line = placeLine(item)
+      const found = byId.get(line.investigationId ?? "")
       return (
         <Row
           key={item.id}
           mark={<StateMark state="checked" />}
           source={
-            line.investigationId && located.has(line.investigationId) ? (
-              <Link
-                to="/cases/$caseId/geolocate/$investigationId"
-                params={{ caseId, investigationId: line.investigationId }}
-                className={quietLink}
-              >
+            found ? (
+              <InvestigationLink investigation={found}>
                 How it was found
-              </Link>
+              </InvestigationLink>
             ) : (
               source(line)
             )
@@ -162,7 +166,7 @@ export function CaseSays({
       if (!data) return []
       const { id } = data.investigation
       const place = openPlace(data)
-      const params = { caseId, investigationId: id }
+      const goal = isOfGoal(data.investigation)
       return (
         <Row
           key={id}
@@ -170,23 +174,19 @@ export function CaseSays({
             place.candidate ? <StateMark state="not_checked" /> : <OpenMark />
           }
           source={
-            place.candidate ? (
+            place.candidate && !goal ? (
               <Link
                 to="/cases/$caseId/geolocate/$investigationId/check"
-                params={params}
+                params={{ caseId, investigationId: id }}
                 search={{ candidate: place.candidate.id }}
                 className={quietLink}
               >
                 {place.basis}
               </Link>
             ) : (
-              <Link
-                to="/cases/$caseId/geolocate/$investigationId"
-                params={params}
-                className={quietLink}
-              >
+              <InvestigationLink investigation={data.investigation}>
                 {place.basis}
-              </Link>
+              </InvestigationLink>
             )
           }
         >
@@ -360,5 +360,28 @@ function More({
         .join(" ")}
       {children ? <>. {children}</> : "."}
     </li>
+  )
+}
+
+/** To the run view of one of a goal, to the workspace of one of a picture. */
+function InvestigationLink({
+  investigation: inv,
+  children,
+}: {
+  investigation: Pick<InvestigationView, "id" | "case_id" | "subject_kind">
+  children: React.ReactNode
+}) {
+  return (
+    <Link
+      to={
+        isOfGoal(inv)
+          ? "/cases/$caseId/investigations/$investigationId"
+          : "/cases/$caseId/geolocate/$investigationId"
+      }
+      params={{ caseId: inv.case_id, investigationId: inv.id }}
+      className={quietLink}
+    >
+      {children}
+    </Link>
   )
 }

@@ -11,7 +11,6 @@ import type {
   ExploreTest,
   ExploreValue,
   GeointState,
-  InvestigationView,
   ProposalOut,
 } from "@/api/gen/types.gen"
 import { candidateName, sortCandidates } from "@/features/geolocate/model"
@@ -150,10 +149,14 @@ export function findingLine(item: ExploreItem): Checked {
 const inWords = (kind: string) =>
   /^[A-Z][A-Z]/.test(kind) ? kind : kind.toLowerCase()
 
-/** Investigations that still look for the place. */
-export function stillOpen(
-  investigations: InvestigationView[]
-): InvestigationView[] {
+/** One of a goal or a text (AI-009), which has a run view; the others look for a picture's place. */
+export const isOfGoal = (inv: { subject_kind: string }) =>
+  inv.subject_kind === "goal" || inv.subject_kind === "text"
+
+/** Investigations that haven't come to an end. */
+export function stillOpen<T extends { status: string }>(
+  investigations: T[]
+): T[] {
   return investigations.filter(
     (i) => i.status !== "confirmed" && i.status !== "closed"
   )
@@ -170,15 +173,17 @@ export type OpenPlace = {
 /** Where an open investigation stands: the best place that still fits, unchecked. */
 export function openPlace(state: GeointState): OpenPlace {
   const { title } = state.investigation
+  // One of a goal has its own words for what it looks for, and may never name a place.
+  const ofCase = isOfGoal(state.investigation)
   const open = sortCandidates(state.candidates).filter(
     (c) => c.status === "proposed"
   )
   const [best] = open
   if (!best)
     return {
-      text: `Where was ${title || "the picture"} taken?`,
+      text: ofCase ? title : `Where was ${title || "the picture"} taken?`,
       candidate: null,
-      basis: "No place yet",
+      basis: ofCase ? "Open the investigation" : "No place yet",
     }
   const others = open.length - 1
   const basis = [
@@ -189,7 +194,9 @@ export function openPlace(state: GeointState): OpenPlace {
       : "",
   ].filter(Boolean)
   return {
-    text: `${title || "The picture"} was taken at ${candidateName(best)}`,
+    text: ofCase
+      ? `${title}: ${candidateName(best)} fits`
+      : `${title || "The picture"} was taken at ${candidateName(best)}`,
     candidate: best,
     basis: basis.join(", ") || "No clue behind it",
   }

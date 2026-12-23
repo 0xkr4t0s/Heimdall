@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router"
 
 import { buttonVariants } from "@/components/ui/button"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
-import { describe } from "@/features/inbox/model"
+import { describe, isCaseInvestigation } from "@/features/inbox/model"
 import type { Inbox, WaitingItem } from "@/features/inbox/use-inbox"
 import { Thumbnail } from "./overview-side"
 import { OverviewSection, quietLink } from "./overview-parts"
@@ -42,7 +42,9 @@ export function CaseWaiting({
                 key={item.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3"
               >
-                {item.kind === "investigation" && item.subject ? (
+                {item.kind === "investigation" &&
+                item.subject &&
+                !isCaseInvestigation(item) ? (
                   <Thumbnail
                     caseId={item.case.id}
                     sha256={item.subject.sha256}
@@ -109,6 +111,22 @@ function Act({ item }: { item: WaitingItem }) {
         </Link>
       )
     case "investigation":
+      if (
+        isCaseInvestigation(item) &&
+        (item.reason === "done" || item.reason === "plan")
+      )
+        return (
+          <Link
+            to="/cases/$caseId/investigations/$investigationId"
+            params={{
+              caseId: item.case.id,
+              investigationId: item.investigation_id,
+            }}
+            className={look}
+          >
+            {item.reason === "plan" ? "Read the plan" : "Check it"}
+          </Link>
+        )
       if (item.reason === "done" && item.open_candidates > 0)
         return (
           <Link

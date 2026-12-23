@@ -6,7 +6,13 @@ import { getInboxOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { InboxOut } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
-import { count, evidenceName, outcome, workTitle } from "@/features/inbox/model"
+import {
+  count,
+  investigationTitle,
+  isCaseInvestigation,
+  outcome,
+  workTitle,
+} from "@/features/inbox/model"
 import { inUse } from "@/features/inbox/visit"
 import { RuleSuffix } from "@/features/rules/started-by"
 import { mayBeByRule } from "@/features/rules/model"
@@ -80,11 +86,15 @@ export function CaseChanges({
           <li key={r.id} className={line}>
             {r.kind === "investigation" ? (
               <Link
-                to="/cases/$caseId/geolocate/$investigationId"
+                to={
+                  isCaseInvestigation(r)
+                    ? "/cases/$caseId/investigations/$investigationId"
+                    : "/cases/$caseId/geolocate/$investigationId"
+                }
                 params={{ caseId, investigationId: r.investigation_id }}
                 className="min-w-0 hover:underline"
               >
-                Where was {evidenceName(r.subject)} taken?
+                {investigationTitle(r)}
               </Link>
             ) : (
               <Link

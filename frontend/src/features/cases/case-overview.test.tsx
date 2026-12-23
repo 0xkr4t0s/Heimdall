@@ -252,6 +252,48 @@ describe("what waits in the case (UI-013, UI-007)", () => {
     expect(rows[3]).toHaveTextContent("Check where harbor.webp was taken")
   })
 
+  it("opens the run view of a case investigation, which may have no file", async () => {
+    const goal = { goal: "Who runs the quay?", title: "Who runs the quay?" }
+    inbox({
+      waiting: [
+        waitingInvestigation({ ...goal, subject: null, reason: "plan" }),
+        waitingInvestigation({
+          ...goal,
+          id: "investigation:I2",
+          reason: "done",
+        }),
+      ],
+      running: [
+        {
+          kind: "investigation",
+          id: "investigation:I3",
+          investigation_id: "I3",
+          case: KASE,
+          since: "2026-10-03T08:00:00Z",
+          round: 1,
+          phase: "round",
+          subject: null,
+          ...goal,
+        },
+      ],
+    })
+    await renderApp(`/cases/${CASE}`)
+    const waiting = within(await part("Waiting for you"))
+    const run = `/cases/${CASE}/investigations`
+    expect(
+      waiting.getByRole("link", { name: "Read the plan" })
+    ).toHaveAttribute("href", `${run}/I1`)
+    expect(waiting.getByRole("link", { name: "Check it" })).toHaveAttribute(
+      "href",
+      `${run}/I1`
+    )
+    expect(
+      within(await part("Latest jobs")).getByRole("link", {
+        name: "Who runs the quay?",
+      })
+    ).toHaveAttribute("href", `${run}/I3`)
+  })
+
   it("answers an investigation that asks something where its details are", async () => {
     inbox({ waiting: [waitingInvestigation({ reason: "outside_tools" })] })
     await renderApp(`/cases/${CASE}`)
@@ -427,6 +469,55 @@ describe("what the case says so far (UI-013, AI-002)", () => {
     const region = await part("What this case says so far")
     await within(region).findByText("Who took the picture?")
     expect(within(region).queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("lists what looks into a goal, and leads to its run view", async () => {
+    const goal = investigation({
+      id: "I7",
+      subject_kind: "goal",
+      subject_sha256: "",
+      title: "Who runs the quay?",
+    })
+    says({
+      places: [
+        item("G1", "HdGeolocation", "South Quay", {
+          name: value("South Quay"),
+          investigation: value("I8"),
+        }),
+      ],
+    })
+    let candidates: CandidateView[] = []
+    server.use(
+      http.get(api("/cases/:id/investigations"), () =>
+        HttpResponse.json({
+          items: [goal, { ...goal, id: "I8", status: "confirmed" }],
+        })
+      ),
+      http.get(api("/geoint/investigations/:id"), () =>
+        HttpResponse.json({ ...state(candidates), investigation: goal })
+      )
+    )
+    const run = (id: string) => `/cases/${CASE}/investigations/${id}`
+    const first = await renderApp(`/cases/${CASE}`)
+    const region = await part("What this case says so far")
+    expect(await within(region).findByText("Who runs the quay?")).toBeVisible()
+    expect(
+      within(region).getByRole("link", { name: "Open the investigation" })
+    ).toHaveAttribute("href", run("I7"))
+    expect(
+      await within(region).findByRole("link", { name: "How it was found" })
+    ).toHaveAttribute("href", run("I8"))
+    first.unmount()
+
+    candidates = [candidate({ investigation_id: "I7" })]
+    await renderApp(`/cases/${CASE}`)
+    const again = await part("What this case says so far")
+    expect(
+      await within(again).findByText(/Who runs the quay\?: South Quay fits/)
+    ).toBeVisible()
+    expect(
+      within(again).getByRole("link", { name: /^2 clues/ })
+    ).toHaveAttribute("href", run("I7"))
   })
 
   it("says how many it leaves out", async () => {
