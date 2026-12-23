@@ -1,0 +1,85 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.n AS \"n!\", j.id AS \"id!\", j.status AS \"status!\", j.created_at AS \"created_at!\", j.finished_at,\n                  j.recipe_state AS \"recipe_state!: Json<RecipeState>\"\n           FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(recipe, input, n)\n           CROSS JOIN LATERAL (\n               SELECT id, status, created_at, finished_at, recipe_state FROM jobs.job\n               WHERE case_id = $1 AND recipe = w.recipe AND recipe_state->'input' @> w.input\n               ORDER BY id DESC LIMIT 1\n           ) j",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "recipe_state!: Json<RecipeState>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "recipe_state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "e7be4cfe5f21a43ce0ab0df8a6df181a3c853723ec02efb34fc96957aa668a7a"
+}

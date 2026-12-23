@@ -18,6 +18,7 @@ use regex::Regex;
 use serde_json::{Map, Value, json};
 
 use super::{Answer, Fail, JobsState};
+use crate::last_run::{Asked, last_runs};
 use crate::pivots::pivots_for;
 use crate::service::{self, JobRequest};
 
@@ -37,7 +38,8 @@ fn graph_fail(err: GraphError) -> Fail {
 }
 
 /// Adapters that take this entity, or one of its values, as input, each with the input that runs
-/// it (GRAPH-007). Adapters that are off are listed with the reason.
+/// it (GRAPH-007). Adapters that are off are listed with the reason. `last_run` is there only for one
+/// that has run on this value in the case (UI-011).
 pub(super) async fn list_pivots(State(state): State<JobsState>, path: PathParams) -> Answer {
     let entity_id = path.get("entity_id").unwrap_or_default().to_owned();
     let mut tx = state.db.begin().await?;
@@ -45,11 +47,14 @@ pub(super) async fn list_pivots(State(state): State<JobsState>, path: PathParams
     let mut states = HashMap::new();
     let pivots =
         pivots_for(&mut tx, &state.registry, &entity, None, &mut states).await.map_err(graph_fail)?;
+    let asked: Vec<Asked> = pivots.iter().map(|p| (p.adapter.clone(), p.stored.clone())).collect();
+    let last = last_runs(&mut tx, &entity.case_id, &asked).await?;
     tx.commit().await?;
     let out: Vec<Value> = pivots
         .into_iter()
-        .map(|p| {
-            json!({
+        .zip(last)
+        .map(|(p, last)| {
+            let mut out = json!({
                 "adapter": p.adapter,
                 "title": p.title,
                 "kind": p.kind,
@@ -58,7 +63,11 @@ pub(super) async fn list_pivots(State(state): State<JobsState>, path: PathParams
                 "enabled": p.enabled,
                 "off_reason": p.off_reason,
                 "noisy": p.noisy,
-            })
+            });
+            if let Some(last) = last {
+                out["last_run"] = json!(last);
+            }
+            out
         })
         .collect();
     Ok(output::json(StatusCode::OK, &out))
