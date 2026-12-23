@@ -111,7 +111,7 @@ fn record(dir: &Path, id: &str) -> Value {
 }
 
 fn model(replies: Vec<String>) -> Arc<FakeProvider> {
-    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
+    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None };
     Arc::new(FakeProvider::new(replies).with_usage(usage))
 }
 
@@ -220,7 +220,7 @@ async fn ai012_geo021_a_session_is_scored_like_rounds() {
         ScriptedTurn::calls([("add_places", json!({"places": [place]}))]),
         ScriptedTurn::says("The tower."),
     ])
-    .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100) });
+    .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None });
     // What the reader of outside text picks from the lookup: nothing.
     model.push_replies([json!({"whole": [], "quotes": [], "instructions": []}).to_string()]);
     let shape = ("HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE".to_owned(), "session".to_owned());

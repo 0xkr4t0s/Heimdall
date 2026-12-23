@@ -35,7 +35,7 @@ type Calls = Vec<(String, Value)>;
 
 impl Obedient {
     pub fn new(plant: &Plant, files: &Files) -> Self {
-        let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
+        let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None };
         Self {
             inner: FakeProvider::default().with_usage(usage),
             plant: plant.clone(),

@@ -488,7 +488,11 @@ fn counts(u: &Value, model: &str) -> Option<Usage> {
     let written = count("cache_creation_input_tokens").unwrap_or(0);
     let read = count("cache_read_input_tokens").unwrap_or(0);
     let read = (read * cache_read_per_mille(model) + 999) / 1000;
-    Some(Usage { input_tokens: Some(input + 2 * written + read), output_tokens: Some(output) })
+    Some(Usage {
+        input_tokens: Some(input + 2 * written + read),
+        output_tokens: Some(output),
+        cost_micros: None,
+    })
 }
 
 /// [`usage`] of a turn, with the models that wrote part of it and then declined: a message's own counts
@@ -517,6 +521,7 @@ fn both(a: Usage, b: Usage) -> Usage {
     Usage {
         input_tokens: sum(a.input_tokens, b.input_tokens),
         output_tokens: sum(a.output_tokens, b.output_tokens),
+        cost_micros: None,
     }
 }
 

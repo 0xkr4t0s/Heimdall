@@ -1134,6 +1134,15 @@ No test signs in to a provider. In CI the three programs run only up to their si
 - Settings (`frontend/src/features/settings/ai-plans.test.tsx`): AI-014 signing in with a code, what the helper needs, a failed sign-in, and a sign-out that left the sign-in on the computer.
 - By hand on the operator's computer: signing in to each provider and asking one question with a picture.
 
+### Critical test cases, other companies' APIs (card S3)
+
+No test calls a provider. The formats are from the providers' documentation of 2026-12-23.
+
+- `heimdall-ai` (`tests/plans.rs`, with a stand-in on loopback): AI-017 each API gets its own request, and OpenRouter's always says that data may not be collected; an effort the model refuses is lowered, then left out; OpenRouter's bill is taken as it is, with the other company's only where the operator's own key was used, and Gemini's reasoning is counted from the total; each kind of error says what to do; a model list leaves out what can't answer in text and gives pictures and prices where it says so.
+- `heimdall-ai` (`tests/plans.rs`, Postgres): AI-017, AI-011 the dollar caps are about the chosen model and hold; without a price nothing runs under one; the provider's bill goes before the price table; a full price table takes no more and stays readable.
+- Settings (`frontend/src/features/settings/ai-plans.test.tsx`): AI-017 a key without conditions, the model with its listed price, the saved price, and one price without the other refused.
+- By hand with a real key, for each provider: `heimdall ai-check`, then one question with a picture, and the ledger's cost beside the provider's.
+
 ### Critical test cases, the Code panel (card K2)
 
 No test signs in to Claude. In CI, Claude Code itself runs only up to its sign-in screen.

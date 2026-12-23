@@ -1159,6 +1159,25 @@
         "title": "AgentState",
         "type": "object"
       },
+      "AiModelPrice": {
+        "description": "US dollars per million tokens",
+        "properties": {
+          "input": {
+            "title": "Input",
+            "type": "number"
+          },
+          "output": {
+            "title": "Output",
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "title": "AiModelPrice",
+        "type": "object"
+      },
       "AiPlan": {
         "properties": {
           "account": {
@@ -1171,6 +1190,15 @@
               }
             ],
             "title": "Account"
+          },
+          "billing": {
+            "description": "per_token: the dollar caps hold for it, as for the Claude API",
+            "enum": [
+              "subscription",
+              "per_token"
+            ],
+            "title": "Billing",
+            "type": "string"
           },
           "company": {
             "title": "Company",
@@ -1246,6 +1274,7 @@
           "name",
           "company",
           "connects_with",
+          "billing",
           "standing",
           "says",
           "says_url",
@@ -1281,6 +1310,41 @@
         "title": "AiPlanChoice",
         "type": "object"
       },
+      "AiPlanChoiceIn": {
+        "properties": {
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiModelPrice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Goes into the price table of the spend caps. Ignored for a subscription.",
+            "title": "Price"
+          },
+          "vision": {
+            "default": false,
+            "title": "Vision",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "model"
+        ],
+        "title": "AiPlanChoiceIn",
+        "type": "object"
+      },
       "AiPlanKeyIn": {
         "properties": {
           "accept_risk": {
@@ -1309,6 +1373,18 @@
             "title": "Name",
             "type": "string"
           },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiModelPrice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the provider's list doesn't say.",
+            "title": "Price"
+          },
           "vision": {
             "anyOf": [
               {
@@ -1325,7 +1401,8 @@
         "required": [
           "id",
           "name",
-          "vision"
+          "vision",
+          "price"
         ],
         "title": "AiPlanModel",
         "type": "object"
@@ -1436,7 +1513,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the next Claude API call would be refused, if it would be",
+            "description": "Why the next hosted call would be refused, if it would be",
             "title": "Blocked"
           },
           "day": {
@@ -1450,6 +1527,7 @@
             "type": "string"
           },
           "hosted_model": {
+            "description": "The Claude API's model, or the one chosen at another provider that bills by the token",
             "title": "Hosted Model",
             "type": "string"
           },
@@ -26232,7 +26310,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AiPlanChoice"
+                "$ref": "#/components/schemas/AiPlanChoiceIn"
               }
             }
           },

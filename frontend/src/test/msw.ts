@@ -249,6 +249,7 @@ export const plateServices: PlateServices = {
 
 const aiPlan = {
   connects_with: "key" as const,
+  billing: "subscription" as const,
   says_url: "https://provider.example/terms",
   manage_url: "https://provider.example/usage",
   connected: false,
@@ -286,6 +287,15 @@ export const aiPlans: AiPlans = {
       connects_with: "helper",
       standing: "unclear",
       says: "Anthropic says the sign-in is for ordinary use of its own apps.",
+    },
+    {
+      ...aiPlan,
+      id: "openrouter",
+      name: "OpenRouter",
+      company: "OpenRouter and the company that runs the model",
+      billing: "per_token",
+      standing: "allowed",
+      says: "One key for the models of many companies.",
     },
   ],
   sign_in_waiting: false,

@@ -33,8 +33,11 @@ async fn ai012_an_investigation_is_one_conversation_over_the_jobs_it_starts() {
     ])
     .saying("The road looks Polish.")
     .thinking("Red kerbs.");
-    let model = FakeProvider::conversing([looks, asks, says("It is Opole.")])
-        .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100) });
+    let model = FakeProvider::conversing([looks, asks, says("It is Opole.")]).with_usage(Usage {
+        input_tokens: Some(1000),
+        output_tokens: Some(100),
+        cost_micros: None,
+    });
     let with_tool: Change = |a| a.with_tool("think_about", SessionAnswer::new("Drive on the right."));
     let Some(env) = env_with(model, with_tool, &[]).await else { return };
     env.start().await;
@@ -367,7 +370,7 @@ async fn ai012_declined_outside_tools_are_a_result_like_any_other() {
 #[tokio::test(flavor = "multi_thread")]
 async fn ai012_dollars_end_the_session_until_there_are_more() {
     // $10 for a million tokens: every turn costs $2.
-    let usage = Usage { input_tokens: Some(200_000), output_tokens: Some(0) };
+    let usage = Usage { input_tokens: Some(200_000), output_tokens: Some(0), cost_micros: None };
     let model = FakeProvider::conversing([asks("a"), asks("b"), asks("c"), says("Opole.")]).with_usage(usage);
     let Some(env) = env_with(model, |a| a, &[("HEIMDALL_GEOINT__SESSION_MAX_USD", "4")]).await else {
         return;

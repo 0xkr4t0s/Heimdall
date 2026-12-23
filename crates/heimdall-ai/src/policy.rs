@@ -247,7 +247,7 @@ async fn chosen_provider<K: AsRef<str>, V: AsRef<str>>(
 
 fn plan_unreadable(e: sqlx::Error) -> AiError {
     tracing::error!(module = "ai", error = %e, "ai.plan_failed");
-    AiError::source_unavailable("the subscription's settings can't be read from the database")
+    AiError::source_unavailable("the AI provider's settings can't be read from the database")
 }
 
 /// Everything no prompt to a plan may contain.
@@ -265,7 +265,7 @@ async fn plan_secrets<K: AsRef<str>, V: AsRef<str>>(
     Ok(secrets)
 }
 
-/// The provider for a subscription with an API. `NotConfigured` when its key or sign-in is missing or can't be read.
+/// The provider for a subscription or another company, reached over its API. `NotConfigured` when its key or sign-in is missing or can't be read.
 pub async fn plan_provider<K: AsRef<str>, V: AsRef<str>>(
     db: &Database,
     settings: &Settings,

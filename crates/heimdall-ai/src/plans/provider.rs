@@ -1,5 +1,5 @@
-//! A subscription behind [`LlmProvider`]: OpenAI's Responses API for ChatGPT, Chat Completions for the
-//! plans that come with a key. One call per answer. Conversations with tools stay with the Claude API
+//! A subscription, or another company's API, behind [`LlmProvider`]: OpenAI's Responses API for ChatGPT
+//! and OpenAI, Chat Completions for the rest. One call per answer. Conversations with tools stay with the Claude API
 //! for now, so an investigation on a plan runs in rounds, as it does on the local model.
 
 use std::time::Duration;
@@ -18,7 +18,7 @@ use reqwest::header::HeaderMap;
 use serde_json::{Value, json};
 
 use super::chatgpt::{self, AuthServer};
-use super::{Plan, PlanId, Reach};
+use super::{Billing, Plan, PlanId, Reach};
 use crate::claude::{MAX_RETRIES, effort_name, parse_retry_after, retry_timeout, should_retry};
 use crate::guard::{Secrets, check_prompt};
 use crate::prompts::RenderedPrompt;
@@ -84,7 +84,24 @@ enum Fault {
     Again(AiError, Option<HeaderMap>),
     /// The credential was refused.
     Rejected,
+    /// The model doesn't take the reasoning effort it was asked for.
+    Effort(AiError),
     Final(AiError),
+}
+
+impl Fault {
+    /// With what the failed answer was billed, where the provider said so.
+    fn billed(self, usage: Usage) -> Self {
+        if usage == Usage::default() {
+            return self;
+        }
+        match self {
+            Self::Again(e, headers) => Self::Again(e.with_usage(usage), headers),
+            Self::Effort(e) => Self::Effort(e.with_usage(usage)),
+            Self::Final(e) => Self::Final(e.with_usage(usage)),
+            Self::Rejected => Self::Rejected,
+        }
+    }
 }
 
 impl From<AiError> for Fault {
@@ -93,13 +110,23 @@ impl From<AiError> for Fault {
     }
 }
 
+/// US dollars per million tokens.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct ListedPrice {
+    pub input: f64,
+    pub output: f64,
+}
+
 /// A model the plan offers.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct PlanModel {
     pub id: String,
     pub name: String,
     /// It takes pictures. `None` when the list doesn't say.
     pub vision: Option<bool>,
+    /// `None` when the list doesn't say, and for the subscriptions.
+    #[serde(default)]
+    pub price: Option<ListedPrice>,
 }
 
 impl PlanProvider {
@@ -148,10 +175,46 @@ impl PlanProvider {
         }
     }
 
+    fn per_token(&self) -> bool {
+        self.config.plan.billing == Billing::PerToken
+    }
+
+    /// It speaks OpenAI's Responses API.
+    fn responses(&self) -> bool {
+        matches!(self.config.plan.id, PlanId::ChatGpt | PlanId::OpenAi)
+    }
+
+    /// The reasoning efforts to ask for: the one that is set, as this provider names it, and what to try
+    /// when the model doesn't take it. Models differ in that and no list says how.
+    fn efforts(&self) -> Vec<Option<&'static str>> {
+        let set = self.config.effort;
+        let first = match self.config.plan.id {
+            PlanId::ChatGpt => return vec![Some(responses_effort(set))],
+            PlanId::OpenAi | PlanId::Gemini => responses_effort(set),
+            PlanId::OpenRouter => effort_name(set),
+            PlanId::Mistral if matches!(set, Effort::Xhigh | Effort::Max) => "high",
+            PlanId::Mistral => effort_name(set),
+            _ => return vec![None],
+        };
+        let mut efforts = vec![Some(first)];
+        if matches!(first, "xhigh" | "max") {
+            efforts.push(Some("high"));
+        }
+        efforts.push(None);
+        efforts
+    }
+
+    /// Room for the answer. Reasoning counts towards it, so a caller's small limit would leave none.
+    fn room(&self, max_tokens: Option<u32>) -> u32 {
+        max_tokens.unwrap_or(0).max(self.config.max_tokens)
+    }
+
     fn responses_body(
         &self,
         prompt: &RenderedPrompt,
         schema: Option<&OutputSchema<'_>>,
+        max_tokens: Option<u32>,
+        effort: Option<&str>,
     ) -> Result<Value, AiError> {
         let mut content = Vec::new();
         for image in &prompt.images {
@@ -163,11 +226,17 @@ impl PlanProvider {
         let mut body = json!({
             "model": self.config.model,
             "input": [{"type": "message", "role": "user", "content": content}],
-            "reasoning": {"effort": responses_effort(self.config.effort)},
             // Both are what plan use requires.
             "store": false,
             "stream": true,
         });
+        if let Some(effort) = effort {
+            body["reasoning"] = json!({"effort": effort});
+        }
+        if self.per_token() {
+            // A plan takes no such limit.
+            body["max_output_tokens"] = json!(self.room(max_tokens));
+        }
         if !prompt.system.is_empty() {
             body["instructions"] = json!(prompt.system);
         }
@@ -185,6 +254,7 @@ impl PlanProvider {
         prompt: &RenderedPrompt,
         schema: Option<&OutputSchema<'_>>,
         max_tokens: Option<u32>,
+        effort: Option<&str>,
     ) -> Result<Value, AiError> {
         let system = system_with(prompt, schema);
         let user = if prompt.images.is_empty() {
@@ -204,9 +274,36 @@ impl PlanProvider {
             messages.push(json!({"role": "system", "content": system}));
         }
         messages.push(json!({"role": "user", "content": user}));
-        // Reasoning counts towards it, so a caller's small limit would leave no room for the answer.
-        let room = max_tokens.unwrap_or(0).max(self.config.max_tokens);
-        Ok(json!({"model": self.config.model, "messages": messages, "max_tokens": room, "stream": false}))
+        let mut body = json!({
+            "model": self.config.model, "messages": messages, "max_tokens": self.room(max_tokens), "stream": false,
+        });
+        let router = self.config.plan.id == PlanId::OpenRouter;
+        if router {
+            // Only companies that don't collect what they are sent.
+            body["provider"] = json!({"data_collection": "deny"});
+        }
+        match effort {
+            Some(effort) if router => body["reasoning"] = json!({"effort": effort}),
+            Some(effort) => body["reasoning_effort"] = json!(effort),
+            None => {}
+        }
+        Ok(body)
+    }
+
+    /// The path and body of a request.
+    fn request(
+        &self,
+        prompt: &RenderedPrompt,
+        schema: Option<&OutputSchema<'_>>,
+        max_tokens: Option<u32>,
+        effort: Option<&str>,
+    ) -> Result<(String, String), AiError> {
+        let (path, body) = if self.responses() {
+            ("responses", self.responses_body(prompt, schema, max_tokens, effort)?)
+        } else {
+            ("chat/completions", self.chat_body(prompt, schema, max_tokens, effort)?)
+        };
+        Ok((format!("{}/{path}", self.base_url), body.to_string()))
     }
 
     /// One answer to the prompt, with the call's retries.
@@ -217,15 +314,16 @@ impl PlanProvider {
         max_tokens: Option<u32>,
         conversation: &str,
     ) -> Result<Answer, AiError> {
-        let responses = self.config.plan.id == PlanId::ChatGpt;
-        let (path, body) = if responses {
-            ("responses", self.responses_body(prompt, schema)?)
-        } else {
-            ("chat/completions", self.chat_body(prompt, schema, max_tokens)?)
-        };
-        let (url, body) = (format!("{}/{path}", self.base_url), body.to_string());
+        let mut efforts = self.efforts().into_iter();
+        let (url, mut body) = self.request(prompt, schema, max_tokens, efforts.next().flatten())?;
         let mut credential = self.credential(None).await?;
         let (mut retries, mut renewed) = (0, false);
+        // What attempts that failed part way were billed.
+        let mut spent: Option<Usage> = None;
+        let with_spent = |e: AiError, spent: Option<Usage>| match spent {
+            Some(spent) => e.with_usage(spent),
+            None => e,
+        };
         loop {
             let mut request = self
                 .client
@@ -240,34 +338,47 @@ impl PlanProvider {
             let fault = match request.send().await {
                 Err(e) => Fault::Again(self.transport(&e), None),
                 Ok(r) if !r.status().is_success() => self.refused(r).await,
-                Ok(r) if responses => match self.read_responses(r).await {
-                    Ok(answer) => return Ok(answer),
-                    Err(fault) => fault,
-                },
-                Ok(r) => match self.read_chat(r).await {
-                    Ok(answer) => return Ok(answer),
-                    Err(fault) => fault,
-                },
+                Ok(r) => {
+                    let read =
+                        if self.responses() { self.read_responses(r).await } else { self.read_chat(r).await };
+                    match read {
+                        Ok(mut answer) => {
+                            answer.usage = spent.map_or(answer.usage, |before| both(before, answer.usage));
+                            return Ok(answer);
+                        }
+                        Err(fault) => fault,
+                    }
+                }
             };
+            if let Fault::Again(e, _) | Fault::Effort(e) | Fault::Final(e) = &fault
+                && let Some(more) = e.usage
+            {
+                spent = Some(spent.map_or(more, |before| both(before, more)));
+            }
             match fault {
-                Fault::Rejected if responses && !renewed => {
+                Fault::Rejected if !renewed && matches!(self.config.auth, PlanAuth::ChatGpt { .. }) => {
                     renewed = true;
                     credential = self.credential(Some(&credential)).await?;
                 }
-                Fault::Rejected => return Err(self.rejected()),
+                Fault::Rejected => return Err(with_spent(self.rejected(), spent)),
                 Fault::Again(_, headers) if retries < MAX_RETRIES => {
                     if self.sleep_between_retries {
                         let wait = retry_timeout(retries, headers.as_ref(), rand::random::<f64>());
                         if wait > 60.0 {
                             let mut e = self.rate_limited();
                             e.retry_after = Duration::try_from_secs_f64(wait).ok();
-                            return Err(e);
+                            return Err(with_spent(e, spent));
                         }
                         tokio::time::sleep(Duration::from_secs_f64(wait)).await;
                     }
                     retries += 1;
                 }
-                Fault::Again(e, _) | Fault::Final(e) => return Err(e),
+                Fault::Effort(e) => {
+                    let Some(effort) = efforts.next() else { return Err(with_spent(e, spent)) };
+                    tracing::info!(module = "ai", model = %self.config.model, effort, "ai.effort_lowered");
+                    body = self.request(prompt, schema, max_tokens, effort)?.1;
+                }
+                Fault::Again(e, _) | Fault::Final(e) => return Err(with_spent(e, spent)),
             }
         }
     }
@@ -303,10 +414,15 @@ impl PlanProvider {
 
     /// The plan is used up. Not retried: that would only keep knocking until the plan renews.
     fn used_up(&self) -> AiError {
+        let what = if self.per_token() {
+            "the account's credit or limit is used up"
+        } else {
+            "its usage limit is reached"
+        };
         AiError::adapter(
             ErrorClass::Blocked,
             format!(
-                "{} says its usage limit is reached; see {} or choose another provider in Settings",
+                "{} says {what}; see {} or choose another provider in Settings",
                 self.name(),
                 self.config.plan.manage_url
             ),
@@ -324,7 +440,14 @@ impl PlanProvider {
     }
 
     fn fault(&self, status: u16, body: &Value, headers: HeaderMap) -> Fault {
+        // Gemini puts its error in a list.
+        let body = body.get(0).unwrap_or(body);
         let error = &body["error"];
+        if self.per_token()
+            && let Some(fault) = self.api_fault(status, body)
+        {
+            return fault;
+        }
         let code = error["code"].as_str().or_else(|| error["type"].as_str()).unwrap_or("");
         match code {
             "subscription_sharing_usage_limit_exceeded" | "insufficient_quota" | "usage_limit_reached" => {
@@ -361,10 +484,36 @@ impl PlanProvider {
         }
     }
 
+    /// What only the APIs billed by the token answer.
+    fn api_fault(&self, status: u16, body: &Value) -> Option<Fault> {
+        // OpenRouter's name for what went wrong.
+        let kind = body["error"]["metadata"]["error_type"].as_str().unwrap_or("");
+        if matches!(kind, "refusal" | "content_policy_violation") {
+            return Some(Fault::Final(self.declined()));
+        }
+        if !matches!(status, 400 | 422) {
+            return None;
+        }
+        // Only what it says about the error: a failed OpenAI answer repeats the request, effort included.
+        let said = [&body["error"], &body["detail"], &body["message"]];
+        let said = said.map(ToString::to_string).concat().to_lowercase();
+        // Gemini answers a wrong key with 400.
+        if said.contains("valid api key") || said.contains("api_key_invalid") {
+            return Some(Fault::Rejected);
+        }
+        ["effort", "reasoning", "thinking"].iter().any(|word| said.contains(word)).then(|| {
+            Fault::Effort(AiError::invalid_input(format!(
+                "{} refused the request ({status}){}",
+                self.name(),
+                self.words(body)
+            )))
+        })
+    }
+
     /// `: <the provider's message>`, or nothing.
     fn words(&self, body: &Value) -> String {
-        let message =
-            body["error"]["message"].as_str().or_else(|| body["detail"].as_str()).unwrap_or("").trim();
+        let said = [&body["error"]["message"], &body["detail"], &body["message"]];
+        let message = said.into_iter().find_map(Value::as_str).unwrap_or("").trim();
         if message.is_empty() || self.config.secrets.iter().any(|s| message.contains(s.as_str())) {
             return String::new();
         }
@@ -434,15 +583,28 @@ impl PlanProvider {
         let bytes = response.bytes().await.map_err(|e| Fault::Again(self.transport(&e), None))?;
         let reply: Value = serde_json::from_slice(&bytes).map_err(|_| self.unexpected())?;
         let choice = &reply["choices"][0];
-        let usage = usage(&reply, "prompt_tokens", "completion_tokens");
+        // OpenRouter answers 200 when the company behind it failed part way.
+        let error = [&reply["error"], &choice["error"]].into_iter().find(|e| e.is_object());
+        let mut usage = usage(&reply, "prompt_tokens", "completion_tokens");
+        if self.per_token() {
+            count_all(&mut usage, &reply["usage"]);
+        }
+        if let Some(error) = error {
+            let status = error["code"].as_u64().and_then(|c| u16::try_from(c).ok()).unwrap_or(503);
+            return Err(self.fault(status, &json!({"error": error}), HeaderMap::new()).billed(usage));
+        }
         match choice["finish_reason"].as_str() {
-            Some("length") => return Err(cut_off().with_usage(usage).into()),
+            Some("length" | "model_length") => return Err(cut_off().with_usage(usage).into()),
             Some("content_filter" | "sensitive") => return Err(self.declined().with_usage(usage).into()),
+            Some("error") => {
+                let e = AiError::source_unavailable(format!("{} ended its answer part way", self.name()));
+                return Err(Fault::Again(e, None).billed(usage));
+            }
             _ => {}
         }
         let text =
-            choice["message"]["content"].as_str().ok_or_else(|| self.unexpected().with_usage(usage))?;
-        Ok(Answer { text: without_reasoning(text).to_owned(), model: model(&reply), usage })
+            text_of(&choice["message"]["content"]).ok_or_else(|| self.unexpected().with_usage(usage))?;
+        Ok(Answer { text: without_reasoning(&text).to_owned(), model: model(&reply), usage })
     }
 
     fn declined(&self) -> AiError {
@@ -485,23 +647,70 @@ impl PlanProvider {
                     credential = self.credential(Some(&credential)).await?;
                 }
                 Fault::Rejected => return Err(self.rejected()),
-                Fault::Again(e, _) | Fault::Final(e) => return Err(e),
+                Fault::Again(e, _) | Fault::Final(e) | Fault::Effort(e) => return Err(e),
             }
         };
-        read_models(&body).ok_or_else(|| self.unexpected())
+        read_models(&body, self.per_token()).ok_or_else(|| self.unexpected())
     }
 }
 
+/// What marks a model that doesn't answer in text, in a list that doesn't say.
+const NOT_CHAT: [&str; 16] = [
+    "embed",
+    "tts",
+    "whisper",
+    "moderation",
+    "image",
+    "realtime",
+    "transcribe",
+    "audio",
+    "dall-e",
+    "sora",
+    "imagen",
+    "veo",
+    "aqa",
+    "lyria",
+    "davinci",
+    "babbage",
+];
+
+/// A price as OpenRouter lists it: a text, in dollars per token. The models that pick another model have -1.
+fn per_million(price: &Value) -> Option<f64> {
+    let dollars: f64 = price.as_str()?.parse().ok()?;
+    (dollars.is_finite() && dollars >= 0.0).then(|| (dollars * 1e12).round() / 1e6)
+}
+
 /// `{"models": [{"slug", "display_name", "visibility"}]}` from ChatGPT, `{"data": [{"id"}]}` from the rest.
-fn read_models(body: &Value) -> Option<Vec<PlanModel>> {
+/// The lists of the APIs billed by the token hold models of every kind: those that can't answer a question
+/// in text are left out.
+fn read_models(body: &Value, per_token: bool) -> Option<Vec<PlanModel>> {
     let items = body["models"].as_array().or_else(|| body["data"].as_array())?;
     let read = |item: &Value| {
         if item["visibility"].as_str().is_some_and(|v| v != "list") {
             return None;
         }
         let id = item["slug"].as_str().or_else(|| item["id"].as_str()).filter(|id| !id.is_empty())?;
+        let id = id.strip_prefix("models/").unwrap_or(id);
         let name = item["display_name"].as_str().or_else(|| item["name"].as_str()).unwrap_or(id);
-        Some(PlanModel { id: id.to_owned(), name: name.to_owned(), vision: None })
+        let mut model = PlanModel { id: id.to_owned(), name: name.to_owned(), vision: None, price: None };
+        if !per_token {
+            return Some(model);
+        }
+        let has = |list: &Value, kind: &str| Some(list.as_array()?.iter().any(|k| k == kind));
+        let (architecture, can) = (&item["architecture"], &item["capabilities"]);
+        let chats = has(&architecture["output_modalities"], "text")
+            .or_else(|| can["completion_chat"].as_bool())
+            .unwrap_or_else(|| !NOT_CHAT.iter().any(|word| id.contains(word)));
+        // A batch's answers come hours later, through another API.
+        if !chats || id.ends_with(":batch") {
+            return None;
+        }
+        model.vision = has(&architecture["input_modalities"], "image").or_else(|| can["vision"].as_bool());
+        let price = &item["pricing"];
+        model.price = per_million(&price["prompt"])
+            .zip(per_million(&price["completion"]))
+            .map(|(input, output)| ListedPrice { input, output });
+        Some(model)
     };
     Some(items.iter().filter_map(read).collect())
 }
@@ -590,7 +799,35 @@ fn model(reply: &Value) -> Option<String> {
 
 fn usage(reply: &Value, input: &str, output: &str) -> Usage {
     let count = |name: &str| reply["usage"][name].as_i64();
-    Usage { input_tokens: count(input), output_tokens: count(output) }
+    Usage { input_tokens: count(input), output_tokens: count(output), cost_micros: None }
+}
+
+/// What the bill has beyond the plain counts: reasoning that Gemini only puts in the total, and what
+/// OpenRouter says it charged, with the other company's bill where the operator's own key there was used.
+fn count_all(usage: &mut Usage, reported: &Value) {
+    if let (Some(input), Some(output), Some(total)) =
+        (usage.input_tokens, usage.output_tokens, reported["total_tokens"].as_i64())
+    {
+        usage.output_tokens = Some(output.max(total - input));
+    }
+    let own_key = reported["is_byok"] == true;
+    let theirs = reported["cost_details"]["upstream_inference_cost"].as_f64().filter(|_| own_key);
+    usage.cost_micros = reported["cost"]
+        .as_f64()
+        .map(|cost| cost + theirs.unwrap_or(0.0))
+        .filter(|cost| cost.is_finite() && *cost >= 0.0)
+        .map(|cost| (cost * 1e6).round() as i64);
+}
+
+/// The text of a message: Mistral's reasoning models answer in parts, their reasoning among them.
+fn text_of(content: &Value) -> Option<String> {
+    match content {
+        Value::String(text) => Some(text.clone()),
+        Value::Array(parts) => {
+            Some(parts.iter().filter(|p| p["type"] == "text").filter_map(|p| p["text"].as_str()).collect())
+        }
+        _ => None,
+    }
 }
 
 fn both(a: Usage, b: Usage) -> Usage {
@@ -598,6 +835,7 @@ fn both(a: Usage, b: Usage) -> Usage {
     Usage {
         input_tokens: sum(a.input_tokens, b.input_tokens),
         output_tokens: sum(a.output_tokens, b.output_tokens),
+        cost_micros: sum(a.cost_micros, b.cost_micros),
     }
 }
 
@@ -708,7 +946,7 @@ mod tests {
     #[test]
     fn ai014_model_lists_in_both_shapes() {
         let ids = |body: Value| -> Option<Vec<String>> {
-            read_models(&body).map(|m| m.into_iter().map(|m| m.id).collect())
+            read_models(&body, false).map(|m| m.into_iter().map(|m| m.id).collect())
         };
         let chatgpt = json!({"models": [
             {"slug": "b", "display_name": "B", "visibility": "list"},

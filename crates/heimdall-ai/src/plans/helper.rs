@@ -169,7 +169,10 @@ impl HelperProvider {
             .call(&AskModels { provider: self.provider })
             .await
             .map_err(|failure| self.failed(failure))?;
-        Ok(models.into_iter().map(|m| PlanModel { id: m.id, name: m.name, vision: Some(m.vision) }).collect())
+        let models = models.into_iter();
+        Ok(models
+            .map(|m| PlanModel { id: m.id, name: m.name, vision: Some(m.vision), price: None })
+            .collect())
     }
 
     fn question(&self, prompt: &RenderedPrompt, schema: Option<&OutputSchema<'_>>) -> Result<Ask, AiError> {
@@ -210,6 +213,7 @@ impl HelperProvider {
         let usage = usage.map_or_else(Usage::default, |u| Usage {
             input_tokens: count(u.input_tokens),
             output_tokens: count(u.output_tokens),
+            cost_micros: None,
         });
         match end {
             AnswerEnd::Complete => Ok(Answer { text, model, usage }),

@@ -18,7 +18,7 @@ pub const MICROS: i64 = 1_000_000;
 const MAX_TOKENS: i64 = 10_000_000_000_000;
 const MAX_USD: f64 = 10_000_000.0;
 const MAX_PRICE: f64 = 100_000.0;
-const MAX_PRICES: usize = 50;
+pub(crate) const MAX_PRICES: usize = 50;
 
 /// USD per million tokens.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -76,6 +76,27 @@ impl SpendLimits {
             }
         }
         best.map(|(_, p)| *p)
+    }
+
+    /// The limits for a call to another company's API (AI-017): only the price under the model's own id
+    /// counts. There `gpt-9-pro` costs many times what `gpt-9` does, so one is no price for the other.
+    #[must_use]
+    pub fn for_api_model(&self, model: &str) -> Self {
+        let prices = self.prices.iter().filter(|(name, _)| name == model).cloned().collect();
+        Self { prices, ..self.clone() }
+    }
+
+    /// Put a model's price in the table. False when the table is full.
+    #[must_use]
+    pub fn set_price(&mut self, model: &str, price: TokenPrice) -> bool {
+        if let Some((_, p)) = self.prices.iter_mut().find(|(name, _)| name == model) {
+            *p = price;
+        } else if self.prices.len() < MAX_PRICES {
+            self.prices.push((model.to_owned(), price));
+        } else {
+            return false;
+        }
+        true
     }
 
     /// The limits from `HEIMDALL_AI__CAP_*` and `HEIMDALL_AI__PRICES`.
@@ -290,7 +311,7 @@ fn bound(v: f64) -> String {
     format!("{}", v as i64)
 }
 
-fn token_price(value: &OJson, loc: &[LocPart]) -> Result<TokenPrice, Vec<FieldError>> {
+pub(crate) fn token_price(value: &OJson, loc: &[LocPart]) -> Result<TokenPrice, Vec<FieldError>> {
     let at = |name: &str| -> Vec<LocPart> { loc.iter().cloned().chain([LocPart::from(name)]).collect() };
     let OJson::Object(pairs) = value else {
         return Err(vec![FieldError { loc: loc.to_vec(), msg: NOT_AN_OBJECT.to_owned() }]);

@@ -9,7 +9,8 @@ use serde_json::Value;
 
 use crate::plans::PlanId;
 
-/// Which provider answered: the Claude API, the local model or one of the operator's subscriptions.
+/// Which provider answered: the Claude API, the local model or one of the providers of
+/// [`crate::plans`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProviderName {
     Anthropic,
@@ -60,6 +61,8 @@ impl Provenance {
 pub struct Usage {
     pub input_tokens: Option<i64>,
     pub output_tokens: Option<i64>,
+    /// What the provider says it charged, in millionths of a US dollar. It goes before the price table.
+    pub cost_micros: Option<i64>,
 }
 
 /// A plain text answer.

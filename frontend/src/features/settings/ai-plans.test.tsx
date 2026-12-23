@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import type { AiPlans, PlanSignInOut } from "@/api/gen/types.gen"
-import { aiPlans, api, noPlanSignIn, server } from "@/test/msw"
+import { aiPlans, aiUsage, api, noPlanSignIn, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 const withPlan = (id: string, change: Partial<AiPlans["plans"][number]>) => ({
@@ -248,5 +248,113 @@ describe("Subscriptions in Settings (AI-014)", () => {
     await waitFor(() =>
       expect(claude.queryByText(/still on your computer/)).toBeNull()
     )
+  })
+})
+
+describe("APIs billed by use in Settings (AI-017)", () => {
+  const connected = withPlan("openrouter", {
+    connected: true,
+    key_hint: "WXYZ",
+  })
+
+  it("takes a key without conditions, and a model with its listed price", async () => {
+    const sent: unknown[] = []
+    const choice = { plan: "openrouter", model: "a/sees", vision: true }
+    server.use(
+      http.put(api("/ai/plans/openrouter/key"), async ({ request }) => {
+        sent.push(await request.json())
+        return HttpResponse.json(connected)
+      }),
+      http.get(api("/ai/plans/openrouter/models"), () =>
+        HttpResponse.json({
+          models: [
+            {
+              id: "a/sees",
+              name: "Sees",
+              vision: true,
+              price: { input: 0.8, output: 4 },
+            },
+          ],
+        })
+      ),
+      http.put(api("/ai/plan-choice"), async ({ request }) => {
+        sent.push(await request.json())
+        return HttpResponse.json({ ...connected, choice })
+      })
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    const list = within(
+      await screen.findByRole("list", { name: "APIs billed by use" })
+    )
+    expect(list.getAllByRole("listitem")).toHaveLength(1)
+    const router = await row("OpenRouter")
+    expect(router.queryByText("Allowed by provider")).toBeNull()
+    await user.click(router.getByRole("button", { name: "Connect" }))
+    await user.type(router.getByLabelText("OpenRouter key"), "sk-or-WXYZ")
+    await user.click(router.getByRole("button", { name: "Save key" }))
+    await user.click(
+      await router.findByRole("button", { name: "Use this API" })
+    )
+    await router.findByText("Pick one from the list or type its id.")
+    await user.type(router.getByLabelText("Model"), "a/sees")
+    expect(router.getByRole("switch", { name: /read pictures/ })).toBeChecked()
+    expect(router.getByLabelText(/^Input/)).toHaveValue("0.8")
+    expect(router.getByLabelText(/^Output/)).toHaveValue("4")
+    const buttons = router.getAllByRole("button", { name: "Use this API" })
+    await user.click(buttons[buttons.length - 1])
+    await waitFor(() =>
+      expect(sent).toEqual([
+        { api_key: "sk-or-WXYZ", accept_risk: false },
+        { ...choice, price: { input: 0.8, output: 4 } },
+      ])
+    )
+  })
+
+  it("shows the price that was saved, and wants both or neither", async () => {
+    const sent: unknown[] = []
+    const now = {
+      ...connected,
+      choice: { plan: "openrouter", model: "b/new", vision: false },
+    }
+    server.use(
+      http.get(api("/ai/plans"), () => HttpResponse.json(now)),
+      http.get(api("/ai/usage"), () =>
+        HttpResponse.json({
+          ...aiUsage,
+          hosted_model: "b/new",
+          limits: {
+            ...aiUsage.limits,
+            prices: { "b/new": { input: 1, output: 2 } },
+          },
+        })
+      ),
+      http.get(api("/ai/plans/openrouter/models"), () =>
+        HttpResponse.json({ detail: "it is down" }, { status: 502 })
+      ),
+      http.put(api("/ai/plan-choice"), async ({ request }) => {
+        sent.push(await request.json())
+        return HttpResponse.json(now)
+      })
+    )
+    await renderApp("/settings")
+    const user = userEvent.setup()
+    // The spend caps are about the chosen model.
+    expect(
+      await screen.findByLabelText("b/new input, $ per million tokens")
+    ).toHaveValue("1")
+    const router = await row("OpenRouter")
+    await user.click(router.getByRole("button", { name: "Change model" }))
+    const output = await router.findByLabelText(/^Output/)
+    await waitFor(() => expect(output).toHaveValue("2"))
+    await user.clear(output)
+    await user.click(router.getByRole("button", { name: "Use this API" }))
+    expect(
+      await router.findByText("Give both prices as numbers, or neither.")
+    ).toBeInTheDocument()
+    expect(sent).toEqual([])
+    await user.clear(router.getByLabelText(/^Input/))
+    await user.click(router.getByRole("button", { name: "Use this API" }))
+    await waitFor(() => expect(sent).toEqual([{ ...now.choice, price: null }]))
   })
 })
