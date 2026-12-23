@@ -38,6 +38,10 @@ The tests start Python scripts as yt-dlp, so `python3` must be on `PATH`.
   results, progress, captures, the HTTP descriptor, log events, URLs fetched, and the summary or
   error. The Rust test runs the same scenarios through the same script.
 
+The people in `2026-10-03_archiveorg_info.json` (the uploader's address, the commenters' names, and an
+address and two sites in the comments) are made up; the rest is as recorded. Its uploader and canonical
+SHA-256 values in `parse.json` and `runs.json` were changed to match (card H1).
+
 `--fuzz N --seed S --out DIR` writes a bigger set; `MEDIA_INGEST_PARITY_DIR=DIR cargo test -p
 heimdall-adapter-media-ingest --test parity` runs on it (two seeds at `--fuzz 8`, about 2,000 info
 dicts, 1,200 stderr texts and 480 runs each, all matching).

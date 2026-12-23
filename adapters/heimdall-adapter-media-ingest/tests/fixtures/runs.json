@@ -398,7 +398,7 @@
     "source_url": "https://archive.org/details/Popeye_forPresident",
     "origin": "download",
     "original_name": "media.info.json",
-    "sha256": "208daa2a7ea84f4a23a8d94e1a5a319b3518510965d3bf850c13fb797413ecd0"
+    "sha256": "5991240f421d042d3e13786e8ed6db7343b62129a44ab98f0bc1981f1abecad7"
    }
   ],
   "results": [
@@ -410,12 +410,12 @@
     "origin": "download",
     "source_url": "http://example.org/v/s4",
     "webpage_url": "https://archive.org/details/Popeye_forPresident",
-    "metadata_sha256": "208daa2a7ea84f4a23a8d94e1a5a319b3518510965d3bf850c13fb797413ecd0",
+    "metadata_sha256": "5991240f421d042d3e13786e8ed6db7343b62129a44ab98f0bc1981f1abecad7",
     "platform": "ArchiveOrg",
     "platform_id": "Popeye_forPresident",
     "title": "Popeye for President",
     "description": "Popeye and Bluto are both running for president. They are tied with exactly the same number of votes, but Miss Olive Oyl has yet to cast her ballot. Which candidate will be able to impress her the most and earn her precious vote?",
-    "uploader": "archiverrichard-august@yahoo.com",
+    "uploader": "filmcollector-november@example.com",
     "uploader_id": null,
     "uploader_url": null,
     "channel": null,
@@ -3943,7 +3943,7 @@
     "source_url": "https://archive.org/details/Popeye_forPresident",
     "origin": "download",
     "original_name": "media.info.json",
-    "sha256": "dd07c7063814130e13c878080a5a76352d309f279f4bda0c046bcd1da226377c"
+    "sha256": "410e9885ab7f6f96ea64920810ec5c69dc9267923a8c37c78d5faa817fd06645"
    }
   ],
   "results": [
@@ -3955,12 +3955,12 @@
     "origin": "download",
     "source_url": "http://example.org/v/s50",
     "webpage_url": "https://archive.org/details/Popeye_forPresident",
-    "metadata_sha256": "dd07c7063814130e13c878080a5a76352d309f279f4bda0c046bcd1da226377c",
+    "metadata_sha256": "410e9885ab7f6f96ea64920810ec5c69dc9267923a8c37c78d5faa817fd06645",
     "platform": "ArchiveOrg",
     "platform_id": "Popeye_forPresident",
     "title": "Popeye for President",
     "description": "Popeye and Bluto are both running for president. They are tied with exactly the same number of votes, but Miss Olive Oyl has yet to cast her ballot. Which candidate will be able to impress her the most and earn her precious vote?",
-    "uploader": "archiverrichard-august@yahoo.com",
+    "uploader": "filmcollector-november@example.com",
     "uploader_id": null,
     "uploader_url": null,
     "channel": null,
@@ -4276,7 +4276,7 @@
     "source_url": "-9223372036854775808",
     "origin": "download",
     "original_name": "media.info.json",
-    "sha256": "2883bea59babcfbff92f5576c5dbcc7fbd1876c1506c21daa8e888824f4f74c1"
+    "sha256": "18c6fb92837114db213618dc032cf53d0b9dc9bcd85d35eb18165a565b75fbb0"
    }
   ],
   "results": [],
