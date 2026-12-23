@@ -825,44 +825,4 @@ describe("reverse image search (MV-006)", () => {
       recipe: "reverse_image_search",
     })
   })
-
-  it("turns a video into keyframes and opens the video workspace", async () => {
-    const posted: Posted[] = []
-    serveJobs(
-      [keyframesJob],
-      { [keyframesJob.id]: [] },
-      posted,
-      keyframesJob.id
-    )
-    server.use(
-      http.get(api(`/cases/${CASE}/evidence`), () =>
-        HttpResponse.json({
-          items: [
-            makeEvidence({
-              sha256: VIDEO,
-              mime: "video/mp4",
-              original_name: "clip.mp4",
-            }),
-          ],
-          next_cursor: null,
-        })
-      )
-    )
-    const user = userEvent.setup()
-    const { router } = await renderApp(`/cases/${CASE}/evidence?view=list`)
-    await user.click(
-      await screen.findByRole("button", { name: "Pick frames to search" })
-    )
-    await waitFor(() => expect(posted).toHaveLength(1))
-    expect(posted[0].body).toEqual({
-      adapters: ["media_keyframes"],
-      input: { video_sha256: VIDEO },
-      recipe: "reverse_video_search",
-    })
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        `/cases/${CASE}/jobs/${keyframesJob.id}`
-      )
-    )
-  })
 })

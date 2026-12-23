@@ -9,10 +9,7 @@ import {
 } from "lucide-react"
 
 import { errorMessage } from "@/api/errors"
-import {
-  getEntityOptions,
-  listPivotsOptions,
-} from "@/api/gen/@tanstack/react-query.gen"
+import { getEntityOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { PivotOut, StatementOut } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Time } from "@/components/time"
@@ -34,7 +31,13 @@ import { EntityReference } from "@/features/entities/reference-shelf"
 import { EntitySanctions } from "@/features/entities/sanctions"
 import { propLabel, schemaLabel } from "./model"
 import { EntityRecipes } from "@/features/recipes/entity-recipes"
-import { pivotBlocked, pivotValue, useRunPivot } from "./use-run-pivot"
+import { LastRunLine, runText } from "@/features/jobs/last-run"
+import {
+  pivotBlocked,
+  pivotsOptions,
+  pivotValue,
+  useRunPivot,
+} from "./use-run-pivot"
 
 // GRAPH-002/007: one entity's values, every statement with where it came from, and the tools that
 // can take it as input, each one click away.
@@ -70,7 +73,7 @@ export function EntityPanel({
   // which would run in this case.
   const elsewhere = entity.data !== undefined && entity.data.case_id !== caseId
   const pivots = useQuery({
-    ...listPivotsOptions({ path: { entity_id: entityId } }),
+    ...pivotsOptions(entityId),
     enabled: entity.data?.case_id === caseId,
   })
   // The command palette offers the same pivots while this entity is open (UI-004).
@@ -319,6 +322,15 @@ export function Pivots({
                     <span className="text-xs text-muted-foreground">
                       Off: {blocked}
                     </span>
+                  ) : null}
+                  {p.last_run ? (
+                    <LastRunLine
+                      caseId={caseId}
+                      of={`${p.title} on ${p.value}`}
+                      jobId={p.last_run.job_id}
+                      at={p.last_run.created_at}
+                      ended={runText(p.last_run)}
+                    />
                   ) : null}
                 </div>
                 <Button

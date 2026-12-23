@@ -5,8 +5,10 @@ import { describe, expect, it, vi } from "vitest"
 
 import type {
   EntityDetail,
+  FoundOut,
   GraphNode,
   GraphOut,
+  LastRunOut,
   PivotOut,
   RecipePivotOut,
 } from "@/api/gen/types.gen"
@@ -136,6 +138,13 @@ function mockGraph(onQuery: (q: URLSearchParams) => GraphOut) {
     )
   )
 }
+
+const found = (kind: string, count: number): FoundOut => ({
+  kind,
+  count,
+  found: count,
+  says: [],
+})
 
 describe("graph view (GRAPH-005)", () => {
   it("shows a set from the Explorer, and says what is missing (GRAPH-011)", async () => {
@@ -341,6 +350,44 @@ describe("graph view (GRAPH-005)", () => {
     ).toBeInTheDocument()
   })
 
+  it("says how a pivot's last run ended, and follows one that runs (UI-011)", async () => {
+    mockGraph(() => ({ nodes: [photo], edges: [], truncated: false }))
+    let reads = 0
+    server.use(
+      http.get(api(`/entities/${photo.id}`), () => HttpResponse.json(detail)),
+      http.get(api(`/entities/${photo.id}/pivots`), () => {
+        reads += 1
+        const last_run: LastRunOut = {
+          run_id: "r1",
+          job_id: "j1",
+          status: reads === 1 ? "running" : "succeeded",
+          error_class: null,
+          error_message: null,
+          created_at: "2026-10-03T08:39:00Z",
+          finished_at: null,
+          results: reads === 1 ? [] : [found("RevImgHit", 12)],
+        }
+        return HttpResponse.json([{ ...pivots[0], last_run }, pivots[1]])
+      })
+    )
+    await renderApp(`/cases/${CASE}/graph`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: /^photo\.png/ }))
+    const of = `last run of ${pivots[0].title} on ${SHA}`
+    expect(
+      await screen.findByRole("link", { name: `Running: ${of}` })
+    ).toHaveAttribute("href", `/cases/${CASE}/jobs/j1`)
+    expect(
+      await screen.findByRole(
+        "link",
+        { name: `12 matches: ${of}` },
+        { timeout: 4000 }
+      )
+    ).toBeInTheDocument()
+    // The other one never ran.
+    expect(screen.getAllByText(/^Last run/)).toHaveLength(1)
+  })
+
   it("starts a recipe in one click, and says why one can't start (CORE-013)", async () => {
     mockGraph(() => ({ nodes: [photo], edges: [], truncated: false }))
     const offers: RecipePivotOut[] = [
@@ -353,6 +400,13 @@ describe("graph view (GRAPH-005)", () => {
         input: { domain: "example.com" },
         enabled: true,
         off_reason: null,
+        last_job: {
+          job_id: "j0",
+          status: "running",
+          waiting: true,
+          created_at: "2026-10-03T08:39:00Z",
+          finished_at: null,
+        },
       },
       {
         recipe: "new_video",
@@ -363,6 +417,7 @@ describe("graph view (GRAPH-005)", () => {
         input: { url: "https://example.com/" },
         enabled: false,
         off_reason: "Media ingest is off (turned off)",
+        last_job: null,
       },
     ]
     let started: unknown
@@ -390,6 +445,12 @@ describe("graph view (GRAPH-005)", () => {
     expect(
       screen.getByText("Off: Media ingest is off (turned off)")
     ).toBeInTheDocument()
+    // UI-011: what ran before.
+    expect(
+      screen.getByRole("link", {
+        name: "Needs you: last run of Domain pivot on example.com",
+      })
+    ).toHaveAttribute("href", `/cases/${CASE}/jobs/j0`)
     await user.click(
       screen.getByRole("button", { name: "Start Domain pivot on example.com" })
     )

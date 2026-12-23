@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import type { EntityDetail, ProposalOut } from "@/api/gen/types.gen"
-import { api, makeCase, makeEvidence, makeJob, server } from "@/test/msw"
+import { api, makeCase, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 const CASE = makeCase().id
@@ -172,46 +172,5 @@ describe("AI proposals (AI-001, AI-002)", () => {
     expect(
       await screen.findByText("No proposals to review")
     ).toBeInTheDocument()
-  })
-
-  it("extracts from a text evidence item and opens the job", async () => {
-    const page = makeEvidence({
-      sha256: PAGE,
-      mime: "text/html",
-      original_name: "post.html",
-    })
-    let body: unknown = null
-    server.use(
-      http.get(api(`/cases/${CASE}/evidence`), () =>
-        HttpResponse.json({ items: [page, makeEvidence()], next_cursor: null })
-      ),
-      http.post(api(`/cases/${CASE}/ai/extract`), async ({ request }) => {
-        body = await request.json()
-        return HttpResponse.json(
-          { job_id: makeJob().id, evidence_sha256: PAGE },
-          { status: 202 }
-        )
-      }),
-      http.get(api("/jobs/:id"), () => HttpResponse.json(makeJob()))
-    )
-    const user = userEvent.setup()
-    const { router } = await renderApp(
-      `/cases/${CASE}/evidence?view=list&sha=${makeEvidence().sha256}`
-    )
-    const image = await screen.findByLabelText("Selected evidence")
-    expect(
-      within(image).queryByRole("button", { name: "Extract entities" })
-    ).toBeNull()
-    await user.click(await screen.findByText("post.html"))
-    const detail = await screen.findByLabelText("Selected evidence")
-    await user.click(
-      within(detail).getByRole("button", { name: "Extract entities" })
-    )
-    await waitFor(() => expect(body).toEqual({ evidence_sha256: PAGE }))
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        `/cases/${CASE}/jobs/${makeJob().id}`
-      )
-    )
   })
 })

@@ -180,6 +180,7 @@ export function NewMonitorDialog({
                 <FieldDescription>{reportsText(chosen.kind)}</FieldDescription>
               </Field>
               <SchemaForm
+                caseId={inCase.id}
                 schema={schema}
                 values={values}
                 errors={errors}

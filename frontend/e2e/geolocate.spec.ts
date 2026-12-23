@@ -42,7 +42,11 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   })
   await page.getByRole("button", { name: /^street\.png/ }).click()
   const detail = page.getByRole("complementary", { name: "Selected evidence" })
-  await detail.getByRole("button", { name: "Geolocate" }).click()
+  await detail
+    .getByRole("button", {
+      name: "Start: Work out where it was taken",
+    })
+    .click()
   await expect(page).toHaveURL(/\/geolocate\/[0-9A-Z]{26}$/)
   const workspaceUrl = page.url()
   const media = page.getByRole("region", { name: "Media" })

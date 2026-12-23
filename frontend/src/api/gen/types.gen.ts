@@ -5463,6 +5463,47 @@ export type EvidenceTextOut = {
 };
 
 /**
+ * EvidenceToolOut
+ *
+ * A tool that takes an evidence item.
+ */
+export type EvidenceToolOut = {
+    adapter: string;
+    /**
+     * Where and when it was taken, where else it is, or what is in it
+     */
+    answers: 'place' | 'find' | 'read';
+    /**
+     * Why it can't run now
+     */
+    blocked: string | null;
+    /**
+     * With `adapter` and `recipe`, the job that runs it (POST .../jobs)
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    last_run: LastRunOut | null;
+    recipe: string | null;
+    title: string;
+};
+
+/**
+ * EvidenceToolsOut
+ *
+ * What can be run on an evidence item.
+ */
+export type EvidenceToolsOut = {
+    case_id: string;
+    /**
+     * The geolocation investigation on it: the one in progress, else the newest
+     */
+    investigation: InvestigationView | null;
+    sha256: string;
+    tools: Array<EvidenceToolOut>;
+};
+
+/**
  * ExploreBucket
  */
 export type ExploreBucket = {
@@ -6883,6 +6924,24 @@ export type FlightSource = {
      * Its home page, to credit it with.
      */
     url: string;
+};
+
+/**
+ * FoundOut
+ *
+ * The results of one kind a run left.
+ */
+export type FoundOut = {
+    count: number;
+    /**
+     * How many things they found: 0 for a result that says there was nothing, such as OCR on a picture without text
+     */
+    found: number;
+    kind: string;
+    /**
+     * In a word what a count can't say: the state of Content Credentials, and which of position, camera, time and software the metadata has
+     */
+    says: Array<string>;
 };
 
 /**
@@ -9055,6 +9114,44 @@ export type KeptCodeSession = {
 };
 
 /**
+ * LastJob
+ *
+ * A recipe's last job on something, however it was started.
+ */
+export type LastJob = {
+    created_at: string;
+    finished_at: string | null;
+    job_id: string;
+    status: 'queued' | 'running' | 'succeeded' | 'partial' | 'failed' | 'cancelled';
+    /**
+     * It waits for the operator's choice
+     */
+    waiting: boolean;
+};
+
+/**
+ * LastRunOut
+ *
+ * A tool's last run on something, whoever started it.
+ */
+export type LastRunOut = {
+    /**
+     * When its job was made
+     */
+    created_at: string;
+    error_class: string | null;
+    error_message: string | null;
+    finished_at: string | null;
+    job_id: string;
+    results: Array<FoundOut>;
+    run_id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'needs_human' | 'succeeded' | 'failed' | 'cancelled';
+};
+
+/**
  * LatBand
  */
 export type LatBand = {
@@ -10677,6 +10774,10 @@ export type PivotOut = {
      */
     kind: string;
     /**
+     * There only when the tool has run on this value in the case
+     */
+    last_run?: LastRunOut;
+    /**
      * Noisy
      *
      * Needs the case's noisy-actions switch (06 §4)
@@ -11616,6 +11717,10 @@ export type RecipePivotOut = {
      * Url, Video or a schema name
      */
     kind: string;
+    /**
+     * The recipe's last job on this value in the case
+     */
+    last_job: LastJob | null;
     /**
      * Off Reason
      */
@@ -18922,6 +19027,41 @@ export type EvidenceThumbnailResponses = {
      */
     200: unknown;
 };
+
+export type ListEvidenceToolsData = {
+    body?: never;
+    path: {
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/evidence/{sha256}/tools';
+};
+
+export type ListEvidenceToolsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEvidenceToolsError = ListEvidenceToolsErrors[keyof ListEvidenceToolsErrors];
+
+export type ListEvidenceToolsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EvidenceToolsOut;
+};
+
+export type ListEvidenceToolsResponse = ListEvidenceToolsResponses[keyof ListEvidenceToolsResponses];
 
 export type VerifyEvidenceData = {
     body?: never;

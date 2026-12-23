@@ -1,7 +1,5 @@
 import * as React from "react"
 import { hashKey, useMutation, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import { TableIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -12,18 +10,11 @@ import {
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { EvidenceOut } from "@/api/gen/types.gen"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { AddToDossier } from "@/features/dossier/add-to-dossier"
-import {
-  canGeolocate,
-  GeolocateButton,
-} from "@/features/geolocate/geolocate-button"
-import { fileKind } from "@/features/import/model"
-import { ExtractButton, hasText } from "@/features/proposals/extract-button"
-import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { evidenceUrl } from "@/features/search/model"
 
-/** What can be done with an evidence item, on the Evidence tab and in the panel. */
+/** What can be done with the file itself, on the Evidence tab and in the panel. */
 export function EvidenceActions({ item }: { item: EvidenceOut }) {
   const verify = useMutation({
     ...verifyEvidenceMutation(),
@@ -35,24 +26,6 @@ export function EvidenceActions({ item }: { item: EvidenceOut }) {
   })
   return (
     <div className="flex flex-wrap gap-2">
-      <ReverseSearchButton item={item} />
-      {canGeolocate(item.mime) ? (
-        <GeolocateButton caseId={item.case_id} sha256={item.sha256} />
-      ) : null}
-      {fileKind(item) ? (
-        <Link
-          to="/cases/$caseId/evidence/import"
-          params={{ caseId: item.case_id }}
-          search={{ sha: item.sha256 }}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <TableIcon />
-          Import into the graph
-        </Link>
-      ) : null}
-      {hasText(item.mime) ? (
-        <ExtractButton caseId={item.case_id} evidenceSha256={item.sha256} />
-      ) : null}
       {/* A report isn't evidence for one. */}
       {item.adapter === "case_export" ? null : (
         <AddToDossier

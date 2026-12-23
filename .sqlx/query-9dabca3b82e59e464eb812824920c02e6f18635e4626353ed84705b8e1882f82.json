@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT status, noisy_actions, llm_policy FROM core.\"case\" WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "noisy_actions",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "noisy_actions"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "llm_policy",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.\"case\"",
+            "name": "llm_policy"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9dabca3b82e59e464eb812824920c02e6f18635e4626353ed84705b8e1882f82"
+}

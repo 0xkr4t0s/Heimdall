@@ -9,9 +9,14 @@ import {
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  EvidencePicker,
+  type EvidenceKind,
+} from "@/features/evidence/evidence-picker"
 
 // A form for an adapter's pydantic input model (its JSON Schema). Covers the primitive field types
-// adapters use and lists of them; adapters needing more (file pickers, frame selection) get dedicated screens.
+// adapters use, lists of them, and a file of the case, which is picked: a form never asks for a hash
+// to be typed (UI-011). Adapters needing more (frame selection) get dedicated screens.
 
 type JsonSchema = {
   type?: string
@@ -25,6 +30,7 @@ type JsonSchema = {
   minimum?: number
   maximum?: number
   maxLength?: number
+  pattern?: string
   properties?: Record<string, JsonSchema>
   required?: string[]
 }
@@ -45,6 +51,8 @@ type FieldSpec = {
     | "enum"
     | "list"
     | "numbers"
+    /** A file of the case, by its hash. */
+    | "evidence"
     /** A shape this form has no control for. */
     | "other"
   options: string[]
@@ -52,6 +60,25 @@ type FieldSpec = {
   nullable: boolean
   min?: number
   max?: number
+}
+
+const HASH = "^[0-9a-f]{64}$"
+
+/** The files a field takes, from its name (`image_sha256`); any file where that doesn't say. */
+function kindsOf(name: string): EvidenceKind[] {
+  if (/^(image|before|after)_/.test(name)) return ["image"]
+  if (name.startsWith("video_")) return ["video"]
+  if (name.startsWith("media_")) return ["image", "video", "audio"]
+  return []
+}
+
+/** A field that is picked says what to pick, not that its value is a hash. */
+const withoutHash = (text: string) => {
+  const rest = text
+    .replace(/^SHA-?256 of /i, "")
+    .replace(/\s*\(?\bSHA-?256\b\)?/gi, "")
+    .trim()
+  return rest && rest[0].toUpperCase() + rest.slice(1)
 }
 
 function fieldSpec(
@@ -76,12 +103,19 @@ function fieldSpec(
           ? "list"
           : "other"
   else if (main.type === "object") kind = "other"
+  else if (main.pattern === HASH || name.endsWith("sha256")) kind = "evidence"
   else if (main.format === "date") kind = "date"
   else if ((main.maxLength ?? 0) > 200) kind = "text"
   return {
     name,
-    label: schema.title ?? name,
-    description: schema.description,
+    label:
+      kind === "evidence"
+        ? withoutHash(schema.title ?? "") || "File"
+        : (schema.title ?? name),
+    description:
+      kind === "evidence"
+        ? withoutHash(schema.description ?? "")
+        : schema.description,
     kind,
     options,
     required,
@@ -110,11 +144,14 @@ export function defaultsOf(schema: Record<string, unknown>): FormValues {
 }
 
 export function SchemaForm({
+  caseId,
   schema,
   values,
   errors,
   onChange,
 }: {
+  /** Whose files a field that takes one offers. */
+  caseId: string
   schema: Record<string, unknown>
   values: FormValues
   errors: Record<string, string>
@@ -195,6 +232,17 @@ export function SchemaForm({
               rows={3}
               value={String(value ?? "")}
               onChange={(e) => set(f.name, e.target.value)}
+            />
+          )
+        } else if (f.kind === "evidence") {
+          control = (
+            <EvidencePicker
+              id={id}
+              label={f.label}
+              caseId={caseId}
+              kinds={kindsOf(f.name)}
+              value={typeof value === "string" ? value : undefined}
+              onChange={(sha256) => set(f.name, sha256)}
             />
           )
         } else if (f.kind === "list" || f.kind === "numbers") {
