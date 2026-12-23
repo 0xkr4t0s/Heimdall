@@ -196,7 +196,7 @@ describe("AI proposals (AI-001, AI-002)", () => {
     )
     const user = userEvent.setup()
     const { router } = await renderApp(
-      `/cases/${CASE}/evidence?sha=${makeEvidence().sha256}`
+      `/cases/${CASE}/evidence?view=list&sha=${makeEvidence().sha256}`
     )
     const image = await screen.findByLabelText("Selected evidence")
     expect(

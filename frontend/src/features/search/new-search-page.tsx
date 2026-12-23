@@ -13,7 +13,6 @@ import { evidenceInfiniteOptions } from "@/api/infinite"
 import {
   createJobMutation,
   jobResultsOptions,
-  listEvidenceInfiniteQueryKey,
   listJobsQueryKey,
   uploadEvidenceMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -24,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { useJobEvents } from "@/features/jobs/use-job-events"
+import { useRefreshEvidence } from "@/features/evidence/use-refresh-evidence"
 import { cn } from "@/lib/utils"
 import { CropDialog } from "./crop-dialog"
 import { FrameStrip } from "./frame-strip"
@@ -48,6 +48,7 @@ export function NewSearchPage({
   onImagesChange: (images: string[]) => void
 }) {
   const queryClient = useQueryClient()
+  const refreshEvidence = useRefreshEvidence(caseId)
   const navigate = useNavigate()
   const frames = useFrames(caseId, images)
   const [cropping, setCropping] = React.useState<Frame | null>(null)
@@ -97,9 +98,7 @@ export function NewSearchPage({
   const upload = useMutation({
     ...uploadEvidenceMutation(),
     onSuccess: (item) => {
-      void queryClient.invalidateQueries({
-        queryKey: listEvidenceInfiniteQueryKey({ path: { case_id: caseId } }),
-      })
+      void refreshEvidence()
       choose(item.sha256, item.mime)
     },
     onError: (e) => toast.error(errorMessage(e)),

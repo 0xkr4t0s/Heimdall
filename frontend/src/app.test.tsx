@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it, vi } from "vitest"
 
-import { aiStatus, api, makeEvidence, me, server } from "@/test/msw"
+import { aiStatus, api, makeEntry, makeGroup, me, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 describe("app shell (UI-001)", () => {
@@ -58,10 +58,13 @@ describe("an error in one screen (UI-009)", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {})
     let broken = true
     server.use(
-      http.get(api("/cases/:id/evidence"), () =>
+      http.get(api("/cases/:id/evidence/groups"), () =>
         HttpResponse.json({
           // A date that can't be read makes the screen throw while it draws.
-          items: [makeEvidence(broken ? { captured_at: "not a date" } : {})],
+          items: [
+            makeGroup([makeEntry(broken ? { captured_at: "not a date" } : {})]),
+          ],
+          total: 1,
           next_cursor: null,
         })
       )
