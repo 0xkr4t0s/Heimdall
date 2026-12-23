@@ -57,11 +57,11 @@ Adapter rate limits in `adapter.toml` must not exceed the limits listed here.
 
 ## Trusted timestamps (EVD-006)
 
-An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the default worker asks for at most one token per `HEIMDALL_TIMESTAMP__INTERVAL_S` (15 s). Checked 2026-12-22 on the providers' pages; no authority was reachable from the build sandbox, so none has been tried live.
+An authority is the operator's choice (`HEIMDALL_TIMESTAMP__URL`, 05 §6); the default worker asks for at most one token per `HEIMDALL_TIMESTAMP__INTERVAL_S` (15 s). Checked 2026-12-22 on the providers' pages. **Checked live 2026-12-23:** FreeTSA granted a token within a second; Heimdall's check and OpenSSL's both accepted it. The other two haven't been tried.
 
 | Authority | URL | Access / limits | Conf. |
 |-----------|-----|-----------------|-------|
-| FreeTSA | `https://freetsa.org/tsr` | Free. Root: `https://freetsa.org/files/cacert.pem`. Signs with a P-384 key since March 2026. No limits given on its front page. | ◐ |
+| FreeTSA | `https://freetsa.org/tsr` | Free. At most one request per second per IP address, no guarantee of availability ([usage policy](https://freetsa.org/freetsa.html)). Root: `https://freetsa.org/files/cacert.pem`, valid until 2041, SHA-256 of the file `2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438` (as on its front page). Signs with a P-384 key since March 2026. | ✅ |
 | DigiCert | `http://timestamp.digicert.com` | Free. Root: DigiCert Trusted Root G4. No limits given. | ◐ |
 | Sectigo | `http://timestamp.sectigo.com` | Free. Asks scripts to wait 15 s or more between requests, hence the default pause. | ◐ |
 
