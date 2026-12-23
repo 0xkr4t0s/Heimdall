@@ -849,7 +849,7 @@ describe("reverse image search (MV-006)", () => {
       )
     )
     const user = userEvent.setup()
-    const { router } = await renderApp(`/cases/${CASE}/evidence`)
+    const { router } = await renderApp(`/cases/${CASE}/evidence?view=list`)
     await user.click(
       await screen.findByRole("button", { name: "Pick frames to search" })
     )

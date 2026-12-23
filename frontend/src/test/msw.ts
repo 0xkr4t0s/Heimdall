@@ -9,6 +9,8 @@ import type {
   HelperOut,
   CaseOut,
   CodeOut,
+  EvidenceEntryOut,
+  EvidenceGroupOut,
   EvidenceOut,
   InboxOut,
   JobOut,
@@ -55,6 +57,43 @@ export function makeEvidence(
     transform: null,
     phash: null,
     archive_urls: {},
+    ...overrides,
+  }
+}
+
+/** An item as it stands in a group, with what a tile shows of it. */
+export function makeEntry(
+  overrides: Partial<EvidenceEntryOut> = {}
+): EvidenceEntryOut {
+  const item = makeEvidence(overrides)
+  const image = item.mime.startsWith("image/")
+  return {
+    ...item,
+    kind: image ? "image" : item.mime.startsWith("text/") ? "text" : "other",
+    thumbnail: image,
+    matches: true,
+    text_length: 0,
+    excerpt: null,
+    ...overrides,
+  }
+}
+
+/** What came in as `items[0]`, with everything else in `items`. */
+export function makeGroup(
+  items: EvidenceEntryOut[],
+  overrides: Partial<EvidenceGroupOut> = {}
+): EvidenceGroupOut {
+  const [first] = items
+  return {
+    id: first.sha256,
+    captured_at: first.captured_at,
+    origin: first.origin,
+    original_name: first.original_name,
+    source_url: first.source_url,
+    adapter: first.adapter,
+    run_id: first.run_id,
+    source_deleted: false,
+    items,
     ...overrides,
   }
 }
@@ -283,6 +322,9 @@ export const handlers = [
   ),
   http.get(api("/cases/:id/evidence"), () =>
     HttpResponse.json({ items: [], next_cursor: null })
+  ),
+  http.get(api("/cases/:id/evidence/groups"), () =>
+    HttpResponse.json({ items: [], total: 0, next_cursor: null })
   ),
   http.get(api("/cases/:id/near-duplicates"), () => HttpResponse.json([])),
   http.get(api("/cases/:id/merge-suggestions"), () =>

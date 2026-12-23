@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 
 import {
+  listEvidenceGroupsInfiniteQueryKey,
   listEvidenceInfiniteQueryKey,
   listNearDuplicatesQueryKey,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -13,6 +14,9 @@ export function useRefreshEvidence(caseId: string) {
     Promise.all([
       queryClient.invalidateQueries({
         queryKey: listEvidenceInfiniteQueryKey({ path }),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: listEvidenceGroupsInfiniteQueryKey({ path }),
       }),
       queryClient.invalidateQueries({
         queryKey: listNearDuplicatesQueryKey({ path }),

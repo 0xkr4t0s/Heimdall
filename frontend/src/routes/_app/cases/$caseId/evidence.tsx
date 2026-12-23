@@ -1,19 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { EvidencePage } from "@/features/evidence/evidence-page"
-
-type EvidenceSearch = { sha?: string }
+import {
+  readEvidenceSearch,
+  type EvidenceSearch,
+} from "@/features/evidence/groups"
 
 export const Route = createFileRoute("/_app/cases/$caseId/evidence")({
   staticData: { title: "Evidence" },
-  // ?sha= opens one item, e.g. from a search result (CORE-007).
-  validateSearch: (search: Record<string, unknown>): EvidenceSearch =>
-    typeof search.sha === "string" && /^[0-9a-f]{64}$/.test(search.sha)
-      ? { sha: search.sha }
-      : {},
+  // The search, the filters and the chosen item are in the address (UI-010).
+  validateSearch: readEvidenceSearch,
   component: function Section() {
     const { caseId } = Route.useParams()
-    const { sha } = Route.useSearch()
-    return <EvidencePage caseId={caseId} initialSha={sha} />
+    const search = Route.useSearch()
+    const navigate = Route.useNavigate()
+    return (
+      <EvidencePage
+        key={caseId}
+        caseId={caseId}
+        search={search}
+        onSearchChange={(change) =>
+          void navigate({
+            search: (prev: EvidenceSearch) => ({ ...prev, ...change }),
+            replace: true,
+            resetScroll: false,
+          })
+        }
+      />
+    )
   },
 })
