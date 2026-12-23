@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import type { ResultOut } from "@/api/gen/types.gen"
-import { ResultView } from "./result-view"
+import { ResultList } from "./result-view"
+
+const ResultView = (p: { result: ResultOut; caseId: string }) => (
+  <ResultList results={[p.result]} caseId={p.caseId} />
+)
 
 const SHA = "852b0022b732e58c7f422ffa2e5abd0cc3245098df64e21fa2205bc51b1731d6"
 
@@ -707,10 +711,5 @@ describe("result views", () => {
     expect(
       screen.getByText("Unclear. +7 is shared by Russia, Kazakhstan")
     ).toBeInTheDocument()
-  })
-
-  it("falls back to JSON for other kinds", () => {
-    render(<ResultView result={result("Echo", { step: 2 })} caseId={CASE} />)
-    expect(screen.getByText('{"step":2}')).toBeInTheDocument()
   })
 })

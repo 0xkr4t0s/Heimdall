@@ -52,7 +52,7 @@ import { StartedByRule } from "@/features/rules/started-by"
 import { satelliteJob } from "@/features/satellite/model"
 import { isKeyframesJob, isSearchJob } from "@/features/search/model"
 import { TERMINAL_JOB, type LiveRun } from "./job-events"
-import { ResultView } from "./result-view"
+import { ResultList } from "./result-view"
 import { useJobEvents } from "./use-job-events"
 
 // UI-002: live progress per adapter run, partial results as they arrive, and errors.
@@ -330,16 +330,9 @@ export function JobCard({
           ) : (results.data ?? []).length === 0 ? (
             <p className="text-base text-muted-foreground">No results yet.</p>
           ) : (
-            <ol className="flex max-h-80 flex-col gap-1.5 overflow-y-auto font-mono text-xs">
-              {results.data?.map((r) => (
-                <li
-                  key={r.id}
-                  className="rounded-md bg-muted px-2.5 py-1.5 break-all"
-                >
-                  <ResultView result={r} caseId={caseId} />
-                </li>
-              ))}
-            </ol>
+            <div className="max-h-[36rem] overflow-y-auto">
+              <ResultList results={results.data ?? []} caseId={caseId} />
+            </div>
           )}
         </div>
       ) : null}

@@ -1,3 +1,5 @@
+import { Row } from "./results/parts"
+
 // INV-005: what the company registers said. A lookup first says how each register answered, so a
 // register that failed or was not asked is never read as "no such company".
 
@@ -109,21 +111,6 @@ function period({ from, to }: Period) {
   return from && `since ${from}`
 }
 
-function Row({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="grid grid-cols-[7rem_1fr] gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{children}</dd>
-    </div>
-  )
-}
-
 function Name({ name, url }: { name: string; url: string | null }) {
   if (!url) return <span className="font-medium">{name}</span>
   return (
@@ -140,7 +127,7 @@ function Name({ name, url }: { name: string; url: string | null }) {
 
 export function CompanyLookupView({ data }: { data: CompanyLookup }) {
   return (
-    <div className="flex flex-col gap-1 font-sans break-normal">
+    <div className="flex flex-col gap-1">
       <p>
         <span className="font-medium">{data.query}</span> read as{" "}
         {READ_AS[data.read_as]}
@@ -212,7 +199,7 @@ function People({
 
 export function CompanyRecordView({ data }: { data: CompanyRecord }) {
   return (
-    <div className="flex flex-col gap-2 font-sans break-normal">
+    <div className="flex flex-col gap-2">
       <div>
         <Name name={data.name} url={data.url} />
         <div className="text-muted-foreground">
@@ -283,7 +270,7 @@ export function CompanyRecordView({ data }: { data: CompanyRecord }) {
 
 export function CompanyCandidateView({ data }: { data: CompanyCandidate }) {
   return (
-    <div className="flex flex-col gap-1 font-sans break-normal">
+    <div className="flex flex-col gap-1">
       <div>
         <span className="font-medium">{data.name}</span>{" "}
         <span className="text-muted-foreground">
