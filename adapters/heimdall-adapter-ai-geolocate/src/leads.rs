@@ -302,7 +302,7 @@ pub(crate) async fn add(
     let known = |name: &str| {
         let lead = leads.iter().find(|l| l.id == name)?;
         let id = clue_of(state, lead).map_or_else(|| format!("lead {}", lead.id), |c| c.id.clone());
-        Some(Named { id, summary: String::new() })
+        Some(Named { id, summary: String::new(), common: false })
     };
     #[allow(clippy::cast_precision_loss)] // at most MAX_PLACES
     let share = best.confidence.min(cap) / found.len() as f64;

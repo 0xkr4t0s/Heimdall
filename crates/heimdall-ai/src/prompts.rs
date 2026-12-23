@@ -20,7 +20,7 @@ use regex::Regex;
 use crate::pystr::{py_repr, py_strip};
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 20] = [
+pub const SHIPPED: [(&str, &str); 22] = [
     ("ask_case.v1.md", include_str!("../prompts/ask_case.v1.md")),
     ("ask_evidence.v1.md", include_str!("../prompts/ask_evidence.v1.md")),
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
@@ -30,7 +30,9 @@ pub const SHIPPED: [(&str, &str); 20] = [
     ("geolocate_round.v1.md", include_str!("../prompts/geolocate_round.v1.md")),
     ("geolocate_round.v2.md", include_str!("../prompts/geolocate_round.v2.md")),
     ("geolocate_round.v3.md", include_str!("../prompts/geolocate_round.v3.md")),
+    ("geolocate_round.v4.md", include_str!("../prompts/geolocate_round.v4.md")),
     ("geolocate_session.v1.md", include_str!("../prompts/geolocate_session.v1.md")),
+    ("geolocate_session.v2.md", include_str!("../prompts/geolocate_session.v2.md")),
     ("geolocate_triage.v1.md", include_str!("../prompts/geolocate_triage.v1.md")),
     ("investigate_session.v1.md", include_str!("../prompts/investigate_session.v1.md")),
     ("map_columns.v1.md", include_str!("../prompts/map_columns.v1.md")),

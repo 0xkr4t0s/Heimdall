@@ -15,6 +15,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::challenge::SEVERITIES;
+use crate::check::ELSEWHERE;
 
 /// Round 1: what the scene is, the skills to load, the first guesses.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -103,6 +104,11 @@ pub(crate) fn clue_item(picture: &str, pixels: &str) -> Value {
         ("picture", string(picture)),
         ("box", list(number(pixels))),
         ("confidence", number("0 to 1")),
+        (
+            "elsewhere",
+            json!({"type": "string", "enum": ELSEWHERE,
+            "description": "How many other places that are still possible show the same"}),
+        ),
         ("skill", string("The id of the loaded skill it was read with, or empty")),
         ("constraints", list(constraint)),
     ])

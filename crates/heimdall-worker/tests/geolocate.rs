@@ -271,7 +271,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     // What the model was asked: the photo alone, then the photo with the crop its call made.
     let asked = model.prompts();
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v3", "geolocate_challenge.v1"]);
+    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v4", "geolocate_challenge.v1"]);
     assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
     let sizes: Vec<_> = asked[1].images.iter().map(|i| (i.width(), i.height())).collect();
     assert_eq!(sizes, [(1200, 800), (600, 400)]);
@@ -290,7 +290,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(clue["bbox"], json!([0.25, 0.25, 0.5, 0.5]));
     assert_eq!(
         clue["ai_meta"],
-        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v3"})
+        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v4"})
     );
     assert_eq!(end.candidates.len(), 2);
     let opole = end.candidates.iter().find(|c| c.label == "Near Opole").unwrap();
@@ -829,7 +829,7 @@ async fn ai012_geo011_a_session_reads_clues_tests_places_and_answers_the_challen
         (&json!([0.25, 0.25, 0.5, 0.5]), &json!([0.0, 0.0, 0.5, 0.5]))
     );
     assert_eq!((&clues[0]["skill"], &clues[1]["skill"]), (&json!("test-poles@1.2.0"), &Value::Null));
-    let ai = json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_session.v1"});
+    let ai = json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_session.v2"});
     let place = serde_json::to_value(&end.candidates[0]).unwrap();
     assert_eq!((clues.len(), end.candidates.len()), (2, 1), "{trail}");
     assert_eq!((&clues[0]["ai_meta"], &place["ai_meta"]), (&ai, &ai));
@@ -919,7 +919,7 @@ async fn ai013_geo023_a_lead_is_added_without_repeating_a_word_of_the_page() {
     assert_eq!((end.clues.len(), end.candidates.len()), (1, 1), "{trail}");
     let place = serde_json::to_value(&end.candidates[0]).unwrap();
     assert_eq!((&place["ai_meta"]["lead"], &place["ai_meta"]["lead_evidence"]), (&json!(page), &json!(text)));
-    assert_eq!(place["ai_meta"]["prompt"], "geolocate_session.v1");
+    assert_eq!(place["ai_meta"]["prompt"], "geolocate_session.v2");
     assert_eq!(end.clues[0].evidence_sha256.as_deref(), Some(text.as_str()));
     let events = end.steps.iter().filter(|s| s.payload.get("event") == Some(&json!("leads"))).count();
     assert_eq!(events, 1);
@@ -955,7 +955,7 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
         .unwrap();
     conn.commit().await.unwrap();
     finish(&env, &id).await;
-    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v3"]);
+    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v4"]);
     env.db.drop().await;
 }
 

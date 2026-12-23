@@ -182,6 +182,21 @@ pub fn constraint(item: &Value) -> Result<Constraint, String> {
 pub struct Named {
     pub id: String,
     pub summary: String,
+    /// Whoever read the clue said that many other places show the same.
+    pub common: bool,
+}
+
+/// Where a clue's `value` keeps how many other places show the same: [`ELSEWHERE`].
+const ELSEWHERE_KEY: &str = "elsewhere";
+/// What a clue may say about other places, the last one being too common to single any out.
+pub(crate) const ELSEWHERE: [&str; 3] = ["nowhere", "few", MANY];
+const MANY: &str = "many";
+/// From this radius on, a candidate is as wide as what a common clue says, which may then support it.
+const WIDE_M: f64 = 50_000.0;
+
+/// Whether a clue with this `value` was called common.
+pub(crate) fn common(value: &Map<String, Value>) -> bool {
+    value.get(ELSEWHERE_KEY).and_then(Value::as_str) == Some(MANY)
 }
 
 /// The new clues of a round, and what the model called them.
@@ -199,7 +214,10 @@ impl Clues {
     pub fn named(&self, ids: &[String]) -> BTreeMap<String, Named> {
         let new = self.names.iter().zip(ids).zip(&self.add);
         let new = new.map(|((name, id), clue)| {
-            (name.clone(), Named { id: id.clone(), summary: clue.summary.clone() })
+            (
+                name.clone(),
+                Named { id: id.clone(), summary: clue.summary.clone(), common: common(&clue.value) },
+            )
         });
         self.known.clone().into_iter().chain(new).collect()
     }
@@ -241,7 +259,10 @@ pub fn clues(
                 notes.drop("clue", &shown, "the operator rejected this clue");
             } else {
                 notes.drop("clue", &shown, "already listed");
-                out.known.insert(name, Named { id: old.id.clone(), summary: old.summary.clone() });
+                out.known.insert(
+                    name,
+                    Named { id: old.id.clone(), summary: old.summary.clone(), common: common(&old.value) },
+                );
             }
             continue;
         }
@@ -261,6 +282,10 @@ pub fn clues(
             if !key.is_empty() && !value.is_empty() {
                 clue.value.insert(clip(key, 60), json!(clip(value, 1000)));
             }
+        }
+        let elsewhere = string(item, ELSEWHERE_KEY).to_lowercase();
+        if ELSEWHERE.contains(&elsewhere.as_str()) {
+            clue.value.insert(ELSEWHERE_KEY.to_owned(), json!(elsewhere));
         }
         for given in array(item, "constraints") {
             match constraint(given) {
@@ -354,7 +379,8 @@ fn with_fits(reasoning: &str, fits: &[Named]) -> String {
 ///
 /// The solver counts every clue in `supports`, so a few general ones would lift a guess at one spot over
 /// a well-founded region. Clues the model says many places fit (`fits`) are therefore kept out of it, and
-/// are only named in the reasoning.
+/// are only named in the reasoning. The same goes for a clue that was called common when it was read
+/// ([`common`]), wherever the model puts it now, unless the candidate is as wide as such a clue.
 pub fn places(
     given: &[Value],
     refs: &Refs<'_>,
@@ -396,7 +422,19 @@ pub fn places(
             }
             found
         };
-        let (supports, fits, contradicts) = (names("supports"), names("fits"), names("contradicts"));
+        let (supports, mut fits, contradicts) = (names("supports"), names("fits"), names("contradicts"));
+        if radius < WIDE_M {
+            for c in supports.iter().filter(|c| c.common) {
+                if !fits.contains(c) {
+                    notes.drop(
+                        "support",
+                        &shown,
+                        format!("many places show this: {}", one_line(&c.summary, 120)),
+                    );
+                    fits.push(c.clone());
+                }
+            }
+        }
         let ids = |given: &[Named], but: &[&[Named]]| -> Vec<String> {
             let left = given.iter().filter(|c| !but.iter().any(|b| b.contains(c)));
             left.map(|c| c.id.clone()).collect()
