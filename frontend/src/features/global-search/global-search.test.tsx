@@ -4,7 +4,15 @@ import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import type { SearchHit } from "@/api/gen/types.gen"
-import { api, demoAdapter, makeCase, makeEvidence, server } from "@/test/msw"
+import {
+  api,
+  demoAdapter,
+  makeCase,
+  makeEntry,
+  makeEvidence,
+  makeGroup,
+  server,
+} from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 import { hitLabel } from "./search-page"
 
@@ -175,17 +183,19 @@ describe("global search (CORE-007)", () => {
   })
 
   it("opens the evidence a hit links to, even on a later page", async () => {
-    const first = makeEvidence({ original_name: "first.png" })
     const wanted = makeEvidence({ sha256: SHA, original_name: "frame.ocr.txt" })
     server.use(
-      http.get(api(`/cases/${CASE}/evidence`), ({ request }) =>
-        new URL(request.url).searchParams.get("cursor")
-          ? HttpResponse.json({ items: [wanted], next_cursor: null })
-          : HttpResponse.json({ items: [first], next_cursor: "p2" })
-      )
+      http.get(api(`/cases/${CASE}/evidence/groups`), () =>
+        HttpResponse.json({
+          items: [makeGroup([makeEntry({ original_name: "first.png" })])],
+          total: 2,
+          next_cursor: "p2",
+        })
+      ),
+      http.get(api(`/evidence/${SHA}`), () => HttpResponse.json(wanted))
     )
     await renderApp(`/cases/${CASE}/evidence?sha=${SHA}`)
-    // The detail pane is drawn again for the item once its page has loaded.
+    // It is read by its hash, without the pages before it.
     await waitFor(() =>
       expect(
         within(screen.getByLabelText("Selected evidence")).getByText(SHA)

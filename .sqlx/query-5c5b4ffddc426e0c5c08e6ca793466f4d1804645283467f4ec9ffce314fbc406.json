@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.proposal_decision SET undone_at = $2, undone_by = $3 WHERE id = $1 AND undone_at IS NULL RETURNING decided_at, brought_in, merges",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "brought_in",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "brought_in"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "merges",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "merges"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz",
+        "Varchar"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5c5b4ffddc426e0c5c08e6ca793466f4d1804645283467f4ec9ffce314fbc406"
+}

@@ -148,23 +148,38 @@ describe("case summary (AI-003, AI-002)", () => {
     )
     await renderApp(`/cases/${CASE}`)
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText("Summary focus"), "the vessel")
+    // A summary that isn't there takes no room: the button opens its card and sends nothing.
+    await user.click(
+      await screen.findByRole("button", { name: "Write a summary…" })
+    )
+    expect(screen.getByLabelText("Summary focus")).toHaveFocus()
+    expect(body).toBeUndefined()
+    await user.keyboard("the vessel")
     await user.click(screen.getByRole("button", { name: "Summarise case" }))
     await waitFor(() => expect(body).toEqual({ focus: "the vessel" }))
   })
 
-  it("can't start when AI is off for the case", async () => {
+  it("isn't offered when AI is off for the case, and can't be made again", async () => {
+    let latest: GeneratedSummary | null = null
     server.use(
+      http.get(api("/cases/:id/ai/summary"), () =>
+        HttpResponse.json({ latest, pending_job_id: null })
+      ),
       http.get(api("/cases/:id"), () =>
         HttpResponse.json(makeCase({ llm_policy: "disabled" }))
       )
     )
+    const first = await renderApp(`/cases/${CASE}`)
+    await screen.findByText(/^Nothing yet/)
+    expect(
+      screen.queryByRole("button", { name: /Write a summary|Suggest what/ })
+    ).not.toBeInTheDocument()
+    first.unmount()
+
+    latest = summary()
     await renderApp(`/cases/${CASE}`)
     expect(
-      await screen.findByRole("button", { name: "Summarise case" })
-    ).toBeDisabled()
-    expect(
-      screen.getByRole("button", { name: "Suggest next steps" })
+      await screen.findByRole("button", { name: "Regenerate" })
     ).toBeDisabled()
   })
 })

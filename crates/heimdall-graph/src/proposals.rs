@@ -8,7 +8,7 @@
 //! proposals of the entities it points to from the same run that nothing has made live yet, so an
 //! accepted edge never ends at an entity the graph doesn't show; a link to an entity that is neither
 //! live nor brought along (its proposal was rejected) is refused with 409. Every decision is
-//! audited (05 §3).
+//! audited (05 §3) and recorded, so that it can be undone ([`crate::decisions`]).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -18,13 +18,14 @@ use serde_json::json;
 use sqlx::PgConnection;
 use time::OffsetDateTime;
 
+use crate::decisions::{Action, Record};
 use crate::error::{GraphError, Result};
 use crate::models::{Entity, Statement};
 use crate::pytext::{repr_ints, strip};
 use crate::resolution::resolve_entity;
 use crate::service::{
-    Source, WriteOptions, cluster_of, entities_by_id, get_entity_row, now, obj, refresh_entity, roots_of,
-    write_entity,
+    Source, WriteOptions, cluster_of, entities_by_id, get_entity_row, lock_case, now, obj, refresh_entity,
+    roots_of, write_entity,
 };
 
 pub const MAX_PROPOSALS: usize = 500;
@@ -49,7 +50,7 @@ pub fn proposal_id(run_id: &str, entity_id: &str) -> String {
     format!("{run_id}.{entity_id}")
 }
 
-fn split_id(pid: &str) -> Result<(&str, &str)> {
+pub(crate) fn split_id(pid: &str) -> Result<(&str, &str)> {
     match pid.split_once('.') {
         Some((run_id, entity_id)) if !run_id.is_empty() && !entity_id.is_empty() => Ok((run_id, entity_id)),
         _ => Err(GraphError::new(404, "proposal not found")),
@@ -162,6 +163,23 @@ pub async fn list_proposals(conn: &mut PgConnection, case_id: &str, limit: usize
     Ok(out)
 }
 
+/// Take the graph lock of the case an open proposal is in, before anything is read for the decision.
+/// Returns the case.
+async fn lock_proposal(conn: &mut PgConnection, pid: &str) -> Result<String> {
+    let (run_id, entity_id) = split_id(pid)?;
+    let case_id = sqlx::query_scalar!(
+        "SELECT case_id FROM graph.statement WHERE run_id = $1 AND entity_id = $2 AND origin = 'ai' \
+         AND ai_status = 'proposed' AND retracted_at IS NULL LIMIT 1",
+        run_id,
+        entity_id,
+    )
+    .fetch_optional(&mut *conn)
+    .await?
+    .ok_or_else(|| GraphError::new(404, "proposal not found"))?;
+    lock_case(conn, &case_id).await?;
+    Ok(case_id)
+}
+
 async fn group(conn: &mut PgConnection, run_id: &str, entity_id: &str) -> Result<Vec<Statement>> {
     Ok(sqlx::query_as!(
         Statement,
@@ -223,9 +241,26 @@ pub async fn accept(
     edits: &[(i64, String)],
     actor: &str,
 ) -> Result<Entity> {
+    let case_id = lock_proposal(conn, pid).await?;
+    let mut record = Record::begin();
+    let entity = accept_one(conn, &mut record, &case_id, pid, statement_ids, edits, actor).await?;
+    record.keep(conn, &case_id, Action::Accept, actor).await?;
+    Ok(entity)
+}
+
+/// [`accept`] under the case's graph lock, with what it does noted in `record` for the caller to keep.
+pub(crate) async fn accept_one(
+    conn: &mut PgConnection,
+    record: &mut Record,
+    case_id: &str,
+    pid: &str,
+    statement_ids: Option<&[i64]>,
+    edits: &[(i64, String)],
+    actor: &str,
+) -> Result<Entity> {
     let (run_id, entity_id) = split_id(pid)?;
     let found = group(conn, run_id, entity_id).await?;
-    if found.is_empty() {
+    if found.first().is_none_or(|st| st.case_id != case_id) {
         return Err(GraphError::new(404, "proposal not found"));
     }
     let by_id: BTreeMap<i64, &Statement> = found.iter().map(|st| (st.id, st)).collect();
@@ -278,8 +313,12 @@ pub async fn accept(
 
     let accepted: Vec<i64> = chosen.iter().copied().filter(|i| !edited(i)).collect();
     let rejected: Vec<i64> = order.iter().copied().filter(|i| !accepted.contains(i)).collect();
+    if !chosen.is_empty() {
+        record.shows(conn, entity_id).await?;
+    }
     set_status(conn, &accepted, "accepted").await?;
     set_status(conn, &rejected, "rejected").await?;
+    record.decided(&accepted, &rejected, false);
     let entity = refresh_entity(conn, entity_id).await?;
     let member_schema =
         get_entity_row(conn, entity_id).await?.map_or_else(|| entity.schema.clone(), |m| m.schema);
@@ -292,6 +331,7 @@ pub async fn accept(
         };
         let mut props = Props::new();
         props.set(st.prop.clone(), [value.clone()]);
+        let before = operator_values(conn, st).await?;
         write_entity(
             conn,
             &entity.case_id,
@@ -301,6 +341,15 @@ pub async fn accept(
             WriteOptions { entity_id: Some(entity_id.to_owned()), ..WriteOptions::default() },
         )
         .await?;
+        for now in operator_values(conn, st).await? {
+            match before.iter().find(|was| was.id == now.id) {
+                None => record.stated(now.id, *statement_id, None),
+                Some(was) if was.last_seen != now.last_seen => {
+                    record.stated(now.id, *statement_id, Some(was.clone()));
+                }
+                Some(_) => {}
+            }
+        }
     }
 
     // Bring along the entities the accepted links point at (same run, nothing live yet).
@@ -333,7 +382,9 @@ pub async fn accept(
             ));
         }
         let ids: Vec<i64> = linked_group.iter().map(|st| st.id).collect();
+        record.shows(conn, &target).await?;
         set_status(conn, &ids, "accepted").await?;
+        record.decided(&ids, &[], true);
         also.push(target);
         pending.extend(linked_group.iter().filter(|st| st.prop_type == "entity").map(|st| st.value.clone()));
     }
@@ -359,13 +410,55 @@ pub async fn accept(
     resolve_entity(conn, entity_id).await
 }
 
+/// One of the operator's statements as it is before an edit restates it.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct OperatorValue {
+    pub id: i64,
+    pub last_seen: OffsetDateTime,
+    pub confidence: f32,
+    pub import_only: bool,
+}
+
+/// What the operator states of the property `st` has, on its entity and from its evidence: an edited
+/// value is one of these, whatever the property's rules make of its spelling.
+async fn operator_values(conn: &mut PgConnection, st: &Statement) -> Result<Vec<OperatorValue>> {
+    Ok(sqlx::query_as!(
+        OperatorValue,
+        "SELECT id, last_seen, confidence, import_only FROM graph.statement WHERE entity_id = $1 AND prop = $2 \
+         AND origin = 'operator' AND evidence_sha256 IS NOT DISTINCT FROM $3 AND retracted_at IS NULL",
+        st.entity_id,
+        st.prop,
+        st.evidence_sha256.as_deref(),
+    )
+    .fetch_all(&mut *conn)
+    .await?)
+}
+
 /// Turn the whole proposal down. Its statements stay on record as rejected. Returns how many.
 pub async fn reject(conn: &mut PgConnection, pid: &str, actor: &str) -> Result<usize> {
+    let case_id = lock_proposal(conn, pid).await?;
+    let mut record = Record::begin();
+    let rejected = reject_one(conn, &mut record, &case_id, pid, actor).await?;
+    record.keep(conn, &case_id, Action::Reject, actor).await?;
+    Ok(rejected)
+}
+
+/// [`reject`] under the case's graph lock, noted in `record` for the caller to keep.
+pub(crate) async fn reject_one(
+    conn: &mut PgConnection,
+    record: &mut Record,
+    case_id: &str,
+    pid: &str,
+    actor: &str,
+) -> Result<usize> {
     let (run_id, entity_id) = split_id(pid)?;
     let found = group(conn, run_id, entity_id).await?;
-    let Some(first) = found.first() else { return Err(GraphError::new(404, "proposal not found")) };
+    let Some(first) = found.first().filter(|st| st.case_id == case_id) else {
+        return Err(GraphError::new(404, "proposal not found"));
+    };
     let ids: Vec<i64> = found.iter().map(|st| st.id).collect();
     set_status(conn, &ids, "rejected").await?;
+    record.decided(&[], &ids, false);
     audit::append(
         conn,
         Entry::new(actor, "ai_proposal.reject")

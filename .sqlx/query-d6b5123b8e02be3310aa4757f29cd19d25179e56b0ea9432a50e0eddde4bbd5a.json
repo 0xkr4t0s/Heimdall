@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO graph.proposal_decision_statement (decision_id, statement_id, role, came_along) SELECT $1, id, role, came_along FROM unnest($2::bigint[], $3::varchar[], $4::boolean[]) AS n(id, role, came_along)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int8Array",
+        "VarcharArray",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6b5123b8e02be3310aa4757f29cd19d25179e56b0ea9432a50e0eddde4bbd5a"
+}

@@ -240,6 +240,17 @@
           "value": {
             "title": "Value",
             "type": "string"
+          },
+          "last_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastJob"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recipe's last job on this value in the case"
           }
         },
         "required": [
@@ -250,7 +261,8 @@
           "value",
           "input",
           "enabled",
-          "off_reason"
+          "off_reason",
+          "last_job"
         ],
         "title": "RecipePivotOut",
         "type": "object"
@@ -463,6 +475,53 @@
         ],
         "title": "RecipeTool",
         "type": "object"
+      },
+      "LastJob": {
+        "type": "object",
+        "title": "LastJob",
+        "description": "A recipe's last job on something, however it was started.",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "waiting": {
+            "type": "boolean",
+            "description": "It waits for the operator's choice"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "waiting",
+          "created_at",
+          "finished_at"
+        ]
       }
     }
   },

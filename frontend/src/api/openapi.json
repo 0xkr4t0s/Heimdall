@@ -5984,6 +5984,322 @@
         "title": "CrossCaseList",
         "type": "object"
       },
+      "DecideIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalChoice"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "proposals"
+        ],
+        "title": "DecideIn",
+        "type": "object"
+      },
+      "DecideOut": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/DecisionOut"
+          },
+          "refused": {
+            "description": "What couldn't be decided",
+            "items": {
+              "$ref": "#/components/schemas/RefusedProposal"
+            },
+            "title": "Refused",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "refused"
+        ],
+        "title": "DecideOut",
+        "type": "object"
+      },
+      "DecidedProposal": {
+        "properties": {
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "brought_in": {
+            "description": "The graph didn't show the entity before; undoing takes it out again",
+            "title": "Brought In",
+            "type": "boolean"
+          },
+          "came_along": {
+            "description": "Accepted because an accepted link names it",
+            "title": "Came Along",
+            "type": "boolean"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_schema": {
+            "title": "Entity Schema",
+            "type": "string"
+          },
+          "id": {
+            "description": "<run_id>.<entity_id>",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/DecidedStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "targets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Linked entity ID \u2192 caption, for entity-typed values",
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "entity_id",
+          "entity_schema",
+          "caption",
+          "adapter",
+          "model",
+          "prompt",
+          "created_at",
+          "came_along",
+          "brought_in",
+          "statements",
+          "targets"
+        ],
+        "title": "DecidedProposal",
+        "type": "object"
+      },
+      "DecidedStatement": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As in ProposedStatement",
+            "title": "Ai Meta"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "edited_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The operator's value, stated in place of this one",
+            "title": "Edited To"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "prop": {
+            "title": "Prop",
+            "type": "string"
+          },
+          "prop_type": {
+            "title": "Prop Type",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prop",
+          "prop_type",
+          "value",
+          "evidence_sha256",
+          "confidence",
+          "ai_meta",
+          "accepted",
+          "edited_to"
+        ],
+        "title": "DecidedStatement",
+        "type": "object"
+      },
+      "DecisionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DecisionList",
+        "type": "object"
+      },
+      "DecisionOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "merged": {
+            "description": "Entities merged because of it",
+            "title": "Merged",
+            "type": "integer"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/DecidedProposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "decided_at",
+          "merged",
+          "proposals"
+        ],
+        "title": "DecisionOut",
+        "type": "object"
+      },
+      "DecisionUndone": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal_ids": {
+            "description": "The proposals that wait again",
+            "items": {
+              "type": "string"
+            },
+            "title": "Proposal Ids",
+            "type": "array"
+          },
+          "unmerged": {
+            "description": "Merges taken back",
+            "title": "Unmerged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "proposal_ids",
+          "unmerged"
+        ],
+        "title": "DecisionUndone",
+        "type": "object"
+      },
       "DossierBlock": {
         "anyOf": [
           {
@@ -9086,6 +9402,109 @@
         "title": "EvidenceTextOut",
         "type": "object"
       },
+      "EvidenceToolOut": {
+        "description": "A tool that takes an evidence item.",
+        "properties": {
+          "adapter": {
+            "type": "string"
+          },
+          "answers": {
+            "description": "Where and when it was taken, where else it is, or what is in it",
+            "enum": [
+              "place",
+              "find",
+              "read"
+            ],
+            "type": "string"
+          },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't run now"
+          },
+          "input": {
+            "additionalProperties": true,
+            "description": "With `adapter` and `recipe`, the job that runs it (POST .../jobs)",
+            "type": "object"
+          },
+          "last_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastRunOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "adapter",
+          "title",
+          "answers",
+          "input",
+          "recipe",
+          "blocked",
+          "last_run"
+        ],
+        "title": "EvidenceToolOut",
+        "type": "object"
+      },
+      "EvidenceToolsOut": {
+        "description": "What can be run on an evidence item.",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The geolocation investigation on it: the one in progress, else the newest"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceToolOut"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "sha256",
+          "case_id",
+          "tools",
+          "investigation"
+        ],
+        "title": "EvidenceToolsOut",
+        "type": "object"
+      },
       "ExploreBucket": {
         "properties": {
           "label": {
@@ -11314,6 +11733,36 @@
           "resting_until"
         ],
         "title": "FlightSource",
+        "type": "object"
+      },
+      "FoundOut": {
+        "description": "The results of one kind a run left.",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "found": {
+            "description": "How many things they found: 0 for a result that says there was nothing, such as OCR on a picture without text",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "says": {
+            "description": "In a word what a count can't say: the state of Content Credentials, and which of position, camera, time and software the metadata has",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "count",
+          "found",
+          "says"
+        ],
+        "title": "FoundOut",
         "type": "object"
       },
       "FusedGroup": {
@@ -14782,6 +15231,130 @@
         "title": "KeptCodeSession",
         "type": "object"
       },
+      "LastJob": {
+        "description": "A recipe's last job on something, however it was started.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "partial",
+              "failed",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "waiting": {
+            "description": "It waits for the operator's choice",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "waiting",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "LastJob",
+        "type": "object"
+      },
+      "LastRunOut": {
+        "description": "A tool's last run on something, whoever started it.",
+        "properties": {
+          "created_at": {
+            "description": "When its job was made",
+            "format": "date-time",
+            "type": "string"
+          },
+          "error_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FoundOut"
+            },
+            "type": "array"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "needs_human",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "job_id",
+          "status",
+          "error_class",
+          "error_message",
+          "created_at",
+          "finished_at",
+          "results"
+        ],
+        "title": "LastRunOut",
+        "type": "object"
+      },
       "LatBand": {
         "additionalProperties": false,
         "properties": {
@@ -17467,6 +18040,10 @@
             "title": "Kind",
             "type": "string"
           },
+          "last_run": {
+            "$ref": "#/components/schemas/LastRunOut",
+            "description": "There only when the tool has run on this value in the case"
+          },
           "noisy": {
             "description": "Needs the case's noisy-actions switch (06 \u00a74)",
             "title": "Noisy",
@@ -18036,6 +18613,45 @@
           "truncated"
         ],
         "title": "PositionsOut",
+        "type": "object"
+      },
+      "ProposalChoice": {
+        "properties": {
+          "edits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Statement ID \u2192 the operator's value, stated instead; not read when rejecting",
+            "title": "Edits",
+            "type": "object"
+          },
+          "id": {
+            "description": "<run_id>.<entity_id>",
+            "maxLength": 200,
+            "title": "Id",
+            "type": "string"
+          },
+          "statement_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The statements to accept, all when left out; not read when rejecting",
+            "title": "Statement Ids"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ProposalChoice",
         "type": "object"
       },
       "ProposalOut": {
@@ -19172,6 +19788,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "last_job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastJob"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recipe's last job on this value in the case"
+          },
           "off_reason": {
             "anyOf": [
               {
@@ -19208,7 +19835,8 @@
           "value",
           "input",
           "enabled",
-          "off_reason"
+          "off_reason",
+          "last_job"
         ],
         "title": "RecipePivotOut",
         "type": "object"
@@ -19832,6 +20460,25 @@
           "cut_short"
         ],
         "title": "ReferencedEntity",
+        "type": "object"
+      },
+      "RefusedProposal": {
+        "properties": {
+          "detail": {
+            "description": "Why it is still open",
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "detail"
+        ],
+        "title": "RefusedProposal",
         "type": "object"
       },
       "RejectOut": {
@@ -25514,6 +26161,49 @@
         ]
       }
     },
+    "/api/ai/decisions/{decision_id}/undo": {
+      "post": {
+        "description": "Take a decision back: its proposals wait again, and the operator's edits, the entities that came\nalong and the merges it caused are gone. 409 with the reason once something was built on it.",
+        "operationId": "undo_decision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "title": "Decision Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionUndone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Decision",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/ai/plan-choice": {
       "delete": {
         "description": "Back to the Claude API.",
@@ -26758,6 +27448,112 @@
         "summary": "Update Case",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/decisions": {
+      "get": {
+        "description": "The decisions on the case's AI proposals that stand, newest first, each with what it decided (UI-014).",
+        "operationId": "list_decisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Decisions",
+        "tags": [
+          "ai"
+        ]
+      },
+      "post": {
+        "description": "Accept or reject proposals as one decision, which one undo takes back. Each is accepted as\naccept_proposal does it. What can't be decided stays open and is named; when nothing can, the\nanswer is the first one's problem.",
+        "operationId": "decide_proposals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Proposals",
+        "tags": [
+          "ai"
         ]
       }
     },
@@ -31256,6 +32052,65 @@
         "summary": "Evidence Thumbnail",
         "tags": [
           "evidence"
+        ]
+      }
+    },
+    "/api/evidence/{sha256}/tools": {
+      "get": {
+        "description": "The tools that take an evidence item, each with the job that runs it, why it can't run now, and how its last run on this item ended (UI-011). Without `case_id`, the item of any case that has it.",
+        "operationId": "list_evidence_tools",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "title": "Sha256",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "case_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceToolsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Evidence Tools",
+        "tags": [
+          "graph"
         ]
       }
     },

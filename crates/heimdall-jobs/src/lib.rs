@@ -13,7 +13,10 @@
 //! - [`avatars`]: avatar runs for username searches, and the links between accounts sharing one.
 //! - [`thumbs`], [`pivots`], [`findings`], [`canaries`], [`adapter_state`]: thumbnail runs for
 //!   reverse-search jobs, pivots, `ctx.read_case`, live canary results, operator overrides.
-//! - [`routes`]: `router()` with the jobs, captures, adapters, pivots and extraction routes.
+//! - [`evidence_tools`], [`last_run`]: the tools that take an evidence item, and how a tool's or a
+//!   recipe's last run on something ended (UI-011).
+//! - [`routes`]: `router()` with the jobs, captures, adapters, pivots, evidence tools and extraction
+//!   routes.
 //! - [`agent`]: the hook the geolocation agent runtime (R20) plugs into.
 //! - [`recipe`]: a server-side recipe's state on its job, and the hook `heimdall-recipes` plugs into.
 //! - [`tile_queue`]: the API's imagery tile requests to the default-queue worker (13 §8), in place
@@ -29,9 +32,11 @@ pub mod canaries;
 pub mod context;
 pub mod error;
 pub mod events;
+pub mod evidence_tools;
 pub mod findings;
 pub mod geoint;
 pub mod helper_queue;
+pub mod last_run;
 pub mod llm;
 pub mod models;
 pub mod pivots;

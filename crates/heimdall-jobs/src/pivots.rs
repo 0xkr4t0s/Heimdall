@@ -21,7 +21,7 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-use heimdall_adapter_sdk::Registry;
+use heimdall_adapter_sdk::{DynAdapter, Registry, ValidInput};
 use heimdall_core::plates::normalize as normalize_plate;
 use heimdall_ftm::model::model;
 use heimdall_ftm::normalize::lei;
@@ -65,6 +65,27 @@ pub struct Pivot {
     pub enabled: bool,
     pub off_reason: Option<String>,
     pub noisy: bool,
+    /// `input` as a run stores it: with the values the adapter rewrites, an address or a domain,
+    /// written its way. What [`crate::last_run`] looks for.
+    pub stored: Map<String, Value>,
+}
+
+/// `raw`, each value as the adapter's own input holds it.
+pub(crate) fn as_stored(
+    adapter: &dyn DynAdapter,
+    checked: &ValidInput,
+    raw: &Map<String, Value>,
+) -> Map<String, Value> {
+    let dumped = adapter.dump_input(checked);
+    let of =
+        |name: &String, given: &Value| dumped.as_ref().and_then(|d| d.get(name)).unwrap_or(given).clone();
+    raw.iter().map(|(name, given)| (name.clone(), of(name, given))).collect()
+}
+
+/// The input kinds an evidence item of this type is, the narrowest first.
+pub fn evidence_kinds(mime: &str) -> Vec<&'static str> {
+    let of_type = MEDIA_KINDS.iter().filter(|(prefix, _)| mime.starts_with(prefix)).map(|(_, kind)| *kind);
+    of_type.chain(["Evidence"]).collect()
 }
 
 /// Every value of the entity an adapter could pivot from, by kind. AI proposals and retracted
@@ -130,12 +151,9 @@ pub async fn pivot_values(
         .collect::<Vec<_>>();
         items.sort();
         for (sha, mime) in items {
-            for (prefix, kind) in MEDIA_KINDS {
-                if mime.starts_with(prefix) {
-                    add(kind, &sha);
-                }
+            for kind in evidence_kinds(&mime) {
+                add(kind, &sha);
             }
-            add("Evidence", &sha);
         }
     }
     Ok(out)
@@ -211,6 +229,7 @@ pub async fn pivots_for(
                 title: meta.title.clone(),
                 kind: pv.kind.clone(),
                 value: pv.value.clone(),
+                stored: as_stored(reg.adapter.as_ref(), &input, &raw),
                 input: raw,
                 enabled: state.enabled,
                 off_reason: state.reason.clone(),

@@ -560,6 +560,7 @@ function RuleForm({
       ) : null}
       <SchemaForm
         key={key}
+        caseId={caseId}
         schema={withoutFields(schema, [...taking, ENGINES])}
         values={now.input}
         errors={errors}

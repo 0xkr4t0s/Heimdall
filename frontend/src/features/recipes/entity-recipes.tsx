@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { PlayIcon } from "lucide-react"
 import { toast } from "sonner"
@@ -8,6 +8,8 @@ import { listEntityRecipesOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { RecipePivotOut } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { invalidateGraph } from "@/features/entities/invalidate"
+import { askAgain, LastRunLine, recipeText } from "@/features/jobs/last-run"
 import { shortHash } from "@/lib/format"
 import { useStartRecipe } from "./use-start-recipe"
 
@@ -22,9 +24,16 @@ export function EntityRecipes({
   onJobStarted: (jobId: string) => void
 }) {
   const navigate = useNavigate()
-  const recipes = useQuery(
-    listEntityRecipesOptions({ path: { entity_id: entityId } })
-  )
+  const queryClient = useQueryClient()
+  const recipes = useQuery({
+    ...listEntityRecipesOptions({ path: { entity_id: entityId } }),
+    refetchInterval: (q) =>
+      askAgain(
+        q.state.data?.map((r) =>
+          r.last_job?.waiting ? "needs_human" : r.last_job?.status
+        ) ?? []
+      ),
+  })
   const start = useStartRecipe()
   const run = (r: RecipePivotOut) =>
     start.mutate(
@@ -32,6 +41,7 @@ export function EntityRecipes({
       {
         onSuccess: ({ job_id }) => {
           onJobStarted(job_id)
+          void invalidateGraph(queryClient)
           toast.success(`Started ${r.title}`, {
             action: {
               label: "Open job",
@@ -82,6 +92,15 @@ export function EntityRecipes({
                 <span className="text-sm text-muted-foreground">
                   {r.enabled ? r.summary : `Off: ${r.off_reason}`}
                 </span>
+                {r.last_job ? (
+                  <LastRunLine
+                    caseId={caseId}
+                    of={`${r.title} on ${r.value}`}
+                    jobId={r.last_job.job_id}
+                    at={r.last_job.created_at}
+                    ended={recipeText(r.last_job)}
+                  />
+                ) : null}
               </div>
               <Button
                 size="sm"

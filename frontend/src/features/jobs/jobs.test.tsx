@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
+import type { AdapterOut } from "@/api/gen/types.gen"
 import { FakeEventSource } from "@/test/event-source"
-import { demoAdapter, api, makeJob, server } from "@/test/msw"
+import { api, demoAdapter, makeEvidence, makeJob, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
 
 const CASE = "01K6CASE000000000000000001"
@@ -22,13 +23,13 @@ describe("tool names (UI-009)", () => {
     }),
   ]
 
-  it.each(["", "/jobs"])("shows titles, not ids, on %s", async (tab) => {
+  it("shows titles, not ids", async () => {
     server.use(
       http.get(api(`/cases/${CASE}/jobs`), () =>
         HttpResponse.json({ items, next_cursor: null })
       )
     )
-    await renderApp(`/cases/${CASE}${tab}`)
+    await renderApp(`/cases/${CASE}/jobs`)
     expect(await screen.findByText("Demo echo: hello")).toBeInTheDocument()
     // Two runs of one tool name it once, and a recipe without a name doesn't show its id.
     expect(screen.getAllByText("Demo echo").length).toBeGreaterThan(0)
@@ -270,6 +271,92 @@ describe("jobs panel (UI-002)", () => {
     expect(body).toEqual({
       adapters: ["demo_echo"],
       input: { message: "harbour fire", steps: 2, ask_human: false },
+    })
+  })
+
+  it("asks for a file of the case, never for its hash (UI-011)", async () => {
+    const ocr: AdapterOut = {
+      ...demoAdapter,
+      name: "media_ocr",
+      title: "Text in images",
+      input_schema: {
+        type: "object",
+        required: ["image_sha256"],
+        properties: {
+          image_sha256: {
+            type: "string",
+            pattern: "^[0-9a-f]{64}$",
+            title: "Image Sha256",
+            description: "SHA-256 of an image in this case",
+          },
+        },
+      },
+    }
+    const asked: string[] = []
+    const quay = makeEvidence({ original_name: "quay.png", phash: "ff" })
+    const note = makeEvidence({
+      sha256: "b".repeat(64),
+      original_name: "note.txt",
+      mime: "text/plain",
+    })
+    let body: unknown
+    server.use(
+      http.get(api("/adapters"), () => HttpResponse.json([ocr])),
+      http.get(api(`/cases/${CASE}/evidence`), ({ request }) => {
+        const query = new URL(request.url).searchParams
+        const kinds = query.getAll("kind").join()
+        const q = query.get("q") ?? ""
+        asked.push(`${kinds}|${q}`)
+        const items = (kinds ? [quay] : [quay, note]).filter((i) =>
+          i.original_name!.includes(q)
+        )
+        return HttpResponse.json({ items, next_cursor: null })
+      }),
+      http.get(api("/evidence/:sha"), ({ params }) =>
+        HttpResponse.json(params.sha === note.sha256 ? note : quay)
+      ),
+      http.post(api(`/cases/${CASE}/jobs`), async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({ job_id: job.id }, { status: 202 })
+      })
+    )
+    const { router } = await renderApp(`/cases/${CASE}`)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole("button", { name: "New job" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    const search = await dialog.findByLabelText("Image")
+    expect(dialog.getByText("An image in this case")).toBeInTheDocument()
+    expect(dialog.queryByText(/sha/i)).toBeNull()
+    await user.type(search, "nothing{Enter}")
+    expect(await dialog.findByText("No file matches.")).toBeInTheDocument()
+    expect(body).toBeUndefined()
+    await user.clear(search)
+    await user.click(await dialog.findByRole("button", { name: /quay\.png/ }))
+
+    // The chosen file stands in the field; another one can be chosen, of any kind.
+    const change = await dialog.findByRole("button", { name: "Change Image" })
+    expect(change).toHaveFocus()
+    expect(await dialog.findByText("quay.png")).toBeInTheDocument()
+    await user.click(change)
+    expect(dialog.getByRole("button", { name: /quay\.png/ })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    expect(dialog.queryByText("note.txt")).toBeNull()
+    await user.click(dialog.getByRole("button", { name: "Show every file" }))
+    await user.click(await dialog.findByRole("button", { name: /note\.txt/ }))
+    expect(await dialog.findByText("note.txt")).toBeInTheDocument()
+    expect(asked).toContain("image|")
+    expect(asked).toContain("image|nothing")
+    expect(asked.at(-1)).toBe("|")
+
+    await user.click(dialog.getByRole("button", { name: "Start job" }))
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(`/cases/${CASE}/jobs`)
+    )
+    expect(body).toEqual({
+      adapters: ["media_ocr"],
+      input: { image_sha256: note.sha256 },
     })
   })
 
