@@ -96,7 +96,7 @@ async function openItem(
       return HttpResponse.json({ job_id: "j9" }, { status: 202 })
     })
   )
-  const app = await renderApp(`/cases/${CASE}/evidence`)
+  const app = await renderApp(`/cases/${CASE}/evidence?view=list`)
   const tools = within(await screen.findByRole("region", { name: "Tools" }))
   return { ...app, tools, started, read, user: userEvent.setup() }
 }
@@ -340,7 +340,7 @@ describe("tools on evidence (UI-011, GRAPH-007)", () => {
             })
       )
     )
-    await renderApp(`/cases/${CASE}/evidence`)
+    await renderApp(`/cases/${CASE}/evidence?view=list`)
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent("database is down")
     // The file itself can still be downloaded.
