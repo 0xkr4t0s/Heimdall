@@ -303,6 +303,12 @@ export const handlers = [
       total: 0,
     })
   ),
+  http.get(api("/cases/:id/geoint/investigations"), () =>
+    HttpResponse.json({ items: [] })
+  ),
+  http.post(api("/explore"), () =>
+    HttpResponse.json({ items: [], next_cursor: null, total: 0 })
+  ),
   http.get(api("/explore/vocabulary"), () =>
     HttpResponse.json({ types: [], properties: [] })
   ),
