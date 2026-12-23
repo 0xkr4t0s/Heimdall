@@ -263,6 +263,31 @@ describe("tools on evidence (UI-011, GRAPH-007)", () => {
     )
   })
 
+  it("offers a text to a case investigation, whose form it fills in (AI-009)", async () => {
+    const post = makeEvidence({
+      mime: "text/html",
+      original_name: "post.html",
+    })
+    server.use(
+      http.get(api(`/evidence/${post.sha256}`), () => HttpResponse.json(post)),
+      http.get(api("/cases/:id/investigations"), () =>
+        HttpResponse.json({ items: [] })
+      )
+    )
+    const { tools, router, user, started } = await openItem(post, () => ({}))
+    await user.click(
+      within(tools.getByRole("region", { name: "Read it" })).getByRole("link", {
+        name: "Start an investigation from it",
+      })
+    )
+    await waitFor(() =>
+      expect(router.state.location.href).toBe(
+        `/cases/${CASE}/investigations?sha=${post.sha256}`
+      )
+    )
+    expect(started).toEqual([])
+  })
+
   it("offers the import for a table", async () => {
     const table = makeEvidence({ mime: "text/csv", original_name: "crew.csv" })
     const { tools } = await openItem(table, () => ({}))

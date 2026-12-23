@@ -25,6 +25,7 @@ import {
 import { InvestigationMark } from "@/features/geolocate/parts"
 import { fileKind } from "@/features/import/model"
 import { askAgain, Outcome, runText } from "@/features/jobs/last-run"
+import { hasText } from "@/features/proposals/extract-button"
 import { KEYFRAMES } from "@/features/search/model"
 import { cn } from "@/lib/utils"
 import { useRefreshEvidence } from "./use-refresh-evidence"
@@ -118,6 +119,25 @@ export function EvidenceTools({ item }: { item: EvidenceOut }) {
           className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
         >
           Open
+        </Link>
+      </Row>
+    )
+  // The page fills its form in and starts nothing (AI-009).
+  if (hasText(item.mime) && !archived)
+    pages.read.push(
+      <Row
+        key="investigate"
+        title="Start an investigation from it"
+        detail="The agent proposes a plan first"
+      >
+        <Link
+          to="/cases/$caseId/investigations"
+          params={{ caseId }}
+          search={{ sha: item.sha256 }}
+          aria-label="Start an investigation from it"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        >
+          Start
         </Link>
       </Row>
     )

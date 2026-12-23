@@ -1045,7 +1045,7 @@ describe("Geolocate entry points (UI-006)", () => {
       http.get(api("/cases/:id/evidence"), () =>
         HttpResponse.json({
           items: [
-            makeEvidence({ mime: "text/plain", original_name: "note.txt" }),
+            makeEvidence({ mime: "application/pdf", original_name: "log.pdf" }),
           ],
           next_cursor: null,
         })
