@@ -231,7 +231,7 @@ Before a message is read: 403 with an `Origin` header, 404 while the server is o
 | `list_cases`, `read_case`, `search_case`, `list_notes` | Cases open to hosted models, one case's overview, search in it, its notes |
 | `list_entities`, `get_entity`, `get_graph` | Entities with their statements and sources, and who is linked to whom |
 | `find_entities`, `count_entities`, `get_entity_types` | The graph query ([03 §10](03-data-model.md#10-asking-the-graph)) over one case or all that are open: a page with the values asked for, counts, and the types and properties a query can name. Without saved sets |
-| `list_evidence`, `read_evidence_text`, `view_image` | Files, their text in parts of 20,000 characters, and images as pixels without the file's metadata |
+| `list_evidence`, `read_evidence_text`, `view_image` | Files, their text in parts of 20,000 characters, and images as pixels without the file's metadata. A video or recording is looked at by running `media_watch` on it and viewing the pictures it makes (MV-020) |
 | `get_timeline` | When the case's media was made, as far as known |
 | `list_jobs`, `get_job`, `get_job_results` | Jobs, with a wait of up to 25 s, and what they found |
 | `list_adapters`, `get_adapter`, `list_recipes` | What can be run, with input schemas |

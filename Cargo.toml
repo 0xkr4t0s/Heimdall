@@ -101,6 +101,7 @@ heimdall-adapter-media-metadata = { path = "adapters/heimdall-adapter-media-meta
 heimdall-adapter-media-ocr = { path = "adapters/heimdall-adapter-media-ocr" }
 heimdall-adapter-media-thumbs = { path = "adapters/heimdall-adapter-media-thumbs" }
 heimdall-adapter-media-transcribe = { path = "adapters/heimdall-adapter-media-transcribe" }
+heimdall-adapter-media-watch = { path = "adapters/heimdall-adapter-media-watch" }
 heimdall-adapter-revimg-google-lens = { path = "adapters/heimdall-adapter-revimg-google-lens" }
 heimdall-adapter-revimg-yandex = { path = "adapters/heimdall-adapter-revimg-yandex" }
 heimdall-adapter-ti-ahmia = { path = "adapters/heimdall-adapter-ti-ahmia" }

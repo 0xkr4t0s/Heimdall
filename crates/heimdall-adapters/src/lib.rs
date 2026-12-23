@@ -96,6 +96,7 @@ catalogue! {
     media_ocr => heimdall_adapter_media_ocr,
     media_thumbs => heimdall_adapter_media_thumbs,
     media_transcribe => heimdall_adapter_media_transcribe,
+    media_watch => heimdall_adapter_media_watch,
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
     ti_ahmia => heimdall_adapter_ti_ahmia,
@@ -139,6 +140,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_phone",             // W2.9
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
+    "media_watch",           // MV-020
     "ti_ahmia",              // W2.16
     "ti_censys",             // W2.14
     "ti_hibp",               // W2.15
