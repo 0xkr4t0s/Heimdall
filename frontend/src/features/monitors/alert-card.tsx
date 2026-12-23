@@ -5,6 +5,7 @@ import { ExternalLinkIcon } from "lucide-react"
 import type { AlertOut } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { formatLatLon } from "@/features/geolocate/model"
 import { RuleDialog } from "@/features/rules/rule-dialog"
 import { AlertStarts } from "@/features/rules/started-by"
@@ -204,15 +205,14 @@ export function AlertBody({ alert }: { alert: AlertOut }) {
               <span className="font-mono text-sm">{shortHash(f.sha256)}</span>
               <span className="text-text-secondary">{f.detail}</span>
               {f.cases.map((c) => (
-                <Link
+                <EvidenceLink
                   key={c.id}
-                  to="/cases/$caseId/evidence"
-                  params={{ caseId: c.id }}
-                  search={{ sha: f.sha256 }}
+                  caseId={c.id}
+                  sha256={f.sha256}
                   className="text-accent-foreground hover:underline"
                 >
                   {c.title}
-                </Link>
+                </EvidenceLink>
               ))}
             </li>
           ))}

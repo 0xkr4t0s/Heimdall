@@ -19,6 +19,7 @@ import { Time } from "@/components/time"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { usePaletteSelection } from "@/features/command-palette/selection"
@@ -423,14 +424,13 @@ function Statements({
                   seen <Time value={st.last_seen} />
                 </span>
                 {evidence ? (
-                  <Link
-                    to="/cases/$caseId/evidence"
-                    params={{ caseId }}
-                    search={{ sha: evidence }}
+                  <EvidenceLink
+                    caseId={caseId}
+                    sha256={evidence}
                     className="font-mono text-accent-foreground hover:underline"
                   >
                     evidence {shortHash(evidence)}
-                  </Link>
+                  </EvidenceLink>
                 ) : null}
               </div>
             </li>

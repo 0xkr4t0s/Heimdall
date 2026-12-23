@@ -20,6 +20,7 @@ import type {
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { schemaToken } from "@/features/graph/model"
 import { MapView, type ViewBounds } from "@/features/map/map-view"
 import { Axis, MediaRow, ROW } from "@/features/timeline/media-row"
@@ -438,14 +439,13 @@ function EvidenceView({
         {now.mime.startsWith("image/") ? null : (
           <FileIcon aria-hidden="true" className="size-4" />
         )}
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId }}
-          search={{ sha: now.sha256 }}
+        <EvidenceLink
+          caseId={caseId}
+          sha256={now.sha256}
           className="font-medium break-all text-accent-foreground hover:underline"
         >
           {name}
-        </Link>
+        </EvidenceLink>
         <span>
           {now.mime}, {formatBytes(now.size)}
         </span>

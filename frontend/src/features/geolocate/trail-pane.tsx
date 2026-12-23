@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
 
 import { addFeedbackMutation } from "@/api/gen/@tanstack/react-query.gen"
 import type {
@@ -12,6 +11,7 @@ import type {
 } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { cn } from "@/lib/utils"
 import { describeInput, toolName } from "./agent"
 import {
@@ -187,19 +187,19 @@ function TrailStep({
       {evidence.length ? (
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           {pictures.slice(0, MAX_SHOWN).map((e) => (
-            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+            <EvidenceUsed key={e.sha256} caseId={caseId} sha256={e.sha256}>
               <img
                 src={evidenceUrl(e.sha256, caseId)}
                 alt={e.name ?? `Evidence ${e.sha256.slice(0, 8)}`}
                 loading="lazy"
                 className="size-14 rounded-md border bg-media object-cover"
               />
-            </EvidenceLink>
+            </EvidenceUsed>
           ))}
           {files.slice(0, MAX_SHOWN).map((e) => (
-            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+            <EvidenceUsed key={e.sha256} caseId={caseId} sha256={e.sha256}>
               {e.name ?? e.sha256.slice(0, 8)}
-            </EvidenceLink>
+            </EvidenceUsed>
           ))}
           {more > 0 ? (
             <span className="text-xs text-muted-foreground">
@@ -212,7 +212,7 @@ function TrailStep({
   )
 }
 
-function EvidenceLink({
+function EvidenceUsed({
   caseId,
   sha256,
   children,
@@ -222,15 +222,14 @@ function EvidenceLink({
   children: React.ReactNode
 }) {
   return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
+    <EvidenceLink
+      caseId={caseId}
+      sha256={sha256}
       title={`Evidence ${sha256}`}
       className="rounded-sm font-mono text-xs text-accent-foreground hover:underline"
     >
       {children}
-    </Link>
+    </EvidenceLink>
   )
 }
 

@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
 import { CopyIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -10,6 +9,7 @@ import type {
 } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { chainText, links, nameOfThing, sentenceOf } from "./model"
@@ -220,15 +220,14 @@ function Said({
       {link.evidence.length === 0 ? <span>no evidence file</span> : null}
       {(all ? link.evidence : link.evidence.slice(0, EVIDENCE_SHOWN)).map(
         (sha) => (
-          <Link
+          <EvidenceLink
             key={sha}
-            to="/cases/$caseId/evidence"
-            params={{ caseId }}
-            search={{ sha }}
+            caseId={caseId}
+            sha256={sha}
             className="font-mono text-accent-foreground hover:underline"
           >
             evidence {shortHash(sha)}
-          </Link>
+          </EvidenceLink>
         )
       )}
       {more > 0 && !all ? (

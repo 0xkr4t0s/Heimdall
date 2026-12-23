@@ -12,6 +12,7 @@ import type { QuestionOut, QuestionStep } from "@/api/gen/types.gen"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { errorText } from "@/features/explore/queries"
 import { useWords } from "@/features/explore/use-words"
 import { MAX_GRAPH_IDS } from "@/features/graph/model"
@@ -318,15 +319,11 @@ function OpenIn({
       ) : null
     case "read_evidence": {
       const inCase = textOf(step.result?.case_id)
-      return inCase ? (
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId: inCase }}
-          search={{ sha: textOf(step.result?.sha256) }}
-          className={button}
-        >
+      const sha256 = textOf(step.result?.sha256)
+      return inCase && sha256 ? (
+        <EvidenceLink caseId={inCase} sha256={sha256} className={button}>
           Open the file
-        </Link>
+        </EvidenceLink>
       ) : null
     }
     default:

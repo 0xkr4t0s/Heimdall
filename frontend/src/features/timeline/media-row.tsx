@@ -19,6 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import {
@@ -461,17 +462,16 @@ function ClaimText({
       ) : null}
       <span className="flex flex-wrap gap-x-3.5 gap-y-1">
         {claim.evidence_sha256 ? (
-          <Link
-            to="/cases/$caseId/evidence"
-            params={{ caseId }}
-            search={{ sha: claim.evidence_sha256 }}
+          <EvidenceLink
+            caseId={caseId}
+            sha256={claim.evidence_sha256}
             className={LINK}
           >
             Evidence{" "}
             <span className="font-mono text-xs">
               {shortHash(claim.evidence_sha256)}
             </span>
-          </Link>
+          </EvidenceLink>
         ) : claim.evidence_deleted ? (
           <span className="text-muted-foreground">
             Its evidence was deleted

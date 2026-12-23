@@ -9,6 +9,7 @@ import type {
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 import { captionOf, sayings } from "./model"
 
@@ -118,15 +119,14 @@ export function EvidenceLinks({
   return (
     <>
       {evidence.slice(0, EVIDENCE_SHOWN).map((sha) => (
-        <Link
+        <EvidenceLink
           key={sha}
-          to="/cases/$caseId/evidence"
-          params={{ caseId }}
-          search={{ sha }}
+          caseId={caseId}
+          sha256={sha}
           className="font-mono text-accent-foreground hover:underline"
         >
           evidence {shortHash(sha)}
-        </Link>
+        </EvidenceLink>
       ))}
       {evidence.length > EVIDENCE_SHOWN ? (
         <span>and {evidence.length - EVIDENCE_SHOWN} more files</span>

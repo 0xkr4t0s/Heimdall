@@ -14,6 +14,7 @@ import type { CopyDate, MediaCopy, MediaTimeline } from "@/api/gen/types.gen"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { thumbUrl } from "@/features/search/model"
 import { formatDate, formatTime, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -144,17 +145,16 @@ function CopyRow({
             {[copy.domain, MATCH[copy.match]].filter(Boolean).join(" · ")}
           </span>
           {source?.evidence_sha256 ? (
-            <Link
-              to="/cases/$caseId/evidence"
-              params={{ caseId }}
-              search={{ sha: source.evidence_sha256 }}
+            <EvidenceLink
+              caseId={caseId}
+              sha256={source.evidence_sha256}
               className={LINK}
             >
               Evidence{" "}
               <span className="font-mono text-xs">
                 {shortHash(source.evidence_sha256)}
               </span>
-            </Link>
+            </EvidenceLink>
           ) : source?.evidence_deleted ? (
             <span>Its evidence was deleted</span>
           ) : null}

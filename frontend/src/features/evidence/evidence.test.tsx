@@ -143,6 +143,13 @@ describe("near-duplicates (MV-014)", () => {
     expect(
       within(list).getByRole("link", { name: "Harbour video" })
     ).toHaveAttribute("href", "/cases/01K6CASE000000000000000002/evidence")
+    // The picture itself opens in the panel, also when it is in the other case.
+    expect(
+      within(list).getByRole("link", { name: "still.png" })
+    ).toHaveAttribute(
+      "href",
+      `/cases/01K6CASE000000000000000002/evidence?sha=${item.sha256}`
+    )
     expect(within(list).getByText(/same file/)).toBeInTheDocument()
     expect(within(list).getByText(/this case, distance 4/)).toBeInTheDocument()
     expect(within(list).getByText("and 1 more")).toBeInTheDocument()
