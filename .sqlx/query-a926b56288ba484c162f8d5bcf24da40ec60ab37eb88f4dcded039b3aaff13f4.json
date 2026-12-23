@@ -1,0 +1,172 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.statement_id, l.role, l.seen_at, l.prior_last_seen, l.prior_confidence, l.prior_import_only, st.entity_id, st.run_id, st.prop_type, st.value, st.last_seen, st.ai_status, st.retracted_at FROM graph.proposal_decision_statement l JOIN graph.statement st ON st.id = l.statement_id WHERE l.decision_id = $1 ORDER BY l.statement_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "statement_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "statement_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "role",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "seen_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "seen_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "prior_last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "prior_last_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "prior_confidence",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "prior_confidence"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "prior_import_only",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "prior_import_only"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "prop_type",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "prop_type"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "last_seen",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "last_seen"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "ai_status",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "ai_status"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "retracted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "retracted_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "a926b56288ba484c162f8d5bcf24da40ec60ab37eb88f4dcded039b3aaff13f4"
+}

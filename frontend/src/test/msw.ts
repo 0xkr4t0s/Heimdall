@@ -401,6 +401,9 @@ export const handlers = [
   http.get(api("/cases/:id/ai/proposals"), () =>
     HttpResponse.json({ items: [] })
   ),
+  http.get(api("/cases/:id/ai/decisions"), () =>
+    HttpResponse.json({ items: [] })
+  ),
   http.get(api("/cases/:id/ai/summary"), () =>
     HttpResponse.json({ latest: null, pending_job_id: null })
   ),

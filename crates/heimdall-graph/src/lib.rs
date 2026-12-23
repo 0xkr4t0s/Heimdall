@@ -11,6 +11,8 @@
 //! - [`imports`]: a file's entities loaded in one go as a batch that is listed and can be undone
 //!   (GRAPH-010, ADR-0055).
 //! - [`proposals`]: the AI proposals queue (AI-001, AI-002).
+//! - [`decisions`]: what the operator decided about proposals, one or many at once, and taking it back
+//!   (UI-014, ADR-0071).
 //! - [`crosscase`]: entities of one case that are the same thing as an entity of another (GRAPH-006).
 //! - [`queries`]: entity lists, an entity's statements, value pivots, neighbourhoods and the graph
 //!   view's filters (GRAPH-002, GRAPH-005).
@@ -24,6 +26,7 @@
 //! row outside one.
 
 pub mod crosscase;
+pub mod decisions;
 pub mod edges;
 mod error;
 pub mod imports;
