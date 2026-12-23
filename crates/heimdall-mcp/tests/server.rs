@@ -228,6 +228,20 @@ async fn ai008_an_image_is_shown_without_what_its_file_says() {
     env.db.drop().await;
 }
 
+/// MV-020: no model here takes a video, so the refusal says how to look at one.
+#[tokio::test]
+async fn core014_a_video_is_looked_at_through_media_watch() {
+    let Some(env) = env().await else { return };
+    let token = env.token("Desk", false).await;
+    env.sql("UPDATE evidence.item SET mime = 'video/mp4' WHERE mime LIKE 'image/%'").await;
+    let args = json!({"case_id": OPEN, "sha256": env.cases[0].image});
+    let why = env.refused(&token, "view_image", args).await;
+    assert!(why.contains("video/mp4") && why.contains("media_watch"), "{why}");
+    let watch = env.ok(&token, "get_adapter", json!({"adapter": "media_watch"})).await;
+    assert_eq!(watch["name"], "media_watch");
+    env.db.drop().await;
+}
+
 #[tokio::test]
 async fn ai006_a_case_kept_from_hosted_models_is_not_there() {
     let Some(env) = env().await else { return };

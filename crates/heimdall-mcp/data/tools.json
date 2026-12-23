@@ -227,7 +227,7 @@
   {
     "name": "view_image",
     "title": "View an image",
-    "description": "An image from a case's evidence, to look at. It is scaled down and carries none of the file's metadata; run media_metadata for that.",
+    "description": "An image from a case's evidence, to look at. It is scaled down and carries none of the file's metadata; run media_metadata for that. For a video or a recording, run media_watch first and view the pictures it makes.",
     "inputSchema": {
       "type": "object",
       "properties": {

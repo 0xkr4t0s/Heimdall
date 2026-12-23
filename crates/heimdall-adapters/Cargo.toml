@@ -56,6 +56,7 @@ heimdall-adapter-media-metadata.workspace = true
 heimdall-adapter-media-ocr.workspace = true
 heimdall-adapter-media-thumbs.workspace = true
 heimdall-adapter-media-transcribe.workspace = true
+heimdall-adapter-media-watch.workspace = true
 heimdall-adapter-revimg-google-lens.workspace = true
 heimdall-adapter-revimg-yandex.workspace = true
 heimdall-adapter-ti-ahmia.workspace = true

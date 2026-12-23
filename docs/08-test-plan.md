@@ -1285,6 +1285,16 @@ New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messag
 - AI-002: the text in parts, counted in code points.
 - Speed, by hand (`ui010_groups_of_a_large_case`): a page of groups of a case with 50,000 items took 0.6 s in a debug build on four cores.
 
+### Critical test cases, `heimdall-adapter-media-watch` (card X.4)
+
+Real ffmpeg on a made video of four colours, silent but for one tone, as an MP4 with a single key frame and as an MPEG-TS whose clock starts late.
+
+- MV-020, frames: the sheet holds the stretch in order, each frame in its place and with its true time in the file, also in a stream without an index; a frame past the stretch or taken twice is left out; one frame comes at full size as a keyframe.
+- MV-020, sound: the tone is drawn at its time and pitch, with quiet around it; the loudest moments and the silent share fit; sound that starts late keeps its place.
+- MV-020, sizes: for 1 to 36 frames of any shape, neither picture is larger than what a Claude model sees without shrinking it.
+- MV-020, refusals: a stretch beyond the end, a file that is no video or recording, one ffprobe can't read, a file of another case. What a file lacks is said in the summary when the rest was made.
+- CORE-014 (`heimdall-mcp/tests/server.rs`): `view_image` on a video names `media_watch`.
+
 ### Critical test cases, tools on evidence (card V7)
 
 `heimdall-jobs/tests/evidence_tools.rs`, on the test Postgres with made-up adapters; `heimdall-recipes/tests/routes.rs` for a recipe's last job.

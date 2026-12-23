@@ -2334,6 +2334,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-media-watch"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-geoint-types",
+ "heimdall-imaging",
+ "image",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-revimg-google-lens"
 version = "0.1.0"
 dependencies = [
@@ -2614,6 +2631,7 @@ dependencies = [
  "heimdall-adapter-media-ocr",
  "heimdall-adapter-media-thumbs",
  "heimdall-adapter-media-transcribe",
+ "heimdall-adapter-media-watch",
  "heimdall-adapter-revimg-google-lens",
  "heimdall-adapter-revimg-yandex",
  "heimdall-adapter-sdk",

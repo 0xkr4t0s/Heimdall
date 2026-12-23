@@ -1,0 +1,38 @@
+# MV-020: a chosen stretch of a video or recording, as a sheet of timed frames and a picture of its sound.
+name = "media_watch"
+version = "1.0.0"
+kind = "tool"
+title = "Look at part of a video or recording"
+inputs = ["Evidence"]
+outputs = ["FrameSheet", "SoundPicture"]
+source_key = "ffmpeg"
+enabled_by_default = true
+requires = []
+queue = "media"
+
+[rate_limit]
+# Local work only; the limit just bounds CPU use.
+rate = 10
+per_seconds = 1
+burst = 10
+concurrency = 2
+
+[timeouts]
+run_s = 900
+
+[egress]
+# ffmpeg reads a local file and may not open anything else (-protocol_whitelist file).
+default_route = "direct"
+
+[retry]
+max_attempts = 1
+on = []
+
+[config]
+max_sound_s = 1800   # the longest stretch whose sound is drawn; ffmpeg holds all of it in memory
+ffmpeg_bin = "ffmpeg"
+ffprobe_bin = "ffprobe"
+
+[pivot]                 # input kind → input field (GRAPH-007)
+Audio = "media_sha256"
+Video = "media_sha256"

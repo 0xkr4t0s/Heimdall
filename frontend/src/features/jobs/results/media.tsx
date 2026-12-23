@@ -670,6 +670,101 @@ function TranscriptView({
   )
 }
 
+type FrameSheet = {
+  sheet_sha256: string
+  media_sha256: string
+  start_s: number
+  end_s: number
+  times_s: number[]
+  columns: number
+  rows: number
+  width: number
+  height: number
+}
+
+type SoundPicture = {
+  picture_sha256: string
+  media_sha256: string
+  start_s: number
+  end_s: number
+  max_hz: number
+  loudest: { time_s: number; dbfs: number }[]
+  silent_share: number
+  width: number
+  height: number
+}
+
+const stretch = (of: { start_s: number; end_s: number }) =>
+  `${timecode(of.start_s)} to ${timecode(of.end_s)}`
+
+function FrameSheetView({
+  data,
+  caseId,
+}: {
+  data: FrameSheet
+  caseId: string
+}) {
+  const one = data.times_s.length === 1
+  const title = one
+    ? `Frame at ${timecode(data.times_s[0])}`
+    : `${data.times_s.length} frames, ${stretch(data)}`
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="font-medium">{title}</div>
+      <Picture sha256={data.sheet_sha256} caseId={caseId} alt={title} large />
+      <Rows
+        rows={[
+          [
+            "Taken from",
+            <EvidenceLink sha256={data.media_sha256} caseId={caseId} />,
+          ],
+          [
+            one ? "Frame" : "Sheet",
+            <EvidenceLink sha256={data.sheet_sha256} caseId={caseId} />,
+          ],
+        ]}
+      />
+    </div>
+  )
+}
+
+function SoundPictureView({
+  data,
+  caseId,
+}: {
+  data: SoundPicture
+  caseId: string
+}) {
+  const title = `Sound, ${stretch(data)}`
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="font-medium">{title}</div>
+      <Picture sha256={data.picture_sha256} caseId={caseId} alt={title} large />
+      <p className="text-muted-foreground">
+        Time runs from left to right and low to high tones from bottom to top.
+        Brighter is louder.
+      </p>
+      <Rows
+        rows={[
+          [
+            "Loudest at",
+            data.loudest.map((l) => timecode(l.time_s)).join(", "),
+          ],
+          ["Silent", percent(data.silent_share)],
+          [
+            "Heard in",
+            <EvidenceLink sha256={data.media_sha256} caseId={caseId} />,
+          ],
+          [
+            "Picture",
+            <EvidenceLink sha256={data.picture_sha256} caseId={caseId} />,
+          ],
+        ]}
+      />
+    </div>
+  )
+}
+
 type RevImgHit = {
   engine: string
   rank: number
@@ -698,6 +793,12 @@ export const mediaViews: Record<string, View> = {
   OcrText: card<OcrText>((data) => <OcrView data={data} />),
   Transcript: card<Transcript>((data, caseId) => (
     <TranscriptView data={data} caseId={caseId} />
+  )),
+  FrameSheet: card<FrameSheet>((data, caseId) => (
+    <FrameSheetView data={data} caseId={caseId} />
+  )),
+  SoundPicture: card<SoundPicture>((data, caseId) => (
+    <SoundPictureView data={data} caseId={caseId} />
   )),
   MediaItem: card<MediaItem>((data, caseId) => (
     <MediaItemView data={data} caseId={caseId} />

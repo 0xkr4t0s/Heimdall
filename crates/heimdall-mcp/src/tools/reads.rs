@@ -460,6 +460,12 @@ pub async fn view_image(state: &McpState, conn: &mut PgConnection, asked: ViewIm
     let item = heimdall_evidence::service::find_live(conn, &sha256, Some(&case.id))
         .await?
         .ok_or_else(|| Failed::refused(NO_FILE))?;
+    if item.mime.starts_with("video/") || item.mime.starts_with("audio/") {
+        return Err(Failed::refused(format!(
+            "that file is {}: run the adapter media_watch on it and view the pictures it makes",
+            item.mime
+        )));
+    }
     if !item.mime.starts_with("image/") {
         return Err(Failed::refused(format!("that file is {}, not an image", item.mime)));
     }
