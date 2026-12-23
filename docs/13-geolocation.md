@@ -233,6 +233,8 @@ With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as
 | Within 25 km, of six | 3 | 2 |
 | Mean cost a photo | $1.32 | $1.15 |
 
+The scores include what the challenge pass did (§4.5). It tests only the first-ranked place, so a runner-up that nobody tested can end up first. In one session it moved a place 0.3 km off to second, and 3 km was scored. The traces suggest the same in other runs, of rounds too, but the step wasn't captured there.
+
 Six photos from few places are a small test, and one session ended at its budget, so this doesn't say that sessions can't win. The first cost to cut before trying again is `quote_outside.v1` (06 §10): on two photos it read long `geo_overture` lists again, for a third or more of the session's cost.
 
 ### 4.8 Case investigations (AI-009, GEO-026, U1d)
