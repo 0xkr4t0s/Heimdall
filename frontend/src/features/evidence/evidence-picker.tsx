@@ -127,7 +127,7 @@ export function EvidencePicker({
           if (e.key === "Enter") e.preventDefault()
         }}
       />
-      <div className="max-h-56 overflow-y-auto rounded-md border border-input">
+      <div className="max-h-48 overflow-y-auto rounded-md border border-input">
         {files.isError && !files.data ? (
           <p className="p-3 text-sm text-destructive">
             {errorMessage(files.error)}

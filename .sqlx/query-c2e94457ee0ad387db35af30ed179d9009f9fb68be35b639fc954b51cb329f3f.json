@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT w.n AS \"n!\", r.id AS \"id!\", r.job_id AS \"job_id!\", r.status AS \"status!\", r.error_class,\n                  r.error_message, r.created_at AS \"created_at!\", r.finished_at\n           FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(adapter, input, n)\n           CROSS JOIN LATERAL (\n               SELECT a.id, a.job_id, a.status, a.error_class, a.error_message, j.created_at, a.finished_at\n               FROM jobs.adapter_run a JOIN jobs.job j ON j.id = a.job_id\n               WHERE j.case_id = $1 AND a.adapter = w.adapter AND a.input @> w.input\n               ORDER BY a.id DESC LIMIT 1\n           ) r",
+  "query": "WITH mine AS MATERIALIZED (\n               SELECT a.id, a.job_id, a.adapter, a.input, a.status, a.error_class, a.error_message, a.finished_at,\n                      j.created_at\n               FROM jobs.job j JOIN jobs.adapter_run a ON a.job_id = j.id\n               WHERE j.case_id = $1 AND a.adapter = ANY($2)\n           )\n           SELECT DISTINCT ON (w.n) w.n AS \"n!\", r.id AS \"id!\", r.job_id AS \"job_id!\", r.status AS \"status!\",\n                  r.error_class, r.error_message, r.created_at AS \"created_at!\", r.finished_at\n           FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(adapter, input, n)\n           JOIN mine r ON r.adapter = w.adapter AND r.input @> w.input\n           ORDER BY w.n, r.id DESC",
   "describe": {
     "columns": [
       {
@@ -105,5 +105,5 @@
       true
     ]
   },
-  "hash": "a26e47e1336e00bf5310dbf711fbde4f350377ad5a6414d909d2f2d7b63cc996"
+  "hash": "c2e94457ee0ad387db35af30ed179d9009f9fb68be35b639fc954b51cb329f3f"
 }

@@ -74,16 +74,19 @@ pub async fn last_runs(
         return Ok(out);
     }
     let (names, inputs) = columns(asked);
+    // The case's runs first: asked per tool, Postgres walks every case's runs from the newest back.
     let rows = sqlx::query!(
-        r#"SELECT w.n AS "n!", r.id AS "id!", r.job_id AS "job_id!", r.status AS "status!", r.error_class,
-                  r.error_message, r.created_at AS "created_at!", r.finished_at
+        r#"WITH mine AS MATERIALIZED (
+               SELECT a.id, a.job_id, a.adapter, a.input, a.status, a.error_class, a.error_message, a.finished_at,
+                      j.created_at
+               FROM jobs.job j JOIN jobs.adapter_run a ON a.job_id = j.id
+               WHERE j.case_id = $1 AND a.adapter = ANY($2)
+           )
+           SELECT DISTINCT ON (w.n) w.n AS "n!", r.id AS "id!", r.job_id AS "job_id!", r.status AS "status!",
+                  r.error_class, r.error_message, r.created_at AS "created_at!", r.finished_at
            FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(adapter, input, n)
-           CROSS JOIN LATERAL (
-               SELECT a.id, a.job_id, a.status, a.error_class, a.error_message, j.created_at, a.finished_at
-               FROM jobs.adapter_run a JOIN jobs.job j ON j.id = a.job_id
-               WHERE j.case_id = $1 AND a.adapter = w.adapter AND a.input @> w.input
-               ORDER BY a.id DESC LIMIT 1
-           ) r"#,
+           JOIN mine r ON r.adapter = w.adapter AND r.input @> w.input
+           ORDER BY w.n, r.id DESC"#,
         case_id,
         &names,
         &inputs,
@@ -174,14 +177,16 @@ pub async fn last_recipe_jobs(
     let (names, inputs) = columns(asked);
     // The recipe's own reading of its input, which has a value written its way.
     let rows = sqlx::query!(
-        r#"SELECT w.n AS "n!", j.id AS "id!", j.status AS "status!", j.created_at AS "created_at!", j.finished_at,
+        r#"WITH mine AS MATERIALIZED (
+               SELECT id, recipe, status, created_at, finished_at, recipe_state FROM jobs.job
+               WHERE case_id = $1 AND recipe = ANY($2) AND recipe_state IS NOT NULL
+           )
+           SELECT DISTINCT ON (w.n) w.n AS "n!", j.id AS "id!", j.status AS "status!",
+                  j.created_at AS "created_at!", j.finished_at,
                   j.recipe_state AS "recipe_state!: Json<RecipeState>"
            FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(recipe, input, n)
-           CROSS JOIN LATERAL (
-               SELECT id, status, created_at, finished_at, recipe_state FROM jobs.job
-               WHERE case_id = $1 AND recipe = w.recipe AND recipe_state->'input' @> w.input
-               ORDER BY id DESC LIMIT 1
-           ) j"#,
+           JOIN mine j ON j.recipe = w.recipe AND j.recipe_state->'input' @> w.input
+           ORDER BY w.n, j.id DESC"#,
         case_id,
         &names,
         &inputs,

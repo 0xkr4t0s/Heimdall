@@ -26,6 +26,7 @@ import { InvestigationMark } from "@/features/geolocate/parts"
 import { fileKind } from "@/features/import/model"
 import { askAgain, Outcome, runText } from "@/features/jobs/last-run"
 import { KEYFRAMES } from "@/features/search/model"
+import { cn } from "@/lib/utils"
 import { useRefreshEvidence } from "./use-refresh-evidence"
 
 const GROUPS: { answers: EvidenceToolOut["answers"]; title: string }[] = [
@@ -114,7 +115,7 @@ export function EvidenceTools({ item }: { item: EvidenceOut }) {
           params={{ caseId }}
           search={{ images: [item.sha256] }}
           aria-label="Open the reverse search"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
         >
           Open
         </Link>
@@ -128,7 +129,7 @@ export function EvidenceTools({ item }: { item: EvidenceOut }) {
           params={{ caseId }}
           search={{ sha: item.sha256 }}
           aria-label="Import into the graph"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
         >
           Import
         </Link>
@@ -154,7 +155,7 @@ export function EvidenceTools({ item }: { item: EvidenceOut }) {
   })).filter((g) => g.rows.length)
 
   return (
-    <section aria-label="Tools" className="flex flex-col gap-4">
+    <section aria-label="Tools" className="flex flex-col gap-4 pt-1">
       {archived ? (
         <p className="text-sm text-muted-foreground">
           This case is archived. Reopen it to run tools.
