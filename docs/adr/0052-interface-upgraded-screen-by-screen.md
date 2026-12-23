@@ -1,6 +1,6 @@
 # 0052 — The interface is upgraded screen by screen, starting with checking
 
-- **Status:** Accepted (the first six cards were chosen by the owner on 2026-12-22, written into the docs with the cards of section V)
+- **Status:** Accepted (the first six cards were chosen by the owner on 2026-12-22, written into the docs with the cards of section V; the other nine on 2026-12-23)
 - **Date:** 2026-12-22
 - **Related requirements:** UI-007, UI-008, UI-009 (new); GEO-012, AI-002
 
@@ -32,3 +32,4 @@ Two full redesigns were drawn in December 2026. Both rebuild the shell and every
 - For a while some screens show the new marks and layouts beside older ones. V2 is early so that this is short.
 - Claims as the unit of a case, a different set of case tabs and a handover screen stay open. Nothing in this block blocks them.
 - Reserved for the cards: migration 0025 (the marks of a check, V4b).
+- **2026-12-23:** the owner chose the other nine cards (V5 to V12 in section V) and small steps on today's screens over both full redesigns. PR 73 is closed and its branch, `design/case-review`, stays. V11 is the screen of a case investigation (W2.3). The new cards reserve migration 0040 and ADR-0071 (V9) and ADR-0072 (V6a), each only if needed.

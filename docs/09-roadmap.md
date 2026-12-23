@@ -200,7 +200,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 | W1.10 | `heimdall-agent` | MG.7c, U1d |
 | W2.1 | docs | MG done, U1d |
 | W2.2 | a new crate, `heimdall-investigate` | G3, W2.1, W2.4 |
-| W2.3 | frontend | W2.2 |
+| W2.3 | moved to V11 (section V) | U1d |
 | W2.4 | a new crate, `heimdall-recipes` | G3 |
 | W2.6 | a new crate, `heimdall-mcp` | W2.4 |
 | W2.7, W2.8, W2.9, W2.10, W2.12, W2.16 | a new adapter crate each (W2.8 runs holehe under `tools/py`) | G3 |
@@ -348,8 +348,8 @@ Chosen by the owner on 2026-12-22 ([ADR-0048](adr/0048-one-continuous-investigat
 |----|-----------|-----|
 | MG.9 | U1c | Smaller once the agent can look at frames as it works |
 | MG.12a | the first `geoint-eval` baseline | Built only if the eval shows the agent failing at that step |
-| W1.10 | — | Built as part of U1d; nothing is left but the screen of W2.3 |
-| W2.1, W2.2, W2.3 | the owner's decision | U1d brought the design (ADR-0064), the runtime, the plan and the findings. Left: recipes as plan steps and a challenge pass (W2.2), and the screen (W2.3) |
+| W1.10 | — | Built as part of U1d; nothing is left but the screen of W2.3, which is V11 |
+| W2.1, W2.2 | the owner's decision | U1d brought the design (ADR-0064), the runtime, the plan and the findings. Left: recipes as plan steps and a challenge pass (W2.2). The screen, W2.3, moved to V11 (section V) |
 | W2.5 | the owner's decision on the later upgrades | Translation may join a wider reading pass |
 
 ## V — Interface upgrades, first block
@@ -369,7 +369,43 @@ Chosen by the owner on 2026-12-22 ([ADR-0052](adr/0052-interface-upgraded-screen
 
 **Beside other cards.** W1.1 reads the manifest that V4b extends; the report shows the marks since V4b. V4a leaves the trail and the agent bar alone, because U1b and U1c change what they show.
 
-**Proposed, not chosen yet.** Nine more cards, in this order: evidence opened in a side panel, evidence as thumbnails (two), tools offered on the thing they act on, readable results for every tool, proposals beside their source, a case overview that answers the case's question, a view for long agent runs, a one-line case header. They get rows here when the owner picks them.
+### The other nine
+
+Chosen by the owner on 2026-12-23: today's screens keep improving in small steps, and neither full redesign is built. Both stay as a source of ideas: Custody on its canvas, the case workspace on the branch `design/case-review` (PR 73, closed). The nine were proposed before sections Q, S and K were built, so each row says what today's screens already have. The boards are numbered as on the [canvas](https://claude.ai/artifact/1ejgcTBYzepbuiYfDzXAVz); they show older tabs and names, and where a board and a row disagree, the row wins.
+
+| WP | Work | Reqs | Lands in | Depends | Model | Reserved |
+|----|------|------|----------|---------|-------|----------|
+| V5 ∥ | Evidence opens in place: a link to an evidence item, wherever it stands, opens it in a panel over the right side of the screen, and closing it, with Esc or with Back, returns to the same place. One component replaces the links that go to the Evidence tab today (24 files, from the graph to the check screen); a modified click still opens the tab. The panel shows what the Evidence tab shows beside its list, and both draw it from the same parts: `evidence-detail.tsx`, with the actions in a file of their own for V7. The panel stands in the app shell, so it also works on screens outside a case; an item of another case names that case | UI-010, EVD-002 | frontend | — | Opus 5.6 high | — |
+| V6a ∥ | What an evidence screen with pictures needs from the API: a small picture of an image item, or of a video that has keyframes, made when it is first asked for with the decoding limits an upload has, kept outside the evidence store as something that can be made again, and gone when the item is deleted; the list by search text, kind and origin, and grouped by source (an upload with what was made from it, a page capture with its files), a group never cut in two by a page; the text of an item as it is stored for search, in parts, which is what a proposal's offsets count in. The answers of today's calls don't change | UI-010, EVD-002 | `heimdall-evidence` | — | Opus 5.6 medium | ADR-0072 (if needed) |
+| V6b | The Evidence tab as pictures (board 4): thumbnails grouped by where they came from, crops and extracted text beside their original, search and filters in the page's address, the list kept as a second view. Upload by dropping, Import data and the near-duplicate marks stay | UI-010, MV-014 | frontend | V5, V6a | Opus 5.6 medium | — |
+| V7 | Act on the thing (board 4, right side): for an evidence item, the tools that take it, grouped by what they answer (Place it, Find it elsewhere, Read it), each with Run or how its last run on this item ended, and why it can't run when it can't. The answer comes from one read beside the pivots of an entity, which know evidence only through an entity today. It takes the place of the loose buttons under an item. In the entity panel the pivots and recipes are there already and gain what ran before. In New job, a field that takes a hash becomes a picker over the case's evidence, so nobody types one | UI-011, GRAPH-007 | `heimdall-jobs`, then its use in the frontend | V5 | Opus 5.6 high | — |
+| V8 ∥ | Readable results for the rest: twenty kinds have a view since the lookup cards, and satellite, overhead and reverse searches have screens of their own. Left are certificates, DNS, registration, network owner, web and dark web search, page captures, transcripts, map and country-wide search hits, places, sun, weather and time, skyline, street-level pictures, fires, past ships and aircraft, flight tracks, media downloads and crops, and what the AI tools return. Each is a table or a card with its evidence, JSON is behind a link on every kind, and a test fails for a tool in the catalogue whose result has neither a view nor a stated reason. `result-view.tsx` is split by area first | UI-012 | frontend | — | Opus 5.6 medium | — |
+| V9 | Proposals beside their source (board 3): on the left the text or picture they were read from, each proposed name marked in it, on the right the values with accept, reject and edit; worked by key (A, R, J, Shift A for all that are left from this source), with Undo. A proposal of a case investigation can quote several files, and the source follows the value that is chosen. Undo is a call of its own that takes back what the decision did: the states, the operator's edits, the entities that came along and the merges it caused; it refuses, and says why, once something was built on it | UI-014, AI-001, AI-002 | `heimdall-graph`, then its use in the frontend | V5, V6a | Opus 5.6 high | migration 0040 (if needed), ADR-0071 (if needed) |
+| V10 | The case overview answers the case's question (board 5). On top the brief as the question, then what waits in this case, with its action (`GET /api/inbox`, this case only). Then what the case says so far, each line with its mark and its source: confirmed locations and accepted findings, open places and proposals, and the open questions of the newest summary. Then what changed since this case was last opened, failures included, kept per browser as V3b keeps its visits. Beside it the newest evidence as pictures, AI use and the last note. The question box, sanctions, reference datasets, matches in other cases, merge suggestions, summary and next steps stay, but one with nothing to say takes no room. No claims are stored: every line is read from what is there | UI-013 | frontend | V5, V6a | Opus 5.6 medium | — |
+| V11 ∥ | Watch and steer a long run (board 6): the screen of a case investigation, which is **W2.3**. Start one from a goal or a text, from the question box and from an item of evidence with text. The proposed plan with what each step would send, approve, leave out steps or send back. While it runs: findings first, with accept and reject, lookups folded into one line that opens, minutes and dollars used with a way to raise them, what left the machine as far as the trail and the ledger hold it, pause, stop and a note it reads before its next step. A change of plan is such a note, since only the agent proposes one. Places go to the check screen when they have a picture and are confirmed here when they don't. These investigations join Waiting for you, which leaves them out today. Geolocation keeps its workspace | AI-009, GEO-026, UI-007 | `heimdall-inbox`, then the frontend | U1d (merged) | Opus 5.6 high | — |
+| V12 ∥ | A one-line case header: title, tabs and actions share a line of 48 px in place of 125 px. The case has thirteen tabs now, which are 978 px wide by themselves, so the line shows those that fit, in today's order, and puts the rest under More, which names the open one when it is in there. No tab is renamed, merged or removed, and every address stays. Screens made of tables, maps and the graph use the full width, text keeps its measure, and Adapter health fits at 1280 px without scrolling sideways (its table is 1,360 px wide today). The keys a screen has are on its buttons since V3b and V4a, so that part is dropped | UI-001, UI-005 | frontend | — | Opus 5.6 medium | — |
+
+**Order.** Two rounds. V5, V6a, V8, V11 and V12 start together. V6b, V7, V9 and V10 follow side by side, V7 once V5 has merged and the others once V6a has as well. If fewer threads are free, start V5 and V6a first, because four cards wait for them, then V11, V8 and V12.
+
+**Who edits what.** Cards of one round share no source file, as long as each keeps to its own:
+
+| Card | Its files |
+|------|-----------|
+| V5 | `features/evidence/`, `components/app-shell.tsx`, and the evidence links in the other features |
+| V6a | `crates/heimdall-evidence/` |
+| V8 | `features/jobs/result-view.tsx`, `company-view.tsx` and the files it splits off |
+| V11 | `crates/heimdall-inbox/`, a new `features/investigations/`, `features/inbox/`, `features/ask/ask-box.tsx` |
+| V12 | `features/cases/case-layout.tsx`, `features/adapters/adapter-health-page.tsx` |
+| V6b | `features/evidence/evidence-page.tsx` and new files beside it |
+| V7 | `crates/heimdall-jobs/`, the panel's actions file from V5, `features/graph/entity-panel.tsx`, `features/jobs/new-job-dialog.tsx`, `schema-form.tsx` |
+| V9 | `crates/heimdall-graph/`, `features/proposals/` |
+| V10 | `features/cases/case-overview.tsx` and new files beside it |
+
+- **V8 and V11** link evidence as today. If V5 has merged before them, they use its component; if not, V6b swaps their links.
+- **V11's** button on an evidence item goes into V5's actions file, so it is added by V7.
+- **Generated files** (`frontend/src/api/gen`, `openapi.json`, `.sqlx/`) are made anew after a merge, never merged by hand. In [12](12-ui-design.md) and [01](01-requirements.md) each card changes only its own rows.
+
+**Still open:** claims as the unit of a case, other case tabs and a handover screen. None of the nine needs them.
 
 ## Q — Load, ask and act
 
@@ -489,7 +525,7 @@ The investigation agent, and the people and infrastructure lookups.
 |----|------|------|---------|-------|-------|----------|
 | W2.1 | Investigation agent design (docs only): `docs/15-investigation-agent.md` and its ADR; the plan step approved once, what replaces clues, constraints and the solver for non-spatial questions, findings as graph proposals, the challenge pass, budget and spend, what of MG.7a is reused; rows for W2.2 and W2.3 | AI-009 | MG done | W2-A | Fable 5.2 high | ADR-0038 |
 | W2.2 | Investigation agent runtime: schema and service, the round and tool-job runtime reused, `ai_investigate` with plan and round prompts, plan approval API, recipes as plan steps, challenge pass; nothing runs before the plan is approved | AI-009 | W2.1, W2.4 | W2-B | Fable 5.2 high | migration 0015 |
-| W2.3 | Investigation agent workspace: goal entry, plan review with edit and approve, trail, budget and spend, hand-off to the Proposals tab | AI-009 | W2.2 | W2-C | Fable 5.2 medium | — |
+| W2.3 | **Moved to V11** ([section V](#v--interface-upgrades-first-block)), which doesn't wait for W2.2. Investigation agent workspace: goal entry, plan review with edit and approve, trail, budget and spend, hand-off to the Proposals tab | AI-009 | W2.2 | W2-C | Fable 5.2 medium | — |
 | W2.4 | Server-side recipes: the recipes of 07 §3 made real (named chains with post-steps and `waiting_for_input`); first `username_sweep`, `domain_pivot`, `new_video`. **Done** (2026-12-22): `heimdall-recipes` ([07 §3](07-api-spec.md#3-recipes)); W2.14 fills the passive DNS and address steps of `domain_pivot` without a change to it | CORE-013 | — | W2-A | Fable 5.2 medium | migration 0016, ADR-0039 |
 | W2.5 | Translation `ai_translate`: OCR text, transcripts, page text and fields translated through `ctx.llm` as derived text evidence, searchable beside the original | AI-010 | — | W2-A | Opus 5.5 medium | — |
 | W2.6 | Heimdall as an MCP server: case reads and adapter or recipe runs as MCP tools, behind an MCP-scoped token, off by default, every call audited, every run an ordinary job. **Done** (2026-12-22): `heimdall-mcp` ([07 §5](07-api-spec.md#5-mcp-server)) | CORE-014 | W2.4 | W2-B | Fable 5.2 medium | ADR-0040 |
