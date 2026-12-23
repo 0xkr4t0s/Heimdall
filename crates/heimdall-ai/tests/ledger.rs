@@ -83,7 +83,7 @@ async fn rows(db: &Database) -> Vec<Row> {
 }
 
 fn usage(input: i64, output: i64) -> Option<Usage> {
-    Some(Usage { input_tokens: Some(input), output_tokens: Some(output) })
+    Some(Usage { input_tokens: Some(input), output_tokens: Some(output), cost_micros: None })
 }
 
 #[tokio::test]
@@ -254,7 +254,7 @@ async fn core016_a_job_spends_no_more_than_its_own_limit() {
     };
     // About 100 tokens each: 600 millionths, and settled at 300.
     let first = reserve(&db, &ai, &of("LIMITED", true, "m"), &prompt()).await.unwrap();
-    let usage = Usage { input_tokens: Some(40), output_tokens: Some(10) };
+    let usage = Usage { input_tokens: Some(40), output_tokens: Some(10), cost_micros: None };
     settle(&db, &ai, first, None, Some(usage)).await;
     reserve(&db, &ai, &of("LIMITED", true, "m"), &prompt()).await.unwrap();
     let why = |result: Result<i64, LedgerError>| match result {

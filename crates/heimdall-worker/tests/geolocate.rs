@@ -243,7 +243,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     });
     let challenge = json!({"assessment": "One thing doesn't fit.", "contradictions": [
         {"text": "No such hill there.", "clues": [], "picture": "subject", "weight": "strong"}]});
-    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
+    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None };
     // The model takes pictures half the photo's size, so its pixels are not the photo's.
     let mut model =
         FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage);
@@ -492,7 +492,7 @@ async fn core016_a_rule_starts_the_agent_which_stops_at_its_budget_and_hears_not
     let triage = json!({
         "assessment": "A road.", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": [],
     });
-    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100) };
+    let usage = Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None };
     let model = Arc::new(FakeProvider::new([triage.to_string()]).with_usage(usage));
     let hosted: Arc<dyn LlmProvider> = model.clone();
     env.deps.providers = Some(Arc::new(move || {

@@ -1,5 +1,7 @@
 //! Coding subscriptions as the hosted model (AI-014, ADR-0060): the operator's own ChatGPT, OpenCode,
-//! MiniMax, Kimi, GLM, Qwen, Claude, Copilot or Grok plan in place of the Claude API.
+//! MiniMax, Kimi, GLM, Qwen, Claude, Copilot or Grok plan in place of the Claude API. The other
+//! companies' APIs that bill by the token (AI-017, ADR-0074) are chosen the same way: OpenRouter, OpenAI,
+//! Gemini and Mistral. What sets them apart is their [`Billing`].
 //!
 //! - [`PLANS`] is the catalogue. A plan is reached with the provider's documented sign-in ([`chatgpt`])
 //!   or with the key the provider gives subscribers, and Heimdall always names itself. The last three
@@ -28,7 +30,7 @@ use crate::keys::{self, KeyError};
 
 pub use desk::{NoDesk, PlanAnswer, PlanDesk, PlanTask};
 pub use helper::{HelperAccess, HelperCaller, HelperDesk, HelperProvider, NoHelper};
-pub use provider::{PlanAuth, PlanConfig, PlanModel, PlanProvider};
+pub use provider::{ListedPrice, PlanAuth, PlanConfig, PlanModel, PlanProvider};
 
 /// The row of `core.setting` that holds the [`Choice`].
 pub const SETTING_KEY: &str = "ai.plan";
@@ -45,6 +47,10 @@ pub enum PlanId {
     ClaudeCode,
     Copilot,
     Grok,
+    OpenRouter,
+    OpenAi,
+    Gemini,
+    Mistral,
 }
 
 impl PlanId {
@@ -59,6 +65,10 @@ impl PlanId {
             Self::ClaudeCode => "claudecode",
             Self::Copilot => "copilot",
             Self::Grok => "grok",
+            Self::OpenRouter => "openrouter",
+            Self::OpenAi => "openai",
+            Self::Gemini => "gemini",
+            Self::Mistral => "mistral",
         }
     }
 
@@ -87,13 +97,24 @@ pub enum Standing {
     RuledOut,
 }
 
-/// A subscription Heimdall can run on.
+/// What a call costs the operator.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Billing {
+    /// Nothing beyond the plan: its tokens count, dollars don't.
+    Subscription,
+    /// By the token, so the dollar caps hold as they do for the Claude API.
+    PerToken,
+}
+
+/// A subscription, or an API billed by the token, that Heimdall can run on.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Plan {
     pub id: PlanId,
     pub name: &'static str,
     /// Who receives the case's material.
     pub company: &'static str,
+    pub billing: Billing,
     pub standing: Standing,
     /// The provider's words, and what follows from them.
     pub says: &'static str,
@@ -113,17 +134,18 @@ impl Plan {
 /// How Heimdall gets to the plan's models.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reach {
-    /// The provider's API: Responses for ChatGPT, Chat Completions for the others.
+    /// The provider's API: Responses for ChatGPT and OpenAI, Chat Completions for the others.
     Api { base_url: &'static str, models_url: &'static str },
     /// The provider's own program, run by the local helper on the operator's computer ([`helper`]).
     Helper(Provider),
 }
 
-pub const PLANS: [Plan; 9] = [
+pub const PLANS: [Plan; 13] = [
     Plan {
         id: PlanId::ChatGpt,
         name: "ChatGPT",
         company: "OpenAI",
+        billing: Billing::Subscription,
         standing: Standing::Allowed,
         says: "OpenAI offers this sign-in for open-source and locally hosted apps. Requests count \
                against your ChatGPT plan, Codex included.",
@@ -138,6 +160,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::OpenCode,
         name: "OpenCode Go",
         company: "OpenCode",
+        billing: Billing::Subscription,
         standing: Standing::Unclear,
         says: "OpenCode says Go is \"designed for OpenCode and other coding agents that produce similar \
                types of requests\". It doesn't rule out other apps, and it watches for abuse.",
@@ -152,6 +175,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::MiniMax,
         name: "MiniMax Token Plan",
         company: "MiniMax",
+        billing: Billing::Subscription,
         standing: Standing::Unclear,
         says: "MiniMax says the plan is \"designed for individual, interactive developer use\" and \
                recommends pay-as-you-go for production. Automated batches may be slowed down.",
@@ -166,6 +190,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::Kimi,
         name: "Kimi Code",
         company: "Moonshot AI",
+        billing: Billing::Subscription,
         standing: Standing::Unclear,
         says: "Kimi says membership is \"designed specifically for programming scenarios\" and points to \
                its pay-as-you-go platform for your own product.",
@@ -180,6 +205,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::Glm,
         name: "GLM Coding Plan",
         company: "Z.ai",
+        billing: Billing::Subscription,
         standing: Standing::RuledOut,
         says: "Z.ai says the plan \"may only be used within\" its officially supported tools, and Heimdall \
                isn't one. It may limit or freeze the account, and ban it after more than three violations.",
@@ -194,6 +220,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::Qwen,
         name: "Qwen Coding Plan",
         company: "Alibaba Cloud",
+        billing: Billing::Subscription,
         standing: Standing::RuledOut,
         says: "Alibaba Cloud says the plan \"can only be used in coding tools\" and counts \"custom \
                application backends\" as abuse. It may suspend the plan or revoke the key.",
@@ -208,6 +235,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::ClaudeCode,
         name: "Claude Code",
         company: "Anthropic",
+        billing: Billing::Subscription,
         standing: Standing::Unclear,
         says: "Anthropic lets you sign in to the unmodified Claude Code with your own plan, also where another \
                product runs it, and Heimdall does no more than run it for you. But it also says the sign-in is \
@@ -221,6 +249,7 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::Copilot,
         name: "GitHub Copilot",
         company: "GitHub",
+        billing: Billing::Subscription,
         standing: Standing::Allowed,
         says: "GitHub offers the Copilot SDK for building Copilot into other apps. Requests count against \
                your Copilot plan.",
@@ -232,12 +261,76 @@ pub const PLANS: [Plan; 9] = [
         id: PlanId::Grok,
         name: "Grok",
         company: "xAI",
+        billing: Billing::Subscription,
         standing: Standing::Allowed,
         says: "xAI offers Grok Build's headless mode for scripts and other programs. Requests count against \
                your Grok plan.",
         says_url: "https://docs.grok.com/build/cli/headless-scripting",
         manage_url: "https://grok.com",
         reach: Reach::Helper(Provider::Grok),
+    },
+    Plan {
+        id: PlanId::OpenRouter,
+        name: "OpenRouter",
+        company: "OpenRouter and the company that runs the model",
+        billing: Billing::PerToken,
+        standing: Standing::Allowed,
+        says: "One key for several hundred models of many companies, paid from credit you load. Heimdall \
+               only lets OpenRouter pass a request to companies that don't collect it, so some models may \
+               have nobody left to run them.",
+        says_url: "https://openrouter.ai/docs/guides/privacy/data-collection",
+        manage_url: "https://openrouter.ai/credits",
+        reach: Reach::Api {
+            base_url: "https://openrouter.ai/api/v1",
+            // The models the key's own privacy settings allow. The plain list answers without a key.
+            models_url: "https://openrouter.ai/api/v1/models/user",
+        },
+    },
+    Plan {
+        id: PlanId::OpenAi,
+        name: "OpenAI API",
+        company: "OpenAI",
+        billing: Billing::PerToken,
+        standing: Standing::Allowed,
+        says: "OpenAI's GPT models with an API key, billed apart from a ChatGPT plan. OpenAI says it doesn't \
+               train on API data unless you opt in, and keeps it up to 30 days to look for abuse.",
+        says_url: "https://developers.openai.com/api/docs/guides/your-data",
+        manage_url: "https://platform.openai.com/usage",
+        reach: Reach::Api {
+            base_url: "https://api.openai.com/v1",
+            models_url: "https://api.openai.com/v1/models",
+        },
+    },
+    Plan {
+        id: PlanId::Gemini,
+        name: "Gemini API",
+        company: "Google",
+        billing: Billing::PerToken,
+        standing: Standing::Allowed,
+        says: "Google's Gemini models with a key from AI Studio. Use a key of a project with billing turned \
+               on: in most countries Google uses what you send on the free quota to improve its products, and \
+               people may read it.",
+        says_url: "https://ai.google.dev/gemini-api/terms",
+        manage_url: "https://aistudio.google.com/usage",
+        reach: Reach::Api {
+            base_url: "https://generativelanguage.googleapis.com/v1beta/openai",
+            models_url: "https://generativelanguage.googleapis.com/v1beta/openai/models",
+        },
+    },
+    Plan {
+        id: PlanId::Mistral,
+        name: "Mistral API",
+        company: "Mistral AI",
+        billing: Billing::PerToken,
+        standing: Standing::Allowed,
+        says: "Models of a French company. In its free mode Mistral may train on what you send; turn that \
+               off in its console, or use pay-as-you-go and check the setting there.",
+        says_url: "https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models",
+        manage_url: "https://console.mistral.ai",
+        reach: Reach::Api {
+            base_url: "https://api.mistral.ai/v1",
+            models_url: "https://api.mistral.ai/v1/models",
+        },
     },
 ];
 
@@ -263,7 +356,7 @@ pub async fn choice(
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
-#[error("the subscription chosen in Settings can't be read; choose it again")]
+#[error("the AI provider chosen in Settings can't be read; choose it again")]
 pub struct UnreadableChoice;
 
 pub async fn choose(conn: &mut PgConnection, choice: &Choice) -> Result<(), sqlx::Error> {
@@ -323,6 +416,10 @@ mod tests {
             PlanId::ClaudeCode,
             PlanId::Copilot,
             PlanId::Grok,
+            PlanId::OpenRouter,
+            PlanId::OpenAi,
+            PlanId::Gemini,
+            PlanId::Mistral,
         ] {
             assert_eq!(PLANS.iter().filter(|p| p.id == id).count(), 1);
             assert_eq!(id.plan().id, id);

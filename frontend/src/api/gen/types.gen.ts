@@ -744,6 +744,22 @@ export type AgentState = {
 };
 
 /**
+ * AiModelPrice
+ *
+ * US dollars per million tokens
+ */
+export type AiModelPrice = {
+    /**
+     * Input
+     */
+    input: number;
+    /**
+     * Output
+     */
+    output: number;
+};
+
+/**
  * AiPlan
  */
 export type AiPlan = {
@@ -751,6 +767,12 @@ export type AiPlan = {
      * Account
      */
     account: string | null;
+    /**
+     * Billing
+     *
+     * per_token: the dollar caps hold for it, as for the Claude API
+     */
+    billing: 'subscription' | 'per_token';
     /**
      * Company
      */
@@ -816,6 +838,30 @@ export type AiPlanChoice = {
 };
 
 /**
+ * AiPlanChoiceIn
+ */
+export type AiPlanChoiceIn = {
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Plan
+     */
+    plan: string;
+    /**
+     * Price
+     *
+     * Goes into the price table of the spend caps. Ignored for a subscription.
+     */
+    price?: AiModelPrice | null;
+    /**
+     * Vision
+     */
+    vision?: boolean;
+};
+
+/**
  * AiPlanKeyIn
  */
 export type AiPlanKeyIn = {
@@ -841,6 +887,12 @@ export type AiPlanModel = {
      * Name
      */
     name: string;
+    /**
+     * Price
+     *
+     * Null when the provider's list doesn't say.
+     */
+    price: AiModelPrice | null;
     /**
      * Vision
      *
@@ -908,7 +960,7 @@ export type AiUsageOut = {
     /**
      * Blocked
      *
-     * Why the next Claude API call would be refused, if it would be
+     * Why the next hosted call would be refused, if it would be
      */
     blocked: string | null;
     /**
@@ -923,6 +975,8 @@ export type AiUsageOut = {
     day_started_at: string;
     /**
      * Hosted Model
+     *
+     * The Claude API's model, or the one chosen at another provider that bills by the token
      */
     hosted_model: string;
     /**
@@ -15449,7 +15503,7 @@ export type ClearAiPlanChoiceResponses = {
 export type ClearAiPlanChoiceResponse = ClearAiPlanChoiceResponses[keyof ClearAiPlanChoiceResponses];
 
 export type ChooseAiPlanData = {
-    body: AiPlanChoice;
+    body: AiPlanChoiceIn;
     path?: never;
     query?: never;
     url: '/api/ai/plan-choice';

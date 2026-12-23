@@ -17,7 +17,7 @@ The AI layer in Rust (card R10, ADR-0043): the provider trait every AI task uses
 | `policy` | `Providers` (`for_policy`, `embedder_for`), `build_providers`, `load_providers`, `LLM_POLICIES` | `ai/policy.py` |
 | `keys` | The Anthropic key's `core.setting` row (`put`, `clear`, `info`, `get`); the cipher is `heimdall_core::vault` | `core/vault.py` (database half) |
 | `limits` | `SpendLimits`, `TokenPrice`, `refusal`, the limits and key bodies checked as pydantic checks them | `ai/ledger.py` (models), `AnthropicKeyIn` |
-| `plans` | The operator's coding subscriptions in place of the Claude API (AI-014, ADR-0060): the catalogue `PLANS`, the `Choice`, `PlanProvider`, the ChatGPT sign-in, their routes, and `PlanDesk`, through which the routes ask the `ai` worker | new (AI-014) |
+| `plans` | The operator's coding subscriptions in place of the Claude API (AI-014, ADR-0060), and other companies' APIs (AI-017, ADR-0074): the catalogue `PLANS`, the `Choice`, `PlanProvider`, the ChatGPT sign-in, their routes, and `PlanDesk`, through which the routes ask the `ai` worker | new (AI-014) |
 | `ledger` | `reserve`, `reserve_estimate`, `settle`, `release`, `totals`, `load_limits`/`save_limits`/`clear_limits`, estimates | `ai/ledger.py` |
 | `routes` | `router()`, the 7 routes and those of `plans`; `openapi()` | `api/routes/ai.py` (status, key), `api/routes/spend.py` |
 | `testing` | `FakeProvider`, `ScriptedTurn`, `fixed_providers` | `ai/testing.py` |
@@ -36,6 +36,10 @@ ChatGPT's refresh token changes with every use, so `chatgpt::fresh_token` renews
 Claude Code, Copilot and Grok (`Reach::Helper`) go through `plans::helper`: `HelperProvider` asks a `HelperDesk`, which is the helper's connection in the API and a Redis relay in the worker. They work like the Chat Completions plans, with the schema in the system text. Heimdall holds no credential for them, only the row `ai.plan_signed_in.<id>`; effort goes to Claude Code alone.
 
 To add a plan with a key: an entry in `PLANS`, a `PlanId`, and what is special about its requests in `plans/provider.rs`.
+
+### APIs billed by the token
+
+OpenRouter, OpenAI, Gemini and Mistral (AI-017) are plans with `Billing::PerToken`: the dollar caps hold, the ledger takes `Usage::cost_micros` where the provider says what it charged (OpenRouter) and the price table's cost otherwise, and requests carry a limit on the answer and a reasoning effort, which steps down when the model refuses it (`PlanProvider::efforts`). OpenAI speaks Responses like ChatGPT; the others Chat Completions. `PUT /api/ai/plan-choice` takes the model's price along.
 
 ## A conversation with tools
 

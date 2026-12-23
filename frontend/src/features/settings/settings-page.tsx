@@ -186,7 +186,7 @@ function AiSection() {
       </h2>
       <p className="text-muted-foreground">
         Each case chooses which of these may see its material, on its overview.
-        New cases use the Claude API, or the subscription you choose below.
+        New cases use the Claude API, or the provider you choose below.
       </p>
       {status.data ? (
         <dl className="grid gap-4 sm:grid-cols-2">

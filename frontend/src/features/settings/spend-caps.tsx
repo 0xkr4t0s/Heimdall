@@ -23,6 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { usedAgainstCap } from "@/features/case-ai/ai-usage"
 
 type Form = {
+  /** The model the prices are for: another one can be chosen while this is open. */
+  model: string
   case_tokens: string
   day_tokens: string
   case_usd: string
@@ -37,6 +39,7 @@ function toForm(usage: AiUsageOut): Form {
   const limits = usage.limits
   const price = limits.prices?.[usage.hosted_model]
   return {
+    model: usage.hosted_model,
     case_tokens: show(limits.case_tokens),
     day_tokens: show(limits.day_tokens),
     case_usd: show(limits.case_usd),
@@ -56,7 +59,7 @@ function parse(value: string, whole: boolean): number | null | undefined {
   return n
 }
 
-/** AI-011: caps per case and per day on Claude API use, and the price that turns tokens into dollars. */
+/** AI-011: caps per case and per day on hosted AI use, and the price that turns tokens into dollars. */
 export function SpendCapsField() {
   const queryClient = useQueryClient()
   const usage = useQuery(getAiUsageOptions())
@@ -78,7 +81,16 @@ export function SpendCapsField() {
     return <p className="text-destructive">Couldn't load the AI spend.</p>
   if (!usage.data) return <Skeleton className="h-24" />
   const data = usage.data
-  const values = form ?? toForm(data)
+  const fresh = toForm(data)
+  const values =
+    form && form.model !== fresh.model
+      ? {
+          ...form,
+          model: fresh.model,
+          input: fresh.input,
+          output: fresh.output,
+        }
+      : (form ?? fresh)
   const set = (key: keyof Form) => ({
     value: values[key],
     onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -123,8 +135,8 @@ export function SpendCapsField() {
       <FieldLegend variant="label">Spend caps</FieldLegend>
       <FieldDescription>
         Once a cap is reached, AI runs fail before anything is sent to the
-        Claude API or your subscription, autopilot included. Token caps count
-        both, input plus output; dollar caps count only the Claude API. The
+        Claude API or the provider you chose, autopilot included. Token caps
+        count input plus output; dollar caps don't count subscriptions. The
         local model is counted but never stopped. Leave a field empty for no
         cap. The day runs from midnight UTC.
       </FieldDescription>

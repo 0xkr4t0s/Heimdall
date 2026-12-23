@@ -13,7 +13,8 @@
 //! Checking and reserving happen under one advisory lock, so parallel runs can't each slip under
 //! the same cap. A job can have a limit of its own (`jobs.job.max_cost_micros`, CORE-016), in dollars.
 //! A call on one of the operator's subscriptions (AI-014) counts its tokens like any
-//! hosted call and costs nothing, so only the token caps hold it back.
+//! hosted call and costs nothing, so only the token caps hold it back. One to another company's API
+//! (AI-017) costs what the provider says it charged, else what the price table makes of it.
 
 use heimdall_core::config::AiSettings;
 use heimdall_store::sqlx::{self, PgConnection};
@@ -21,7 +22,7 @@ use serde_json::{Value, json};
 use time::{OffsetDateTime, Time};
 
 use crate::limits::{MICROS, SpendLimits, TokenPrice, job_refusal, refusal};
-use crate::plans::PlanId;
+use crate::plans::{Billing, PlanId};
 use crate::prompts::RenderedPrompt;
 use crate::types::Usage;
 
@@ -232,6 +233,11 @@ pub async fn clear_limits(conn: &mut PgConnection) -> Result<bool, sqlx::Error> 
     Ok(done.rows_affected() > 0)
 }
 
+/// The provider is one of the operator's subscriptions.
+fn on_a_plan(provider: &str) -> bool {
+    PlanId::parse(provider).is_some_and(|id| id.plan().billing == Billing::Subscription)
+}
+
 /// Who is asking, for the ledger row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
@@ -286,7 +292,7 @@ pub async fn reserve_estimate(
 ) -> Result<i64, LedgerError> {
     let (limits, _) = load_limits(conn, ai).await?;
     let Estimate { input_tokens, image_tokens, images } = estimate;
-    let on_a_plan = PlanId::parse(&call.provider).is_some();
+    let on_a_plan = on_a_plan(&call.provider);
     let limits = if on_a_plan { limits.on_a_plan() } else { limits };
     let price = if on_a_plan {
         Some(FREE)
@@ -386,8 +392,10 @@ pub async fn settle(
     }
     let mut cost: Option<i64> = None;
     let reprice = row.hosted;
-    if PlanId::parse(&row.provider).is_some() {
+    if on_a_plan(&row.provider) {
         cost = Some(0);
+    } else if let Some(charged) = usage.and_then(|u| u.cost_micros).filter(|_| reprice) {
+        cost = Some(charged);
     } else if reprice {
         let (limits, _) = load_limits(conn, ai).await?;
         cost = limits

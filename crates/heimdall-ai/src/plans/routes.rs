@@ -1,4 +1,4 @@
-//! The subscription routes of Settings (AI-014): the plans and where each stands, their keys, the
+//! The routes of Settings for the providers in place of the Claude API (AI-014, AI-017): the plans and where each stands, their keys, the
 //! ChatGPT sign-in, and which one runs in place of the Claude API. No route returns a key or a token.
 
 use axum::Router;
@@ -17,9 +17,10 @@ use serde_json::{Map, Value, json};
 use super::chatgpt::{self, ReceiveError};
 use super::desk::{PlanAnswer, PlanTask};
 use super::helper::{self, HelperAccess, HelperCaller, HelperProvider};
-use super::{Choice, PLANS, Plan, PlanId, Reach, Standing};
+use super::{Billing, Choice, PLANS, Plan, PlanId, Reach, Standing};
 use crate::keys::{self, KeyError};
-use crate::limits::validate_api_key;
+use crate::ledger;
+use crate::limits::{MAX_PRICES, TokenPrice, token_price, validate_api_key};
 use crate::ojson::OJson;
 use crate::routes::{AiState, RouteError, RouteResult, in_transaction, json, read_body};
 
@@ -43,7 +44,7 @@ pub(crate) fn callback_router<O: SignedIn>() -> Router<AiState<O>> {
 }
 
 fn plan_named(name: &str) -> Result<&'static Plan, Problem> {
-    PlanId::parse(name).map(PlanId::plan).ok_or_else(|| Problem::new(404, "no such subscription"))
+    PlanId::parse(name).map(PlanId::plan).ok_or_else(|| Problem::new(404, "no such AI provider"))
 }
 
 fn key_plan(name: &str) -> Result<&'static Plan, Problem> {
@@ -115,6 +116,7 @@ async fn plans_json(settings: &Settings, conn: &mut PgConnection) -> Result<Stri
                 Reach::Api { .. } if plan.takes_key() => "key",
                 Reach::Api { .. } => "sign_in",
             },
+            "billing": plan.billing,
             "standing": plan.standing,
             "says": plan.says,
             "says_url": plan.says_url,
@@ -239,7 +241,19 @@ async fn get_plan_models<O: SignedIn>(
 
 // --- the choice -----------------------------------------------------------------------------------
 
-/// `PUT /api/ai/plan-choice`: run on this plan and model instead of the Claude API.
+/// The model's price as the request gives it. A subscription has none.
+fn price_in(plan: &Plan, body: &OJson) -> Result<Option<TokenPrice>, Problem> {
+    match body.get("price") {
+        Some(price) if plan.billing == Billing::PerToken && *price != OJson::Null => {
+            let at = [LocPart::from("body"), LocPart::from("price")];
+            token_price(price, &at).map(Some).map_err(Problem::invalid)
+        }
+        _ => Ok(None),
+    }
+}
+
+/// `PUT /api/ai/plan-choice`: run on this plan and model instead of the Claude API. A `price` goes into
+/// the price table of the spend caps.
 async fn choose_ai_plan<O: SignedIn>(
     State(state): State<AiState<O>>,
     headers: HeaderMap,
@@ -256,16 +270,28 @@ async fn choose_ai_plan<O: SignedIn>(
     if model.is_empty() || model.chars().count() > MODEL_MAX || model.chars().any(odd) {
         return Err(Problem::new(422, "choose a model by its id, up to 120 characters without spaces").into());
     }
+    let price = price_in(plan, &body)?;
     let choice = Choice { plan: plan.id, model, vision: flag(&body, "vision") };
     in_transaction!(state.db, |conn| {
         if !connection(&state.settings, conn, plan).await?.connected {
             return Err(Problem::new(409, format!("{} isn't connected yet", plan.name)).into());
         }
         super::choose(conn, &choice).await?;
-        let details = Map::from_iter([
+        let mut details = Map::from_iter([
             ("model".to_owned(), json!(choice.model)),
             ("vision".to_owned(), json!(choice.vision)),
         ]);
+        if let Some(price) = price {
+            let (mut limits, _) = ledger::load_limits(conn, &state.settings.ai).await?;
+            if limits.prices.iter().find(|(name, _)| *name == choice.model).map(|(_, p)| *p) != Some(price) {
+                if !limits.set_price(&choice.model, price) {
+                    let why = format!("the price table holds {MAX_PRICES} models and is full");
+                    return Err(Problem::new(422, why).into());
+                }
+                ledger::save_limits(conn, &limits).await?;
+            }
+            details.insert("price".to_owned(), json!({"input": price.input, "output": price.output}));
+        }
         let entry = Entry::new("operator", "settings.ai_plan_chosen").subject("ai_plan", plan.id.as_str());
         audit::append(conn, entry.details(details)).await?;
         Ok(json(plans_json(&state.settings, conn).await?))

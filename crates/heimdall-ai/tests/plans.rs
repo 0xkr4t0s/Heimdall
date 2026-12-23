@@ -21,8 +21,8 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use heimdall_ai::ledger::{self, Call, LedgerError};
 use heimdall_ai::plans::chatgpt::{self, AuthServer};
 use heimdall_ai::plans::{
-    self, HelperAccess, HelperCaller, HelperDesk, HelperProvider, PlanAnswer, PlanAuth, PlanConfig, PlanDesk,
-    PlanId, PlanProvider, PlanTask,
+    self, HelperAccess, HelperCaller, HelperDesk, HelperProvider, ListedPrice, PlanAnswer, PlanAuth,
+    PlanConfig, PlanDesk, PlanId, PlanProvider, PlanTask,
 };
 use heimdall_ai::policy::load_providers;
 use heimdall_ai::prompts::RenderedPrompt;
@@ -218,7 +218,7 @@ async fn who(provider: &dyn LlmProvider) -> Result<(Value, Usage), AiError> {
 }
 
 fn tokens(input: i64, output: i64) -> Usage {
-    Usage { input_tokens: Some(input), output_tokens: Some(output) }
+    Usage { input_tokens: Some(input), output_tokens: Some(output), cost_micros: None }
 }
 
 // --- the plans with a key -------------------------------------------------------------------------
@@ -296,6 +296,209 @@ async fn ai014_errors_say_what_to_do_and_never_hold_the_key() {
     p.then(200, cut);
     let e = who(&keyed(PlanId::Kimi, &p)).await.unwrap_err();
     assert_eq!((e.error_class(), e.usage), ("ParseError", Some(tokens(9, 1))));
+}
+
+// --- the APIs billed by the token (AI-017) --------------------------------------------------------
+
+/// A Chat Completions answer that says who, with this `usage`.
+fn billed(usage: Value) -> Value {
+    json!({"model": "m", "choices": [{"finish_reason": "stop", "message": {"content": "{\"who\":\"Ann\"}"}}],
+           "usage": usage})
+}
+
+#[tokio::test]
+async fn ai017_each_api_is_asked_in_its_own_way() {
+    let p = Provider::start().await;
+    let used = json!({"prompt_tokens": 50, "completion_tokens": 5, "total_tokens": 55});
+    p.then(200, billed(used.clone()));
+    who(&keyed(PlanId::OpenRouter, &p)).await.unwrap();
+    let seen = p.seen();
+    assert!(seen[0].agent.starts_with("heimdall/"));
+    let body = seen[0].json();
+    assert_eq!(
+        (&body["provider"], &body["reasoning"]),
+        (&json!({"data_collection": "deny"}), &json!({"effort": "max"}))
+    );
+
+    for (id, effort) in [(PlanId::Gemini, "xhigh"), (PlanId::Mistral, "high")] {
+        p.then(200, billed(used.clone()));
+        who(&keyed(id, &p)).await.unwrap();
+        let body = p.seen()[0].json();
+        assert_eq!((&body["reasoning_effort"], &body["max_tokens"]), (&json!(effort), &json!(16_000)));
+        assert!(body.get("provider").is_none() && body.get("reasoning").is_none());
+    }
+
+    p.says(r#"{"who":"Cy"}"#);
+    assert_eq!(who(&keyed(PlanId::OpenAi, &p)).await.unwrap(), (json!({"who": "Cy"}), tokens(100, 7)));
+    let seen = p.seen();
+    assert_eq!(
+        (seen[0].path.as_str(), seen[0].auth.as_str()),
+        ("/responses", format!("Bearer {KEY}").as_str())
+    );
+    let body = seen[0].json();
+    assert_eq!(
+        (&body["store"], &body["max_output_tokens"], &body["reasoning"]["effort"]),
+        (&json!(false), &json!(16_000), &json!("xhigh"))
+    );
+
+    // Mistral's reasoning comes in a part of its own.
+    let parts = json!([{"type": "thinking", "thinking": [{"type": "text", "text": "hm"}]},
+                       {"type": "text", "text": "{\"who\":"}, {"type": "text", "text": "\"Di\"}"}]);
+    p.then(
+        200,
+        json!({"choices": [{"finish_reason": "stop", "message": {"content": parts}}], "usage": used}),
+    );
+    assert_eq!(who(&keyed(PlanId::Mistral, &p)).await.unwrap().0, json!({"who": "Di"}));
+}
+
+#[tokio::test]
+async fn ai017_an_effort_the_model_doesnt_take_is_lowered_and_then_left_out() {
+    let p = Provider::start().await;
+    let no = json!([{"error": {"code": 400, "message": "Thinking level is not supported", "status": "INVALID_ARGUMENT"}}]);
+    p.then(400, no.clone()).then(400, no.clone()).then(200, billed(json!({})));
+    who(&keyed(PlanId::Gemini, &p)).await.unwrap();
+    let asked: Vec<Value> = p.seen().iter().map(|s| s.json()["reasoning_effort"].clone()).collect();
+    assert_eq!(asked, [json!("xhigh"), json!("high"), Value::Null]);
+
+    // An error that isn't about it, though it says so, ends.
+    p.then(400, no.clone()).then(400, no.clone()).then(400, no);
+    let e = who(&keyed(PlanId::Gemini, &p)).await.unwrap_err();
+    assert_eq!((e.error_class(), p.seen().len()), ("InvalidInput", 3));
+    assert!(e.message.contains("Thinking level"), "{}", e.message);
+}
+
+#[tokio::test]
+async fn ai017_the_bill_is_the_providers_own_where_it_gives_one() {
+    let p = Provider::start().await;
+    let cases = [
+        // What it charged; the other company's bill counts only with the operator's own key there.
+        (
+            PlanId::OpenRouter,
+            json!({"prompt_tokens": 50, "completion_tokens": 5, "cost": 0.0123456, "is_byok": false,
+                   "cost_details": {"upstream_inference_cost": 0.01}}),
+            (5, Some(12_346)),
+        ),
+        (
+            PlanId::OpenRouter,
+            json!({"prompt_tokens": 50, "completion_tokens": 5, "cost": 0.001, "is_byok": true,
+                   "cost_details": {"upstream_inference_cost": 0.01}}),
+            (5, Some(11_000)),
+        ),
+        // Gemini's reasoning is in the total only.
+        (
+            PlanId::Gemini,
+            json!({"prompt_tokens": 50, "completion_tokens": 5, "total_tokens": 255}),
+            (205, None),
+        ),
+    ];
+    for (id, usage, (output, cost_micros)) in cases {
+        p.then(200, billed(usage));
+        let (_, usage) = who(&keyed(id, &p)).await.unwrap();
+        assert_eq!(usage, Usage { cost_micros, ..tokens(50, output) });
+    }
+    // Both answers are paid for.
+    let paid = json!({"prompt_tokens": 1, "completion_tokens": 1, "cost": 0.5});
+    p.then(200, json!({"choices": [{"message": {"content": "no idea"}}], "usage": paid}))
+        .then(200, billed(paid));
+    let (_, usage) = who(&keyed(PlanId::OpenRouter, &p)).await.unwrap();
+    assert_eq!(usage, Usage { cost_micros: Some(1_000_000), ..tokens(2, 2) });
+}
+
+#[tokio::test]
+async fn ai017_errors_of_the_apis() {
+    let p = Provider::start().await;
+    let part_way = json!({"choices": [{"finish_reason": "error", "message": {"content": ""}}]});
+    let cases = [
+        (
+            PlanId::Gemini,
+            400,
+            json!([{"error": {"code": 400, "message": "Please pass a valid API key"}}]),
+            1,
+            "NotConfigured",
+            "check it in Settings",
+        ),
+        (
+            PlanId::Mistral,
+            401,
+            json!({"detail": "Invalid API Key"}),
+            1,
+            "NotConfigured",
+            "check it in Settings",
+        ),
+        (PlanId::Mistral, 400, json!({"message": "Invalid model: x"}), 1, "InvalidInput", "Invalid model"),
+        (PlanId::OpenRouter, 402, json!({}), 1, "Blocked", "credit"),
+        (
+            PlanId::OpenRouter,
+            404,
+            json!({"error": {"code": 404, "message": "No endpoints found matching your data policy"}}),
+            1,
+            "InvalidInput",
+            "data policy",
+        ),
+        (
+            PlanId::OpenRouter,
+            403,
+            json!({"error": {"code": 403, "message": "m", "metadata": {"error_type": "content_policy_violation"}}}),
+            1,
+            "ModelRefused",
+            "declined",
+        ),
+        (
+            PlanId::OpenRouter,
+            200,
+            json!({"error": {"code": 502, "message": "m"}}),
+            3,
+            "SourceUnavailable",
+            "502",
+        ),
+        (PlanId::OpenRouter, 200, part_way, 3, "SourceUnavailable", "part way"),
+        (PlanId::OpenAi, 401, json!({"error": {"code": "invalid_api_key"}}), 1, "NotConfigured", "check it"),
+        (PlanId::OpenAi, 429, json!({"error": {"code": "insufficient_quota"}}), 1, "Blocked", "credit"),
+    ];
+    for (id, status, body, calls, class, words) in cases {
+        for _ in 0..calls {
+            p.then(status, body.clone());
+        }
+        let e = who(&keyed(id, &p)).await.unwrap_err();
+        assert_eq!((e.error_class(), p.seen().len()), (class, calls), "{body}");
+        assert!(e.message.contains(words), "{}", e.message);
+    }
+}
+
+#[tokio::test]
+async fn ai017_the_models_that_can_answer_with_what_they_take_and_cost() {
+    let p = Provider::start().await;
+    let model = |id: &str, takes: Value, gives: Value, price: Value| {
+        json!({"id": id, "name": format!("The {id}"), "pricing": price,
+               "architecture": {"input_modalities": takes, "output_modalities": gives}})
+    };
+    let price = json!({"prompt": "0.0000008", "completion": "0.00004"});
+    p.then(
+        200,
+        json!({"data": [
+            model("a/sees", json!(["text", "image"]), json!(["text"]), price.clone()),
+            model("a/sees:batch", json!(["text", "image"]), json!(["text"]), price.clone()),
+            model("a/paints", json!(["text"]), json!(["image"]), price),
+            model("a/picks", json!(["text"]), json!(["text"]), json!({"prompt": "-1", "completion": "-1"})),
+        ]}),
+    );
+    let listed = keyed(PlanId::OpenRouter, &p).models().await.unwrap();
+    let of = |i: usize| (listed[i].id.as_str(), listed[i].vision, listed[i].price);
+    assert_eq!(listed.len(), 2);
+    assert_eq!(of(0), ("a/sees", Some(true), Some(ListedPrice { input: 0.8, output: 40.0 })));
+    assert_eq!(of(1), ("a/picks", Some(false), None));
+
+    p.then(200, json!({"data": [{"id": "models/gemini-4-neon"}, {"id": "models/gemini-embedding-2"}]}));
+    let listed = keyed(PlanId::Gemini, &p).models().await.unwrap();
+    assert_eq!((listed.len(), listed[0].id.as_str(), listed[0].vision), (1, "gemini-4-neon", None));
+
+    p.then(
+        200,
+        json!({"data": [{"id": "see", "capabilities": {"completion_chat": true, "vision": true}},
+                        {"id": "read", "capabilities": {"completion_chat": false, "vision": true}}]}),
+    );
+    let listed = keyed(PlanId::Mistral, &p).models().await.unwrap();
+    assert_eq!((listed.len(), listed[0].vision), (1, Some(true)));
 }
 
 #[tokio::test]
@@ -449,7 +652,7 @@ async fn ai014_a_plan_on_the_helper_is_chosen_once_the_operator_signed_in() {
     // The list comes from the helper, and no worker is asked.
     b.helper.then(Ok(json!({"models": [{"id": "opus", "name": "Opus", "vision": true}]})));
     let models = b.ok("GET", "/api/ai/plans/claudecode/models", None).await;
-    assert_eq!(models, json!({"models": [{"id": "opus", "name": "Opus", "vision": true}]}));
+    assert_eq!(models, json!({"models": [{"id": "opus", "name": "Opus", "vision": true, "price": null}]}));
     let (caller, action, input) = b.helper.seen().remove(0);
     assert_eq!((caller.actor.as_str(), action.as_str()), ("operator", "ask_models"));
     assert_eq!(input, json!({"provider": "claude"}));
@@ -953,5 +1156,84 @@ async fn ai011_a_plan_counts_against_the_token_caps_and_costs_nothing() {
         Err(LedgerError::SpendCapReached(_))
     ));
     drop(conn);
+    b.test_db.drop().await;
+}
+
+#[tokio::test]
+async fn ai017_an_api_billed_by_the_token_keeps_to_the_dollar_caps() {
+    let Some(b) = Bench::new().await else { return };
+    let out = b.ok("PUT", "/api/ai/plans/openrouter/key", Some(json!({"api_key": KEY}))).await;
+    let row = out["plans"].as_array().unwrap().iter().find(|p| p["id"] == "openrouter").unwrap();
+    assert_eq!((&row["connected"], &row["billing"]), (&json!(true), &json!("per_token")));
+    assert!(!out.to_string().contains(KEY));
+
+    // The price that comes with the choice joins the table, and the caps are about the chosen model.
+    let choose =
+        |price: Value| Some(json!({"plan": "openrouter", "model": "a/b", "vision": true, "price": price}));
+    let (status, text) =
+        b.send("PUT", "/api/ai/plan-choice", choose(json!({"input": -1, "output": 2})), true).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{text}");
+    b.ok("PUT", "/api/ai/plan-choice", choose(Value::Null)).await;
+    let usage = b.ok("GET", "/api/ai/usage", None).await;
+    assert_eq!((&usage["hosted_model"], &usage["hosted_model_priced"]), (&json!("a/b"), &json!(false)));
+    let cap = |prices: Value| Some(json!({"day_usd": 1.0, "prices": prices}));
+    assert_eq!(
+        b.send("PUT", "/api/ai/spend-limits", cap(json!({})), true).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    b.ok("PUT", "/api/ai/plan-choice", choose(json!({"input": 1.0, "output": 2.0}))).await;
+    let usage = b.ok("GET", "/api/ai/usage", None).await;
+    assert_eq!(usage["limits"]["prices"], json!({"a/b": {"input": 1.0, "output": 2.0}}));
+    b.ok("PUT", "/api/ai/spend-limits", cap(usage["limits"]["prices"].clone())).await;
+
+    // The provider's own bill goes before the table's; without one the table counts.
+    let ai = &b.settings.ai;
+    let call = |model: &str| Call {
+        case_id: None,
+        job_id: None,
+        run_id: None,
+        question_id: None,
+        adapter: "ai_extract".to_owned(),
+        provider: "openrouter".to_owned(),
+        model: model.to_owned(),
+        hosted: true,
+    };
+    let mut conn = b.db.begin().await.unwrap();
+    assert!(matches!(
+        ledger::reserve(&mut conn, ai, &call("c/unpriced"), &prompt()).await,
+        Err(LedgerError::SpendCapReached(_))
+    ));
+    let row = ledger::reserve(&mut conn, ai, &call("a/b"), &prompt()).await.unwrap();
+    ledger::settle(&mut conn, ai, row, Some("a/b-1201"), Some(&tokens(1000, 500))).await.unwrap();
+    assert_eq!(ledger::totals(&mut conn, None, None, None).await.unwrap().cost_micros, 2000);
+    let row = ledger::reserve(&mut conn, ai, &call("a/b"), &prompt()).await.unwrap();
+    let charged = Usage { cost_micros: Some(998_000), ..tokens(10, 10) };
+    ledger::settle(&mut conn, ai, row, Some("a/b"), Some(&charged)).await.unwrap();
+    assert_eq!(ledger::totals(&mut conn, None, None, None).await.unwrap().cost_micros, 1_000_000);
+    assert!(matches!(
+        ledger::reserve(&mut conn, ai, &call("a/b"), &prompt()).await,
+        Err(LedgerError::SpendCapReached(_))
+    ));
+    drop(conn);
+    b.test_db.drop().await;
+}
+
+#[tokio::test]
+async fn ai017_a_full_price_table_takes_no_more_and_stays_readable() {
+    let Some(b) = Bench::new().await else { return };
+    b.ok("PUT", "/api/ai/plans/mistral/key", Some(json!({"api_key": KEY}))).await;
+    let prices: Value = (0..50)
+        .map(|i| (format!("m{i:02}x"), json!({"input": 1, "output": 1})))
+        .collect::<serde_json::Map<_, _>>()
+        .into();
+    b.ok("PUT", "/api/ai/spend-limits", Some(json!({"prices": prices}))).await;
+    let choose =
+        |model: &str| Some(json!({"plan": "mistral", "model": model, "price": {"input": 2, "output": 2}}));
+    let (status, text) = b.send("PUT", "/api/ai/plan-choice", choose("new"), true).await;
+    assert!(status == StatusCode::UNPROCESSABLE_ENTITY && text.contains("full"), "{text}");
+    assert_eq!(b.ok("GET", "/api/ai/plans", None).await["choice"], Value::Null);
+    b.ok("PUT", "/api/ai/plan-choice", choose("m07x")).await;
+    let usage = b.ok("GET", "/api/ai/usage", None).await;
+    assert_eq!(usage["limits"]["prices"]["m07x"]["input"], json!(2.0));
     b.test_db.drop().await;
 }

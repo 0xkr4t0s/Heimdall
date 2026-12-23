@@ -445,7 +445,7 @@ async fn ai011_a_question_keeps_to_the_caps_and_its_calls_are_in_the_ledger() {
     let Some(db) = TestDatabase::migrated().await else { return };
     let mut kit = Kit::new(&db).await;
     let anna = kit.put("c1", "Person", json!({"name": "Anna"})).await;
-    let usage = Usage { input_tokens: Some(9_000), output_tokens: Some(100) };
+    let usage = Usage { input_tokens: Some(9_000), output_tokens: Some(100), cost_micros: None };
     let script = || [calls("find", query(all("Person"))), answers("answered", &[("Anna.", &[&anna])], "")];
     let run = async |kit: &Kit, cases: Value| {
         let id = kit.ask("Who?", cases).await;

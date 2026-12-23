@@ -10,6 +10,8 @@ import {
   getAiPlanModelsOptions,
   getAiPlansOptions,
   getAiPlansQueryKey,
+  getAiUsageOptions,
+  getAiUsageQueryKey,
   setAiPlanKeyMutation,
   signOutOfChatgptMutation,
   startChatgptSignInMutation,
@@ -53,6 +55,8 @@ function usePlansUpdate() {
   const queryClient = useQueryClient()
   return (next: AiPlans) => {
     queryClient.setQueryData(getAiPlansQueryKey(), next)
+    // The spend caps are about the model that is in use.
+    void queryClient.invalidateQueries({ queryKey: getAiUsageQueryKey() })
   }
 }
 
@@ -75,7 +79,8 @@ function ExternalLink({
   )
 }
 
-/** AI-014, ADR-0060: the operator's own coding subscriptions in place of the Claude API. */
+/** AI-017, ADR-0074 and AI-014, ADR-0060: other companies' APIs and the operator's own coding subscriptions
+ * in place of the Claude API. */
 export function AiPlansField() {
   const plans = useQuery({
     ...getAiPlansOptions(),
@@ -91,7 +96,7 @@ export function AiPlansField() {
   if (!data) {
     return plans.isError ? (
       <p className="border-t pt-4 text-destructive">
-        Couldn't load the subscriptions.
+        Couldn't load the other AI providers.
       </p>
     ) : (
       <Skeleton className="h-24" />
@@ -100,12 +105,13 @@ export function AiPlansField() {
   const chosen = data.plans.find((p) => p.id === data.choice?.plan)
   return (
     <FieldSet className="border-t pt-4">
-      <FieldLegend variant="label">Your subscriptions</FieldLegend>
+      <FieldLegend variant="label">Other AI providers</FieldLegend>
       <FieldDescription>
-        Run on a coding plan you already pay for instead of the Claude API. The
-        plan you choose is used by every case not set to the local model or off,
-        and that case material goes to the plan's company. If the plan stops
-        working, AI runs stop; nothing switches back by itself.
+        Run on another company's API, or on a coding plan you already pay for,
+        instead of the Claude API. The one you choose is used by every case not
+        set to the local model or off, and that case material goes to its
+        company. If it stops working, AI runs stop; nothing switches back by
+        itself.
       </FieldDescription>
       <div className="flex flex-wrap items-center gap-3">
         <p>
@@ -143,19 +149,49 @@ export function AiPlansField() {
       ) : null}
       {!data.key_storage_ready ? (
         <p className="text-muted-foreground">
-          To connect a plan with a key or with ChatGPT, set HEIMDALL_SECRETS_KEY
-          in deploy/.env (<code>heimdall secrets-key</code> makes one) and
-          restart Heimdall.
+          To connect a provider with a key or with ChatGPT, set
+          HEIMDALL_SECRETS_KEY in deploy/.env (<code>heimdall secrets-key</code>{" "}
+          makes one) and restart Heimdall.
         </p>
       ) : null}
-      <ul className="flex flex-col divide-y rounded-lg border">
-        {data.plans.map((plan) => (
-          <PlanRow key={plan.id} plan={plan} all={data} />
-        ))}
-      </ul>
+      <PlanList title="APIs billed by use" billing="per_token" all={data} />
+      <PlanList title="Your subscriptions" billing="subscription" all={data} />
     </FieldSet>
   )
 }
+
+function PlanList({
+  title,
+  billing,
+  all,
+}: {
+  title: string
+  billing: AiPlan["billing"]
+  all: AiPlans
+}) {
+  const id = `plans-${billing}`
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 id={id} className="font-medium">
+        {title}
+      </h3>
+      <ul
+        aria-labelledby={id}
+        className="flex flex-col divide-y rounded-lg border"
+      >
+        {all.plans
+          .filter((plan) => plan.billing === billing)
+          .map((plan) => (
+            <PlanRow key={plan.id} plan={plan} all={all} />
+          ))}
+      </ul>
+    </div>
+  )
+}
+
+/** What the button that chooses it says. */
+const chooseLabel = (plan: AiPlan) =>
+  plan.billing === "per_token" ? "Use this API" : "Use this plan"
 
 function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
   const [open, setOpen] = React.useState<"connect" | "model" | null>(null)
@@ -176,7 +212,9 @@ function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
     <li className="flex flex-col gap-3 p-4" aria-label={plan.name}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{plan.name}</span>
-        <Badge variant={standing.variant}>{standing.label}</Badge>
+        {plan.billing === "subscription" ? (
+          <Badge variant={standing.variant}>{standing.label}</Badge>
+        ) : null}
         <span className="text-muted-foreground">
           {plan.connected
             ? plan.account
@@ -199,7 +237,7 @@ function PlanRow({ plan, all }: { plan: AiPlan; all: AiPlans }) {
           {plan.connected ? (
             <>
               <Button size="sm" onClick={() => setOpen("model")}>
-                {inUse ? "Change model" : "Use this plan"}
+                {inUse ? "Change model" : chooseLabel(plan)}
               </Button>
               {onHelper ? null : <Disconnect plan={plan} />}
             </>
@@ -422,6 +460,21 @@ function ChatGptSignIn({ waiting }: { waiting: boolean }) {
   )
 }
 
+type Price = { input: string; output: string }
+
+const PRICE_PROBLEM = "Give both prices as numbers, or neither."
+
+/** Null for no price, undefined for one that can't be read. */
+function readPrice(price: Price) {
+  const [input, output] = [price.input.trim(), price.output.trim()]
+  if (!input && !output) return null
+  const read = { input: Number(input), output: Number(output) }
+  const good = (n: number) => Number.isFinite(n) && n >= 0
+  return input && output && good(read.input) && good(read.output)
+    ? read
+    : undefined
+}
+
 function ModelForm({
   plan,
   choice,
@@ -435,6 +488,16 @@ function ModelForm({
   const current = choice?.plan === plan.id ? choice : null
   const [model, setModel] = React.useState(current?.model ?? "")
   const [vision, setVision] = React.useState(current?.vision ?? false)
+  const perToken = plan.billing === "per_token"
+  const usage = useQuery({ ...getAiUsageOptions(), enabled: perToken })
+  // Typed here; before that, what the price table has for the model.
+  const [typed, setTyped] = React.useState<Price | null>(null)
+  const known = usage.data?.limits.prices?.[model.trim()]
+  const price = typed ?? {
+    input: known ? String(known.input) : "",
+    output: known ? String(known.output) : "",
+  }
+  const [problem, setProblem] = React.useState<string | null>(null)
   const models = useQuery({
     ...getAiPlanModelsOptions({ path: { plan: plan.id } }),
     retry: false,
@@ -453,14 +516,22 @@ function ModelForm({
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        choose.mutate({ body: { plan: plan.id, model: model.trim(), vision } })
+        const body = { plan: plan.id, model: model.trim(), vision }
+        if (!perToken) {
+          choose.mutate({ body })
+          return
+        }
+        const read = readPrice(price)
+        setProblem(read === undefined ? PRICE_PROBLEM : null)
+        if (read !== undefined)
+          choose.mutate({ body: { ...body, price: read } })
       }}
     >
       <Field data-invalid={choose.isError || undefined}>
         <FieldLabel htmlFor={id}>Model</FieldLabel>
         <FieldDescription>
           {models.isPending
-            ? "Asking for the plan's models…"
+            ? "Asking for the models…"
             : models.isError
               ? `Couldn't list the models (${errorMessage(models.error)}). You can still type a model's id.`
               : "Pick one from the list or type its id."}
@@ -477,6 +548,15 @@ function ModelForm({
               (m) => m.id === event.target.value
             )
             if (typeof listed?.vision === "boolean") setVision(listed.vision)
+            // A price typed for another model isn't this one's.
+            setTyped(
+              listed?.price
+                ? {
+                    input: String(listed.price.input),
+                    output: String(listed.price.output),
+                  }
+                : null
+            )
           }}
           className="font-mono"
         />
@@ -501,9 +581,37 @@ function ModelForm({
           This model can read pictures
         </FieldLabel>
       </Field>
+      {perToken ? (
+        <Field data-invalid={problem !== null || undefined}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["input", "output"] as const).map((side) => (
+              <Field key={side}>
+                <FieldLabel htmlFor={`${id}-${side}`}>
+                  {side === "input" ? "Input" : "Output"}, $ per million tokens
+                </FieldLabel>
+                <Input
+                  id={`${id}-${side}`}
+                  inputMode="decimal"
+                  placeholder="No price"
+                  value={price[side]}
+                  onChange={(event) =>
+                    setTyped({ ...price, [side]: event.target.value })
+                  }
+                  className="font-mono"
+                />
+              </Field>
+            ))}
+          </div>
+          <FieldDescription>
+            From the provider's price list. Spend caps in dollars need it: with
+            such a cap and no price, AI runs are refused.
+          </FieldDescription>
+          {problem ? <FieldError>{problem}</FieldError> : null}
+        </Field>
+      ) : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={!model.trim() || choose.isPending}>
-          Use this plan
+          {chooseLabel(plan)}
         </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel

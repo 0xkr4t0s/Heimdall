@@ -197,6 +197,7 @@ fn usage(body: &Map<String, Value>) -> Usage {
     Usage {
         input_tokens: body.get("prompt_eval_count").and_then(Value::as_i64),
         output_tokens: body.get("eval_count").and_then(Value::as_i64),
+        cost_micros: None,
     }
 }
 

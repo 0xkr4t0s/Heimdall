@@ -714,7 +714,7 @@ async fn ai011_each_turn_keeps_the_caps_and_is_written_down() {
     let words = |n: usize| RenderedPrompt::new("t.v1", "", "u".repeat(3 * n));
     let options = TurnOptions::default();
 
-    let spent = Usage { input_tokens: Some(700), output_tokens: Some(50) };
+    let spent = Usage { input_tokens: Some(700), output_tokens: Some(50), cost_micros: None };
     let cut = AiError::parse_error("cut").with_usage(spent);
     let fake = FakeProvider::conversing([
         ScriptedTurn::says("One."),
@@ -722,7 +722,7 @@ async fn ai011_each_turn_keeps_the_caps_and_is_written_down() {
         ScriptedTurn::fails(cut),
         ScriptedTurn::fails(AiError::source_unavailable("down")),
     ])
-    .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100) });
+    .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100), cost_micros: None });
     let mut conversation = Conversation::new(&words(100), &[]).unwrap();
     let one = take_turn(&db, &ai, &caller, &fake, &mut conversation, options).await.unwrap();
     assert_eq!(one.text, "One.");
