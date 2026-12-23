@@ -374,8 +374,9 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
     !watched?.length
 
   return (
+    // As high as the window leaves: the case header (3rem) and the padding (3.5rem) are taken off.
     <div className="flex flex-wrap items-stretch gap-5">
-      <div className="flex h-[calc(100svh-16rem)] min-h-[30rem] min-w-0 flex-[2_1_560px] flex-col overflow-hidden rounded-xl border bg-card">
+      <div className="flex h-[calc(100svh-16rem)] min-h-[30rem] min-w-0 flex-[2_1_560px] flex-col overflow-hidden rounded-xl border bg-card md:h-[calc(100svh-6.5rem)]">
         <div className="relative min-h-0 flex-1">
           {cfg ? (
             <MapView
@@ -430,7 +431,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
       </div>
       <aside
         aria-label="On this map"
-        className="flex max-h-[calc(100svh-16rem)] min-h-[30rem] min-w-0 flex-[1_1_320px] flex-col gap-5 overflow-y-auto rounded-xl border bg-card px-5 py-4"
+        className="flex max-h-[calc(100svh-16rem)] min-h-[30rem] min-w-0 flex-[1_1_320px] flex-col gap-5 overflow-y-auto rounded-xl border bg-card px-5 py-4 md:max-h-[calc(100svh-6.5rem)]"
       >
         {nothing ? (
           <section

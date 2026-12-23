@@ -8093,6 +8093,12 @@ export type InboxInvestigation = {
      */
     detail: string;
     /**
+     * Goal
+     *
+     * What a case investigation should find out (AI-009); null for the place of a picture.
+     */
+    goal: string | null;
+    /**
      * Held Calls
      */
     held_calls: number;
@@ -8125,12 +8131,15 @@ export type InboxInvestigation = {
      *
      * Null only when the stored state can't be read.
      */
-    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'private_values' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'budget.usd' | 'budget.minutes' | 'round_failed' | null;
+    reason: 'step' | 'done' | 'paused' | 'outside_tools' | 'private_values' | 'plan' | 'budget.rounds' | 'budget.tool_calls' | 'budget.input_tokens' | 'budget.usd' | 'budget.minutes' | 'round_failed' | null;
     /**
      * Since
      */
     since: string;
-    subject: InboxEvidence;
+    /**
+     * The picture, video or text it is about; null for one that has only a goal.
+     */
+    subject: InboxEvidence | null;
     /**
      * Title
      */
@@ -8260,6 +8269,12 @@ export type InboxProposals = {
      * Names the item for as long as it is listed.
      */
     id: string;
+    /**
+     * Investigation Id
+     *
+     * Set when the agent of an investigation proposed them.
+     */
+    investigation_id: string | null;
     /**
      * Job Id
      */
@@ -8400,6 +8415,12 @@ export type InboxRun = {
 export type InboxRunningInvestigation = {
     case: InboxCase;
     /**
+     * Goal
+     *
+     * What a case investigation should find out (AI-009); null for the place of a picture.
+     */
+    goal: string | null;
+    /**
      * Id
      *
      * Names the item for as long as it is listed.
@@ -8425,7 +8446,10 @@ export type InboxRunningInvestigation = {
      * Since
      */
     since: string;
-    subject: InboxEvidence;
+    /**
+     * The picture, video or text it is about; null for one that has only a goal.
+     */
+    subject: InboxEvidence | null;
     /**
      * Title
      */
