@@ -58,6 +58,7 @@ pub struct Tokens {
 /// registration, which the next sign-in to the same account uses.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
+    /// Names this deployment to OpenAI, which takes only URNs: `urn:uuid:<version 4 UUID>`.
     pub host_id: String,
     pub client_id: Option<String>,
     /// OpenAI's id for the account, and its address to show.
@@ -76,7 +77,7 @@ impl std::fmt::Debug for Session {
 
 impl Session {
     fn new() -> Self {
-        Self { host_id: random(16), client_id: None, account: None, email: None, tokens: None, version: 1 }
+        Self { host_id: new_host_id(), client_id: None, account: None, email: None, tokens: None, version: 1 }
     }
 }
 
@@ -128,6 +129,18 @@ fn random(bytes: usize) -> String {
     B64URL.encode(bytes)
 }
 
+/// OpenAI refuses the sign-in when the id has another form.
+const HOST_ID_PREFIX: &str = "urn:uuid:";
+
+fn new_host_id() -> String {
+    let mut bytes: [u8; 16] = rand::random();
+    // Version 4, variant 1 (RFC 9562 §5.4).
+    bytes[6] = bytes[6] & 0x0f | 0x40;
+    bytes[8] = bytes[8] & 0x3f | 0x80;
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    format!("{HOST_ID_PREFIX}{}-{}-{}-{}-{}", &hex[..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..])
+}
+
 fn now() -> i64 {
     OffsetDateTime::now_utc().unix_timestamp()
 }
@@ -173,6 +186,14 @@ pub async fn waiting(conn: &mut PgConnection, master: Option<&Secret>) -> Result
 pub async fn begin(conn: &mut PgConnection, master: Option<&Secret>, port: u16) -> Result<String, KeyError> {
     let vault = Vault::new(master)?;
     let session = match session(conn, master).await {
+        // Made by a version whose ids OpenAI refused, so nothing is registered under it.
+        Ok(Some(mut session))
+            if session.client_id.is_none() && !session.host_id.starts_with(HOST_ID_PREFIX) =>
+        {
+            session.host_id = new_host_id();
+            write(conn, &vault, SESSION, &session).await?;
+            session
+        }
         Ok(Some(session)) => session,
         // One sealed under another HEIMDALL_SECRETS_KEY is of no use any more.
         Ok(None) | Err(KeyError::Vault(_)) => {
