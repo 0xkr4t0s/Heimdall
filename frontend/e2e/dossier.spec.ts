@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
+import { openSection } from "./sections.ts"
 
 // CORE-017 (Q9b): a dossier written, given live blocks from the editor and from another screen, and
 // exported, against the real API and worker.
@@ -14,10 +15,9 @@ test("CORE-017: write a dossier with live blocks and export it", async ({
   await page.getByRole("dialog").getByLabel("Title").fill("E2E dossier")
   await page.getByRole("button", { name: "Create case" }).click()
   await expect(page).toHaveURL(/\/cases\/[0-9A-Z]{26}$/)
-  const sections = page.getByRole("navigation", { name: "Case sections" })
   const saved = page.getByRole("status").getByText("Saved", { exact: true })
 
-  await sections.getByRole("link", { name: "Dossiers" }).click()
+  await openSection(page, "Dossiers")
   await page.getByRole("button", { name: "New dossier" }).click()
   await page.getByRole("dialog").getByLabel("Title").fill("What we know")
   await page.getByRole("button", { name: "Create", exact: true }).click()
@@ -34,7 +34,7 @@ test("CORE-017: write a dossier with live blocks and export it", async ({
   await expect(blocks.getByText("Nothing in the case fits.")).toBeVisible()
   await expect(saved).toBeVisible()
 
-  await sections.getByRole("link", { name: "Evidence" }).click()
+  await openSection(page, "Evidence")
   await page.getByLabel("Upload files").setInputFiles({
     name: "note.txt",
     mimeType: "text/plain",

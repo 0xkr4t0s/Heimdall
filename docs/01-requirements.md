@@ -178,7 +178,7 @@ Details are in [03-data-model.md](03-data-model.md).
 
 | ID | Pri | MS | Requirement | Status |
 |----|-----|----|-------------|--------|
-| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Timeline, Evidence, Jobs, Notes), adapter health page, settings. | done (R21, 2026-12-18: the Rust API serves the built SPA as the Python one did) |
+| UI-001 | M | M0 | Single-page web app with: case list, case workspace (tabs: Overview, Graph, Map, Timeline, Evidence, Jobs, Notes), adapter health page, settings. | done (R21, 2026-12-18: the Rust API serves the built SPA as the Python one did; V12, 2026-12-23: one-line case header) |
 | UI-002 | M | M0 | A job panel showing live progress per adapter run, partial results as they arrive, and errors with retry. | done |
 | UI-003 | M | M1 | **Human handoff for browser challenges.** When a browser adapter hits a CAPTCHA or login wall, the UI shall show a live view of that browser session (noVNC or a CDP screencast) so the operator can solve it, after which the job resumes. | done (R25, 2026-12-19: the browser runtime, live-view address and live-view routes in Rust, `heimdall-browser`, mounted by `heimdall-api`; A22, 2026-12-19: the `browser_warmup` adapter in Rust) |
 | UI-004 | S | any | A keyboard-driven command palette (search entities, run adapters, jump to case). | done (X.1, 2026-12-22) |

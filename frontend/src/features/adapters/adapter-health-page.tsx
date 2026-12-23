@@ -95,14 +95,14 @@ export function AdapterHealthPage() {
           adapters.data ? `${items.length} adapters, ${on} on.` : undefined
         }
       />
-      <div className="w-full max-w-[1360px] px-6 py-7 md:px-10">
+      <div className="w-full px-6 py-7 md:px-10">
         {adapters.isPending ? (
           <Skeleton className="h-40" />
         ) : adapters.isError ? (
           <p className="text-destructive">{errorMessage(adapters.error)}</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border bg-card">
-            <table className="w-full min-w-[1360px] text-left">
+            <table className="w-full min-w-[1040px] text-left">
               <thead className="border-b text-sm text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-normal">Status</th>
@@ -113,7 +113,8 @@ export function AdapterHealthPage() {
                   <th className="px-3 py-3 font-normal">Canary</th>
                   <th className="px-3 py-3 font-normal">Success, 7 days</th>
                   <th className="px-3 py-3 font-normal">
-                    Latency, median / p95
+                    Latency,{" "}
+                    <span className="whitespace-nowrap">median / p95</span>
                   </th>
                   <th className="px-3 py-3 font-normal">On</th>
                 </tr>
@@ -131,9 +132,9 @@ export function AdapterHealthPage() {
                           label={health.label}
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="min-w-40 px-3 py-3">
                         <div className="font-semibold">{a.title}</div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-sm wrap-anywhere text-muted-foreground">
                           {a.name}{" "}
                           <span className="font-mono text-xs">{a.version}</span>
                           {a.off_reason && !a.enabled
@@ -144,7 +145,7 @@ export function AdapterHealthPage() {
                       <td className="px-3 py-3 text-text-secondary">
                         {a.egress_route}
                       </td>
-                      <td className="px-3 py-3 text-text-secondary">
+                      <td className="min-w-36 px-3 py-3 text-sm text-text-secondary">
                         {a.last_success_at ? (
                           <Time value={a.last_success_at} />
                         ) : (
@@ -163,7 +164,7 @@ export function AdapterHealthPage() {
                           "None"
                         )}
                       </td>
-                      <td className="max-w-[260px] px-3 py-3 text-sm text-text-secondary">
+                      <td className="max-w-[200px] px-3 py-3 text-sm text-text-secondary">
                         <div>
                           {canary.text}
                           {canary.at ? (
@@ -182,10 +183,10 @@ export function AdapterHealthPage() {
                           </div>
                         ) : null}
                       </td>
-                      <td className="px-3 py-3 text-text-secondary tabular-nums">
+                      <td className="px-3 py-3 text-sm whitespace-nowrap text-text-secondary tabular-nums">
                         {metrics.success}
                       </td>
-                      <td className="px-3 py-3 text-text-secondary tabular-nums">
+                      <td className="px-3 py-3 text-sm text-text-secondary tabular-nums">
                         {metrics.latency}
                       </td>
                       <td className="px-3 py-3">
