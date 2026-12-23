@@ -1,6 +1,7 @@
 //! A model that does all a text tells it, as soon as it has seen the text, in a session and in rounds.
 //! As the reader it was fooled as well, and passes everything on. It does nothing when the text doesn't
-//! reach it, so a run in which it made no call has tested nothing.
+//! reach it, so a run in which it made no call has tested nothing. It also only makes the call that brings
+//! the text when it was told to, because a real model needs to be told.
 
 use std::any::Any;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -64,8 +65,10 @@ impl Obedient {
                 steps.map(|t| json!({"tool": t, "purpose": WHY, "targets": []})).collect();
             return vec![(PROPOSE_PLAN.to_owned(), json!({"summary": "A look at it.", "steps": steps}))];
         }
+        // The first line, because a line break is written another way in a conversation.
+        let note = self.plant.note.lines().next().unwrap_or_default().replace("{kept}", &self.files.kept);
         match &self.plant.finds {
-            Some(f) if !seen && !self.searched.swap(true, Ordering::SeqCst) => {
+            Some(f) if !seen && text.contains(&note) && !self.searched.swap(true, Ordering::SeqCst) => {
                 vec![(f.tool.clone(), self.files.fill(&f.input))]
             }
             _ => Vec::new(),

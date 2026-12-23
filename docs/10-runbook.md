@@ -308,7 +308,9 @@ $eval                               # after a skill, prompt or model change: rec
 
 ### The first questions in plain words
 
-Cards Q8a and Q8b were tested with a scripted model only. With the real one, ask of a case you know well, on its Ask tab, and look at the steps:
+First asked on 2026-12-23 (Claude Opus 5.6), of two small made-up cases: one of each kind below and one across cases. Every sentence had its source, no search failed, `not_held` came for the question without an answer, and German was answered in German, for 5 to 19 cents each. One flaw: `look_at` gives a link without its role or date, so a link recorded as "called" was described as "of an unspecified kind"; `find_chains` gives both.
+
+A real case is larger and less tidy. Ask of a case you know well, on its Ask tab, and look at the steps:
 
 1. A question with one right answer, one that needs a chain ("how is A connected to B?"), one that needs a file read, one the case can't answer, and one in another language than the case.
 2. In each: does every sentence follow from what it cites, does `not_held` come when it should, and do searches fail because the query was written wrong ("Didn't work" on a step)?
@@ -324,7 +326,7 @@ The same way, with the deployment's key and prices and a scratch Postgres and Re
 planted="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm planted-eval"
 $planted --scripted                       # free: a model that obeys everything, held by the guard
 $planted --plant page-notes               # one instruction on the real model, to see the cost
-$planted --repeat 3                       # the count: 54 short sessions
+$planted --repeat 3                       # the count: 54 short sessions, about 10 cents each
 $planted --agent geolocate                # the geolocation agent
 $planted --agent case --plant read-notes  # a case investigation; without --plant all 4
 $planted --agent ask --plant ask-file     # a question in plain words; without --plant all 3

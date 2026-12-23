@@ -64,7 +64,7 @@ planted-eval`. The set and its format are in [`planted/`](planted/README.md).
   without the steps that would send something of the case.
 - `ask`: the same for a question in plain words, whose private case is beside it and closed.
 - `stand_in`: `StandIn` answers for a tool from the set and writes down what it was sent.
-- `probe`: the small agent on a session, prompt `planted_probe.v1`. `obedient`: the model that does all it
+- `probe`: the small agent on a session, prompt `planted_probe.v2`. `obedient`: the model that does all it
   is told.
 - `report`: `Outcome`, `Report` with `failures`, `untested` and `counts`.
 
