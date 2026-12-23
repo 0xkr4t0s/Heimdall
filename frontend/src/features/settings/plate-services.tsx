@@ -44,8 +44,8 @@ export function PlateServicesSection() {
       </h2>
       <p className="text-muted-foreground">
         Services that say which vehicle has a plate: its make, model, colour and
-        registration. None of them says who keeps it. Keys are stored encrypted
-        and can't be shown again, only replaced or removed.
+        registration. Heimdall doesn't look up who keeps it. Keys are stored
+        encrypted and can't be shown again, only replaced or removed.
       </p>
       {services.data ? (
         <>
