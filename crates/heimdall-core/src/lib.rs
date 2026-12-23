@@ -6,6 +6,7 @@
 //! - [`ids`], [`timeutil`]: ULIDs and UTC time.
 //! - [`canonical`]: canonical JSON and SHA-256 for hashing (audit chain, config hashes).
 //! - [`logging`]: JSON logs with secret redaction (NFR-006, NFR-008).
+//! - [`plates`]: number plates and the services that look them up (INV-012).
 //! - [`secret`]: a string that never prints.
 //! - [`vault`]: keys the operator enters in Settings, sealed at rest (ADR-0028).
 //! - [`evidence`]: the evidence reference types adapters and the API pass around (05).
@@ -16,6 +17,7 @@ pub mod errors;
 pub mod evidence;
 pub mod ids;
 pub mod logging;
+pub mod plates;
 pub mod secret;
 pub mod timeutil;
 pub mod vault;

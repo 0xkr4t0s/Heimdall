@@ -1,0 +1,21 @@
+[
+  {
+    "kenteken": "XX999X",
+    "voertuigsoort": "Personenauto",
+    "merk": "TESTMERK",
+    "handelsbenaming": "TESTMERK EEN",
+    "vervaldatum_apk": "20271123",
+    "datum_tenaamstelling": "20210305",
+    "inrichting": "hatchback",
+    "aantal_zitplaatsen": "5",
+    "eerste_kleur": "GRIJS",
+    "tweede_kleur": "Niet geregistreerd",
+    "cilinderinhoud": "1498",
+    "datum_eerste_toelating": "20180704",
+    "wam_verzekerd": "Ja",
+    "export_indicator": "Nee",
+    "openstaande_terugroepactie_indicator": "Nee",
+    "taxi_indicator": "Nee",
+    "datum_eerste_toelating_dt": "2018-07-04T00:00:00.000"
+  }
+]

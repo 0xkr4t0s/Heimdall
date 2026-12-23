@@ -16,6 +16,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { PlateSuggestions } from "@/features/plates/plate-suggestions"
 import { StartedByRule } from "@/features/rules/started-by"
 import { liveJobIds } from "./agent"
 import { AgentBar } from "./agent-bar"
@@ -104,6 +105,11 @@ export function GeolocatePage({
         investigation={investigation}
         kase={kase.data}
         toolTitles={toolTitles}
+      />
+      <PlateSuggestions
+        caseId={investigation.case_id}
+        investigationId={investigation.id}
+        clues={clues}
       />
       <PaneLayout
         className="flex-1"

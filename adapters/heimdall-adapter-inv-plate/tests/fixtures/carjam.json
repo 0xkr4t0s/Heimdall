@@ -1,0 +1,22 @@
+{
+  "plate": "ZZZ000",
+  "year_of_manufacture": "2017",
+  "make": "TESTMAKE",
+  "model": "FIVE",
+  "submodel": "GSX",
+  "vin": "TESTVIN0000000005",
+  "cc_rating": "2488",
+  "main_colour": "Silver",
+  "second_colour": "",
+  "body_style": "SW",
+  "reported_stolen": "N",
+  "country_of_origin": "JPN",
+  "date_of_first_registration_in_nz": "1503921600",
+  "no_of_seats": "5",
+  "expiry_date_of_last_successful_wof": 1607166000,
+  "licence_expiry_date": "1598529600",
+  "transmission": "6-gear automatic",
+  "number_of_owners": "4",
+  "tla": "EXAMPLETOWN",
+  "postcode": "0000"
+}

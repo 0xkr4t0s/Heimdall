@@ -3590,6 +3590,51 @@
         "title": "CasePatch",
         "type": "object"
       },
+      "CasePlate": {
+        "properties": {
+          "complete": {
+            "description": "Whether every character was read, so that it can be looked up.",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "countries": {
+            "description": "The countries it can be from, ISO 3166-1 alpha-2; empty when the clue doesn't say.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "investigation_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Investigation Ids",
+            "type": "array"
+          },
+          "lookups": {
+            "items": {
+              "$ref": "#/components/schemas/PlateLookupJob"
+            },
+            "title": "Lookups",
+            "type": "array"
+          },
+          "plate": {
+            "description": "Letters and digits, with `?` for one that couldn't be read.",
+            "title": "Plate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plate",
+          "complete",
+          "countries",
+          "investigation_ids",
+          "lookups"
+        ],
+        "title": "CasePlate",
+        "type": "object"
+      },
       "CaseReferenceOut": {
         "description": "The people and organisations of a case against the reference shelf.",
         "properties": {
@@ -18277,6 +18322,207 @@
         "title": "PlanSignOutOut",
         "type": "object"
       },
+      "PlateKeyIn": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PlateKeyIn",
+        "type": "object"
+      },
+      "PlateLookupJob": {
+        "description": "A lookup of the plate that ended well or still goes on.",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status",
+          "country"
+        ],
+        "title": "PlateLookupJob",
+        "type": "object"
+      },
+      "PlateServiceStatus": {
+        "properties": {
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key_env": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The environment variable that sets the key too.",
+            "title": "Key Env"
+          },
+          "key_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Hint"
+          },
+          "key_problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Problem"
+          },
+          "key_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "settings",
+                  "environment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Source"
+          },
+          "key_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Updated At"
+          },
+          "needs_key": {
+            "title": "Needs Key",
+            "type": "boolean"
+          },
+          "official": {
+            "description": "The country's own register, not a company.",
+            "title": "Official",
+            "type": "boolean"
+          },
+          "ready": {
+            "description": "Whether it can be asked now.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "returns": {
+            "description": "What an answer says.",
+            "title": "Returns",
+            "type": "string"
+          },
+          "terms": {
+            "description": "What a key costs.",
+            "title": "Terms",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "official",
+          "countries",
+          "returns",
+          "terms",
+          "url",
+          "needs_key",
+          "ready",
+          "key_source",
+          "key_hint",
+          "key_updated_at",
+          "key_problem",
+          "key_env"
+        ],
+        "title": "PlateServiceStatus",
+        "type": "object"
+      },
+      "PlateServices": {
+        "properties": {
+          "countries_with_states": {
+            "description": "Countries whose plates need a state or province named with them.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Countries With States",
+            "type": "array"
+          },
+          "key_storage_ready": {
+            "description": "Whether a key can be entered: `HEIMDALL_SECRETS_KEY` is set.",
+            "title": "Key Storage Ready",
+            "type": "boolean"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/PlateServiceStatus"
+            },
+            "title": "Services",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key_storage_ready",
+          "countries_with_states",
+          "services"
+        ],
+        "title": "PlateServices",
+        "type": "object"
+      },
       "Point": {
         "additionalProperties": false,
         "properties": {
@@ -29877,6 +30123,43 @@
         ]
       }
     },
+    "/api/cases/{case_id}/plates": {
+      "get": {
+        "description": "The number plates the case's investigations read, the newest first, from their `licence_plate` clues that nobody rejected: for each the countries it can be from and the lookups already made. `GET /api/plate-services` says which services know those countries. Nothing is looked up.",
+        "operationId": "list_case_plates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CasePlate"
+                  },
+                  "title": "Response List Case Plates",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Case Plates",
+        "tags": [
+          "plates"
+        ]
+      }
+    },
     "/api/cases/{case_id}/recipes": {
       "post": {
         "description": "Start a recipe as one job (CORE-013). Follow it like any job; job lists carry its steps in recipe_run.",
@@ -35377,6 +35660,102 @@
         "summary": "Update Note",
         "tags": [
           "cases"
+        ]
+      }
+    },
+    "/api/plate-services": {
+      "get": {
+        "description": "The number plate lookup services (INV-012), in the order `inv_plate` asks them: the countries each knows, what an answer says, what a key costs and whether it is set. Nothing is contacted, and no key is returned: for one entered in Settings, only its last 4 characters.",
+        "operationId": "list_plate_services",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlateServices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Plate Services",
+        "tags": [
+          "plates"
+        ]
+      }
+    },
+    "/api/plate-services/{service_id}/key": {
+      "delete": {
+        "description": "Removes the key entered in Settings; the environment's applies again.",
+        "operationId": "clear_plate_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "title": "Service Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlateServices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Clear Plate Key",
+        "tags": [
+          "plates"
+        ]
+      },
+      "put": {
+        "description": "Enters or replaces a service's key: write-only, stored encrypted (ADR-0028), used from the next lookup and before the environment's. 409 without `HEIMDALL_SECRETS_KEY` or for a service that needs no key.",
+        "operationId": "set_plate_key",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "title": "Service Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlateKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlateServices"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Set Plate Key",
+        "tags": [
+          "plates"
         ]
       }
     },

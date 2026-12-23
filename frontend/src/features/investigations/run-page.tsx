@@ -46,6 +46,7 @@ import {
   SessionBudgetDialog,
   useSession,
 } from "@/features/geolocate/session-budget"
+import { PlateSuggestions } from "@/features/plates/plate-suggestions"
 import { StartedByRule } from "@/features/rules/started-by"
 import { cn } from "@/lib/utils"
 import { Feed } from "./feed"
@@ -260,6 +261,11 @@ function Run({
                   toolTitles={toolTitles}
                 />
               ) : null}
+              <PlateSuggestions
+                caseId={inv.case_id}
+                investigationId={inv.id}
+                clues={hints}
+              />
             </Asks>
             <section aria-label="Findings" className="flex flex-col">
               <div className="flex flex-wrap items-center gap-3 pb-3">

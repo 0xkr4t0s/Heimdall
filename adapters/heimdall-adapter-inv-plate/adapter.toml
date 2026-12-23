@@ -1,0 +1,50 @@
+# W2.17 (INV-012): the vehicle a number plate belongs to. The Dutch, Israeli and Greek registers need
+# no key. The others are asked once their key is entered in Settings, or set here:
+#   HEIMDALL_ADAPTER__INV_PLATE__DVLA_API_KEY        HEIMDALL_ADAPTER__INV_PLATE__VEGVESEN_API_KEY
+#   HEIMDALL_ADAPTER__INV_PLATE__MOTORAPI_TOKEN      HEIMDALL_ADAPTER__INV_PLATE__BAZA_GAI_API_KEY
+#   HEIMDALL_ADAPTER__INV_PLATE__CARJAM_API_KEY      HEIMDALL_ADAPTER__INV_PLATE__CARSXE_API_KEY
+#   HEIMDALL_ADAPTER__INV_PLATE__REGCHECK_API_KEY
+name = "inv_plate"
+version = "1.0.0"
+kind = "api"
+title = "Number plate lookup"
+inputs = ["NumberPlate"]
+outputs = ["Vehicle"]
+source_key = "plates"
+enabled_by_default = true
+requires = []
+
+[rate_limit]
+# 11-data-sources: one bucket for all services, set by the slowest: the Greek register allows one
+# request a second. One token per request.
+rate = 1
+per_seconds = 1
+burst = 1
+concurrency = 1
+
+[timeouts]
+run_s = 300
+
+[egress]
+default_route = "vpn"  # the plate is the subject under investigation
+
+[retry]
+max_attempts = 3
+on = ["RateLimited", "SourceUnavailable", "Timeout"]
+
+[pivot]                            # input kind → input field (GRAPH-007)
+NumberPlate = "plate"              # gb:AB12CDE
+
+[config]
+rdw_endpoint = "https://opendata.rdw.nl/resource"
+gov_il_endpoint = "https://data.gov.il/api/3/action/datastore_search"
+opencar_gr_endpoint = "https://opencar.data.gov.gr/api/v1/vehicles"
+dvla_endpoint = "https://driver-vehicle-licensing.api.gov.uk/vehicle-enquiry/v1/vehicles"
+vegvesen_endpoint = "https://akfell-datautlevering.atlas.vegvesen.no/enkeltoppslag/kjoretoydata"
+motorapi_endpoint = "https://api.motorapi.dk/v2/vehicles"
+baza_gai_endpoint = "https://baza-gai.com.ua/nomer"
+carjam_endpoint = "https://www.carjam.co.nz/a/vehicle:abcd"
+carsxe_endpoint = "https://api.carsxe.com/v2/platedecoder"
+regcheck_endpoint = "https://www.regcheck.org.uk/api/reg.asmx"
+carjam_wait_s = 2                  # between questions while CarJam still fetches the record
+max_bytes = 2000000

@@ -39,6 +39,7 @@ pub mod health;
 pub mod mimetypes;
 pub mod openapi;
 pub mod paths;
+pub mod plates;
 pub mod rules;
 pub mod spa;
 pub mod starlette;
@@ -109,6 +110,7 @@ pub fn routes(state: AppState) -> Router {
         .merge(heimdall_geoint::router::<AppState>())
         .merge(heimdall_agent::router::<AppState>())
         .merge(chronolocation::router().with_state::<AppState>(state.clone()))
+        .merge(plates::router().with_state::<AppState>(state.clone()))
         .merge(heimdall_recipes::router::<AppState>(RecipesState::new(&jobs)))
         .merge(heimdall_jobs::router::<AppState>(jobs))
         .merge(heimdall_fusion::router::<AppState>(FusionState {

@@ -12,6 +12,7 @@
 //! - `EmailAddress`: each email-typed value of the entity (FtM's `Email` schema is a message).
 //! - `CompanyId`: what identifies a company in its register, as 03 §3 writes it: `lei:<LEI>` and
 //!   `<jurisdiction>:<registration number>`.
+//! - `NumberPlate`: a `Vehicle`'s registration number with its country, `gb:AB12CDE`.
 //! - An FtM or `Hd*` schema name: the entity's caption, for entities of that schema or one
 //!   extending it.
 //!
@@ -21,6 +22,7 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use heimdall_adapter_sdk::{DynAdapter, Registry, ValidInput};
+use heimdall_core::plates::normalize as normalize_plate;
 use heimdall_ftm::model::model;
 use heimdall_ftm::normalize::lei;
 use heimdall_ftm::{Props, register_number};
@@ -39,6 +41,8 @@ pub const MEDIA_KINDS: [(&str, &str); 4] =
 
 /// What [`company_ids`] reads.
 const COMPANY_PROPS: [&str; 3] = ["leiCode", "jurisdiction", "registrationNumber"];
+/// What [`number_plates`] reads.
+const PLATE_PROPS: [&str; 2] = ["country", "registrationNumber"];
 
 static SHA256: LazyLock<Regex> = LazyLock::new(|| {
     #[allow(clippy::unwrap_used)] // a constant pattern
@@ -118,6 +122,11 @@ pub async fn pivot_values(
     for company in company_ids(live()) {
         add("CompanyId", &company);
     }
+    if entity.schema == "Vehicle" {
+        for plate in number_plates(live()) {
+            add("NumberPlate", &plate);
+        }
+    }
     for st in live() {
         if st.prop_type == "url" {
             add("Url", &st.value);
@@ -153,8 +162,30 @@ pub async fn pivot_values(
 /// `lei:…` and `gb:00445790` for each company an entity's statements identify. A number is read with
 /// the jurisdiction of the same member of a merged cluster, never with another's.
 fn company_ids<'a>(statements: impl Iterator<Item = &'a Statement>) -> Vec<String> {
+    let members = by_member(statements, &COMPANY_PROPS);
+    let leis = members.iter().flat_map(|(_, p)| p.get("leiCode")).filter_map(|v| lei(v).ok());
+    let mut out: Vec<String> = leis.map(|lei| format!("lei:{lei}")).collect();
+    out.extend(members.iter().filter_map(|(_, props)| register_number(props)));
+    out
+}
+
+/// `gb:AB12CDE` for each plate of a vehicle whose country is known. With two countries the plate's isn't.
+fn number_plates<'a>(statements: impl Iterator<Item = &'a Statement>) -> Vec<String> {
+    let members = by_member(statements, &PLATE_PROPS);
+    let plates = members.iter().filter_map(|(_, props)| {
+        let mut countries = props.get("country").to_vec();
+        countries.dedup();
+        let [country] = countries.as_slice() else { return None };
+        let numbers = props.get("registrationNumber").iter();
+        Some(numbers.filter_map(|n| Some(format!("{country}:{}", normalize_plate(n)?))).collect::<Vec<_>>())
+    });
+    plates.flatten().collect()
+}
+
+/// Those properties of each member of a merged cluster.
+fn by_member<'a>(statements: impl Iterator<Item = &'a Statement>, wanted: &[&str]) -> Vec<(&'a str, Props)> {
     let mut members: Vec<(&str, Props)> = Vec::new();
-    for st in statements.filter(|st| COMPANY_PROPS.contains(&st.prop.as_str())) {
+    for st in statements.filter(|st| wanted.contains(&st.prop.as_str())) {
         let at = members.iter().position(|(id, _)| *id == st.entity_id).unwrap_or_else(|| {
             members.push((&st.entity_id, Props::new()));
             members.len() - 1
@@ -163,10 +194,7 @@ fn company_ids<'a>(statements: impl Iterator<Item = &'a Statement>) -> Vec<Strin
         values.push(st.value.clone());
         members[at].1.set(st.prop.as_str(), values);
     }
-    let leis = members.iter().flat_map(|(_, p)| p.get("leiCode")).filter_map(|v| lei(v).ok());
-    let mut out: Vec<String> = leis.map(|lei| format!("lei:{lei}")).collect();
-    out.extend(members.iter().filter_map(|(_, props)| register_number(props)));
-    out
+    members
 }
 
 /// The pivots for an entity, one per (adapter, value), adapters in the registry's (name) order.

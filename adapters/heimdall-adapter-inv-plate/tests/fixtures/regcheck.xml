@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Vehicle xmlns="http://regcheck.org.uk">
+  <vehicleJson>{
+ &quot;Description&quot;: &quot;TESTMAKE SEVEN&quot;,
+ &quot;RegistrationYear&quot;: &quot;2018&quot;,
+ &quot;CarMake&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;TESTMAKE&quot;
+ },
+ &quot;CarModel&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;SEVEN &amp; CO&quot;
+ },
+ &quot;MakeDescription&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;TESTMAKE&quot;
+ },
+ &quot;ModelDescription&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;SEVEN &amp; CO&quot;
+ },
+ &quot;EngineSize&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;1199&quot;
+ },
+ &quot;FuelType&quot;: {
+  &quot;CurrentTextValue&quot;: &quot;ESSENCE&quot;
+ },
+ &quot;VechileIdentificationNumber&quot;: &quot;TESTVIN0000000007&quot;,
+ &quot;RegistrationDate&quot;: &quot;07/06/2018&quot;,
+ &quot;Owner&quot;: {
+  &quot;Name&quot;: &quot;Jane Example&quot;,
+  &quot;Address&quot;: &quot;1 Example Street&quot;
+ },
+ &quot;ImageUrl&quot;: &quot;http://example.com/x&quot;
+}</vehicleJson>
+  <vehicleData><Description>TESTMAKE SEVEN</Description></vehicleData>
+</Vehicle>

@@ -1,0 +1,45 @@
+{
+  "digits": "AA0000XX",
+  "vin": "TST7########00004",
+  "region": {
+    "name": "г. Киев",
+    "name_ua": "м. Київ",
+    "slug": "kyiv"
+  },
+  "vendor": "TESTMAKE",
+  "model": "FOUR",
+  "model_year": 2021,
+  "is_stolen": true,
+  "stolen_details": [
+    {
+      "theft_at": "15.01.2022"
+    }
+  ],
+  "comments": [
+    {
+      "user": "Somebody",
+      "text": "I know this driver"
+    }
+  ],
+  "operations": [
+    {
+      "is_last": false,
+      "registered_at": "01.02.2019"
+    },
+    {
+      "is_last": true,
+      "registered_at": "03.04.2021",
+      "color": {
+        "ua": "Сірий"
+      },
+      "operation": {
+        "ua": "Первинна реєстрація"
+      },
+      "address": "м.Київ, Приклад",
+      "displacement": 1984,
+      "kind": {
+        "ua": "Легковий"
+      }
+    }
+  ]
+}

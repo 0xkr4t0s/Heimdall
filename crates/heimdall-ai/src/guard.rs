@@ -20,7 +20,7 @@ static SECRET_ENV: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)pass(word)?|secret|token|api[_-]?key|private[_-]?key").expect("constant pattern")
 });
 /// Shorter values ("false", ports) would match ordinary text.
-const MIN_LEN: usize = 8;
+pub const MIN_LEN: usize = 8;
 
 /// Every secret this process knows, as a set no prompt may contain.
 pub type Secrets = BTreeSet<String>;
