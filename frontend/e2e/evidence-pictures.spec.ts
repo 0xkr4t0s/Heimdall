@@ -28,13 +28,15 @@ test("evidence is browsed as pictures", async ({ page }) => {
     mimeType: "image/png",
     buffer: png(640, 360),
   })
-  await expect(detail.getByRole("heading")).toHaveText("harbor.png")
+  await expect(detail.getByRole("heading", { level: 2 })).toHaveText(
+    "harbor.png"
+  )
   await upload.setInputFiles({
     name: "call.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("The kestrel was moored at the south quay.\n"),
   })
-  await expect(detail.getByRole("heading")).toHaveText("call.txt")
+  await expect(detail.getByRole("heading", { level: 2 })).toHaveText("call.txt")
 
   // Two files uploaded one after the other share a heading.
   const uploads = page.getByRole("region", { name: "Uploaded by you" })
@@ -46,7 +48,9 @@ test("evidence is browsed as pictures", async ({ page }) => {
   await expect(photo.locator("img")).not.toHaveJSProperty("naturalWidth", 0)
 
   await photo.click()
-  await expect(detail.getByRole("heading")).toHaveText("harbor.png")
+  await expect(detail.getByRole("heading", { level: 2 })).toHaveText(
+    "harbor.png"
+  )
   await expect(page).toHaveURL(/\?sha=[0-9a-f]{64}$/)
 
   await page.getByRole("searchbox", { name: "Search evidence" }).fill("kestrel")
