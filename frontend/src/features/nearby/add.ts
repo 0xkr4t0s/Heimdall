@@ -418,7 +418,11 @@ export async function addHit(input: {
   return entity
 }
 
-const EVIDENCE_QUERIES = new Set(["listEvidence", "getEvidence"])
+const EVIDENCE_QUERIES = new Set([
+  "listEvidence",
+  "listEvidenceGroups",
+  "getEvidence",
+])
 
 /** Reads again what an added hit changes, also after a failure that got half-way. */
 export function refreshAfterAdd(queryClient: QueryClient) {

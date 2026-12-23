@@ -191,7 +191,7 @@ describe("sanctions and PEP screening of a case (INV-006)", () => {
 
   it("shows no notice when nobody matches", async () => {
     await renderApp(`/cases/${CASE}`)
-    await screen.findByRole("heading", { name: "Recent jobs" })
+    await screen.findByRole("heading", { name: "What this case says so far" })
     expect(screen.queryByText(/PEP list/)).not.toBeInTheDocument()
   })
 })

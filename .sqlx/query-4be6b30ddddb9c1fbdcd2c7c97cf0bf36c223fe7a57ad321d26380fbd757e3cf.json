@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, action, actor, decided_at, brought_in, merges FROM graph.proposal_decision WHERE case_id = $1 AND undone_at IS NULL AND ($2::varchar IS NULL OR id = $2) ORDER BY decided_at DESC, id DESC LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "actor",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "actor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "brought_in",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "brought_in"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "merges",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision",
+            "name": "merges"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Varchar",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "4be6b30ddddb9c1fbdcd2c7c97cf0bf36c223fe7a57ad321d26380fbd757e3cf"
+}

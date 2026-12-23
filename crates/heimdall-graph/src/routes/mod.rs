@@ -9,11 +9,13 @@
 //!
 //! [`stream_router`] adds the routes of entity streams (GRAPH-008) and of imports (GRAPH-010), which the
 //! Python API never had.
-//! It also needs [`EvidenceFiles`] from the state.
+//! It also needs [`EvidenceFiles`] from the state. The routes of decisions on proposals (UI-014) are new
+//! in Rust too; they need only the database, so they are in [`router`].
 //!
 //! Left to later cards: `GET /entities/{entity_id}/pivots` needs the adapter registry and the job
 //! rules (`heimdall-jobs`, card R18), so it is added with them.
 
+mod decisions;
 mod graph;
 pub mod input;
 pub mod output;
@@ -70,6 +72,11 @@ where
         .route("/cases/{case_id}/ai/proposals", get(proposals::list_proposals))
         .route("/ai/proposals/{proposal_id}/accept", post(proposals::accept_proposal))
         .route("/ai/proposals/{proposal_id}/reject", post(proposals::reject_proposal))
+        .route(
+            "/cases/{case_id}/ai/decisions",
+            get(decisions::list_decisions).post(decisions::decide_proposals),
+        )
+        .route("/ai/decisions/{decision_id}/undo", post(decisions::undo_decision))
 }
 
 /// Entity stream export and import (GRAPH-008), and the list and undo of imports (GRAPH-010), for a state that also holds the case's evidence
@@ -88,8 +95,8 @@ where
         .route("/imports/{import_id}/undo", post(stream::undo_import))
 }
 
-/// The OpenAPI part of [`stream_router`]. `heimdall-api` holds the part of [`router`]'s
-/// routes.
+/// The OpenAPI part of [`stream_router`] and of the decisions on proposals. `heimdall-api` holds the part of
+/// [`router`]'s other routes.
 pub fn openapi() -> serde_json::Value {
     serde_json::from_str(include_str!("../../data/openapi.json")).unwrap_or(serde_json::Value::Null)
 }

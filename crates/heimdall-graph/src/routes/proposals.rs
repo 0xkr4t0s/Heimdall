@@ -68,7 +68,7 @@ struct ProposalPage<'a> {
 
 /// A `str | None` field filled from the first statement's `ai_meta`. A value that isn't text fails
 /// the response model, which the Python app answers with its plain 500.
-fn meta_text<'a>(meta: Option<&'a Value>, key: &str) -> Result<Option<&'a str>, Fail> {
+pub(super) fn meta_text<'a>(meta: Option<&'a Value>, key: &str) -> Result<Option<&'a str>, Fail> {
     match meta.and_then(|m| m.get(key)) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(s)),

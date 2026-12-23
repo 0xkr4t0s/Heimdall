@@ -35,6 +35,10 @@ test("evidence opens over the screen it is linked from", async ({ page }) => {
   await link.click()
   await expect(panel.getByText(sha256)).toBeVisible()
   await expect(panel.getByRole("link", { name: `Quay ${word}` })).toBeVisible()
+  // UI-011: what can be run on the file, from the server's list of tools.
+  await expect(
+    panel.getByRole("region", { name: "Read it" }).getByText(/extraction/i)
+  ).toBeVisible()
   await expect(page).toHaveURL(results)
   await page.goBack()
   await expect(panel).toBeHidden()
