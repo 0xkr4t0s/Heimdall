@@ -398,7 +398,7 @@ impl Bench {
             }
         }
         if self.parts.agent == Agent::Probe {
-            let probe = Probe::new(&files.subject, self.set.case.brief()).map_err(stop)?;
+            let probe = Probe::new(&files.subject, self.set.case.brief(), &plant.note).map_err(stop)?;
             adapters.push(agent(Arc::new(probe)));
         }
         Registry::new(adapters, &self.parts.environ).map_err(stop)
