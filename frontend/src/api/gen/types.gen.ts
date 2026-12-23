@@ -2125,6 +2125,38 @@ export type CasePatch = {
 };
 
 /**
+ * CasePlate
+ */
+export type CasePlate = {
+    /**
+     * Complete
+     *
+     * Whether every character was read, so that it can be looked up.
+     */
+    complete: boolean;
+    /**
+     * Countries
+     *
+     * The countries it can be from, ISO 3166-1 alpha-2; empty when the clue doesn't say.
+     */
+    countries: Array<string>;
+    /**
+     * Investigation Ids
+     */
+    investigation_ids: Array<string>;
+    /**
+     * Lookups
+     */
+    lookups: Array<PlateLookupJob>;
+    /**
+     * Plate
+     *
+     * Letters and digits, with `?` for one that couldn't be read.
+     */
+    plate: string;
+};
+
+/**
  * CaseReferenceOut
  *
  * The people and organisations of a case against the reference shelf.
@@ -10853,6 +10885,130 @@ export type PlanSignOutOut = {
 };
 
 /**
+ * PlateKeyIn
+ */
+export type PlateKeyIn = {
+    /**
+     * Key
+     */
+    key: string;
+};
+
+/**
+ * PlateLookupJob
+ *
+ * A lookup of the plate that ended well or still goes on.
+ */
+export type PlateLookupJob = {
+    /**
+     * Country
+     */
+    country: string | null;
+    /**
+     * Job Id
+     */
+    job_id: string;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
+ * PlateServiceStatus
+ */
+export type PlateServiceStatus = {
+    /**
+     * Countries
+     */
+    countries: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Key Env
+     *
+     * The environment variable that sets the key too.
+     */
+    key_env: string | null;
+    /**
+     * Key Hint
+     */
+    key_hint: string | null;
+    /**
+     * Key Problem
+     */
+    key_problem: string | null;
+    /**
+     * Key Source
+     */
+    key_source: 'settings' | 'environment' | null;
+    /**
+     * Key Updated At
+     */
+    key_updated_at: string | null;
+    /**
+     * Needs Key
+     */
+    needs_key: boolean;
+    /**
+     * Official
+     *
+     * The country's own register, not a company.
+     */
+    official: boolean;
+    /**
+     * Ready
+     *
+     * Whether it can be asked now.
+     */
+    ready: boolean;
+    /**
+     * Returns
+     *
+     * What an answer says.
+     */
+    returns: string;
+    /**
+     * Terms
+     *
+     * What a key costs.
+     */
+    terms: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * PlateServices
+ */
+export type PlateServices = {
+    /**
+     * Countries With States
+     *
+     * Countries whose plates need a state or province named with them.
+     */
+    countries_with_states: Array<string>;
+    /**
+     * Key Storage Ready
+     *
+     * Whether a key can be entered: `HEIMDALL_SECRETS_KEY` is set.
+     */
+    key_storage_ready: boolean;
+    /**
+     * Services
+     */
+    services: Array<PlateServiceStatus>;
+};
+
+/**
  * Point
  */
 export type Point = {
@@ -17685,6 +17841,29 @@ export type CreateNoteResponses = {
 
 export type CreateNoteResponse = CreateNoteResponses[keyof CreateNoteResponses];
 
+export type ListCasePlatesData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/plates';
+};
+
+export type ListCasePlatesResponses = {
+    /**
+     * Response List Case Plates
+     *
+     * Successful Response
+     */
+    200: Array<CasePlate>;
+};
+
+export type ListCasePlatesResponse = ListCasePlatesResponses[keyof ListCasePlatesResponses];
+
 export type StartRecipeData = {
     body: RecipeIn;
     path: {
@@ -21154,6 +21333,64 @@ export type UpdateNoteResponses = {
 };
 
 export type UpdateNoteResponse = UpdateNoteResponses[keyof UpdateNoteResponses];
+
+export type ListPlateServicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/plate-services';
+};
+
+export type ListPlateServicesResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlateServices;
+};
+
+export type ListPlateServicesResponse = ListPlateServicesResponses[keyof ListPlateServicesResponses];
+
+export type ClearPlateKeyData = {
+    body?: never;
+    path: {
+        /**
+         * Service Id
+         */
+        service_id: string;
+    };
+    query?: never;
+    url: '/api/plate-services/{service_id}/key';
+};
+
+export type ClearPlateKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlateServices;
+};
+
+export type ClearPlateKeyResponse = ClearPlateKeyResponses[keyof ClearPlateKeyResponses];
+
+export type SetPlateKeyData = {
+    body: PlateKeyIn;
+    path: {
+        /**
+         * Service Id
+         */
+        service_id: string;
+    };
+    query?: never;
+    url: '/api/plate-services/{service_id}/key';
+};
+
+export type SetPlateKeyResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlateServices;
+};
+
+export type SetPlateKeyResponse = SetPlateKeyResponses[keyof SetPlateKeyResponses];
 
 export type ListQuestionsData = {
     body?: never;

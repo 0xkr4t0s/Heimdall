@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "result": {
+    "records": [
+      {
+        "_id": 1,
+        "mispar_rechev": 1234567,
+        "tozeret_nm": "יצרן בדיקה",
+        "degem_nm": "T-1",
+        "ramat_gimur": "COMFORT",
+        "shnat_yitzur": 2021,
+        "degem_manoa": "TST1",
+        "mivchan_acharon_dt": "2026-02-01",
+        "tokef_dt": "2027-02-01",
+        "baalut": "פרטי",
+        "misgeret": "TESTVIN0000000001",
+        "tzeva_rechev": "לבן",
+        "sug_delek_nm": "בנזין",
+        "moed_aliya_lakvish": "2021-3",
+        "kinuy_mishari": "TEST ONE"
+      }
+    ],
+    "total": 1
+  }
+}

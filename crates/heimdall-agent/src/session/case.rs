@@ -110,7 +110,12 @@ pub fn tools() -> Vec<SessionTool> {
     ]);
     let clue = object(&[
         ("ref", string("Your name for it in this call")),
-        ("type", json!({"type": "string", "enum": CLUE_TYPES})),
+        (
+            "type",
+            json!({"type": "string", "enum": CLUE_TYPES,
+                   "description": "A vehicle's number plate is licence_plate: quote only its characters, \
+                                   and name its country with country_in if you can tell"}),
+        ),
         ("summary", string("What it says about the place or the time, in one line")),
         ("evidence", evidence()),
         ("quote", quote()),

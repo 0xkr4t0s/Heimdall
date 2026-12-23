@@ -13,6 +13,7 @@ import type {
   InboxOut,
   JobOut,
   NoteOut,
+  PlateServices,
   PlanSignInOut,
 } from "@/api/gen/types.gen"
 
@@ -157,6 +158,54 @@ export const aiStatus: AiStatus = {
   },
   policies: ["hosted", "local_only", "disabled"],
   default_policy: "hosted",
+}
+
+const plateService = {
+  official: false,
+  returns: "Make, model and year",
+  terms: "Paid by lookup",
+  url: "https://plates.example/",
+  needs_key: true,
+  ready: false,
+  key_source: null,
+  key_hint: null,
+  key_updated_at: null,
+  key_problem: null,
+  key_env: "HEIMDALL_ADAPTER__INV_PLATE__REGCHECK_API_KEY",
+}
+
+/** One register without a key and two services that lack theirs. */
+export const plateServices: PlateServices = {
+  key_storage_ready: true,
+  countries_with_states: ["AU", "CA", "PK", "US"],
+  services: [
+    {
+      ...plateService,
+      id: "rdw",
+      title: "RDW open data",
+      official: true,
+      countries: ["NL"],
+      terms: "Free, no key",
+      needs_key: false,
+      ready: true,
+      key_env: null,
+    },
+    {
+      ...plateService,
+      id: "dvla",
+      title: "DVLA Vehicle Enquiry Service",
+      official: true,
+      countries: ["GB"],
+      terms: "Free key, on application",
+      key_env: "HEIMDALL_ADAPTER__INV_PLATE__DVLA_API_KEY",
+    },
+    {
+      ...plateService,
+      id: "regcheck",
+      title: "RegCheck",
+      countries: ["FR", "GB", "NL", "US"],
+    },
+  ],
 }
 
 const aiPlan = {
@@ -360,6 +409,7 @@ export const handlers = [
   ),
   http.get(api("/entities/:id/recipes"), () => HttpResponse.json([])),
   http.get(api("/ai/status"), () => HttpResponse.json(aiStatus)),
+  http.get(api("/plate-services"), () => HttpResponse.json(plateServices)),
   http.get(api("/ai/plans"), () => HttpResponse.json(aiPlans)),
   http.get(api("/mcp/access"), () =>
     HttpResponse.json({ enabled: false, tokens: [] })

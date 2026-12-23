@@ -34,6 +34,7 @@ use crate::geoint::{GeointRun, WorkerGeoint};
 use crate::helper_queue;
 use crate::llm::{LlmRun, ProvidersFn, WorkerLlm};
 use crate::models::{self, AdapterRun, Job, RunEvent, is_terminal_job, is_terminal_run, now};
+use crate::plate_keys;
 use crate::queue::Enqueuer;
 use crate::recipe::{Advanced, Phase, RecipeHook, StepStatus};
 use crate::service::{Staged, finalize_job};
@@ -212,6 +213,10 @@ async fn attempt(
     if let Err(e) = ensure_route_up(&route, ROUTE_CHECK_TIMEOUT).await {
         return classify(&e, None, Some(reg), run.attempts);
     }
+    let config = match plate_keys::run_config(&deps.db, deps.settings.secrets_key.as_ref(), reg).await {
+        Ok(config) => config,
+        Err(e) => return Outcome::failed("InternalError", format!("DatabaseError: {e}")),
+    };
     let lease_s = meta.timeouts.run_s + 120.0;
     let mut slot = ConcurrencyLimiter::new(
         deps.redis.clone(),
@@ -231,7 +236,7 @@ async fn attempt(
         Err(LimitError::Timeout(e)) => return classify(&e, None, Some(reg), run.attempts),
         Err(e) => return Outcome::failed("InternalError", format!("RedisError: {e}")),
     }
-    let ctx = Arc::new(context(deps, reg, run, job_id, case_id, route.clone(), failure.clone()));
+    let ctx = Arc::new(context(deps, reg, config, run, (job_id, case_id), route.clone(), failure.clone()));
     let outcome = supervised(deps, reg, run, job_id, ctx.clone(), lease).await;
     ctx.aclose().await;
     if let Err(e) = slot.release(&run.id).await {
@@ -314,9 +319,9 @@ async fn supervised(
 fn context(
     deps: &Deps,
     reg: &RegisteredAdapter,
+    config: Map<String, Value>,
     run: &AdapterRun,
-    job_id: &str,
-    case_id: &str,
+    (job_id, case_id): (&str, &str),
     route: ResolvedRoute,
     failure: Arc<Failure>,
 ) -> WorkerRunContext {
@@ -361,7 +366,7 @@ fn context(
         db: deps.db.clone(),
         redis: deps.redis.clone(),
         store: deps.store.clone(),
-        config: reg.config.clone(),
+        config,
         meta,
         run_id: run.id.clone(),
         job_id: job_id.to_owned(),

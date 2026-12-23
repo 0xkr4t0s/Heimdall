@@ -1,0 +1,30 @@
+{
+  "vin": "TESTVIN0000000003",
+  "status": "registered",
+  "vehicle_type": "passenger_car",
+  "make": "Testmake",
+  "model": "Three",
+  "variant": "1.6 Hybrid",
+  "model_year": 2020,
+  "registration": {
+    "first_registration_date": "2019-08-26",
+    "use": "private_passenger"
+  },
+  "body": {
+    "type": "estate",
+    "colour": "grey",
+    "doors": 5,
+    "seats": 5
+  },
+  "engine": {
+    "fuel_type": "petrol",
+    "powertrain": "plug_in_hybrid",
+    "displacement_cc": 1580
+  },
+  "inspection": {
+    "date": "2025-08-01",
+    "result": "approved",
+    "mileage_km": 61000,
+    "next_inspection_date": "2027-08-26"
+  }
+}
