@@ -160,6 +160,30 @@ describe("Waiting for you (UI-007)", () => {
     ).toHaveAttribute("href", `/cases/${makeCase().id}/geolocate/I1/check`)
   })
 
+  it("sends a case investigation and what it proposed to its own screen (AI-009)", async () => {
+    const goal = "Who runs the shop, and since when?"
+    const title = "Who runs the shop?"
+    const proposed = waitingProposals({ investigation_id: "I1" })
+    backend({
+      waiting: [
+        waitingInvestigation({ reason: "plan", goal, title, subject: null }),
+        proposed,
+      ],
+    })
+    await renderApp("/")
+    expect((await options())[0]).toBe("Read its plan: Who runs the shop?")
+    const page = `/cases/${makeCase().id}/investigations/I1`
+    expect(
+      within(detail()).getByRole("link", { name: /Read the plan/ })
+    ).toHaveAttribute("href", page)
+    // Its agent waits for the plan and not for the operator to let it go on.
+    expect(within(detail()).queryByRole("button", { name: /Go on/ })).toBeNull()
+    await userEvent.keyboard("{ArrowDown}")
+    expect(
+      within(detail()).getByRole("link", { name: /Review them/ })
+    ).toHaveAttribute("href", `/cases/${proposed.case.id}/investigations/I1`)
+  })
+
   it("is worked by keyboard: arrows choose, Enter opens", async () => {
     backend({ waiting: [waitingRun(), waitingProposals()] })
     const { router } = await renderApp("/")

@@ -118,7 +118,7 @@ function OverheadMap({
             />
           ) : null}
         </div>
-        <div className="relative h-[calc(100svh-20rem)] min-h-[24rem] overflow-hidden rounded-xl border bg-card">
+        <div className="relative h-[calc(100svh-20rem)] min-h-[24rem] overflow-hidden rounded-xl border bg-card md:h-[calc(100svh-14rem)]">
           {cfg ? (
             <MapView
               config={cfg}
@@ -161,7 +161,7 @@ function OverheadMap({
       </div>
       <aside
         aria-label="Best places"
-        className="flex max-h-[calc(100svh-14rem)] min-h-[24rem] min-w-0 flex-[1_1_320px] flex-col gap-4 overflow-y-auto rounded-xl border bg-card px-5 py-4"
+        className="flex max-h-[calc(100svh-14rem)] min-h-[24rem] min-w-0 flex-[1_1_320px] flex-col gap-4 overflow-y-auto rounded-xl border bg-card px-5 py-4 md:max-h-[calc(100svh-10.5rem)]"
       >
         <h3 className="font-semibold">{overheadTitle(layer)}</h3>
         <Scale layer={layer} />

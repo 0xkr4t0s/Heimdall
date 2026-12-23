@@ -97,6 +97,26 @@ group("what an item asks (UI-007)", () => {
     expect(describe(item, tool)).toEqual({ title, detail })
   })
 
+  it.each([
+    ["plan", "Read its plan", "Nothing is looked up until you approve it"],
+    ["done", "Check what it found", "The agent finished: 2 places fit"],
+    ["step", "Let it take the next step", "It waits for you"],
+    ["budget.usd", "Decide if it may go on", "Its cost budget stopped it"],
+  ] as const)(
+    "names a case investigation by its title: %s (AI-009)",
+    (reason, asks, detail) => {
+      const item = waitingInvestigation({
+        reason,
+        goal: "Who runs the shop, and since when?",
+        title: "Who runs the shop?",
+        subject: null,
+      })
+      const said = describe(item, tool)
+      expect(said.title).toBe(`${asks}: Who runs the shop?`)
+      expect(said.detail).toContain(detail)
+    }
+  )
+
   it("counts proposals by kind and asks about a merge", () => {
     expect(describe(waitingProposals(), tool)).toEqual({
       title: "Review 3 proposals from capture.txt",
