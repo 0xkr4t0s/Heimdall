@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH mine AS MATERIALIZED (\n               SELECT a.id, a.job_id, a.adapter, a.input, a.status, a.error_class, a.error_message, a.finished_at,\n                      j.created_at\n               FROM jobs.job j JOIN jobs.adapter_run a ON a.job_id = j.id\n               WHERE j.case_id = $1 AND a.adapter = ANY($2)\n           )\n           SELECT DISTINCT ON (w.n) w.n AS \"n!\", r.id AS \"id!\", r.job_id AS \"job_id!\", r.status AS \"status!\",\n                  r.error_class, r.error_message, r.created_at AS \"created_at!\", r.finished_at\n           FROM unnest($2::text[], $3::jsonb[]) WITH ORDINALITY AS w(adapter, input, n)\n           JOIN mine r ON r.adapter = w.adapter AND r.input @> w.input\n           ORDER BY w.n, r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "job_id!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "job_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "error_class",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "error_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "finished_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "jobs.adapter_run",
+            "name": "finished_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "c2e94457ee0ad387db35af30ed179d9009f9fb68be35b639fc954b51cb329f3f"
+}

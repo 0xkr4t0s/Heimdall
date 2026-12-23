@@ -207,6 +207,17 @@ async fn redis() -> (redis::Client, ConnectionManager) {
     (client, manager)
 }
 
+/// The recording is older than what a pivot says of its last run (UI-011, `tests/evidence_tools.rs`).
+fn without_last_runs(answer: &mut Answer) {
+    let Ok(Value::Array(mut pivots)) = serde_json::from_slice(&answer.body) else { return };
+    for pivot in &mut pivots {
+        if let Some(last) = pivot.as_object_mut().and_then(|p| p.remove("last_run")) {
+            assert!(last["run_id"].is_string(), "left out where the tool has never run: {last}");
+        }
+    }
+    answer.body = Value::Array(pivots).to_string().into_bytes();
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn core003_core004_core005_routes_and_runner_act_as_the_python_code_did() {
     let Some(test_db) = TestDatabase::migrated().await else { return };
@@ -292,7 +303,11 @@ async fn core003_core004_core005_routes_and_runner_act_as_the_python_code_did() 
             let headers = vec![("content-type".to_owned(), "application/json".to_owned())];
             (op.to_owned(), Answer { status: 200, headers, body: body.to_string().into_bytes() })
         } else {
-            send(&app, exchange, &vars).await
+            let (uri, mut answer) = send(&app, exchange, &vars).await;
+            if exchange.request.path.ends_with("/pivots") {
+                without_last_runs(&mut answer);
+            }
+            (uri, answer)
         };
         let differences = compare(&exchange.response, &answer, &mut vars);
         if !differences.is_empty() {

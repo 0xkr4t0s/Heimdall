@@ -1,15 +1,18 @@
 //! The jobs, captures, adapters, pivots and extraction routes, ported from `api/routes/jobs.py`,
 //! `api/routes/adapters.py`, `GET /entities/{id}/pivots` of `api/routes/graph.py` and
-//! `POST /cases/{id}/ai/extract` of `api/routes/ai.py` (07 §2, §4).
+//! `POST /cases/{id}/ai/extract` of `api/routes/ai.py` (07 §2, §4). `GET /evidence/{sha256}/tools`
+//! (UI-011) is new in Rust.
 //!
 //! [`router`] is mounted by `heimdall-api` under `/api`, behind its operator sign-in layer (the
 //! Python routers' `RequireOperator`), security headers and fallbacks. Errors are problem details
 //! with the Python texts; an unexpected failure is Starlette's plain-text 500.
 
 mod adapters;
+mod evidence;
 mod extract;
 mod jobs;
 
+pub use extract::EXTRACT_ADAPTER;
 pub use jobs::job_out;
 
 use std::sync::Arc;
@@ -61,6 +64,7 @@ where
         .route("/adapters", get(adapters::list_adapters))
         .route("/adapters/{name}", patch(adapters::update_adapter))
         .route("/entities/{entity_id}/pivots", get(extract::list_pivots))
+        .route("/evidence/{sha256}/tools", get(evidence::list_evidence_tools))
         .route("/cases/{case_id}/ai/extract", post(extract::extract_entities))
         .with_state(state)
 }

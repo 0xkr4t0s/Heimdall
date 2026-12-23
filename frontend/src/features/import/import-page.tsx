@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
 import { ArrowLeftIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -12,7 +7,6 @@ import { errorMessage } from "@/api/errors"
 import {
   getCaseOptions,
   getEvidenceOptions,
-  listEvidenceInfiniteQueryKey,
   listImportsOptions,
   uploadEvidenceMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -24,6 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { formatBytes, shortHash } from "@/lib/format"
+import { useRefreshEvidence } from "@/features/evidence/use-refresh-evidence"
 import { cn } from "@/lib/utils"
 import { didWhat, fileKind, undidWhat, type FileKind } from "./model"
 import { UndoButton } from "./result"
@@ -116,16 +111,14 @@ function StartPage({
   kase: CaseOut
   onPick: (sha256: string) => void
 }) {
-  const queryClient = useQueryClient()
+  const refreshEvidence = useRefreshEvidence(kase.id)
   const input = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
   const archived = kase.status === "archived"
   const upload = useMutation({
     ...uploadEvidenceMutation(),
     onSuccess: (item) => {
-      void queryClient.invalidateQueries({
-        queryKey: listEvidenceInfiniteQueryKey({ path: { case_id: kase.id } }),
-      })
+      void refreshEvidence()
       onPick(item.sha256)
     },
     onError: (e) => toast.error(errorMessage(e)),

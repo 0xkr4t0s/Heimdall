@@ -245,6 +245,17 @@ async fn core013_an_entity_offers_the_recipes_that_take_one_of_its_values() {
     assert_eq!(account.as_array().unwrap().len(), 1);
     assert_eq!(account[0]["recipe"], "username_sweep");
     assert_eq!((&account[0]["input"], &account[0]["enabled"]), (&json!({"username": "ada"}), &json!(true)));
+    // UI-011: how the recipe's last job on this value stands, whatever else it was asked.
+    assert_eq!(account[0]["last_job"], Value::Null);
+    let start = format!("/api/cases/{CASE}/recipes");
+    for username in ["ada", "bea"] {
+        let body = json!({"recipe": "username_sweep", "input": {"username": username}});
+        assert_eq!(call(&env, "POST", &start, Some(body)).await.0, 202);
+    }
+    let last = offered("acct").await[0]["last_job"].clone();
+    assert_eq!((&last["status"], &last["waiting"]), (&json!("queued"), &json!(false)));
+    let (_, job) = call(&env, "GET", &format!("/api/jobs/{}", last["job_id"].as_str().unwrap()), None).await;
+    assert_eq!(job["input"], json!({"username": "ada"}));
     // None of its tools is installed here, and the username's own tool refuses the other.
     assert_eq!(offered("dom").await, json!([]));
     assert_eq!(offered("bad").await, json!([]));

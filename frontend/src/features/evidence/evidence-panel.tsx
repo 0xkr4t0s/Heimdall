@@ -137,7 +137,7 @@ function Panel({ open }: { open: OpenEvidence }) {
       >
         {/* The panel stands beside every screen, so what breaks in it must stay in it (UI-009). */}
         <CatchBoundary getResetKey={() => sha256} errorComponent={ItemError}>
-          <Item caseId={caseId} sha256={sha256} onDeleted={close} />
+          <EvidenceItem caseId={caseId} sha256={sha256} onDeleted={close} />
         </CatchBoundary>
       </div>
     </section>
@@ -167,7 +167,8 @@ function OfCase({ caseId }: { caseId: string }) {
   )
 }
 
-function Item({
+/** An item read by its hash, for where no list has it at hand. */
+export function EvidenceItem({
   caseId,
   sha256,
   onDeleted,

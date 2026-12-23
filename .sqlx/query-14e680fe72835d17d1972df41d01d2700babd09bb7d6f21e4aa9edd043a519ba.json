@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM graph.same_as WHERE withdrawn_at IS NULL AND decided_at >= $2\n             AND (entity_a = ANY($1::varchar[]) OR entity_b = ANY($1::varchar[]))) AS \"yes!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "yes!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "14e680fe72835d17d1972df41d01d2700babd09bb7d6f21e4aa9edd043a519ba"
+}

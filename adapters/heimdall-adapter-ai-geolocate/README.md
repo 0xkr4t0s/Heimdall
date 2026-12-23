@@ -30,7 +30,7 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
 | `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
 
-The prompts are `geolocate_triage.v1.md`, `geolocate_round.v3.md`, `geolocate_session.v1.md` and `geolocate_challenge.v1.md` in
+The prompts are `geolocate_triage.v1.md`, `geolocate_round.v4.md`, `geolocate_session.v2.md` and `geolocate_challenge.v1.md` in
 `crates/heimdall-ai/prompts/`. A changed prompt is a new version file. They name the clue types, scene tags and constraint kinds in
 prose; a test holds them to the lists in `heimdall-geoint-types`.
 

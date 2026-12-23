@@ -1,236 +1,235 @@
 import * as React from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import { toast } from "sonner"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { errorMessage } from "@/api/errors"
 import {
   getCaseOptions,
-  getCaseQueryKey,
+  latestSuggestionsOptions,
+  latestSummaryOptions,
   listEvidenceOptions,
-  listJobsOptions,
-  listNotesOptions,
-  listProposalsOptions,
-  updateCaseMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import { StatusBadge } from "@/components/status-badge"
+import type { CaseOut } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Textarea } from "@/components/ui/textarea"
-
-import { useSourceTitle } from "@/features/adapters/tool-titles"
 import { AskBox } from "@/features/ask/ask-box"
+import { CaseAiUsage } from "@/features/case-ai/ai-usage"
 import { CaseSummaryCard, NextStepsCard } from "@/features/case-ai/case-ai"
 import { CrossCaseMatches } from "@/features/entities/cross-case-matches"
+import { invalidateGraph } from "@/features/entities/invalidate"
 import { MergeSuggestions } from "@/features/entities/merge-suggestions"
 import { CaseReference } from "@/features/entities/reference-shelf"
 import { CaseSanctions } from "@/features/entities/sanctions"
-import { shownStatus } from "@/features/recipes/model"
-import { jobTitle } from "@/features/jobs/jobs-page"
-
+import { count } from "@/features/inbox/model"
+import { useInbox } from "@/features/inbox/use-inbox"
+import { namesOf } from "./case-says"
+import { useCaseVisit } from "./case-visit"
 import { LlmPolicyField } from "./llm-policy"
+import { CaseChanges, useCaseWork, type CaseWork } from "./overview-changes"
+import { CouldNotLoad } from "./overview-parts"
+import { CaseQuestion } from "./overview-question"
+import { CaseSays } from "./overview-says"
+import { LastNote, NewestEvidence } from "./overview-side"
+import { CaseWaiting, waitingIn } from "./overview-waiting"
 
-const section = "flex flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
-
+// UI-013: the case's question, what waits, what the case says so far and what changed since the
+// operator last looked. A part with nothing to say takes no room.
 export function CaseOverview({ caseId }: { caseId: string }) {
-  const path = { case_id: caseId }
-  const sourceTitle = useSourceTitle()
-  const kase = useQuery(getCaseOptions({ path }))
-  const jobs = useQuery(listJobsOptions({ path, query: { limit: 5 } }))
-  const evidence = useQuery(
-    listEvidenceOptions({ path, query: { limit: 200 } })
+  const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
+  // The layout says so when the case can't be read.
+  if (!kase.data) return <Skeleton className="h-32" />
+  return <Overview key={caseId} kase={kase.data} />
+}
+
+function Overview({ kase }: { kase: CaseOut }) {
+  const caseId = kase.id
+  const since = useCaseVisit(caseId)
+  const { query: inboxQuery, inbox } = useInbox()
+  const { query: workQuery, work } = useCaseWork(
+    caseId,
+    since === undefined ? undefined : (since ?? kase.created_at)
   )
-  const notes = useQuery(listNotesOptions({ path }))
-  const proposals = useQuery(listProposalsOptions({ path }))
-  const counts = [
-    {
-      label: "Evidence items",
-      value: evidence.data
-        ? countLabel(evidence.data.items.length, evidence.data.next_cursor)
-        : null,
-      to: "/cases/$caseId/evidence",
-    },
-    {
-      label: "Recent jobs",
-      value: jobs.data
-        ? countLabel(jobs.data.items.length, jobs.data.next_cursor)
-        : null,
-      to: "/cases/$caseId/jobs",
-    },
-    {
-      label: "Notes",
-      value: notes.data ? String(notes.data.items.length) : null,
-      to: "/cases/$caseId/notes",
-    },
-    {
-      label: "AI proposals to review",
-      value: proposals.data ? String(proposals.data.items.length) : null,
-      to: "/cases/$caseId/proposals",
-    },
-  ] as const
+  const evidence = useQuery(
+    listEvidenceOptions({ path: { case_id: caseId }, query: { limit: 200 } })
+  )
+  const files = evidence.data?.items
+  const counted = (n: number) =>
+    n === files?.length && evidence.data?.next_cursor ? `${n}+` : String(n)
+  const newFiles = since
+    ? (files?.filter((e) => Date.parse(e.captured_at) > Date.parse(since))
+        .length ?? 0)
+    : 0
+  const waiting = inbox ? waitingIn(inbox, caseId) : []
+  const isNew = (at: string) =>
+    Boolean(since) && Date.parse(at) > Date.parse(since ?? "")
+  const changes =
+    (work?.finished.length ?? 0) +
+    (newFiles ? 1 : 0) +
+    waiting.filter((w) => isNew(w.since)).length
+  useFreshCase(caseId, work, waiting.map((w) => w.id).join())
 
   return (
-    <div className="flex flex-wrap items-start gap-7">
-      <div className="flex min-w-0 flex-[2_1_560px] flex-col gap-6">
-        <AskBox caseId={caseId} />
+    <div className="flex flex-wrap items-start gap-x-10 gap-y-7">
+      <div className="flex min-w-0 flex-[3_1_560px] flex-col gap-7">
+        <CaseQuestion caseId={caseId} description={kase.description}>
+          {since && work && inbox && evidence.data ? (
+            <p className="text-sm text-muted-foreground">
+              Last opened here <Time value={since} />.{" "}
+              {changes
+                ? `${count(changes, "thing")} ${changes === 1 ? "has" : "have"} changed since.`
+                : "Nothing has changed since."}
+            </p>
+          ) : null}
+        </CaseQuestion>
+        {inboxQuery.isError && !inboxQuery.data ? (
+          <CouldNotLoad what="what waits" error={inboxQuery.error} />
+        ) : null}
+        {inbox ? (
+          <CaseWaiting
+            items={waiting}
+            since={since ?? null}
+            unlisted={inbox.waiting.length < inbox.total}
+          />
+        ) : null}
+        <MergeSuggestions caseId={caseId} />
+        <CaseSays kase={kase} nameOf={namesOf(files)} />
+        {since === undefined ? null : (
+          <CaseChanges
+            caseId={caseId}
+            work={work}
+            error={workQuery.error}
+            since={since}
+            newFiles={newFiles ? counted(newFiles) : null}
+          />
+        )}
         <CaseSanctions caseId={caseId} />
         <CaseReference caseId={caseId} />
         <CrossCaseMatches caseId={caseId} />
-        <MergeSuggestions caseId={caseId} />
-        {kase.data ? (
-          <Brief caseId={caseId} description={kase.data.description} />
-        ) : (
-          <Skeleton className="h-32" />
-        )}
-        {kase.data ? <CaseSummaryCard kase={kase.data} /> : null}
-        {kase.data ? <NextStepsCard kase={kase.data} /> : null}
-        <section className={section} aria-labelledby="recent-jobs">
-          <h2 id="recent-jobs" className="text-lg font-semibold">
-            Recent jobs
-          </h2>
-          {jobs.data?.items.length ? (
-            <ul className="flex flex-col">
-              {jobs.data.items.map((job) => (
-                <li
-                  key={job.id}
-                  className="flex flex-wrap items-center gap-3 border-t py-2.5 first:border-t-0"
-                >
-                  <StatusBadge status={shownStatus(job)} />
-                  <span className="flex-1 font-medium">
-                    {jobTitle(job, sourceTitle)}
-                  </span>
-                  <Time
-                    value={job.created_at}
-                    className="text-sm text-muted-foreground"
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">
-              No jobs yet. Start one with New job.
-            </p>
-          )}
-        </section>
+        <AskBox caseId={caseId} />
+        <Drafts kase={kase} />
       </div>
-      <section
-        className={`${section} flex-[1_1_320px]`}
-        aria-labelledby="in-case"
+      <aside
+        aria-label="About this case"
+        className="flex min-w-0 flex-[1_1_280px] flex-col gap-7"
       >
-        <h2 id="in-case" className="text-lg font-semibold">
-          In this case
-        </h2>
-        <div className="grid grid-cols-2 gap-3">
-          {counts.map((c) => (
-            <Link
-              key={c.label}
-              to={c.to}
-              params={{ caseId }}
-              className="flex flex-col rounded-lg bg-muted px-3 py-2.5 hover:bg-accent"
-            >
-              <span className="text-xl font-semibold tabular-nums">
-                {c.value ?? "–"}
-              </span>
-              <span className="text-sm text-muted-foreground">{c.label}</span>
-            </Link>
-          ))}
+        <NewestEvidence
+          caseId={caseId}
+          total={files ? counted(files.length) : undefined}
+        />
+        <div className="flex flex-col gap-3">
+          <LlmPolicyField kase={kase} />
+          <Usage caseId={caseId} />
         </div>
-        {kase.data ? <LlmPolicyField kase={kase.data} /> : null}
-        {kase.data ? (
-          <p className="text-sm text-muted-foreground">
-            Created <Time value={kase.data.created_at} />. Last change{" "}
-            <Time value={kase.data.updated_at} />.
-          </p>
-        ) : null}
-      </section>
+        <LastNote caseId={caseId} />
+        <p className="text-sm text-muted-foreground">
+          Created <Time value={kase.created_at} />. Last change{" "}
+          <Time value={kase.updated_at} />.
+        </p>
+      </aside>
     </div>
   )
 }
 
-function countLabel(n: number, nextCursor: string | null | undefined): string {
-  return nextCursor ? `${n}+` : String(n)
+/** Reads the page again when work in the case starts, ends or begins to wait. */
+function useFreshCase(
+  caseId: string,
+  work: CaseWork | undefined,
+  waiting: string
+) {
+  const queryClient = useQueryClient()
+  const now = work
+    ? [...work.running, ...work.finished].map((w) => w.id).join() + waiting
+    : undefined
+  const before = React.useRef(now)
+  React.useEffect(() => {
+    if (before.current !== undefined && before.current !== now) {
+      void invalidateGraph(queryClient)
+      void queryClient.invalidateQueries({
+        predicate: ({ queryKey: [key] }) => {
+          const { _id, path } = (key ?? {}) as {
+            _id?: string
+            path?: { case_id?: string }
+          }
+          return path?.case_id === caseId || _id === "getInvestigation"
+        },
+      })
+    }
+    before.current = now
+  }, [now, caseId, queryClient])
 }
 
-function Brief({
-  caseId,
-  description,
-}: {
-  caseId: string
-  description: string
-}) {
-  const queryClient = useQueryClient()
-  const [editing, setEditing] = React.useState(false)
-  const [draft, setDraft] = React.useState(description)
-  const save = useMutation({
-    ...updateCaseMutation(),
-    onSuccess: (c) => {
-      queryClient.setQueryData(
-        getCaseQueryKey({ path: { case_id: caseId } }),
-        c
-      )
-      setEditing(false)
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
+/** AI-011: what the case's AI has used, read again when a summary has ended. */
+function Usage({ caseId }: { caseId: string }) {
+  const summary = useQuery(latestSummaryOptions({ path: { case_id: caseId } }))
   return (
-    <section className={section} aria-labelledby="brief">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="brief" className="text-lg font-semibold">
-          Brief
-        </h2>
-        {editing ? null : (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setDraft(description)
-              setEditing(true)
-            }}
-          >
-            Edit
-          </Button>
-        )}
-      </div>
-      {editing ? (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault()
-            save.mutate({
-              path: { case_id: caseId },
-              body: { description: draft },
-            })
-          }}
-        >
-          <Textarea
-            aria-label="Brief"
-            rows={4}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            autoFocus
-          />
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" disabled={save.isPending}>
-              Save brief
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setEditing(false)}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      ) : description ? (
-        <p className="max-w-[68ch] whitespace-pre-wrap">{description}</p>
-      ) : (
-        <p className="text-muted-foreground">
-          No brief yet. Write down what you want to find out.
-        </p>
-      )}
-    </section>
+    <CaseAiUsage
+      caseId={caseId}
+      pending={Boolean(summary.data?.pending_job_id)}
+    />
   )
+}
+
+// AI-003, AI-004: the summary and the suggested next steps once there are any. Before that, a button
+// for each, which opens its card and sends nothing yet. With AI off there is nothing to offer.
+function Drafts({ kase }: { kase: CaseOut }) {
+  const path = { case_id: kase.id }
+  const summary = useQuery(latestSummaryOptions({ path }))
+  const steps = useQuery(latestSuggestionsOptions({ path }))
+  const [opened, setOpened] = React.useState({ summary: false, steps: false })
+  const says = (q: typeof summary | typeof steps) =>
+    q.isError || Boolean(q.data?.latest ?? q.data?.pending_job_id)
+  const showSummary = opened.summary || says(summary)
+  const showSteps = opened.steps || says(steps)
+  const offered =
+    kase.llm_policy === "hosted" || kase.llm_policy === "local_only"
+  return (
+    <>
+      {showSummary ? (
+        <Opened focus={opened.summary}>
+          <CaseSummaryCard kase={kase} />
+        </Opened>
+      ) : null}
+      {showSteps ? (
+        <Opened focus={opened.steps}>
+          <NextStepsCard kase={kase} />
+        </Opened>
+      ) : null}
+      {offered && summary.data && steps.data && !(showSummary && showSteps) ? (
+        <div className="flex flex-wrap gap-2">
+          {showSummary ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOpened((o) => ({ ...o, summary: true }))}
+            >
+              Write a summary…
+            </Button>
+          )}
+          {showSteps ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setOpened((o) => ({ ...o, steps: true }))}
+            >
+              Suggest what to run next…
+            </Button>
+          )}
+        </div>
+      ) : null}
+    </>
+  )
+}
+
+/** The button that opened a card is gone, so the card's first field takes the focus. */
+function Opened({
+  focus,
+  children,
+}: {
+  focus: boolean
+  children: React.ReactNode
+}) {
+  const card = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (focus) card.current?.querySelector("input")?.focus()
+  }, [focus])
+  return <div ref={card}>{children}</div>
 }

@@ -11,7 +11,7 @@ use heimdall_geoint_types::{
 };
 use serde_json::{Map, Value};
 
-use crate::check::Named;
+use crate::check::{Named, common};
 use crate::pages;
 use crate::pictures::{self, Picture};
 use crate::text::{clip, defuse, one_line};
@@ -27,7 +27,11 @@ impl Refs<'_> {
     pub fn clue(&self, name: &str) -> Option<Named> {
         let n: usize = name.trim().trim_matches(['[', ']']).strip_prefix(['C', 'c'])?.parse().ok()?;
         let clue = self.state.clues.get(n.checked_sub(1)?)?;
-        (clue.status != "rejected").then(|| Named { id: clue.id.clone(), summary: clue.summary.clone() })
+        (clue.status != "rejected").then(|| Named {
+            id: clue.id.clone(),
+            summary: clue.summary.clone(),
+            common: common(&clue.value),
+        })
     }
 
     /// `text` with ids written as short names.

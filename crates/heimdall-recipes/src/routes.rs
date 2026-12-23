@@ -15,6 +15,7 @@ use heimdall_http::body::Json;
 use heimdall_http::{PathParams, Problem};
 use heimdall_jobs::agent::AgentHook;
 use heimdall_jobs::error::{JobError, internal_error};
+use heimdall_jobs::last_run::{Asked, last_recipe_jobs};
 use heimdall_jobs::models::{self, Job, is_terminal_job};
 use heimdall_jobs::pivots::pivot_values;
 use heimdall_jobs::{Enqueuer, JobsState};
@@ -155,12 +156,14 @@ async fn start_recipe(
 }
 
 /// Recipes that can start from this entity or one of its values, each with the input that starts
-/// it, as `GET /entities/{entity_id}/pivots` lists single tools (GRAPH-007).
+/// it and its last job on that value, as `GET /entities/{entity_id}/pivots` lists single tools
+/// (GRAPH-007, UI-011).
 async fn list_entity_recipes(State(state): State<RecipesState>, path: PathParams) -> Answered {
     let mut conn = state.db.acquire().await?;
     let entity = get_entity(&mut conn, &param(&path, "entity_id")).await?;
     let values = pivot_values(&mut conn, &entity, None).await?;
     let mut out = Vec::new();
+    let mut asked: Vec<Asked> = Vec::new();
     for recipe in RECIPES {
         let tools = state.recipes.tools(&mut conn, recipe).await?;
         let off = Recipes::can_start(recipe, &tools);
@@ -174,6 +177,9 @@ async fn list_entity_recipes(State(state): State<RecipesState>, path: PathParams
             if !Recipes::accepts(recipe, &tools, &checked) {
                 continue;
             }
+            // As the recipe writes the value, which is how its earlier jobs hold it.
+            let stored = checked.get(*field).cloned().unwrap_or_default();
+            asked.push((recipe.name().to_owned(), Map::from_iter([((*field).to_owned(), stored)])));
             out.push(json!({
                 "recipe": recipe.name(),
                 "title": recipe.title(),
@@ -185,6 +191,10 @@ async fn list_entity_recipes(State(state): State<RecipesState>, path: PathParams
                 "off_reason": off,
             }));
         }
+    }
+    let last = last_recipe_jobs(&mut conn, &entity.case_id, &asked).await?;
+    for (recipe, job) in out.iter_mut().zip(last) {
+        recipe["last_job"] = json!(job);
     }
     Ok(output::json(StatusCode::OK, &out))
 }

@@ -29,7 +29,7 @@ Not here: extraction, summaries and suggestions start and read jobs (R18); the p
 
 ## Subscriptions
 
-`load_providers` reads the choice of `core.setting` `ai.plan`. A chosen plan is the hosted provider; one that can't be used leaves a problem in its place and never the Claude API. ChatGPT speaks the Responses API (streamed, nothing stored, structured output by schema). The others speak Chat Completions: the schema goes into the system text, the answer is checked here and asked for once more when it doesn't fit, and both answers are counted. `converses()` is false for all of them. The ledger counts a plan's tokens at no cost, so token caps hold and dollar caps don't apply.
+`load_providers` reads the choice of `core.setting` `ai.plan`. A chosen plan is the hosted provider; one that can't be used leaves a problem in its place and never the Claude API. ChatGPT's sign-in names this deployment by a `urn:uuid:` id (`ext_agent_host_id`; OpenAI refuses other forms), which never changes once a client is registered under it. ChatGPT speaks the Responses API (streamed, nothing stored, structured output by schema). The others speak Chat Completions: the schema goes into the system text, the answer is checked here and asked for once more when it doesn't fit, and both answers are counted. `converses()` is false for all of them. The ledger counts a plan's tokens at no cost, so token caps hold and dollar caps don't apply.
 
 ChatGPT's refresh token changes with every use, so `chatgpt::fresh_token` renews under an advisory lock: two workers never spend the same one. `tests/plans.rs` runs all of it against a stand-in on loopback. No real provider has been called from the tests or the cloud.
 
