@@ -605,11 +605,15 @@ impl Bench {
     }
 
     async fn expire(&self) {
-        // The session is sealed; age it by rewriting it through the module's own refresh rule.
+        self.change_session(|s| s.tokens.as_mut().unwrap().expires_at = 0).await;
+    }
+
+    /// The session is sealed: change it by reading it and sealing it again.
+    async fn change_session(&self, change: impl FnOnce(&mut chatgpt::Session)) {
         let mut conn = self.db.acquire().await.unwrap();
         let master = self.settings.secrets_key.as_ref();
         let mut session = chatgpt::session(&mut conn, master).await.unwrap().unwrap();
-        session.tokens.as_mut().unwrap().expires_at = 0;
+        change(&mut session);
         let vault = heimdall_core::vault::Vault::new(master).unwrap();
         let text = serde_json::to_string(&session).unwrap();
         heimdall_ai::keys::put(&mut conn, &vault, chatgpt::SESSION, &text).await.unwrap();
@@ -728,6 +732,39 @@ async fn ai014_chatgpt_signs_in_renews_and_signs_out() {
     assert_eq!(b.provider.seen()[0].field("token"), "refresh-three-0123456789");
     b.ok("POST", "/api/ai/plans/chatgpt/sign-out", Some(json!({"forget": true}))).await;
     assert_eq!(b.begin().await["client_id"], "dynamic_agent_client");
+    b.test_db.drop().await;
+}
+
+/// `urn:uuid:` and a version 4 UUID.
+fn is_host_id(id: &str) -> bool {
+    let Some(uuid) = id.strip_prefix("urn:uuid:") else { return false };
+    let parts: Vec<&str> = uuid.split('-').collect();
+    parts.iter().map(|p| p.len()).eq([8, 4, 4, 4, 12])
+        && parts.iter().all(|p| p.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+        && parts[2].starts_with('4')
+        && parts[3].starts_with(['8', '9', 'a', 'b'])
+}
+
+#[tokio::test]
+async fn ai014_openai_is_given_a_host_id_it_takes() {
+    let Some(b) = Bench::new().await else { return };
+    let first = b.begin().await["ext_agent_host_id"].clone();
+    assert!(is_host_id(&first), "{first}");
+    assert_eq!(b.begin().await["ext_agent_host_id"], first);
+
+    // An id from before, which OpenAI refused, is replaced once and then kept.
+    b.change_session(|s| s.host_id = "AAECAwQFBgcICQoLDA0ODw".to_owned()).await;
+    let second = b.begin().await["ext_agent_host_id"].clone();
+    assert!(is_host_id(&second) && second != first, "{second}");
+    assert_eq!(b.begin().await["ext_agent_host_id"], second);
+
+    // One that a client is registered under is never changed.
+    b.change_session(|s| {
+        s.host_id = "registered".to_owned();
+        s.client_id = Some("oaiapp_1".to_owned());
+    })
+    .await;
+    assert_eq!(b.begin().await["ext_agent_host_id"], "registered");
     b.test_db.drop().await;
 }
 
