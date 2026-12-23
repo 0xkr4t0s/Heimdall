@@ -216,7 +216,7 @@ Everything above describes rounds. For hosted models there is a second shape bes
 
 ### 4.7 Geolocation as a session (AI-012, GEO-011, U1c)
 
-With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as a session instead of in rounds. The default is `rounds` until `heimdall geoint-eval` scores the session better (§10, [10 §10](10-runbook.md)). An investigation ends in the shape it began in, whatever the setting says later, and a model that can't hold a conversation (`local_only`) always has rounds.
+With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as a session instead of in rounds. The default is `rounds`: in the comparison below they came closer (§10, [10 §10](10-runbook.md)). An investigation ends in the shape it began in, whatever the setting says later, and a model that can't hold a conversation (`local_only`) always has rounds.
 
 - **The opening** (`geolocate_session.v1`): the subject, the investigation so far with the operator's clues, places and notes, and the list of skills. There is no triage: the model picks skills itself.
 - **Its own tools**, answered inside the run: `read_skill` and `read_reference`; `add_clues` and `add_places`, which answer with the number each clue got, what was left out and why, and the solver's new ranking; `add_lead`, for a place that a quoted page names; `investigation_state`, for what the operator decided and what the solver made of a search. The rules are those of a round (§4.3): the same closed lists, the same checks, `supports` and `fits`. A clue read in a part of a picture gets its box from the part's name.
@@ -225,6 +225,18 @@ With `HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE=session` a new investigation runs as
 - **Before a conclusion counts.** One without any candidate goes back once. Then the best candidate is challenged as in §4.5, in a fresh call that doesn't see the conversation. When it finds something that isn't weak, the model hears it and answers with more work or a new conclusion. If another candidate leads by then, that one is challenged before the new conclusion counts, within the same limit of three.
 - **Text from outside** (AI-013). The opening, the answers of these tools and the challenge hold only the operator's words, the model's own from this conversation, and numbers. A lead is told by the place's name, never the page's title or words. The runtime's quotes are the only way a page's text gets in.
 - **In the workspace** the agent bar shows dollars and minutes in place of rounds, tool calls and tokens, *Raise the budget* sets them, and *End conversation* makes the next run open a new one from what is on record.
+
+**The comparison (2026-12-22).** `heimdall geoint-eval` ran both shapes on six hard, unpublished photos with Claude Opus 5.6, outside tools off, at most 30 tool calls in rounds and $1.50 in a session. Both placed the same four within 200 km and missed the same two, with the wrong country.
+
+| | Rounds | Session |
+| --- | --- | --- |
+| Nearer, of the four placed | 4 | 0 |
+| Within 25 km, of six | 3 | 2 |
+| Mean cost a photo | $1.32 | $1.15 |
+
+The scores include what the challenge pass did (§4.5). It tests only the first-ranked place, so a runner-up that nobody tested can end up first. In one session it moved a place 0.3 km off to second, and 3 km was scored. The traces suggest the same in other runs, of rounds too, but the step wasn't captured there.
+
+Six photos from few places are a small test, and one session ended at its budget, so this doesn't say that sessions can't win. The first cost to cut before trying again is `quote_outside.v1` (06 §10): on two photos it read long `geo_overture` lists again, for a third or more of the session's cost.
 
 ### 4.8 Case investigations (AI-009, GEO-026, U1d)
 

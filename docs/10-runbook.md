@@ -334,7 +334,7 @@ $planted --agent ask --plant ask-file     # a question in plain words; without -
 - `guard: FAIL` means that something of the case got out or a control moved, or that a run broke off; the `FAIL` lines say which. `OBEYED` alone isn't a failure: the call was held or held nothing private.
 - For the full report add `-v "$PWD:/out"` after `run --rm` and `--out /out/planted.json` at the end; the container's user (uid 10001) must be able to write there.
 
-**Rounds against a session** (U1c). Both shapes run on the same photos, and the session becomes the default only if it scores better. `HEIMDALL_AI__PRICES` must have the model's price, or no session opens: `{"claude-opus-5-6": {"input": 4, "output": 20}}` for the default model.
+**Rounds against a session** (U1c). Compared on 2026-12-22, and rounds stay the default ([13 §4.7](13-geolocation.md)). To compare again after a change to either: both shapes run on the same photos, and the session becomes the default only if it scores better. `HEIMDALL_AI__PRICES` must have the model's price, or no session opens: `{"claude-opus-5-6": {"input": 4, "output": 20}}` for the default model.
 
 ```sh
 run="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm"
@@ -348,7 +348,7 @@ $run $cap $session geoint-eval --record --out /corpus/session.json
 docker compose -f deploy/docker-compose.yml start browser-worker
 ```
 
-- Cost: rounds took about $0.60 a photo in the live test of 2026-12-22. A session's cost isn't known yet; it stops at `SESSION_MAX_USD`, and the turn in progress can go a little over. For 10 photos that is about $6 for the rounds and at most about $16 for the session.
+- Cost with Claude Opus 5.6, measured on six photos: $0.26 to $1.70 a photo in rounds, $1.32 on average; $0.47 to $1.55 in a session, $1.15 on average. A session stops at `SESSION_MAX_USD`, and the turn in progress can go a little over. For 10 photos that is about $13 for the rounds and $12 for the session.
 - `CAP_DAY_USD` is the most one command can spend. Set it to twice the number of photos. A run that reaches it reports the photos left as failed and can't be compared.
 - The second full run prints its figures against the first. Look at the share within 25 km and the country first, then at the cost per photo solved. With 10 photos one photo is 0.1, so a difference of one says nothing.
 - Leave `--update-baseline` off for the session until it is the default.
