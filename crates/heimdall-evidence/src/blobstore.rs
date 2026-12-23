@@ -162,13 +162,37 @@ impl FilesystemBlobStore {
         Ok(Some(hash_file(&p)?.0))
     }
 
-    /// Remove a blob (the tombstone delete's last step only).
+    /// Where the small picture of a blob is kept ([`crate::thumbnail`]): beside the evidence, not in
+    /// it. It can be made again and is left out of backups, like everything under `cache/`.
+    pub fn thumbnail_path(&self, sha256: &str) -> Result<PathBuf, BlobError> {
+        let h = check_hex(sha256)?;
+        Ok(self.root.join("cache").join("thumbnails").join(&h[..2]).join(h))
+    }
+
+    /// Keep the small picture of a blob. One whose blob was deleted meanwhile doesn't stay: the
+    /// delete takes the blob first and then the picture, so one of the two sees the other.
+    pub fn put_thumbnail(&self, sha256: &str, data: &[u8]) -> Result<(), BlobError> {
+        let target = self.thumbnail_path(sha256)?;
+        if let Some(parent) = target.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut file = tempfile::Builder::new().prefix("thumb-").tempfile_in(&self.tmp)?;
+        file.write_all(data)?;
+        file.persist(&target).map_err(|e| e.error)?;
+        if !self.exists(sha256) {
+            remove_if_present(&target)?;
+        }
+        Ok(())
+    }
+
+    /// Remove a blob and its small picture (the tombstone delete's last step only).
     pub fn delete(&self, sha256: &str) -> Result<(), BlobError> {
         let p = self.path(sha256)?;
         if p.exists() {
             fs::set_permissions(&p, Permissions::from_mode(0o644))?;
             fs::remove_file(&p)?;
         }
+        remove_if_present(&self.thumbnail_path(sha256)?)?;
         Ok(())
     }
 }

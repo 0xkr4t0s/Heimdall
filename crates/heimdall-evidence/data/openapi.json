@@ -40,6 +40,80 @@
        ],
        "title": "Cursor"
       }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 500,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      },
+      "description": "Words in the stored text (web-search syntax), a part of the name or address, or the first 8 or more digits of the hash."
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "enum": [
+           "image",
+           "video",
+           "audio",
+           "page",
+           "text",
+           "document",
+           "other"
+          ],
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      },
+      "description": "Repeat it for any of several."
+     },
+     {
+      "in": "query",
+      "name": "origin",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "enum": [
+           "upload",
+           "capture",
+           "download",
+           "api",
+           "derived"
+          ],
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Origin"
+      },
+      "description": "Repeat it for any of several."
      }
     ],
     "responses": {
@@ -119,6 +193,151 @@
     "tags": [
      "evidence"
     ]
+   }
+  },
+  "/api/cases/{case_id}/evidence/groups": {
+   "get": {
+    "operationId": "list_evidence_groups",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 500,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      },
+      "description": "Words in the stored text (web-search syntax), a part of the name or address, or the first 8 or more digits of the hash."
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "enum": [
+           "image",
+           "video",
+           "audio",
+           "page",
+           "text",
+           "document",
+           "other"
+          ],
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      },
+      "description": "Repeat it for any of several."
+     },
+     {
+      "in": "query",
+      "name": "origin",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "enum": [
+           "upload",
+           "capture",
+           "download",
+           "api",
+           "derived"
+          ],
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Origin"
+      },
+      "description": "Repeat it for any of several."
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceGroupPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Evidence Groups",
+    "tags": [
+     "evidence"
+    ],
+    "description": "The case's evidence grouped by where it came from, the newest group first. A group with a match is there with all its items, and is never split between pages."
    }
   },
   "/api/cases/{case_id}/near-duplicates": {
@@ -343,6 +562,141 @@
     ]
    }
   },
+  "/api/evidence/{sha256}/text": {
+   "get": {
+    "operationId": "evidence_text",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Case Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "title": "Offset",
+       "type": "integer",
+       "default": 0,
+       "minimum": 0,
+       "maximum": 1000000000
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "title": "Limit",
+       "type": "integer",
+       "default": 20000,
+       "minimum": 1,
+       "maximum": 200000
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceTextOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence Text",
+    "tags": [
+     "evidence"
+    ],
+    "description": "A part of the item's text as it is stored for search. Offsets count Unicode code points, as those of a proposal's passage do."
+   }
+  },
+  "/api/evidence/{sha256}/thumbnail": {
+   "get": {
+    "operationId": "evidence_thumbnail",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Case Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence Thumbnail",
+    "tags": [
+     "evidence"
+    ],
+    "description": "A small picture (JPEG or PNG) of an image, or of a video that has keyframes; 404 for anything else."
+   }
+  },
   "/api/evidence/{sha256}/verify": {
    "post": {
     "description": "Re-hash the stored file now (EVD-005).",
@@ -401,6 +755,322 @@
      "file"
     ],
     "title": "Body_upload_evidence",
+    "type": "object"
+   },
+   "EvidenceEntryOut": {
+    "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
+     "adapter_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter Version"
+     },
+     "archive_urls": {
+      "additionalProperties": true,
+      "title": "Archive Urls",
+      "type": "object"
+     },
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "derived_from_sha256": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Derived From Sha256"
+     },
+     "excerpt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Excerpt",
+      "description": "The first 300 of them."
+     },
+     "kind": {
+      "enum": [
+       "image",
+       "video",
+       "audio",
+       "page",
+       "text",
+       "document",
+       "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "matches": {
+      "type": "boolean",
+      "title": "Matches",
+      "description": "Whether it is one the filter was looking for; the others of its group came with it."
+     },
+     "mime": {
+      "title": "Mime",
+      "type": "string"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "original_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Name"
+     },
+     "phash": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phash"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Url"
+     },
+     "text_length": {
+      "type": "integer",
+      "title": "Text Length",
+      "description": "Characters (code points) of its stored text; 0 without one."
+     },
+     "thumbnail": {
+      "type": "boolean",
+      "title": "Thumbnail",
+      "description": "Whether /thumbnail has a small picture of it."
+     },
+     "transform": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transform"
+     }
+    },
+    "required": [
+     "sha256",
+     "case_id",
+     "size",
+     "mime",
+     "original_name",
+     "captured_at",
+     "source_url",
+     "origin",
+     "adapter",
+     "adapter_version",
+     "run_id",
+     "derived_from_sha256",
+     "transform",
+     "phash",
+     "archive_urls",
+     "kind",
+     "thumbnail",
+     "matches",
+     "text_length",
+     "excerpt"
+    ],
+    "title": "EvidenceEntryOut",
+    "type": "object"
+   },
+   "EvidenceGroupOut": {
+    "properties": {
+     "adapter": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adapter"
+     },
+     "captured_at": {
+      "format": "date-time",
+      "title": "Captured At",
+      "type": "string"
+     },
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "The hash of the first item that came in. It never changes."
+     },
+     "items": {
+      "description": "What came in, then what was made from it, each oldest first.",
+      "items": {
+       "$ref": "#/components/schemas/EvidenceEntryOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "origin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origin"
+     },
+     "original_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Name"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "source_deleted": {
+      "type": "boolean",
+      "title": "Source Deleted",
+      "description": "What came in was deleted; the items were made from it."
+     },
+     "source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Url"
+     }
+    },
+    "required": [
+     "id",
+     "captured_at",
+     "origin",
+     "original_name",
+     "source_url",
+     "adapter",
+     "run_id",
+     "source_deleted",
+     "items"
+    ],
+    "title": "EvidenceGroupOut",
+    "type": "object"
+   },
+   "EvidenceGroupPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceGroupOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total",
+      "description": "Groups on all pages."
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "next_cursor"
+    ],
+    "title": "EvidenceGroupPage",
     "type": "object"
    },
    "EvidenceOut": {
@@ -571,6 +1241,56 @@
      "next_cursor"
     ],
     "title": "EvidencePage",
+    "type": "object"
+   },
+   "EvidenceTextOut": {
+    "properties": {
+     "case_id": {
+      "type": "string",
+      "title": "Case Id"
+     },
+     "length": {
+      "type": "integer",
+      "title": "Length"
+     },
+     "mime": {
+      "type": "string",
+      "title": "Mime"
+     },
+     "next_offset": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Offset"
+     },
+     "offset": {
+      "type": "integer",
+      "title": "Offset"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "required": [
+     "sha256",
+     "case_id",
+     "mime",
+     "length",
+     "offset",
+     "text",
+     "next_offset"
+    ],
+    "title": "EvidenceTextOut",
     "type": "object"
    },
    "NearDuplicateMatch": {

@@ -22,4 +22,6 @@ pub mod vision;
 
 pub use decode::{DecodeError, PILLOW_MAX_IMAGE_PIXELS};
 pub use phash::{distance, phash, phash_or_none, phash_path};
-pub use vision::{ImageLimits, ImagePart, MediaType, assert_metadata_free, prepare_image};
+pub use vision::{
+    ImageLimits, ImagePart, MediaType, SmallPicture, assert_metadata_free, prepare_image, small_picture,
+};

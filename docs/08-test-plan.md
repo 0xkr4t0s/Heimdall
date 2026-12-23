@@ -1257,3 +1257,13 @@ New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messag
 - The rate per token, and one audit entry a minute past it.
 - Both generations of the protocol: `initialize`, and version, method and name in each request with their headers checked.
 - Frontend (`features/settings/assistants.test.tsx`): the switch, a new token shown once, and Revoke after a question.
+
+### Critical test cases, evidence in groups (card V6a)
+
+`heimdall-evidence`: `src/browse.rs` tests the grouping without a database, `tests/browse.rs` the routes on the test Postgres.
+
+- UI-010, the list: words of the text, a part of a name or address in any case (`%` and `_` are no wildcards), the start of a hash; kinds and origins, alone and together; paged. Without them the list answers as before (`tests/scenario.rs`, `heimdall-api/tests/contract.rs`).
+- UI-010, groups: an upload with its crop and the crop's text; a page capture's files, but not another address of the same run or the same address in another run; an original that was deleted, or that the case has no record of; items that name each other in a circle. A match brings its whole group. Pages hold whole groups, each once.
+- UI-010, small pictures: made once and then sent from the cache; a 304 for a browser that has it; deleted here but not in another case; gone from the disk with the last case; one that finishes after the delete doesn't stay; an unwritable cache. A video by its largest keyframe; none for an SVG, a text or a missing file. `heimdall-imaging/src/vision.rs`: the sizes, and no metadata.
+- AI-002: the text in parts, counted in code points.
+- Speed, by hand (`ui010_groups_of_a_large_case`): a page of groups of a case with 50,000 items took 0.6 s in a debug build on four cores.

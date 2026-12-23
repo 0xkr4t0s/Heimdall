@@ -231,7 +231,7 @@ fn the_openapi_part_is_the_frozen_documents() {
     let frozen: Value = serde_json::from_str(include_str!("../../../frontend/src/api/openapi.json")).unwrap();
     let ours = routes::openapi();
     let paths = ours["paths"].as_object().unwrap();
-    assert_eq!(paths.len(), 5);
+    assert_eq!(paths.len(), 8);
     for (path, item) in paths {
         assert_eq!(item, &frozen["paths"][path], "{path}");
     }
