@@ -143,6 +143,7 @@ export function NewJobDialog({
               {selected ? (
                 <SchemaForm
                   key={key}
+                  caseId={caseId}
                   schema={selected.input_schema}
                   values={values}
                   errors={fieldErrors}

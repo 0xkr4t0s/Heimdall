@@ -9,6 +9,7 @@ import { evidenceUrl } from "@/features/search/model"
 import { formatBytes, shortHash } from "@/lib/format"
 import { DeleteEvidence, EvidenceActions } from "./evidence-actions"
 import { EvidenceLink } from "./evidence-link"
+import { EvidenceTools } from "./evidence-tools"
 
 /**
  * One evidence item: what it is, where it came from, what looks like it, and what can be done with
@@ -88,6 +89,7 @@ export function EvidenceDetail({
       {lookalikes ? (
         <NearDuplicateList group={lookalikes} caseId={item.case_id} />
       ) : null}
+      <EvidenceTools item={item} />
       <EvidenceActions item={item} />
       <DeleteEvidence item={item} onDeleted={onDeleted} />
     </div>

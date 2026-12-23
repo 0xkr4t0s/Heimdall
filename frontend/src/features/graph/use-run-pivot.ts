@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 
@@ -6,9 +10,21 @@ import { errorMessage } from "@/api/errors"
 import {
   createJobMutation,
   listJobsQueryKey,
+  listPivotsOptions,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type { PivotOut } from "@/api/gen/types.gen"
+import { invalidateGraph } from "@/features/entities/invalidate"
+import { askAgain } from "@/features/jobs/last-run"
 import { shortHash } from "@/lib/format"
+
+/** The tools that take an entity. While one of them runs, they are read again until it ends. */
+export function pivotsOptions(entityId: string) {
+  return queryOptions({
+    ...listPivotsOptions({ path: { entity_id: entityId } }),
+    refetchInterval: (q) =>
+      askAgain(q.state.data?.map((p) => p.last_run?.status) ?? []),
+  })
+}
 
 /** Why a pivot can't run in this case, or null when it can. */
 export function pivotBlocked(
@@ -45,6 +61,8 @@ export function useRunPivot(onJobStarted: (jobId: string) => void) {
           void queryClient.invalidateQueries({
             queryKey: listJobsQueryKey({ path: { case_id: caseId } }),
           })
+          // The tool now says that it runs.
+          void invalidateGraph(queryClient)
           toast.success(`Started ${pivot.title}`, {
             action: {
               label: "Open job",

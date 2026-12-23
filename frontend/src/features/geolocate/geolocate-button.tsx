@@ -25,6 +25,7 @@ export function GeolocateButton({
   sha256,
   iconOnly = false,
   label = "Geolocate",
+  of,
 }: {
   caseId: string
   sha256: string
@@ -32,6 +33,8 @@ export function GeolocateButton({
   iconOnly?: boolean
   /** The accessible name; say which frame when there are several. */
   label?: string
+  /** What `label` starts, for a row that already says it. */
+  of?: string
 }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -68,7 +71,7 @@ export function GeolocateButton({
     <Button
       variant={iconOnly ? "ghost" : "outline"}
       size={iconOnly ? "icon-sm" : "sm"}
-      aria-label={iconOnly ? label : undefined}
+      aria-label={iconOnly ? label : of && `${label}: ${of}`}
       title={iconOnly ? "Geolocate" : undefined}
       disabled={open.isPending}
       onClick={() => open.mutate()}

@@ -284,6 +284,14 @@ export const handlers = [
   http.get(api("/cases/:id/evidence"), () =>
     HttpResponse.json({ items: [], next_cursor: null })
   ),
+  http.get(api("/evidence/:sha/tools"), ({ params, request }) =>
+    HttpResponse.json({
+      sha256: params.sha,
+      case_id: new URL(request.url).searchParams.get("case_id"),
+      tools: [],
+      investigation: null,
+    })
+  ),
   http.get(api("/cases/:id/near-duplicates"), () => HttpResponse.json([])),
   http.get(api("/cases/:id/merge-suggestions"), () =>
     HttpResponse.json({ items: [] })

@@ -2,13 +2,11 @@ import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
 
 import { errorMessage } from "@/api/errors"
-import {
-  getCaseOptions,
-  listPivotsOptions,
-} from "@/api/gen/@tanstack/react-query.gen"
+import { getCaseOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { Across } from "@/api/gen/types.gen"
 import { usePaletteSelection } from "@/features/command-palette/selection"
 import { Pivots } from "@/features/graph/entity-panel"
+import { pivotsOptions } from "@/features/graph/use-run-pivot"
 import { EntityRecipes } from "@/features/recipes/entity-recipes"
 import { captionOf } from "./model"
 import { Section } from "./parts"
@@ -33,7 +31,7 @@ export function Tools({
     enabled: part !== undefined,
   })
   const pivots = useQuery({
-    ...listPivotsOptions({ path: { entity_id: entityId } }),
+    ...pivotsOptions(entityId),
     enabled: part !== undefined,
   })
   const archived = kase.data?.status === "archived"

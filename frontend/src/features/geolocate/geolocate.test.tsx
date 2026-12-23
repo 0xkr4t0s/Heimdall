@@ -1002,7 +1002,11 @@ describe("Geolocate entry points (UI-006)", () => {
     )
     const user = userEvent.setup()
     const { router } = await renderApp(`/cases/${CASE}/evidence`)
-    await user.click(await screen.findByRole("button", { name: "Geolocate" }))
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Start: Work out where it was taken",
+      })
+    )
     await waitFor(() => expect(router.state.location.pathname).toBe(PAGE))
     expect(created).toEqual([{ subject_sha256: item.sha256 }])
     expect(
@@ -1028,7 +1032,11 @@ describe("Geolocate entry points (UI-006)", () => {
     )
     const user = userEvent.setup()
     const { router } = await renderApp(`/cases/${CASE}/evidence`)
-    await user.click(await screen.findByRole("button", { name: "Geolocate" }))
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Start: Work out where it was taken",
+      })
+    )
     await waitFor(() => expect(router.state.location.pathname).toBe(PAGE))
   })
 
@@ -1045,7 +1053,10 @@ describe("Geolocate entry points (UI-006)", () => {
     )
     await renderApp(`/cases/${CASE}/evidence`)
     expect(await screen.findByText("Download")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Geolocate" })).toBeNull()
+    expect(
+      await screen.findByText("No tool takes this kind of file yet.")
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Work out where it was taken")).toBeNull()
   })
 })
 
