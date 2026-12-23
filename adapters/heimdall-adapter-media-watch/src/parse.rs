@@ -79,7 +79,8 @@ pub fn moments(start_s: f64, end_s: f64, frames: u32) -> Vec<f64> {
 }
 
 /// Reads the first frame at or after `at_s`, no wider than `max_width`. `showinfo` prints its time to
-/// stderr, counted from the second value, where reading starts.
+/// stderr. That is the file's own clock counted from its start (`-copyts -start_at_zero`): ffmpeg 6 can
+/// count seconds wrong from where a jump in a broadcast stream with sound landed.
 pub fn frame_argv(
     ffmpeg: &str,
     video: &str,
@@ -87,17 +88,17 @@ pub fn frame_argv(
     preroll_s: f64,
     max_width: Option<u32>,
     out: &str,
-) -> (Vec<String>, f64) {
+) -> Vec<String> {
     let (from, skip) = approach(at_s, preroll_s);
     let mut filters = String::new();
     if skip > 0.0 {
-        filters.push_str(&format!("select=gte(t\\,{skip:.6}),"));
+        filters.push_str(&format!("select=gte(t\\,{at_s:.6}),"));
     }
     filters.push_str("showinfo=checksum=0");
     if let Some(width) = max_width {
         filters.push_str(&format!(",scale=w=min(iw\\,{width}):h=-2"));
     }
-    let argv = owned(&[
+    owned(&[
         ffmpeg,
         "-hide_banner",
         "-nostdin",
@@ -107,6 +108,8 @@ pub fn frame_argv(
         // hostile media can't make ffmpeg fetch anything (06 §8)
         "-protocol_whitelist",
         "file,pipe",
+        "-copyts",
+        "-start_at_zero",
         "-ss",
         &format!("{from:.6}"),
         "-i",
@@ -122,11 +125,10 @@ pub fn frame_argv(
         "2",
         "-y",
         out,
-    ]);
-    (argv, from)
+    ])
 }
 
-/// The time of the first frame `showinfo` saw, counted from where the reading started.
+/// The time of the first frame `showinfo` saw.
 pub fn frame_time(stderr: &str) -> Option<f64> {
     let line = stderr.lines().find(|l| l.contains("showinfo") && l.contains(" pts_time:"))?;
     let time = line.split(" pts_time:").nth(1)?.split_whitespace().next()?;

@@ -3,6 +3,7 @@
 //! `four_colours_with_tone.mp4` is made for this: 12 s at 320x180 and 10 fps, red, green, blue and
 //! white for 3 s each, with one key frame only, silent but for a 1 kHz tone from 6 to 8 s.
 //! `starts_at_five_seconds.ts` is the same with its clock starting at 5 s, as recordings of a broadcast do.
+//! `broadcast_with_key_frames.ts` has the colours for 8 s each, a key frame every 2 s and sound throughout.
 #![allow(clippy::unwrap_used)]
 
 use std::path::{Path, PathBuf};
@@ -16,6 +17,7 @@ use serde_json::{Value, json};
 
 const COLOURS: &str = "four_colours_with_tone.mp4";
 const LATE: &str = "starts_at_five_seconds.ts";
+const BROADCAST: &str = "broadcast_with_key_frames.ts";
 const RED: [u8; 3] = [255, 0, 0];
 const GREEN: [u8; 3] = [0, 255, 0];
 const BLUE: [u8; 3] = [0, 0, 255];
@@ -86,6 +88,20 @@ async fn mv020_a_sheet_shows_the_stretch_in_order_with_true_times() {
                 picture.get_pixel(column * cell_width + cell_width / 2, row * cell_height + cell_height / 2);
             assert!(near(middle, colour), "{name}: frame {n} is {middle:?}");
         }
+    }
+}
+
+/// A jump into a broadcast stream lands somewhere near. The frame has to be the one its time says.
+#[tokio::test]
+async fn mv020_a_frame_far_into_a_broadcast_stream_is_the_one_its_time_says() {
+    for (at_s, colour) in [(8.2, GREEN), (16.2, BLUE), (23.7, BLUE), (24.2, WHITE), (31.5, WHITE)] {
+        let case = case(BROADCAST, "video/mp2t");
+        case.run(case.input(at_s, None, 1, false)).await;
+        let sheet = case.sheet();
+        assert!((sheet.times_s[0] - at_s).abs() < 0.11, "{at_s}: {:?}", sheet.times_s);
+        let picture = case.picture(0);
+        let middle = picture.get_pixel(80, 45);
+        assert!(near(middle, colour), "the frame at {at_s} is {middle:?}");
     }
 }
 

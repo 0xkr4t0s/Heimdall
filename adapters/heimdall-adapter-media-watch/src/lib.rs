@@ -368,10 +368,10 @@ impl Bench<'_> {
             let done = 80.0 * n as f64 / moments.len() as f64;
             self.ctx.progress(5.0 + done, &format!("Frame {} of {}", n + 1, moments.len())).await?;
             let out = scratch.join(format!("frame_{n:02}.jpg"));
-            let (argv, from) =
+            let argv =
                 parse::frame_argv(&self.ffmpeg, &self.media, at_s, preroll_s, width, &out.to_string_lossy());
             let run = self.tool(&argv).await?;
-            let time = parse::frame_time(&run.stderr_tail).map(|t| parse::round(from + t, 1000.0));
+            let time = parse::frame_time(&run.stderr_tail).map(|t| parse::round(t, 1000.0));
             let (Some(time_s), true) = (time, out.is_file()) else {
                 // Some versions fail when nothing is left to read, others end well without a frame.
                 if n == 0 && run.returncode != 0 {

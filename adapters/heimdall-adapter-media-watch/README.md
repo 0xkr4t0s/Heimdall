@@ -23,7 +23,8 @@ it from the evidence too. ffmpeg and ffprobe run through the SDK's tool kit; not
 - Each frame is a read of its own that starts at its moment, so a look at an hour of video doesn't decode the
   hour. The time on the sheet is the frame's own, not the moment asked for: the first frame at or after it.
 - MPEG streams have no index and a jump lands somewhere near. For them reading starts 15 s early and the
-  rest is passed over. With key frames further apart than that, a frame can come late; its time is still true.
+  rest is passed over. With key frames further apart than that, a frame can come late or, near
+  the end, not at all ("no frames in this stretch"); its time is still true.
 - Both pictures fit `ImageLimits::CLAUDE_STANDARD`, the size `view_image` sends, so nothing is shrunk twice.
 - The sound is mixed to one channel at 16 kHz, so tones above 8 kHz aren't shown. Stretches over 30 minutes
   (`max_sound_s`) get no sound picture, because ffmpeg holds all of it in memory.
