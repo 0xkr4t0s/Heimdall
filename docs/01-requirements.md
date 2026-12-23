@@ -191,7 +191,7 @@ Details are in [03-data-model.md](03-data-model.md).
 | UI-011 | S | V | **Act on the thing.** An evidence item or entity shall show which tools take it, which already ran on it and how that ended. No form shall ask for a hash to be typed. | planned (V7) |
 | UI-012 | S | V | **Readable results.** Every tool's result shall show as a table or a card, with the JSON one click away. | done (V8, 2026-12-23: a view for every kind of result; two tools for tests and the browser warm-up list their fields by name) |
 | UI-013 | S | V | **A case overview that answers.** It shall show the case's question, what waits, what the case says so far with what was checked and what wasn't, and what changed since the operator last opened it. | planned (V10) |
-| UI-014 | S | V | **Review beside the source.** An AI proposal shall be decided beside the passage it was read from, by key, and a decision can be undone. | planned (V9) |
+| UI-014 | S | V | **Review beside the source.** An AI proposal shall be decided beside the passage it was read from, by key, and a decision can be undone. | done (V9, [ADR-0071](adr/0071-a-decision-on-proposals-is-kept-and-can-be-taken-back.md)) |
 
 ## NFR — Non-functional
 

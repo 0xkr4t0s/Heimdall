@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.caption AS kept, m.caption AS merged FROM graph.merge_log l JOIN graph.entity k ON k.id = l.kept_id JOIN graph.entity m ON m.id = l.merged_id WHERE l.merged_id = ANY($1::varchar[]) AND l.undone_at IS NULL AND l.ts >= $2 AND NOT l.id = ANY($3::varchar[]) ORDER BY l.ts DESC, l.id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kept",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "merged",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.entity",
+            "name": "caption"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray",
+        "Timestamptz",
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5ac5d1a6e5a934dbc906c92ce4c33e9cbf41a3c8c775bdf63be3b89c4af116a7"
+}

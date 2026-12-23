@@ -3532,6 +3532,209 @@ export type CrossCaseList = {
 };
 
 /**
+ * DecideIn
+ */
+export type DecideIn = {
+    /**
+     * Action
+     */
+    action: 'accept' | 'reject';
+    /**
+     * Proposals
+     */
+    proposals: Array<ProposalChoice>;
+};
+
+/**
+ * DecideOut
+ */
+export type DecideOut = {
+    decision: DecisionOut;
+    /**
+     * Refused
+     *
+     * What couldn't be decided
+     */
+    refused: Array<RefusedProposal>;
+};
+
+/**
+ * DecidedProposal
+ */
+export type DecidedProposal = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Brought In
+     *
+     * The graph didn't show the entity before; undoing takes it out again
+     */
+    brought_in: boolean;
+    /**
+     * Came Along
+     *
+     * Accepted because an accepted link names it
+     */
+    came_along: boolean;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Entity Schema
+     */
+    entity_schema: string;
+    /**
+     * Id
+     *
+     * <run_id>.<entity_id>
+     */
+    id: string;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Statements
+     */
+    statements: Array<DecidedStatement>;
+    /**
+     * Targets
+     *
+     * Linked entity ID → caption, for entity-typed values
+     */
+    targets: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * DecidedStatement
+ */
+export type DecidedStatement = {
+    /**
+     * Accepted
+     */
+    accepted: boolean;
+    /**
+     * Ai Meta
+     *
+     * As in ProposedStatement
+     */
+    ai_meta: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Edited To
+     *
+     * The operator's value, stated in place of this one
+     */
+    edited_to: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Prop
+     */
+    prop: string;
+    /**
+     * Prop Type
+     */
+    prop_type: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * DecisionList
+ */
+export type DecisionList = {
+    /**
+     * Items
+     */
+    items: Array<DecisionOut>;
+};
+
+/**
+ * DecisionOut
+ */
+export type DecisionOut = {
+    /**
+     * Action
+     */
+    action: 'accept' | 'reject';
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Merged
+     *
+     * Entities merged because of it
+     */
+    merged: number;
+    /**
+     * Proposals
+     */
+    proposals: Array<DecidedProposal>;
+};
+
+/**
+ * DecisionUndone
+ */
+export type DecisionUndone = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Proposal Ids
+     *
+     * The proposals that wait again
+     */
+    proposal_ids: Array<string>;
+    /**
+     * Unmerged
+     *
+     * Merges taken back
+     */
+    unmerged: number;
+};
+
+/**
  * DossierBlock
  *
  * What a block shows, not what that is today
@@ -10883,6 +11086,32 @@ export type PositionsOut = {
 };
 
 /**
+ * ProposalChoice
+ */
+export type ProposalChoice = {
+    /**
+     * Edits
+     *
+     * Statement ID → the operator's value, stated instead; not read when rejecting
+     */
+    edits?: {
+        [key: string]: string;
+    };
+    /**
+     * Id
+     *
+     * <run_id>.<entity_id>
+     */
+    id: string;
+    /**
+     * Statement Ids
+     *
+     * The statements to accept, all when left out; not read when rejecting
+     */
+    statement_ids?: Array<number> | null;
+};
+
+/**
  * ProposalOut
  */
 export type ProposalOut = {
@@ -12032,6 +12261,22 @@ export type ReferencedEntity = {
      * Total
      */
     total: number;
+};
+
+/**
+ * RefusedProposal
+ */
+export type RefusedProposal = {
+    /**
+     * Detail
+     *
+     * Why it is still open
+     */
+    detail: string;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -15408,6 +15653,36 @@ export type SetAnthropicKeyResponses = {
 
 export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
 
+export type UndoDecisionData = {
+    body?: never;
+    path: {
+        /**
+         * Decision Id
+         */
+        decision_id: string;
+    };
+    query?: never;
+    url: '/api/ai/decisions/{decision_id}/undo';
+};
+
+export type UndoDecisionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoDecisionError = UndoDecisionErrors[keyof UndoDecisionErrors];
+
+export type UndoDecisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecisionUndone;
+};
+
+export type UndoDecisionResponse = UndoDecisionResponses[keyof UndoDecisionResponses];
+
 export type ClearAiPlanChoiceData = {
     body?: never;
     path?: never;
@@ -16201,6 +16476,71 @@ export type UpdateCaseResponses = {
 };
 
 export type UpdateCaseResponse = UpdateCaseResponses[keyof UpdateCaseResponses];
+
+export type ListDecisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/ai/decisions';
+};
+
+export type ListDecisionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDecisionsError = ListDecisionsErrors[keyof ListDecisionsErrors];
+
+export type ListDecisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecisionList;
+};
+
+export type ListDecisionsResponse = ListDecisionsResponses[keyof ListDecisionsResponses];
+
+export type DecideProposalsData = {
+    body: DecideIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/decisions';
+};
+
+export type DecideProposalsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DecideProposalsError = DecideProposalsErrors[keyof DecideProposalsErrors];
+
+export type DecideProposalsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecideOut;
+};
+
+export type DecideProposalsResponse = DecideProposalsResponses[keyof DecideProposalsResponses];
 
 export type ExtractEntitiesData = {
     body: ExtractIn;

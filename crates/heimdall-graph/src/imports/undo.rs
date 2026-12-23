@@ -9,6 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+use heimdall_ftm::Props;
 use heimdall_store::audit::{self, Entry};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -87,7 +88,7 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
     let named = named(conn, &empty).await?;
     let apart = clusters.come_apart(&named);
     hand_on_kept_apart(conn, case_id, &clusters).await?;
-    let mut entries = unmerge(conn, case_id, actor, import_id, &apart).await?;
+    let mut entries = unmerge(conn, case_id, actor, ("import_id", import_id), &apart).await?;
     let members: Vec<String> = clusters.members().cloned().collect();
     for members in clusters.clusters.values() {
         if members.len() > 1 {
@@ -146,7 +147,7 @@ pub async fn undo(conn: &mut PgConnection, import_id: &str, actor: &str) -> Resu
 }
 
 /// The fingerprints of entities that lost values, from what they still state.
-async fn recompute_fingerprints(conn: &mut PgConnection, ids: &[String]) -> Result<()> {
+pub(crate) async fn recompute_fingerprints(conn: &mut PgConnection, ids: &[String]) -> Result<()> {
     let with = sqlx::query!(
         r#"SELECT id, base_schema, fingerprint AS "fingerprint!" FROM graph.entity
            WHERE id = ANY($1::varchar[]) AND fingerprint IS NOT NULL"#,
@@ -158,9 +159,11 @@ async fn recompute_fingerprints(conn: &mut PgConnection, ids: &[String]) -> Resu
     let props = own_props_of(conn, &ids).await?;
     let (mut changed, mut fingerprints) = (Vec::new(), Vec::new());
     for entity in with {
-        let fp = props
-            .get(&entity.id)
-            .and_then(|props| heimdall_ftm::fingerprint(&entity.base_schema, props).ok().flatten());
+        let props = props.get(&entity.id);
+        if props.is_some_and(|props| still_has(&entity.base_schema, props, &entity.fingerprint)) {
+            continue;
+        }
+        let fp = props.and_then(|props| heimdall_ftm::fingerprint(&entity.base_schema, props).ok().flatten());
         if fp.as_ref() != Some(&entity.fingerprint) {
             changed.push(entity.id);
             fingerprints.push(fp);
@@ -175,6 +178,18 @@ async fn recompute_fingerprints(conn: &mut PgConnection, ids: &[String]) -> Resu
     .execute(&mut *conn)
     .await?;
     Ok(())
+}
+
+/// Whether one of the values gives this fingerprint. An entity with two register numbers goes by the one
+/// that was known first, which needn't be the first in the list.
+fn still_has(schema: &str, props: &Props, fingerprint: &str) -> bool {
+    props.iter().any(|(prop, values)| {
+        values.iter().any(|value| {
+            let mut with = props.clone();
+            with.set(prop, [value.clone()]);
+            heimdall_ftm::fingerprint(schema, &with).ok().flatten().as_deref() == Some(fingerprint)
+        })
+    })
 }
 
 /// Those of `ids` that a live statement names.
@@ -204,7 +219,7 @@ async fn avatar_links(conn: &mut PgConnection, accounts: &[String]) -> Result<Ve
 }
 
 /// The accounts that those of `ids` which are avatar links joined, also by a value taken back.
-async fn accounts_linked(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<String>> {
+pub(crate) async fn accounts_linked(conn: &mut PgConnection, ids: &[String]) -> Result<Vec<String>> {
     Ok(sqlx::query_scalar!(
         "SELECT DISTINCT st.value FROM graph.statement st JOIN graph.entity e ON e.id = st.entity_id \
          WHERE st.entity_id = ANY($1::varchar[]) AND st.prop_type = 'entity' AND e.schema = $2",
@@ -425,12 +440,13 @@ impl Clusters {
     }
 }
 
-/// Take back merges. The pairs are not kept apart from then on: nobody said that they differ.
-async fn unmerge(
+/// Take back merges, because of what the pair of names in `why` says for the audit log. The pairs are not
+/// kept apart from then on: nobody said that they differ.
+pub(crate) async fn unmerge(
     conn: &mut PgConnection,
     case_id: &str,
     actor: &str,
-    import_id: &str,
+    (why, why_id): (&str, &str),
     merges: &[&MergeLog],
 ) -> Result<Vec<Entry>> {
     let ids: Vec<String> = merges.iter().map(|log| log.id.clone()).collect();
@@ -445,7 +461,7 @@ async fn unmerge(
         Entry::new(actor, "entity.merge_undo")
             .case(case_id)
             .subject("entity", &log.kept_id)
-            .details(obj(json!({"merge_id": log.id, "merged_id": log.merged_id, "import_id": import_id})))
+            .details(obj(json!({"merge_id": log.id, "merged_id": log.merged_id, why: why_id})))
     };
     Ok(merges.iter().map(entry).collect())
 }
@@ -535,7 +551,7 @@ async fn keep_named(
 
 /// Open suggestions about these entities, by what is stated now: one that nothing supports any more
 /// goes, the others get the best reason that is left.
-async fn review_suggestions(conn: &mut PgConnection, case_id: &str, ids: &[String]) -> Result<()> {
+pub(crate) async fn review_suggestions(conn: &mut PgConnection, case_id: &str, ids: &[String]) -> Result<()> {
     let open = sqlx::query!(
         "SELECT id, entity_a, entity_b, reason, score FROM graph.merge_suggestion \
          WHERE status = 'open' AND entity_a = ANY($1::varchar[]) \

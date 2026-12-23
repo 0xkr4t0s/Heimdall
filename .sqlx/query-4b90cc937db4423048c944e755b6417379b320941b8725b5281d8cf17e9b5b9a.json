@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT entity_id FROM graph.statement WHERE entity_id = ANY($1::varchar[]) AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') ORDER BY entity_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4b90cc937db4423048c944e755b6417379b320941b8725b5281d8cf17e9b5b9a"
+}

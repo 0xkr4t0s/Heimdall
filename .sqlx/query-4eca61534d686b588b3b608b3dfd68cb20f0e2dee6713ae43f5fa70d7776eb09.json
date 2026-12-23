@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.proposal_decision_statement n SET role = $3, prior_last_seen = $4, prior_confidence = $5, prior_import_only = $6 WHERE n.statement_id = $1 AND n.decision_id = ( SELECT d.id FROM graph.proposal_decision_statement x JOIN graph.proposal_decision d ON d.id = x.decision_id WHERE x.statement_id = $1 AND x.role = 'restated' AND d.undone_at IS NULL AND d.decided_at > (SELECT decided_at FROM graph.proposal_decision WHERE id = $2) ORDER BY d.decided_at, d.id LIMIT 1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Varchar",
+        "Timestamptz",
+        "Float4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4eca61534d686b588b3b608b3dfd68cb20f0e2dee6713ae43f5fa70d7776eb09"
+}

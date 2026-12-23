@@ -275,6 +275,380 @@
         ],
         "title": "UndoOut",
         "type": "object"
+      },
+      "ProposalChoice": {
+        "properties": {
+          "id": {
+            "description": "<run_id>.<entity_id>",
+            "maxLength": 200,
+            "title": "Id",
+            "type": "string"
+          },
+          "statement_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The statements to accept, all when left out; not read when rejecting",
+            "title": "Statement Ids"
+          },
+          "edits": {
+            "description": "Statement ID → the operator's value, stated instead; not read when rejecting",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Edits",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ProposalChoice",
+        "type": "object"
+      },
+      "DecideIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalChoice"
+            },
+            "minItems": 1,
+            "maxItems": 500,
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "proposals"
+        ],
+        "title": "DecideIn",
+        "type": "object"
+      },
+      "DecidedStatement": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "prop": {
+            "title": "Prop",
+            "type": "string"
+          },
+          "prop_type": {
+            "title": "Prop Type",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "ai_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As in ProposedStatement",
+            "title": "Ai Meta"
+          },
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "edited_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The operator's value, stated in place of this one",
+            "title": "Edited To"
+          }
+        },
+        "required": [
+          "id",
+          "prop",
+          "prop_type",
+          "value",
+          "evidence_sha256",
+          "confidence",
+          "ai_meta",
+          "accepted",
+          "edited_to"
+        ],
+        "title": "DecidedStatement",
+        "type": "object"
+      },
+      "DecidedProposal": {
+        "properties": {
+          "id": {
+            "description": "<run_id>.<entity_id>",
+            "title": "Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "string"
+          },
+          "entity_schema": {
+            "title": "Entity Schema",
+            "type": "string"
+          },
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "came_along": {
+            "description": "Accepted because an accepted link names it",
+            "title": "Came Along",
+            "type": "boolean"
+          },
+          "brought_in": {
+            "description": "The graph didn't show the entity before; undoing takes it out again",
+            "title": "Brought In",
+            "type": "boolean"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/DecidedStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "targets": {
+            "description": "Linked entity ID → caption, for entity-typed values",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "entity_id",
+          "entity_schema",
+          "caption",
+          "adapter",
+          "model",
+          "prompt",
+          "created_at",
+          "came_along",
+          "brought_in",
+          "statements",
+          "targets"
+        ],
+        "title": "DecidedProposal",
+        "type": "object"
+      },
+      "DecisionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "merged": {
+            "description": "Entities merged because of it",
+            "title": "Merged",
+            "type": "integer"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/DecidedProposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "decided_at",
+          "merged",
+          "proposals"
+        ],
+        "title": "DecisionOut",
+        "type": "object"
+      },
+      "DecisionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "DecisionList",
+        "type": "object"
+      },
+      "RefusedProposal": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "detail": {
+            "description": "Why it is still open",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "detail"
+        ],
+        "title": "RefusedProposal",
+        "type": "object"
+      },
+      "DecideOut": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/DecisionOut"
+          },
+          "refused": {
+            "description": "What couldn't be decided",
+            "items": {
+              "$ref": "#/components/schemas/RefusedProposal"
+            },
+            "title": "Refused",
+            "type": "array"
+          }
+        },
+        "required": [
+          "decision",
+          "refused"
+        ],
+        "title": "DecideOut",
+        "type": "object"
+      },
+      "DecisionUndone": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "proposal_ids": {
+            "description": "The proposals that wait again",
+            "items": {
+              "type": "string"
+            },
+            "title": "Proposal Ids",
+            "type": "array"
+          },
+          "unmerged": {
+            "description": "Merges taken back",
+            "title": "Unmerged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "proposal_ids",
+          "unmerged"
+        ],
+        "title": "DecisionUndone",
+        "type": "object"
       }
     }
   },
@@ -529,6 +903,155 @@
         "summary": "Undo Import",
         "tags": [
           "graph"
+        ]
+      }
+    },
+    "/api/cases/{case_id}/ai/decisions": {
+      "get": {
+        "description": "The decisions on the case's AI proposals that stand, newest first, each with what it decided (UI-014).",
+        "operationId": "list_decisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Decisions",
+        "tags": [
+          "ai"
+        ]
+      },
+      "post": {
+        "description": "Accept or reject proposals as one decision, which one undo takes back. Each is accepted as\naccept_proposal does it. What can't be decided stays open and is named; when nothing can, the\nanswer is the first one's problem.",
+        "operationId": "decide_proposals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Proposals",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/ai/decisions/{decision_id}/undo": {
+      "post": {
+        "description": "Take a decision back: its proposals wait again, and the operator's edits, the entities that came\nalong and the merges it caused are gone. 409 with the reason once something was built on it.",
+        "operationId": "undo_decision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "title": "Decision Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionUndone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Decision",
+        "tags": [
+          "ai"
         ]
       }
     }

@@ -1271,3 +1271,15 @@ New in Rust, so there are no Python fixtures. `src/protocol.rs` tests the messag
 - UI-010, small pictures: made once and then sent from the cache; a 304 for a browser that has it; deleted here but not in another case; gone from the disk with the last case; one that finishes after the delete doesn't stay; an unwritable cache. A video by its largest keyframe; none for an SVG, a text or a missing file. `heimdall-imaging/src/vision.rs`: the sizes, and no metadata.
 - AI-002: the text in parts, counted in code points.
 - Speed, by hand (`ui010_groups_of_a_large_case`): a page of groups of a case with 50,000 items took 0.6 s in a debug build on four cores.
+
+### Critical test cases, proposals beside their source (card V9)
+
+`heimdall-graph/tests/decisions.rs` on the test Postgres, `frontend/src/features/proposals/*.test.ts(x)`.
+
+- UI-014, undo: an accepted link with an edited value, the two entities that came along and a merge are all taken back, and the case holds what it held before; accepting again merges again. A rejection, and a decision of the routes for one proposal, can be undone too. A second undo is a 409.
+- UI-014, several at once: one decision; what a link points at is decided first, with the operator's edits; a proposal that can't be accepted, or is another case's, is left and named.
+- UI-014, refusals: a later link, value, merge, split, note, word about another case or dossier block stops the undo and is named; a refused undo changes nothing; once the thing is gone it works.
+- UI-014, what others say stays: an adapter or the operator stating the same value before or after; two decisions with the same edited value, undone in either order; a value that an import stated.
+- UI-014, random (`ui014_undo_restores_random_cases_exactly`): cases with several sources, links, shared emails and LEIs; undoing every decision, the last first, leaves each state exactly as it was. Left out of the comparison are open merge suggestions that a merge has overtaken, which an undo clears away. `DECISIONS_SEED` and `DECISIONS_CASES` run others; the card ran over 1,000.
+- AI-002, the passage: offsets count code points (an emoji before it doesn't shift the mark), the quote is looked for when its place is missing or doesn't match, a text of 300,000 characters opens at the part that has it, and a passage that isn't there is said not to be and quoted.
+- UI-014, the screen: the source follows the value to another text, a picture, a deleted file or none; the keys, which rest in a field and while the evidence panel is open and decide nothing in the first moment; Shift A with edits and a refusal; the reason of a refused undo.
