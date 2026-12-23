@@ -405,6 +405,37 @@ async fn ai017_the_bill_is_the_providers_own_where_it_gives_one() {
 }
 
 #[tokio::test]
+async fn ai017_an_answer_that_failed_part_way_is_paid_for_too() {
+    let p = Provider::start().await;
+    let paid = json!({"prompt_tokens": 10, "completion_tokens": 2, "cost": 0.5});
+    let part_way =
+        json!({"choices": [{"finish_reason": "error", "message": {"content": "{"}}], "usage": paid});
+    let with_error = json!({"choices": [{"finish_reason": "error", "error": {"code": 502, "message": "m"}}], "usage": paid});
+    p.then(200, part_way.clone()).then(200, with_error.clone()).then(200, billed(paid.clone()));
+    let (_, usage) = who(&keyed(PlanId::OpenRouter, &p)).await.unwrap();
+    assert_eq!(usage, Usage { cost_micros: Some(1_500_000), ..tokens(30, 6) });
+    p.seen();
+
+    // Also when no attempt succeeds, whatever the last one says.
+    p.then(200, part_way).then(200, with_error).then(402, json!({}));
+    let e = who(&keyed(PlanId::OpenRouter, &p)).await.unwrap_err();
+    assert_eq!(e.error_class(), "Blocked");
+    assert_eq!(e.usage, Some(Usage { cost_micros: Some(1_000_000), ..tokens(20, 4) }));
+}
+
+#[tokio::test]
+async fn ai017_a_failed_answer_that_repeats_the_request_is_not_about_the_effort() {
+    let p = Provider::start().await;
+    let failed = json!({"type": "response.failed", "response": {
+        "status": "failed", "reasoning": {"effort": "xhigh"},
+        "error": {"code": "invalid_image", "message": "The image can't be read"}}});
+    p.stream(&[failed]);
+    let e = who(&keyed(PlanId::OpenAi, &p)).await.unwrap_err();
+    assert_eq!((e.error_class(), p.seen().len()), ("InvalidInput", 1));
+    assert!(e.message.contains("image"), "{}", e.message);
+}
+
+#[tokio::test]
 async fn ai017_errors_of_the_apis() {
     let p = Provider::start().await;
     let part_way = json!({"choices": [{"finish_reason": "error", "message": {"content": ""}}]});
@@ -1203,6 +1234,11 @@ async fn ai017_an_api_billed_by_the_token_keeps_to_the_dollar_caps() {
         ledger::reserve(&mut conn, ai, &call("c/unpriced"), &prompt()).await,
         Err(LedgerError::SpendCapReached(_))
     ));
+    // A model whose id only starts like one with a price can cost many times as much.
+    assert!(matches!(
+        ledger::reserve(&mut conn, ai, &call("a/b-pro"), &prompt()).await,
+        Err(LedgerError::SpendCapReached(_))
+    ));
     let row = ledger::reserve(&mut conn, ai, &call("a/b"), &prompt()).await.unwrap();
     ledger::settle(&mut conn, ai, row, Some("a/b-1201"), Some(&tokens(1000, 500))).await.unwrap();
     assert_eq!(ledger::totals(&mut conn, None, None, None).await.unwrap().cost_micros, 2000);
@@ -1215,6 +1251,13 @@ async fn ai017_an_api_billed_by_the_token_keeps_to_the_dollar_caps() {
         Err(LedgerError::SpendCapReached(_))
     ));
     drop(conn);
+    b.ok("PUT", "/api/ai/plan-choice", Some(json!({"plan": "openrouter", "model": "a/b-pro"}))).await;
+    let usage = b.ok("GET", "/api/ai/usage", None).await;
+    assert_eq!(usage["hosted_model_priced"], json!(false));
+    assert!(usage["blocked"].as_str().unwrap().contains("no price for a/b-pro"), "{usage}");
+    let (status, _) =
+        b.send("PUT", "/api/ai/spend-limits", cap(usage["limits"]["prices"].clone()), true).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     b.test_db.drop().await;
 }
 

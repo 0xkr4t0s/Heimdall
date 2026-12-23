@@ -238,6 +238,15 @@ fn on_a_plan(provider: &str) -> bool {
     PlanId::parse(provider).is_some_and(|id| id.plan().billing == Billing::Subscription)
 }
 
+/// The limits as they hold for a model of this provider.
+fn limits_at(limits: SpendLimits, provider: &str, model: &str) -> SpendLimits {
+    match PlanId::parse(provider).map(|id| id.plan().billing) {
+        Some(Billing::Subscription) => limits.on_a_plan(),
+        Some(Billing::PerToken) => limits.for_api_model(model),
+        None => limits,
+    }
+}
+
 /// Who is asking, for the ledger row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
@@ -293,7 +302,7 @@ pub async fn reserve_estimate(
     let (limits, _) = load_limits(conn, ai).await?;
     let Estimate { input_tokens, image_tokens, images } = estimate;
     let on_a_plan = on_a_plan(&call.provider);
-    let limits = if on_a_plan { limits.on_a_plan() } else { limits };
+    let limits = limits_at(limits, &call.provider, &call.model);
     let price = if on_a_plan {
         Some(FREE)
     } else if call.hosted {
@@ -398,6 +407,7 @@ pub async fn settle(
         cost = Some(charged);
     } else if reprice {
         let (limits, _) = load_limits(conn, ai).await?;
+        let limits = limits_at(limits, &row.provider, &asked);
         cost = limits
             .price_for(&answered)
             .or_else(|| limits.price_for(&asked))

@@ -89,6 +89,21 @@ enum Fault {
     Final(AiError),
 }
 
+impl Fault {
+    /// With what the failed answer was billed, where the provider said so.
+    fn billed(self, usage: Usage) -> Self {
+        if usage == Usage::default() {
+            return self;
+        }
+        match self {
+            Self::Again(e, headers) => Self::Again(e.with_usage(usage), headers),
+            Self::Effort(e) => Self::Effort(e.with_usage(usage)),
+            Self::Final(e) => Self::Final(e.with_usage(usage)),
+            Self::Rejected => Self::Rejected,
+        }
+    }
+}
+
 impl From<AiError> for Fault {
     fn from(e: AiError) -> Self {
         Self::Final(e)
@@ -303,6 +318,12 @@ impl PlanProvider {
         let (url, mut body) = self.request(prompt, schema, max_tokens, efforts.next().flatten())?;
         let mut credential = self.credential(None).await?;
         let (mut retries, mut renewed) = (0, false);
+        // What attempts that failed part way were billed.
+        let mut spent: Option<Usage> = None;
+        let with_spent = |e: AiError, spent: Option<Usage>| match spent {
+            Some(spent) => e.with_usage(spent),
+            None => e,
+        };
         loop {
             let mut request = self
                 .client
@@ -317,39 +338,47 @@ impl PlanProvider {
             let fault = match request.send().await {
                 Err(e) => Fault::Again(self.transport(&e), None),
                 Ok(r) if !r.status().is_success() => self.refused(r).await,
-                Ok(r) if self.responses() => match self.read_responses(r).await {
-                    Ok(answer) => return Ok(answer),
-                    Err(fault) => fault,
-                },
-                Ok(r) => match self.read_chat(r).await {
-                    Ok(answer) => return Ok(answer),
-                    Err(fault) => fault,
-                },
+                Ok(r) => {
+                    let read =
+                        if self.responses() { self.read_responses(r).await } else { self.read_chat(r).await };
+                    match read {
+                        Ok(mut answer) => {
+                            answer.usage = spent.map_or(answer.usage, |before| both(before, answer.usage));
+                            return Ok(answer);
+                        }
+                        Err(fault) => fault,
+                    }
+                }
             };
+            if let Fault::Again(e, _) | Fault::Effort(e) | Fault::Final(e) = &fault
+                && let Some(more) = e.usage
+            {
+                spent = Some(spent.map_or(more, |before| both(before, more)));
+            }
             match fault {
                 Fault::Rejected if !renewed && matches!(self.config.auth, PlanAuth::ChatGpt { .. }) => {
                     renewed = true;
                     credential = self.credential(Some(&credential)).await?;
                 }
-                Fault::Rejected => return Err(self.rejected()),
+                Fault::Rejected => return Err(with_spent(self.rejected(), spent)),
                 Fault::Again(_, headers) if retries < MAX_RETRIES => {
                     if self.sleep_between_retries {
                         let wait = retry_timeout(retries, headers.as_ref(), rand::random::<f64>());
                         if wait > 60.0 {
                             let mut e = self.rate_limited();
                             e.retry_after = Duration::try_from_secs_f64(wait).ok();
-                            return Err(e);
+                            return Err(with_spent(e, spent));
                         }
                         tokio::time::sleep(Duration::from_secs_f64(wait)).await;
                     }
                     retries += 1;
                 }
                 Fault::Effort(e) => {
-                    let Some(effort) = efforts.next() else { return Err(e) };
+                    let Some(effort) = efforts.next() else { return Err(with_spent(e, spent)) };
                     tracing::info!(module = "ai", model = %self.config.model, effort, "ai.effort_lowered");
                     body = self.request(prompt, schema, max_tokens, effort)?.1;
                 }
-                Fault::Again(e, _) | Fault::Final(e) => return Err(e),
+                Fault::Again(e, _) | Fault::Final(e) => return Err(with_spent(e, spent)),
             }
         }
     }
@@ -465,7 +494,9 @@ impl PlanProvider {
         if !matches!(status, 400 | 422) {
             return None;
         }
-        let said = body.to_string().to_lowercase();
+        // Only what it says about the error: a failed OpenAI answer repeats the request, effort included.
+        let said = [&body["error"], &body["detail"], &body["message"]];
+        let said = said.map(ToString::to_string).concat().to_lowercase();
         // Gemini answers a wrong key with 400.
         if said.contains("valid api key") || said.contains("api_key_invalid") {
             return Some(Fault::Rejected);
@@ -554,20 +585,20 @@ impl PlanProvider {
         let choice = &reply["choices"][0];
         // OpenRouter answers 200 when the company behind it failed part way.
         let error = [&reply["error"], &choice["error"]].into_iter().find(|e| e.is_object());
-        if let Some(error) = error {
-            let status = error["code"].as_u64().and_then(|c| u16::try_from(c).ok()).unwrap_or(503);
-            return Err(self.fault(status, &json!({"error": error}), HeaderMap::new()));
-        }
         let mut usage = usage(&reply, "prompt_tokens", "completion_tokens");
         if self.per_token() {
             count_all(&mut usage, &reply["usage"]);
+        }
+        if let Some(error) = error {
+            let status = error["code"].as_u64().and_then(|c| u16::try_from(c).ok()).unwrap_or(503);
+            return Err(self.fault(status, &json!({"error": error}), HeaderMap::new()).billed(usage));
         }
         match choice["finish_reason"].as_str() {
             Some("length" | "model_length") => return Err(cut_off().with_usage(usage).into()),
             Some("content_filter" | "sensitive") => return Err(self.declined().with_usage(usage).into()),
             Some("error") => {
                 let e = AiError::source_unavailable(format!("{} ended its answer part way", self.name()));
-                return Err(Fault::Again(e, None));
+                return Err(Fault::Again(e, None).billed(usage));
             }
             _ => {}
         }

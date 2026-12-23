@@ -78,6 +78,14 @@ impl SpendLimits {
         best.map(|(_, p)| *p)
     }
 
+    /// The limits for a call to another company's API (AI-017): only the price under the model's own id
+    /// counts. There `gpt-9-pro` costs many times what `gpt-9` does, so one is no price for the other.
+    #[must_use]
+    pub fn for_api_model(&self, model: &str) -> Self {
+        let prices = self.prices.iter().filter(|(name, _)| name == model).cloned().collect();
+        Self { prices, ..self.clone() }
+    }
+
     /// Put a model's price in the table. False when the table is full.
     #[must_use]
     pub fn set_price(&mut self, model: &str, price: TokenPrice) -> bool {

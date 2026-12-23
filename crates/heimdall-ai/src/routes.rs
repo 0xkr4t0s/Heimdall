@@ -297,13 +297,25 @@ async fn clear_anthropic_key<O: SignedIn>(State(state): State<AiState<O>>) -> Ro
 
 // --- spend ----------------------------------------------------------------------------------------
 
-/// The model whose price turns tokens into dollars, and whether AI runs on a subscription instead: the
-/// one chosen at a provider that bills by the token (AI-017), else the Claude API's.
-async fn priced_model(settings: &Settings, conn: &mut PgConnection) -> Result<(String, bool), RouteError> {
+/// The model whose price turns tokens into dollars, and what bills it in place of the Claude API: the one
+/// chosen at a provider that bills by the token (AI-017), else the Claude API's.
+async fn priced_model(
+    settings: &Settings,
+    conn: &mut PgConnection,
+) -> Result<(String, Option<Billing>), RouteError> {
     Ok(match plans::choice(conn).await? {
-        Some(Ok(c)) if c.plan.plan().billing == Billing::PerToken => (c.model, false),
-        choice => (settings.ai.model.clone(), choice.is_some()),
+        Some(Ok(c)) if c.plan.plan().billing == Billing::PerToken => (c.model, Some(Billing::PerToken)),
+        Some(_) => (settings.ai.model.clone(), Some(Billing::Subscription)),
+        None => (settings.ai.model.clone(), None),
     })
+}
+
+/// The model has a price that counts for it.
+fn priced(limits: &SpendLimits, model: &str, billing: Option<Billing>) -> bool {
+    match billing {
+        Some(Billing::PerToken) => limits.for_api_model(model).price_for(model).is_some(),
+        _ => limits.price_for(model).is_some(),
+    }
 }
 
 /// `AiUsageOut`'s fields, without the closing brace, so the case route can add `case`.
@@ -320,17 +332,18 @@ async fn usage_obj(
         Some(id) => ledger::totals(conn, Some(id), None, None).await?,
         None => Totals::default(),
     };
-    let (model, on_a_plan) = priced_model(settings, conn).await?;
-    let blocked = if on_a_plan {
-        refusal(&limits.on_a_plan(), &case, &day, &model, 0)
-    } else {
-        refusal(&limits, &case, &day, &model, 0)
+    let (model, billing) = priced_model(settings, conn).await?;
+    let holding = match billing {
+        Some(Billing::Subscription) => limits.on_a_plan(),
+        Some(Billing::PerToken) => limits.for_api_model(&model),
+        None => limits.clone(),
     };
+    let blocked = refusal(&holding, &case, &day, &model, 0);
     let mut obj = Obj::new()
         .raw("limits", &limits.to_json())
         .str("limits_source", source.as_str())
         .str("hosted_model", &model)
-        .bool("hosted_model_priced", limits.price_for(&model).is_some())
+        .bool("hosted_model_priced", priced(&limits, &model, billing))
         .raw("day", &day.to_json())
         .datetime("day_started_at", since)
         .opt_str("blocked", blocked.as_deref());
@@ -356,8 +369,8 @@ async fn set_spend_limits<O: SignedIn>(
     let body = read_body(&headers, &bytes)?;
     let limits = SpendLimits::validate(&body, &[LocPart::from("body")]).map_err(Problem::invalid)?;
     in_transaction!(state.db, |conn| {
-        let (model, _) = priced_model(&state.settings, conn).await?;
-        if (limits.case_usd.is_some() || limits.day_usd.is_some()) && limits.price_for(&model).is_none() {
+        let (model, billing) = priced_model(&state.settings, conn).await?;
+        if (limits.case_usd.is_some() || limits.day_usd.is_some()) && !priced(&limits, &model, billing) {
             return Err(Problem::new(422, format!("a dollar cap needs a price for {model}")).into());
         }
         ledger::save_limits(conn, &limits).await?;
