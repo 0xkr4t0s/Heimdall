@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link, useNavigate } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 
 import { errorMessage } from "@/api/errors"
 import {
@@ -11,6 +11,7 @@ import {
 import type { CreateJobData, JobOut } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { JobCard } from "@/features/jobs/jobs-page"
 import { useJobEvents } from "@/features/jobs/use-job-events"
@@ -280,14 +281,14 @@ function Facts({
       <p className="font-mono text-xs break-all text-muted-foreground">
         {picture.scene_id}
       </p>
-      <EvidenceLink sha256={picture.sha256} caseId={caseId}>
+      <InEvidence sha256={picture.sha256} caseId={caseId}>
         {label} in Evidence
-      </EvidenceLink>
+      </InEvidence>
     </div>
   )
 }
 
-function EvidenceLink({
+function InEvidence({
   sha256,
   caseId,
   children,
@@ -297,14 +298,13 @@ function EvidenceLink({
   children: React.ReactNode
 }) {
   return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
+    <EvidenceLink
+      caseId={caseId}
+      sha256={sha256}
       className="w-fit text-sm text-accent-foreground hover:underline"
     >
       {children}
-    </Link>
+    </EvidenceLink>
   )
 }
 
@@ -371,9 +371,9 @@ function ComparisonPanel({
           Saved in Evidence as one picture with both dates, {apart(saved)}{" "}
           apart.
         </p>
-        <EvidenceLink sha256={saved.sha256} caseId={caseId}>
+        <InEvidence sha256={saved.sha256} caseId={caseId}>
           Comparison in Evidence
-        </EvidenceLink>
+        </InEvidence>
       </div>
       <SwipeView
         pair={saved}

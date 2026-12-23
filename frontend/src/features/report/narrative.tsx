@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 
 const POLL_MS = 2000
 
@@ -377,14 +378,16 @@ function SourceLink({
           : source.text}
       </Link>
     )
-  return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: source.evidence_sha256 ?? undefined }}
-      {...link}
+  // Opens over the text, which stays as it is.
+  return source.evidence_sha256 ? (
+    <EvidenceLink
+      caseId={caseId}
+      sha256={source.evidence_sha256}
+      className={link.className}
     >
       {source.text}
-    </Link>
+    </EvidenceLink>
+  ) : (
+    <span>{source.text}</span>
   )
 }

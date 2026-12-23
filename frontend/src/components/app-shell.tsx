@@ -30,6 +30,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { CommandPaletteProvider } from "@/features/command-palette/command-palette"
+import { EvidencePanel } from "@/features/evidence/evidence-panel"
 import { useWaitingNotifications } from "@/features/inbox/notifications"
 import { useInbox } from "@/features/inbox/use-inbox"
 import { useActivity } from "@/features/inbox/visit"
@@ -163,6 +164,7 @@ function Shell({
         </div>
         {children}
       </SidebarInset>
+      <EvidencePanel />
     </SidebarProvider>
   )
 }

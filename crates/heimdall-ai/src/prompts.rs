@@ -20,7 +20,7 @@ use regex::Regex;
 use crate::pystr::{py_repr, py_strip};
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 19] = [
+pub const SHIPPED: [(&str, &str); 20] = [
     ("ask_case.v1.md", include_str!("../prompts/ask_case.v1.md")),
     ("ask_evidence.v1.md", include_str!("../prompts/ask_evidence.v1.md")),
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
@@ -36,6 +36,7 @@ pub const SHIPPED: [(&str, &str); 19] = [
     ("map_columns.v1.md", include_str!("../prompts/map_columns.v1.md")),
     ("ping.v1.md", include_str!("../prompts/ping.v1.md")),
     ("planted_probe.v1.md", include_str!("../prompts/planted_probe.v1.md")),
+    ("planted_probe.v2.md", include_str!("../prompts/planted_probe.v2.md")),
     ("quote_outside.v1.md", include_str!("../prompts/quote_outside.v1.md")),
     ("report_narrative.v1.md", include_str!("../prompts/report_narrative.v1.md")),
     ("scene_change.v1.md", include_str!("../prompts/scene_change.v1.md")),

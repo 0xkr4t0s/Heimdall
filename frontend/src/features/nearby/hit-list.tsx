@@ -5,6 +5,7 @@ import type { NearbyHit } from "@/api/gen/types.gen"
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import {
@@ -225,14 +226,13 @@ function Details({ hit, actions }: { hit: NearbyHit; actions: HitActions }) {
           </a>
         ) : null}
         {hit.case && hit.evidence_sha256 ? (
-          <Link
-            to="/cases/$caseId/evidence"
-            params={{ caseId: hit.case.id }}
-            search={{ sha: hit.evidence_sha256 }}
+          <EvidenceLink
+            caseId={hit.case.id}
+            sha256={hit.evidence_sha256}
             className={LINK}
           >
             Evidence
-          </Link>
+          </EvidenceLink>
         ) : null}
         {entity ? (
           <>

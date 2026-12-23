@@ -17,3 +17,7 @@ file holds and how parity with the Python adapter is proven.
 Browser adapters keep their tests that need no browser in their own crate. Their contract tests on
 headless Chromium need `heimdall-browser`, which an adapter crate may not use, so they go in the
 catalogue as `crates/heimdall-adapters/tests/<adapter>.rs` (see `revimg_yandex.rs`).
+
+Every kind of result needs a view on the Jobs screen (UI-012). Add the adapter and its result types to
+`TOOLS` in `frontend/src/features/jobs/results/kinds.ts`, and a table or a card for each new type to the
+file of its area beside it. `kinds.test.tsx` fails for a tool that isn't there.

@@ -42,7 +42,7 @@ cp "$root/deploy/.env" "$stage/env/.env"
 mounts=(-v "$stage/db:/stage/db:ro" -v "$stage/env:/stage/env:ro" -v "${project}_evidence:/stage/evidence:ro")
 $with_profiles && mounts+=(-v "${project}_browser-profiles:/stage/browser-profiles:ro")
 
-# Adapter caches (evidence/cache) are public data that can be fetched again.
+# evidence/cache holds what can be had again: public data adapters fetched, small pictures of evidence.
 restic "${mounts[@]}" backup /stage --exclude /stage/evidence/cache --host heimdall --tag "$project"
 restic forget --host heimdall --tag "$project" --group-by host,tags \
   --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

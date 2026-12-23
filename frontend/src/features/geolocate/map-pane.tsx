@@ -21,6 +21,7 @@ import { Segmented } from "@/components/segmented"
 import { StateMark } from "@/components/state-mark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { MapView, type MapClick } from "@/features/map/map-view"
 import { NearbyMediaLink } from "@/features/nearby/nearby-link"
 import { readPreference, writePreference } from "@/lib/preferences"
@@ -456,17 +457,13 @@ function PickedCard({
       className="absolute right-2.5 bottom-9 flex max-w-72 flex-col gap-1.5 rounded-lg border bg-card p-2.5 text-sm shadow-sm"
     >
       {picked.sha256 ? (
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId }}
-          search={{ sha: picked.sha256 }}
-        >
+        <EvidenceLink caseId={caseId} sha256={picked.sha256}>
           <img
             src={evidenceUrl(picked.sha256, caseId)}
             alt={`${picked.title}, open in Evidence`}
             className="max-h-40 w-full rounded-md bg-media object-contain"
           />
-        </Link>
+        </EvidenceLink>
       ) : null}
       <span className="font-medium break-words">{picked.title}</span>
       {picked.detail ? (
@@ -1080,14 +1077,13 @@ function CandidateDetail({
               {lead.sha256 ? (
                 <>
                   {" "}
-                  <Link
-                    to="/cases/$caseId/evidence"
-                    params={{ caseId }}
-                    search={{ sha: lead.sha256 }}
+                  <EvidenceLink
+                    caseId={caseId}
+                    sha256={lead.sha256}
                     className="text-accent-foreground hover:underline"
                   >
                     Saved page
-                  </Link>
+                  </EvidenceLink>
                 </>
               ) : null}
             </dd>

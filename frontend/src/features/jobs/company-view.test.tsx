@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import type { ResultOut } from "@/api/gen/types.gen"
-import { ResultView } from "./result-view"
+import { ResultList } from "./result-view"
+
+const ResultView = (p: { result: ResultOut; caseId: string }) => (
+  <ResultList results={[p.result]} caseId={p.caseId} />
+)
 
 function show(kind: string, payload: Record<string, unknown>) {
   const result: ResultOut = {

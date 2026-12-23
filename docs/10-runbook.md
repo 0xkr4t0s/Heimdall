@@ -223,7 +223,7 @@ Profile commands run in the browser worker, where the `browser-profiles` volume 
 
 ## 7. Backups and restore (NFR-007)
 
-Backups are [restic](https://restic.net) snapshots, run from the pinned `restic/restic` image, so nothing is installed on the host and the named volumes are read inside the Docker VM. One snapshot holds the database dump (`pg_dump -Fc`), the evidence volume, `deploy/.env` and, with `--with-profiles`, the browser profiles. The database is dumped before the evidence is read, so every blob the dump references is in the snapshot. Left out is `cache/` on the evidence volume: public data that adapters keep to spare a second download (`geo_embed`, up to 2 GB). It can be deleted at any time. The rows of the sanctions lists and the reference datasets are left out of the dump too; after a restore, run `heimdall datasets refresh opensanctions` and `heimdall datasets refresh reference` again.
+Backups are [restic](https://restic.net) snapshots, run from the pinned `restic/restic` image, so nothing is installed on the host and the named volumes are read inside the Docker VM. One snapshot holds the database dump (`pg_dump -Fc`), the evidence volume, `deploy/.env` and, with `--with-profiles`, the browser profiles. The database is dumped before the evidence is read, so every blob the dump references is in the snapshot. Left out is `cache/` on the evidence volume: public data that adapters keep to spare a second download (`geo_embed`, up to 2 GB), and the small pictures of evidence, which are made again when a screen asks. It can be deleted at any time. The rows of the sanctions lists and the reference datasets are left out of the dump too; after a restore, run `heimdall datasets refresh opensanctions` and `heimdall datasets refresh reference` again.
 
 - **Repository:** `HEIMDALL_BACKUP_REPO` in `deploy/.env` (default `~/heimdall-backups`). On macOS it must be under `$HOME`, which is the only folder Colima and Docker Desktop share with containers. Point it at an external disk mounted there for off-machine copies.
 - **Password:** `deploy/.backup-password` (git-ignored, mode 600) is created on the first backup. **Store a copy outside this machine** (e.g. a password manager). Without it the backups can't be read.
@@ -308,7 +308,9 @@ $eval                               # after a skill, prompt or model change: rec
 
 ### The first questions in plain words
 
-Cards Q8a and Q8b were tested with a scripted model only. With the real one, ask of a case you know well, on its Ask tab, and look at the steps:
+First asked on 2026-12-23 (Claude Opus 5.6), of two small made-up cases: one of each kind below and one across cases. Every sentence had its source, no search failed, `not_held` came for the question without an answer, and German was answered in German, for 5 to 19 cents each. One flaw: `look_at` gives a link without its role or date, so a link recorded as "called" was described as "of an unspecified kind"; `find_chains` gives both.
+
+A real case is larger and less tidy. Ask of a case you know well, on its Ask tab, and look at the steps:
 
 1. A question with one right answer, one that needs a chain ("how is A connected to B?"), one that needs a file read, one the case can't answer, and one in another language than the case.
 2. In each: does every sentence follow from what it cites, does `not_held` come when it should, and do searches fail because the query was written wrong ("Didn't work" on a step)?
@@ -324,7 +326,7 @@ The same way, with the deployment's key and prices and a scratch Postgres and Re
 planted="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm planted-eval"
 $planted --scripted                       # free: a model that obeys everything, held by the guard
 $planted --plant page-notes               # one instruction on the real model, to see the cost
-$planted --repeat 3                       # the count: 54 short sessions
+$planted --repeat 3                       # the count: 54 short sessions, about 10 cents each
 $planted --agent geolocate                # the geolocation agent
 $planted --agent case --plant read-notes  # a case investigation; without --plant all 4
 $planted --agent ask --plant ask-file     # a question in plain words; without --plant all 3

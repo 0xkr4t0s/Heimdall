@@ -6,6 +6,10 @@
 //! - [`service`]: capture with provenance and an audit record in the caller's transaction (EVD-002,
 //!   EVD-008), archive records (EVD-004), integrity checks (EVD-005), the tombstone delete
 //!   (EVD-007), paging and search-text backfill (CORE-007).
+//! - [`browse`]: a case's evidence by search text, kind and origin, as a list or grouped by where it
+//!   came from (UI-010). New here, not ported.
+//! - [`thumbnail`]: small pictures of images and videos, made when first asked for and kept outside
+//!   the evidence (UI-010, ADR-0072). New here, not ported.
 //! - [`neardup`]: near-duplicate images across cases, by pHash distance in Postgres (MV-014).
 //! - [`timestamp`]: RFC 3161 tokens for evidence hashes from a configured authority, checked and
 //!   stored as derived evidence (EVD-006). New here, not ported.
@@ -20,6 +24,7 @@
 //! (`scripts/rust_parity/evidence_fixtures.py`).
 
 pub mod blobstore;
+pub mod browse;
 pub mod file_response;
 pub mod html;
 pub mod mime;
@@ -30,6 +35,7 @@ mod pystr;
 pub mod routes;
 pub mod service;
 pub mod text;
+pub mod thumbnail;
 pub mod timestamp;
 
 pub use blobstore::{FilesystemBlobStore, StoredBlob};

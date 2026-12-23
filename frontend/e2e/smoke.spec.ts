@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { expect, test } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
+import { openSection } from "./sections.ts"
 
 // M0 exit criteria (docs/09-roadmap.md): log in, create a case, upload a file and see its
 // SHA-256, and watch the demo_echo job stream progress to the UI.
@@ -21,10 +22,7 @@ test("M0 smoke: login, case, upload, live job", async ({ page }) => {
 
   const bytes = Buffer.from(`heimdall e2e ${Date.now()}\n`)
   const sha256 = createHash("sha256").update(bytes).digest("hex")
-  await page
-    .getByRole("navigation", { name: "Case sections" })
-    .getByRole("link", { name: "Evidence" })
-    .click()
+  await openSection(page, "Evidence")
   await page
     .getByLabel("Upload files")
     .setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: bytes })

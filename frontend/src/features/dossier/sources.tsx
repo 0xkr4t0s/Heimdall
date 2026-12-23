@@ -1,7 +1,6 @@
-import { Link } from "@tanstack/react-router"
-
 import type { DossierSource } from "@/api/gen/types.gen"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 
 /** Who says a value, each once, with the evidence it was read from. */
@@ -26,15 +25,14 @@ export function Sources({
         <span key={key} className="inline-flex flex-wrap gap-x-1.5">
           {who}
           {sha ? (
-            <Link
-              to="/cases/$caseId/evidence"
-              params={{ caseId }}
-              search={{ sha }}
+            <EvidenceLink
+              caseId={caseId}
+              sha256={sha}
               className="font-mono text-accent-foreground hover:underline"
               aria-label={`Evidence ${shortHash(sha)}`}
             >
               {shortHash(sha)}
-            </Link>
+            </EvidenceLink>
           ) : null}
         </span>
       ))}
