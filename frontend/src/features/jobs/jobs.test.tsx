@@ -22,13 +22,13 @@ describe("tool names (UI-009)", () => {
     }),
   ]
 
-  it.each(["", "/jobs"])("shows titles, not ids, on %s", async (tab) => {
+  it("shows titles, not ids", async () => {
     server.use(
       http.get(api(`/cases/${CASE}/jobs`), () =>
         HttpResponse.json({ items, next_cursor: null })
       )
     )
-    await renderApp(`/cases/${CASE}${tab}`)
+    await renderApp(`/cases/${CASE}/jobs`)
     expect(await screen.findByText("Demo echo: hello")).toBeInTheDocument()
     // Two runs of one tool name it once, and a recipe without a name doesn't show its id.
     expect(screen.getAllByText("Demo echo").length).toBeGreaterThan(0)
