@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.statement SET ai_status = 'proposed', decided_at = NULL WHERE id = ANY($1::bigint[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "543483eb9164989bdeb355c797a8c16956b8db9671f90052e2fdb11647e50108"
+}

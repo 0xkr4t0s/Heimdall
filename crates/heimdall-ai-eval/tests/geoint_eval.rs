@@ -234,7 +234,7 @@ async fn ai012_geo021_a_session_is_scored_like_rounds() {
     assert_eq!((photo.error.as_deref(), photo.stopped.as_deref()), (None, Some("done")), "{shown}");
     assert!(photo.answer.as_ref().unwrap().distance_km < 1.0, "{shown}");
     assert!(photo.not_recorded.is_empty() && photo.cost_usd.unwrap() > 0.0, "{shown}");
-    assert_eq!(report.summary.prompts, ["geolocate_session.v1", "quote_outside.v1"], "{shown}");
+    assert_eq!(report.summary.prompts, ["geolocate_session.v2", "quote_outside.v1"], "{shown}");
     let messages = record(kept.path(), "p001")["messages"].as_array().unwrap().clone();
     assert!(
         messages.len() >= 6 && messages.last().unwrap().to_string().contains("The tower."),

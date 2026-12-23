@@ -3586,6 +3586,209 @@ export type CrossCaseList = {
 };
 
 /**
+ * DecideIn
+ */
+export type DecideIn = {
+    /**
+     * Action
+     */
+    action: 'accept' | 'reject';
+    /**
+     * Proposals
+     */
+    proposals: Array<ProposalChoice>;
+};
+
+/**
+ * DecideOut
+ */
+export type DecideOut = {
+    decision: DecisionOut;
+    /**
+     * Refused
+     *
+     * What couldn't be decided
+     */
+    refused: Array<RefusedProposal>;
+};
+
+/**
+ * DecidedProposal
+ */
+export type DecidedProposal = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Brought In
+     *
+     * The graph didn't show the entity before; undoing takes it out again
+     */
+    brought_in: boolean;
+    /**
+     * Came Along
+     *
+     * Accepted because an accepted link names it
+     */
+    came_along: boolean;
+    /**
+     * Caption
+     */
+    caption: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Entity Id
+     */
+    entity_id: string;
+    /**
+     * Entity Schema
+     */
+    entity_schema: string;
+    /**
+     * Id
+     *
+     * <run_id>.<entity_id>
+     */
+    id: string;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Prompt
+     */
+    prompt: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Statements
+     */
+    statements: Array<DecidedStatement>;
+    /**
+     * Targets
+     *
+     * Linked entity ID → caption, for entity-typed values
+     */
+    targets: {
+        [key: string]: string;
+    };
+};
+
+/**
+ * DecidedStatement
+ */
+export type DecidedStatement = {
+    /**
+     * Accepted
+     */
+    accepted: boolean;
+    /**
+     * Ai Meta
+     *
+     * As in ProposedStatement
+     */
+    ai_meta: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * Confidence
+     */
+    confidence: number;
+    /**
+     * Edited To
+     *
+     * The operator's value, stated in place of this one
+     */
+    edited_to: string | null;
+    /**
+     * Evidence Sha256
+     */
+    evidence_sha256: string | null;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Prop
+     */
+    prop: string;
+    /**
+     * Prop Type
+     */
+    prop_type: string;
+    /**
+     * Value
+     */
+    value: string;
+};
+
+/**
+ * DecisionList
+ */
+export type DecisionList = {
+    /**
+     * Items
+     */
+    items: Array<DecisionOut>;
+};
+
+/**
+ * DecisionOut
+ */
+export type DecisionOut = {
+    /**
+     * Action
+     */
+    action: 'accept' | 'reject';
+    /**
+     * Decided At
+     */
+    decided_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Merged
+     *
+     * Entities merged because of it
+     */
+    merged: number;
+    /**
+     * Proposals
+     */
+    proposals: Array<DecidedProposal>;
+};
+
+/**
+ * DecisionUndone
+ */
+export type DecisionUndone = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Proposal Ids
+     *
+     * The proposals that wait again
+     */
+    proposal_ids: Array<string>;
+    /**
+     * Unmerged
+     *
+     * Merges taken back
+     */
+    unmerged: number;
+};
+
+/**
  * DossierBlock
  *
  * What a block shows, not what that is today
@@ -5517,6 +5720,47 @@ export type EvidenceTextOut = {
 };
 
 /**
+ * EvidenceToolOut
+ *
+ * A tool that takes an evidence item.
+ */
+export type EvidenceToolOut = {
+    adapter: string;
+    /**
+     * Where and when it was taken, where else it is, or what is in it
+     */
+    answers: 'place' | 'find' | 'read';
+    /**
+     * Why it can't run now
+     */
+    blocked: string | null;
+    /**
+     * With `adapter` and `recipe`, the job that runs it (POST .../jobs)
+     */
+    input: {
+        [key: string]: unknown;
+    };
+    last_run: LastRunOut | null;
+    recipe: string | null;
+    title: string;
+};
+
+/**
+ * EvidenceToolsOut
+ *
+ * What can be run on an evidence item.
+ */
+export type EvidenceToolsOut = {
+    case_id: string;
+    /**
+     * The geolocation investigation on it: the one in progress, else the newest
+     */
+    investigation: InvestigationView | null;
+    sha256: string;
+    tools: Array<EvidenceToolOut>;
+};
+
+/**
  * ExploreBucket
  */
 export type ExploreBucket = {
@@ -6937,6 +7181,24 @@ export type FlightSource = {
      * Its home page, to credit it with.
      */
     url: string;
+};
+
+/**
+ * FoundOut
+ *
+ * The results of one kind a run left.
+ */
+export type FoundOut = {
+    count: number;
+    /**
+     * How many things they found: 0 for a result that says there was nothing, such as OCR on a picture without text
+     */
+    found: number;
+    kind: string;
+    /**
+     * In a word what a count can't say: the state of Content Credentials, and which of position, camera, time and software the metadata has
+     */
+    says: Array<string>;
 };
 
 /**
@@ -9109,6 +9371,44 @@ export type KeptCodeSession = {
 };
 
 /**
+ * LastJob
+ *
+ * A recipe's last job on something, however it was started.
+ */
+export type LastJob = {
+    created_at: string;
+    finished_at: string | null;
+    job_id: string;
+    status: 'queued' | 'running' | 'succeeded' | 'partial' | 'failed' | 'cancelled';
+    /**
+     * It waits for the operator's choice
+     */
+    waiting: boolean;
+};
+
+/**
+ * LastRunOut
+ *
+ * A tool's last run on something, whoever started it.
+ */
+export type LastRunOut = {
+    /**
+     * When its job was made
+     */
+    created_at: string;
+    error_class: string | null;
+    error_message: string | null;
+    finished_at: string | null;
+    job_id: string;
+    results: Array<FoundOut>;
+    run_id: string;
+    /**
+     * Status
+     */
+    status: 'queued' | 'running' | 'needs_human' | 'succeeded' | 'failed' | 'cancelled';
+};
+
+/**
  * LatBand
  */
 export type LatBand = {
@@ -10731,6 +11031,10 @@ export type PivotOut = {
      */
     kind: string;
     /**
+     * There only when the tool has run on this value in the case
+     */
+    last_run?: LastRunOut;
+    /**
      * Noisy
      *
      * Needs the case's noisy-actions switch (06 §4)
@@ -10958,6 +11262,32 @@ export type PositionsOut = {
      * Truncated
      */
     truncated: boolean;
+};
+
+/**
+ * ProposalChoice
+ */
+export type ProposalChoice = {
+    /**
+     * Edits
+     *
+     * Statement ID → the operator's value, stated instead; not read when rejecting
+     */
+    edits?: {
+        [key: string]: string;
+    };
+    /**
+     * Id
+     *
+     * <run_id>.<entity_id>
+     */
+    id: string;
+    /**
+     * Statement Ids
+     *
+     * The statements to accept, all when left out; not read when rejecting
+     */
+    statement_ids?: Array<number> | null;
 };
 
 /**
@@ -11671,6 +12001,10 @@ export type RecipePivotOut = {
      */
     kind: string;
     /**
+     * The recipe's last job on this value in the case
+     */
+    last_job: LastJob | null;
+    /**
      * Off Reason
      */
     off_reason: string | null;
@@ -12110,6 +12444,22 @@ export type ReferencedEntity = {
      * Total
      */
     total: number;
+};
+
+/**
+ * RefusedProposal
+ */
+export type RefusedProposal = {
+    /**
+     * Detail
+     *
+     * Why it is still open
+     */
+    detail: string;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -15486,6 +15836,36 @@ export type SetAnthropicKeyResponses = {
 
 export type SetAnthropicKeyResponse = SetAnthropicKeyResponses[keyof SetAnthropicKeyResponses];
 
+export type UndoDecisionData = {
+    body?: never;
+    path: {
+        /**
+         * Decision Id
+         */
+        decision_id: string;
+    };
+    query?: never;
+    url: '/api/ai/decisions/{decision_id}/undo';
+};
+
+export type UndoDecisionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UndoDecisionError = UndoDecisionErrors[keyof UndoDecisionErrors];
+
+export type UndoDecisionResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecisionUndone;
+};
+
+export type UndoDecisionResponse = UndoDecisionResponses[keyof UndoDecisionResponses];
+
 export type ClearAiPlanChoiceData = {
     body?: never;
     path?: never;
@@ -16279,6 +16659,71 @@ export type UpdateCaseResponses = {
 };
 
 export type UpdateCaseResponse = UpdateCaseResponses[keyof UpdateCaseResponses];
+
+export type ListDecisionsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/cases/{case_id}/ai/decisions';
+};
+
+export type ListDecisionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDecisionsError = ListDecisionsErrors[keyof ListDecisionsErrors];
+
+export type ListDecisionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecisionList;
+};
+
+export type ListDecisionsResponse = ListDecisionsResponses[keyof ListDecisionsResponses];
+
+export type DecideProposalsData = {
+    body: DecideIn;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/api/cases/{case_id}/ai/decisions';
+};
+
+export type DecideProposalsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DecideProposalsError = DecideProposalsErrors[keyof DecideProposalsErrors];
+
+export type DecideProposalsResponses = {
+    /**
+     * Successful Response
+     */
+    200: DecideOut;
+};
+
+export type DecideProposalsResponse = DecideProposalsResponses[keyof DecideProposalsResponses];
 
 export type ExtractEntitiesData = {
     body: ExtractIn;
@@ -18976,6 +19421,41 @@ export type EvidenceThumbnailResponses = {
      */
     200: unknown;
 };
+
+export type ListEvidenceToolsData = {
+    body?: never;
+    path: {
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/evidence/{sha256}/tools';
+};
+
+export type ListEvidenceToolsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEvidenceToolsError = ListEvidenceToolsErrors[keyof ListEvidenceToolsErrors];
+
+export type ListEvidenceToolsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EvidenceToolsOut;
+};
+
+export type ListEvidenceToolsResponse = ListEvidenceToolsResponses[keyof ListEvidenceToolsResponses];
 
 export type VerifyEvidenceData = {
     body?: never;

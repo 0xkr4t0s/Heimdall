@@ -9,12 +9,13 @@ The entity graph in Rust (card R9, ADR-0043): statements with provenance, the on
 | `resolution` | Strong-identifier auto-merge, merge suggestions, merge, undo, split, the merge log; new in Rust, "same avatar" suggestions from `HdSameAvatar` links (INV-003) | `graph/resolution.py` |
 | `matching` | The rules of `resolution` in memory, for one entity or 100,000 at once | `graph/resolution.py` |
 | `proposals` | The AI proposals queue: list, accept with edits, reject | `graph/proposals.py` |
+| `decisions` | What the operator decided in one go, over one proposal or many: `decide`, `list`, `undo` (UI-014) | none (card V9) |
 | `crosscase` | Entities matching an entity of another case; what the operator said about two of them (`graph.same_as`, written by `heimdall-explore`) comes before the rules | `graph/crosscase.py` |
 | `queries` | Entity lists, an entity's statements, value pivots, neighbourhoods, the whole-case view, facets | `graph/queries.py` |
 | `models` | The rows of `graph.*` | `graph/models.py` |
 | `imports` | Loads of a file's entities as batches (GRAPH-010): `Batch`, `load`, `list`, `get`, `origins`, `undo` | none (card Q1a) |
 | `stream` | Entity streams (GRAPH-008): `export`, and `read` into a `Batch` | none (card X.2) |
-| `routes` | `router()`, the 18 routes; `stream_router()`, the 2 of entity streams and the 3 of imports; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
+| `routes` | `router()`, the 21 routes; `stream_router()`, the 2 of entity streams and the 3 of imports; `routes::input` (request bodies and `since` read as pydantic reads them), `routes::output` (pydantic's JSON) | `api/routes/graph.py`, `resolution.py`, `ai.py` (proposals) |
 
 Every database function takes the caller's `&mut PgConnection`; functions that change the graph audit, so they must run in a transaction. `routes::router::<S>()` needs only `Database: FromRef<S>`. `heimdall-api` (R21) mounts it under `/api` behind the operator sign-in, security headers and fallbacks; each request is one transaction, committed on success and rolled back on any error, as `api/deps.py` does.
 
@@ -81,6 +82,15 @@ let import = imports::load(&mut tx, case_id, batch, Load { kind: "sheet", eviden
 ```sh
 cargo test --release -p heimdall-graph --test import_speed -- --ignored --nocapture
 ```
+
+## Decisions on proposals and their undo (card V9, UI-014)
+
+What an undo does and when it refuses is in docs/03 §5 and ADR-0071.
+
+- `proposals::accept` and `reject` answer and audit as in Python, and keep a decision beside it. `decisions::decide` does the same for many, each under a savepoint of its own.
+- `undo` refuses after some of its work is done, because only then is it known which entities would leave the graph. The caller has to roll back on an error, as the routes do.
+- A new table that refers to an entity needs a line in `refuse_built_on`, or an undo leaves it pointing at an entity the graph no longer shows.
+- An entity with two strong identifiers keeps the fingerprint it had for as long as one of its values gives it (`recompute_fingerprints`, shared with the undo of an import).
 
 ## Differences from the Python reference
 

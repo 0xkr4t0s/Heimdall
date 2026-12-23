@@ -132,7 +132,7 @@ describe("merge suggestions (GRAPH-003)", () => {
 
   it("shows nothing when there are no suggestions", async () => {
     await renderApp(`/cases/${CASE}`)
-    await screen.findByRole("heading", { name: "Recent jobs" })
+    await screen.findByRole("heading", { name: "What this case says so far" })
     expect(screen.queryByText("Merge suggestions")).not.toBeInTheDocument()
   })
 })
@@ -177,7 +177,7 @@ describe("cross-case matches (GRAPH-006)", () => {
 
   it("shows no notice when nothing matches", async () => {
     await renderApp(`/cases/${CASE}`)
-    await screen.findByRole("heading", { name: "Recent jobs" })
+    await screen.findByRole("heading", { name: "What this case says so far" })
     expect(screen.queryByText(/also in/)).not.toBeInTheDocument()
   })
 })

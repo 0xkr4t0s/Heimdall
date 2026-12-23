@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.decision_id, l.statement_id, l.role, l.came_along, l.instead_of, st.value FROM graph.proposal_decision_statement l JOIN graph.statement st ON st.id = l.statement_id WHERE l.decision_id = ANY($1::varchar[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "decision_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "decision_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "statement_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "statement_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "role",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "role"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "came_along",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "came_along"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "instead_of",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "graph.proposal_decision_statement",
+            "name": "instead_of"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "value",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "value"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "VarcharArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "42e699d29566e4dcfbb06f28f8688e436e77532834b723f00eb101933f1ddac2"
+}

@@ -2,6 +2,7 @@ import { infiniteQueryOptions } from "@tanstack/react-query"
 
 import {
   listAlertsInfiniteQueryKey,
+  listEvidenceGroupsInfiniteQueryKey,
   listEvidenceInfiniteQueryKey,
   listJobsInfiniteQueryKey,
   listRuleStartsInfiniteQueryKey,
@@ -10,12 +11,15 @@ import {
 import {
   listAlerts,
   listEvidence,
+  listEvidenceGroups,
   listJobs,
   listRuleStarts,
   search,
 } from "./gen/sdk.gen"
 import type {
   ListAlertsData,
+  ListEvidenceData,
+  ListEvidenceGroupsData,
   ListRuleStartsData,
   SearchData,
 } from "./gen/types.gen"
@@ -41,15 +45,42 @@ export function alertsInfiniteOptions(
   })
 }
 
-export function evidenceInfiniteOptions(caseId: string) {
+export function evidenceInfiniteOptions(
+  caseId: string,
+  query: Omit<NonNullable<ListEvidenceData["query"]>, "cursor"> = {}
+) {
   const path = { case_id: caseId }
   return infiniteQueryOptions({
-    queryKey: listEvidenceInfiniteQueryKey({ path }),
+    // Screens that ask for everything share one answer.
+    queryKey: listEvidenceInfiniteQueryKey(
+      Object.keys(query).length ? { path, query } : { path }
+    ),
     queryFn: async ({ pageParam, signal }) =>
       (
         await listEvidence({
           path,
-          query: pageParam ? { cursor: pageParam } : {},
+          query: pageParam ? { ...query, cursor: pageParam } : query,
+          signal,
+          throwOnError: true,
+        })
+      ).data,
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next_cursor ?? null,
+  })
+}
+
+export function evidenceGroupsInfiniteOptions(
+  caseId: string,
+  query: Omit<NonNullable<ListEvidenceGroupsData["query"]>, "cursor"> = {}
+) {
+  const path = { case_id: caseId }
+  return infiniteQueryOptions({
+    queryKey: listEvidenceGroupsInfiniteQueryKey({ path, query }),
+    queryFn: async ({ pageParam, signal }) =>
+      (
+        await listEvidenceGroups({
+          path,
+          query: pageParam ? { ...query, cursor: pageParam } : query,
           signal,
           throwOnError: true,
         })

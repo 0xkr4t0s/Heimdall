@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_id FROM graph.statement WHERE prop_type = 'entity' AND value = ANY($1::text[]) AND NOT entity_id = ANY($1::varchar[]) AND retracted_at IS NULL AND (ai_status IS NULL OR ai_status = 'accepted') AND greatest(first_seen, decided_at) >= $2 ORDER BY id LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "graph.statement",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4ebc32e081817a1d7c68ffd5c2c2b0b8e0d35aeaa06d8f5a42de3d0c22703c22"
+}

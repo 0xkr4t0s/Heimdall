@@ -21,8 +21,8 @@ use serde_json::{Value, json};
 const INV: &str = "01JF6Z0000000000000000000A";
 const TS: &str = "2026-12-22T12:00:00Z";
 const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v1.md");
-const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v3.md");
-const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v1.md");
+const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v4.md");
+const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v2.md");
 const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v1.md");
 
 // ---------- an investigation in memory ----------
@@ -287,6 +287,10 @@ fn geo011_the_prompts_name_the_closed_lists_and_the_reply_keys() {
         for kind in CONSTRAINT_KINDS {
             assert!(prompt.contains(&format!("{kind}:")) || prompt.contains(&format!("{kind},")), "{kind}");
         }
+        let clue = &RoundReply::json_schema()["properties"]["clues"]["items"]["properties"];
+        assert_eq!(clue["elsewhere"]["enum"], json!(["nowhere", "few", "many"]));
+        let rule = prompt.lines().find(|l| l.contains("\"elsewhere\" says how many")).unwrap();
+        assert!(["\"nowhere\"", "\"few\"", "\"many\""].iter().all(|word| rule.contains(word)), "{rule}");
     }
     assert!(TRIAGE_PROMPT.contains(&format!("from: {}.", SCENE_TAGS.join(", "))));
     for (prompt, schema) in [
@@ -628,6 +632,43 @@ async fn geo012_what_many_places_fit_supports_none_of_them() {
     );
     assert_eq!((&added[1]["supports"], &added[1]["contradicts"]), (&json!([]), &json!(["clue-2"])));
     assert_eq!(whys(&own_step(&ctx)), ["clue_ref: no such clue, in contradicts of Elsewhere"]);
+}
+
+/// GEO-012: a clue called common when it was read supports no spot, also rounds later and whatever the place
+/// says of it; a region as wide as the clue it still supports.
+#[tokio::test]
+async fn geo012_a_common_clue_supports_no_spot_wherever_it_is_put() {
+    let mut case = Case::new().triaged();
+    case.clue("01CLUEA", "Dark railing", "proposed");
+    case.state["clues"][0]["value"] = json!({"elsewhere": "many"});
+    let ctx = case.context(&[round_reply(json!({
+        "clues": [
+            clue(json!({"elsewhere": "Many", "reading": [{"key": "elsewhere", "value": "nowhere"}]})),
+            clue(json!({"ref": "n2", "summary": "Name on a sign", "elsewhere": "nowhere"})),
+            clue(json!({"ref": "n3", "summary": "Kerb", "elsewhere": "perhaps"})),
+        ],
+        "places": [
+            place(json!({"radius_m": 49_999, "supports": ["C1", "n1", "n2", "n3"]})),
+            place(json!({"label": "Region", "lat": 40, "radius_m": 50_000, "supports": ["C1", "n1"]})),
+            place(json!({"label": "Against", "lat": 30, "supports": [], "contradicts": ["C1"]})),
+        ],
+    }))]);
+    run(&ctx, 2).await.unwrap();
+    let clues = &calls(&ctx, "add_clues")[0]["clues"];
+    assert_eq!(clues[0]["value"]["elsewhere"], "many", "the answer wins over a reading of that name");
+    assert_eq!(clues[1]["value"]["elsewhere"], "nowhere");
+    assert_eq!(clues[2]["value"].get("elsewhere"), None, "no such answer");
+    let added = &calls(&ctx, "add_candidates")[0]["candidates"];
+    assert_eq!(added[0]["supports"], json!(["clue-2", "clue-3"]));
+    assert!(added[0]["reasoning"].as_str().unwrap().contains("many other places would: Dark railing; "));
+    assert_eq!(added[1]["supports"], json!(["01CLUEA", "clue-1"]));
+    assert_eq!(added[2]["contradicts"], json!(["01CLUEA"]), "it still speaks against a place");
+    let whys = whys(&own_step(&ctx));
+    assert_eq!(
+        whys.iter().filter(|w| w.starts_with("support: many places show this")).count(),
+        2,
+        "{whys:?}"
+    );
 }
 
 /// AI-012: the setting is read, and a model that can't hold a conversation keeps rounds.

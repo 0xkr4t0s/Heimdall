@@ -76,7 +76,7 @@ export function NewJobDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <form
           className="flex flex-col gap-5"
           onSubmit={(event) => {
@@ -143,6 +143,7 @@ export function NewJobDialog({
               {selected ? (
                 <SchemaForm
                   key={key}
+                  caseId={caseId}
                   schema={selected.input_schema}
                   values={values}
                   errors={fieldErrors}
