@@ -57,6 +57,7 @@ pub fn parts() -> Vec<(&'static str, Value)> {
         ("heimdall-recipes", heimdall_recipes::routes::openapi()),
         ("heimdall-mcp", heimdall_mcp::openapi()),
         ("heimdall-api", crate::chronolocation::openapi()),
+        ("heimdall-api", crate::plates::openapi()),
         ("heimdall-api", serde_json::from_str(include_str!("../data/openapi.json")).unwrap_or(Value::Null)),
     ]
 }

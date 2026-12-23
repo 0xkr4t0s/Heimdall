@@ -6,6 +6,7 @@ import { networkViews } from "./network"
 import type { View } from "./parts"
 import { placeViews } from "./places"
 import { timeViews } from "./time"
+import { vehicleViews } from "./vehicles"
 import { webViews } from "./web"
 
 /** The view of every kind of result (UI-012). A kind is the name of the adapter's result type. */
@@ -17,6 +18,7 @@ export const VIEWS: Record<string, View> = {
   ...networkViews,
   ...placeViews,
   ...timeViews,
+  ...vehicleViews,
   ...webViews,
 }
 
@@ -60,6 +62,7 @@ export const TOOLS: Record<string, string[] | { plain: string }> = {
   inv_company: ["CompanyLookup", "CompanyRecord", "CompanyCandidate"],
   inv_email: ["EmailAccount"],
   inv_phone: ["PhoneNumber"],
+  inv_plate: ["PlateLookup", "VehicleRecord"],
   inv_username: ["AccountHit"],
   media_c2pa: ["ContentCredentials"],
   media_crop: ["Crop"],

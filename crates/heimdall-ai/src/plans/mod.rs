@@ -18,12 +18,14 @@ pub mod helper;
 mod provider;
 pub mod routes;
 
+use heimdall_core::plates;
 use heimdall_core::secret::Secret;
 use heimdall_helper_protocol::ask::Provider;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
+use crate::guard;
 use crate::keys::{self, KeyError};
 
 pub use desk::{NoDesk, PlanAnswer, PlanDesk, PlanTask};
@@ -285,8 +287,8 @@ pub async fn unchoose(conn: &mut PgConnection) -> Result<bool, sqlx::Error> {
     Ok(done.rows_affected() > 0)
 }
 
-/// Every stored plan credential that opens, for the guard: none of them may appear in a prompt,
-/// whichever provider gets it.
+/// Every stored credential that opens, of the plans and the number plate services, for the guard: none
+/// of them may appear in a prompt, whichever provider gets it.
 pub async fn stored_secrets(
     conn: &mut PgConnection,
     master: Option<&Secret>,
@@ -296,6 +298,16 @@ pub async fn stored_secrets(
         match keys::get(conn, master, &plan.id.secret_name()).await {
             Ok(Some(key)) => found.push(key.expose().to_owned()),
             Ok(None) | Err(KeyError::Vault(_)) => {}
+            Err(KeyError::Database(e)) => return Err(e),
+        }
+    }
+    for service in plates::SERVICES.iter().filter(|s| s.key.is_some()) {
+        match keys::get(conn, master, &service.secret_name()).await {
+            // One of them can be a short username, which would match ordinary words.
+            Ok(Some(key)) if key.expose().chars().count() >= guard::MIN_LEN => {
+                found.push(key.expose().to_owned());
+            }
+            Ok(_) | Err(KeyError::Vault(_)) => {}
             Err(KeyError::Database(e)) => return Err(e),
         }
     }

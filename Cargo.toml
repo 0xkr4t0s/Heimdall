@@ -91,6 +91,7 @@ heimdall-adapter-inv-avatar = { path = "adapters/heimdall-adapter-inv-avatar" }
 heimdall-adapter-inv-company = { path = "adapters/heimdall-adapter-inv-company" }
 heimdall-adapter-inv-email = { path = "adapters/heimdall-adapter-inv-email" }
 heimdall-adapter-inv-phone = { path = "adapters/heimdall-adapter-inv-phone" }
+heimdall-adapter-inv-plate = { path = "adapters/heimdall-adapter-inv-plate" }
 heimdall-adapter-inv-username = { path = "adapters/heimdall-adapter-inv-username" }
 heimdall-adapter-media-c2pa = { path = "adapters/heimdall-adapter-media-c2pa" }
 heimdall-adapter-media-crop = { path = "adapters/heimdall-adapter-media-crop" }

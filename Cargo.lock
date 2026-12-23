@@ -2141,6 +2141,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "heimdall-adapter-inv-plate"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "heimdall-adapter-sdk",
+ "heimdall-core",
+ "heimdall-ftm",
+ "pretty_assertions",
+ "quick-xml 0.43.0",
+ "serde",
+ "serde_json",
+ "time",
+ "tokio",
+]
+
+[[package]]
 name = "heimdall-adapter-inv-username"
 version = "0.1.0"
 dependencies = [
@@ -2604,6 +2620,7 @@ dependencies = [
  "heimdall-adapter-inv-company",
  "heimdall-adapter-inv-email",
  "heimdall-adapter-inv-phone",
+ "heimdall-adapter-inv-plate",
  "heimdall-adapter-inv-username",
  "heimdall-adapter-media-c2pa",
  "heimdall-adapter-media-crop",
