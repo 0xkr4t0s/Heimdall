@@ -47,14 +47,17 @@ const NAV = [
   { to: "/code", label: "Code", icon: SquareTerminalIcon },
 ] as const
 
+/**
+ * The browser tab's icon with a light that looks around now and then, or that icon itself for
+ * people who asked for less motion: a media query inside the picture isn't followed. The name is
+ * always beside it or on its link.
+ */
 export function Logo({ className = "size-8" }: { className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-lg bg-foreground text-base font-bold text-background ${className}`}
-    >
-      H
-    </span>
+    <picture className="contents">
+      <source media="(prefers-reduced-motion: reduce)" srcSet="/favicon.svg" />
+      <img src="/logo.svg" alt="" className={`shrink-0 ${className}`} />
+    </picture>
   )
 }
 
