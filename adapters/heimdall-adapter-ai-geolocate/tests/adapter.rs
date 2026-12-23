@@ -21,8 +21,8 @@ use serde_json::{Value, json};
 const INV: &str = "01JF6Z0000000000000000000A";
 const TS: &str = "2026-12-22T12:00:00Z";
 const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v1.md");
-const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v3.md");
-const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v1.md");
+const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v4.md");
+const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v2.md");
 const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v1.md");
 
 // ---------- an investigation in memory ----------
@@ -287,6 +287,10 @@ fn geo011_the_prompts_name_the_closed_lists_and_the_reply_keys() {
         for kind in CONSTRAINT_KINDS {
             assert!(prompt.contains(&format!("{kind}:")) || prompt.contains(&format!("{kind},")), "{kind}");
         }
+        let clue = &RoundReply::json_schema()["properties"]["clues"]["items"]["properties"];
+        assert_eq!(clue["elsewhere"]["enum"], json!(["nowhere", "few", "many"]));
+        let rule = prompt.lines().find(|l| l.contains("\"elsewhere\" says how many")).unwrap();
+        assert!(["\"nowhere\"", "\"few\"", "\"many\""].iter().all(|word| rule.contains(word)), "{rule}");
     }
     assert!(TRIAGE_PROMPT.contains(&format!("from: {}.", SCENE_TAGS.join(", "))));
     for (prompt, schema) in [
