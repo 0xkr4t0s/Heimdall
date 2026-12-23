@@ -25,6 +25,7 @@ function Form({ onValues }: { onValues: (v: FormValues) => void }) {
   const [values, setValues] = React.useState<FormValues>({})
   return (
     <SchemaForm
+      caseId="C1"
       schema={schema}
       values={values}
       errors={{}}

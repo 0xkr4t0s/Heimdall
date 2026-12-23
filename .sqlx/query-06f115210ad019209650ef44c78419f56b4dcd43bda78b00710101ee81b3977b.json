@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.title FROM core.dossier d JOIN core.dossier_block b ON b.dossier_id = d.id WHERE d.case_id = $1 AND b.placed_at >= $3 AND EXISTS (SELECT 1 FROM unnest($2::varchar[]) AS e(id) WHERE jsonb_path_exists(b.block, '$.** ? (@ == $id)', jsonb_build_object('id', e.id))) ORDER BY b.placed_at LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "title",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.dossier",
+            "name": "title"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "VarcharArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "06f115210ad019209650ef44c78419f56b4dcd43bda78b00710101ee81b3977b"
+}

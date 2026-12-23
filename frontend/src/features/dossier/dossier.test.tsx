@@ -338,7 +338,7 @@ describe("CORE-017 the case's dossiers", () => {
       )
     )
     const user = userEvent.setup()
-    await renderApp(`/cases/${CASE}/evidence`)
+    await renderApp(`/cases/${CASE}/evidence?view=list`)
     await user.click(
       await screen.findByRole("button", { name: "Add to dossier" })
     )

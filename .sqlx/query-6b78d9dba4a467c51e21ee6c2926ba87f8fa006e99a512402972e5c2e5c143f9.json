@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE graph.statement st SET last_seen = $2, confidence = $3, import_only = $4,\n             retracted_at = CASE WHEN $4 AND NOT EXISTS (\n                 SELECT 1 FROM graph.import_statement l JOIN graph.import i ON i.id = l.import_id\n                 WHERE l.statement_id = st.id AND i.undone_at IS NULL) THEN $5::timestamptz END\n           WHERE id = $1 RETURNING retracted_at IS NOT NULL AS \"gone!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gone!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Float4",
+        "Bool",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6b78d9dba4a467c51e21ee6c2926ba87f8fa006e99a512402972e5c2e5c143f9"
+}

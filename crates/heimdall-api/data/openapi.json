@@ -2165,6 +2165,65 @@
      "map"
     ]
    }
+  },
+  "/api/evidence/{sha256}/tools": {
+   "get": {
+    "description": "The tools that take an evidence item, each with the job that runs it, why it can't run now, and how its last run on this item ended (UI-011). Without `case_id`, the item of any case that has it.",
+    "operationId": "list_evidence_tools",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sha256",
+      "required": true,
+      "schema": {
+       "title": "Sha256",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "case_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Case Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceToolsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Evidence Tools",
+    "tags": [
+     "graph"
+    ]
+   }
   }
  },
  "components": {
@@ -4578,6 +4637,10 @@
      "value": {
       "title": "Value",
       "type": "string"
+     },
+     "last_run": {
+      "$ref": "#/components/schemas/LastRunOut",
+      "description": "There only when the tool has run on this value in the case"
      }
     },
     "required": [
@@ -5339,6 +5402,216 @@
     ],
     "title": "WebResultOut",
     "type": "object"
+   },
+   "FoundOut": {
+    "type": "object",
+    "title": "FoundOut",
+    "description": "The results of one kind a run left.",
+    "properties": {
+     "kind": {
+      "type": "string"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "found": {
+      "type": "integer",
+      "description": "How many things they found: 0 for a result that says there was nothing, such as OCR on a picture without text"
+     },
+     "says": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "In a word what a count can't say: the state of Content Credentials, and which of position, camera, time and software the metadata has"
+     }
+    },
+    "required": [
+     "kind",
+     "count",
+     "found",
+     "says"
+    ]
+   },
+   "LastRunOut": {
+    "type": "object",
+    "title": "LastRunOut",
+    "description": "A tool's last run on something, whoever started it.",
+    "properties": {
+     "run_id": {
+      "type": "string"
+     },
+     "job_id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "needs_human",
+       "succeeded",
+       "failed",
+       "cancelled"
+      ],
+      "title": "Status"
+     },
+     "error_class": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "error_message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When its job was made"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FoundOut"
+      }
+     }
+    },
+    "required": [
+     "run_id",
+     "job_id",
+     "status",
+     "error_class",
+     "error_message",
+     "created_at",
+     "finished_at",
+     "results"
+    ]
+   },
+   "EvidenceToolOut": {
+    "type": "object",
+    "title": "EvidenceToolOut",
+    "description": "A tool that takes an evidence item.",
+    "properties": {
+     "adapter": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "answers": {
+      "type": "string",
+      "enum": [
+       "place",
+       "find",
+       "read"
+      ],
+      "description": "Where and when it was taken, where else it is, or what is in it"
+     },
+     "input": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "With `adapter` and `recipe`, the job that runs it (POST .../jobs)"
+     },
+     "recipe": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "blocked": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why it can't run now"
+     },
+     "last_run": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastRunOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "adapter",
+     "title",
+     "answers",
+     "input",
+     "recipe",
+     "blocked",
+     "last_run"
+    ]
+   },
+   "EvidenceToolsOut": {
+    "type": "object",
+    "title": "EvidenceToolsOut",
+    "description": "What can be run on an evidence item.",
+    "properties": {
+     "sha256": {
+      "type": "string"
+     },
+     "case_id": {
+      "type": "string"
+     },
+     "tools": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/EvidenceToolOut"
+      }
+     },
+     "investigation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InvestigationView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "The geolocation investigation on it: the one in progress, else the newest"
+     }
+    },
+    "required": [
+     "sha256",
+     "case_id",
+     "tools",
+     "investigation"
+    ]
    }
   }
  }

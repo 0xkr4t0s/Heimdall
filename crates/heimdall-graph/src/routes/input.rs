@@ -20,6 +20,8 @@ use speedate::{
 use strum::EnumMessage;
 use time::{Month, OffsetDateTime, PrimitiveDateTime, UtcOffset};
 
+use crate::decisions::{Action, Choice, MAX_CHOICES};
+
 const STRING: &str = "Input should be a valid string";
 const LIST: &str = "Input should be a valid list";
 const DICT: &str = "Input should be a valid dictionary";
@@ -417,6 +419,56 @@ impl AcceptIn {
         };
         Some(Self { statement_ids: statement_ids?, edits: edits? })
     }
+}
+
+/// The body of a decision on proposals (UI-014).
+#[derive(Debug, Clone, PartialEq)]
+pub struct DecideIn {
+    pub action: Action,
+    pub proposals: Vec<Choice>,
+}
+
+impl DecideIn {
+    pub fn read(v: &mut Validator, body: &Body) -> Option<Self> {
+        let fields = body.fields(v)?;
+        let at = [key("body"), key("action")];
+        let action = required(v, &fields, "action").and_then(|t| string(v, &at, t, None)).and_then(|name| {
+            let action = Action::from_name(&name);
+            if action.is_none() {
+                v.error(loc(&at), "Input should be 'accept' or 'reject'");
+            }
+            action
+        });
+        let at = [key("body"), key("proposals")];
+        let proposals = required(v, &fields, "proposals")
+            .and_then(|t| list(v, &at, t, (Some(1), Some(MAX_CHOICES)), choice));
+        Some(Self { action: action?, proposals: proposals? })
+    }
+}
+
+fn choice(v: &mut Validator, at: &[LocPart], value: &Tree) -> Option<Choice> {
+    let Tree::Object(pairs) = value else {
+        v.error(loc(at), DICT);
+        return None;
+    };
+    let fields = Fields(pairs);
+    let within = |name: &str| [at, &[key(name)]].concat();
+    let proposal_id = match fields.get("id") {
+        Some(t) => string(v, &within("id"), t, Some(200)),
+        None => {
+            v.error(within("id"), FIELD_REQUIRED);
+            None
+        }
+    };
+    let statement_ids = match fields.get("statement_ids") {
+        None | Some(Tree::Null) => Some(None),
+        Some(t) => list(v, &within("statement_ids"), t, (None, Some(500)), int).map(Some),
+    };
+    let edits = match fields.get("edits") {
+        None | Some(Tree::Null) => Some(Vec::new()),
+        Some(t) => int_keyed(v, &within("edits"), t),
+    };
+    Some(Choice { proposal_id: proposal_id?, statement_ids: statement_ids?, edits: edits? })
 }
 
 /// The body of an entity stream import (GRAPH-008).

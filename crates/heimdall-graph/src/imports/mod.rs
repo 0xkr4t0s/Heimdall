@@ -8,7 +8,7 @@
 mod load;
 mod prepare;
 mod preview;
-mod undo;
+pub(crate) mod undo;
 
 use std::collections::HashMap;
 use std::sync::Arc;
