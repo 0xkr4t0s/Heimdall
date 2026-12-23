@@ -4,7 +4,7 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
-Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) adds a screen for checking a location ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) still has nine cards to build, from evidence opened in place to a one-line case header ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
 
 ## 1. Direction: "Light table"
 
