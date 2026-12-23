@@ -13,6 +13,7 @@ use heimdall_http::{PathParams, Problem, QueryParams};
 use heimdall_store::Database;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sqlx::{Postgres, Transaction};
 
 use crate::store::{self, AskError};
 
@@ -99,6 +100,22 @@ async fn delete_question(State(db): State<Database>, path: PathParams) -> Answer
     Ok(no_content())
 }
 
+/// Ends the transaction that made a question out of another. A refusal is rolled back before it is
+/// answered: a dropped transaction ends some time later, and until then the lock on the question it
+/// read makes a worker pass that question over.
+async fn finish(tx: Transaction<'static, Postgres>, made_id: Result<String, AskError>) -> Answer {
+    match made_id {
+        Ok(id) => {
+            tx.commit().await?;
+            Ok(made(&id))
+        }
+        Err(e) => {
+            tx.rollback().await?;
+            Err(e.into())
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct StepIn {
@@ -110,9 +127,8 @@ struct StepIn {
 async fn change_step(State(db): State<Database>, path: PathParams, Json(body): Json<StepIn>) -> Answer {
     let seq = param(&path, "seq").parse().map_err(|_| AskError::NotFound)?;
     let mut tx = db.begin().await?;
-    let id = store::change_step(&mut tx, param(&path, "question_id"), seq, body.input.as_ref()).await?;
-    tx.commit().await?;
-    Ok(made(&id))
+    let made = store::change_step(&mut tx, param(&path, "question_id"), seq, body.input.as_ref()).await;
+    finish(tx, made).await
 }
 
 #[derive(Deserialize)]
@@ -123,9 +139,8 @@ struct FollowUpIn {
 
 async fn follow_up(State(db): State<Database>, path: PathParams, Json(body): Json<FollowUpIn>) -> Answer {
     let mut tx = db.begin().await?;
-    let id = store::follow_up(&mut tx, param(&path, "question_id"), &body.question).await?;
-    tx.commit().await?;
-    Ok(made(&id))
+    let made = store::follow_up(&mut tx, param(&path, "question_id"), &body.question).await;
+    finish(tx, made).await
 }
 
 async fn stop_question(State(db): State<Database>, path: PathParams) -> Answer {
