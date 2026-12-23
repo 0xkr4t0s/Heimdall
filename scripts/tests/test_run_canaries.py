@@ -52,6 +52,7 @@ def test_every_adapter_has_a_canary() -> None:
         "inv_phone",
         "media_c2pa",
         "media_transcribe",
+        "media_watch",
     }
     assert adapters - set(RC.discover()) <= ai | without
 
