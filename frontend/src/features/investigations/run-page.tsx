@@ -30,6 +30,7 @@ import {
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Toggle } from "@/components/ui/toggle"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import {
   agentBusy,
   FINAL_STATUS,
@@ -59,6 +60,7 @@ import {
   readTrail,
   runActions,
   runLine,
+  stillDecided,
   whatLeft,
   type Decision,
 } from "./model"
@@ -159,9 +161,13 @@ function Run({
   const [findingsOnly, setFindingsOnly] = React.useState(false)
   const [note, setNote] = React.useState("")
   const noteBox = React.useRef<HTMLTextAreaElement>(null)
-  const [decided, setDecided] = React.useState<Decided>(new Map())
+  const [answered, setAnswered] = React.useState<Decided>(new Map())
+  const decided = React.useMemo(
+    () => stillDecided(answered, own),
+    [answered, own]
+  )
   const decide = (done: ProposalOut[], how: Decision) =>
-    setDecided(
+    setAnswered(
       (was) =>
         new Map([
           ...was,
@@ -381,14 +387,13 @@ function Goal({
         {inv.goal}
       </p>
       {inv.subject_sha256 ? (
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId: inv.case_id }}
-          search={{ sha: inv.subject_sha256 }}
+        <EvidenceLink
+          caseId={inv.case_id}
+          sha256={inv.subject_sha256}
           className="self-start text-sm text-accent-foreground hover:underline"
         >
           Open the text it starts from
-        </Link>
+        </EvidenceLink>
       ) : null}
       <StartedByRule investigationId={inv.id} />
     </section>

@@ -149,6 +149,17 @@ describe("the plan", () => {
     })
   })
 
+  it("shows characters in it that would not show by themselves", async () => {
+    const inv = planned()
+    const waits = inv.agent.proposed_plan!
+    waits.steps = [{ ...waits.steps[0], targets: ["tide\u200b.example"] }]
+    mockRun(runState({ investigation: inv }), [])
+    await renderApp(PAGE)
+    expect(
+      await screen.findByText("Sends out: tide\\u{200b}.example")
+    ).toBeInTheDocument()
+  })
+
   it("is sent back with a note", async () => {
     const asked = mockRun(runState({ investigation: planned() }), [])
     await renderApp(PAGE)
@@ -227,6 +238,42 @@ describe("what it finds", () => {
     await screen.findByText("3 to decide on")
     expect(asked[0].route).toBe(`/ai/proposals/${shop.id}/reject`)
     expect(await card("Tide Shop")).toHaveTextContent("Ruled out")
+  })
+
+  it("opens one again when its run says more of the same thing", async () => {
+    mockRun()
+    await renderApp(PAGE)
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Reject Tide Shop" })
+    )
+    await screen.findByText("3 to decide on")
+    const more = {
+      ...shop,
+      statements: [{ ...shop.statements[0], id: 999, value: "Tide Shop Ltd" }],
+    }
+    server.use(
+      http.get(api("/cases/:id/ai/proposals"), () =>
+        HttpResponse.json({ items: [person, more, seat] })
+      )
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reject Marek Sorel" })
+    )
+    await waitFor(async () =>
+      expect(await card("Tide Shop")).toHaveTextContent("Tide Shop Ltd")
+    )
+    expect(
+      screen.getByRole("button", { name: "Accept Tide Shop" })
+    ).toBeEnabled()
+  })
+
+  it("opens the evidence a finding quotes over the page", async () => {
+    mockRun()
+    const { router } = await renderApp(PAGE)
+    const found = await card("Marek Sorel")
+    await userEvent.click(within(found).getByRole("link", { name: /^c4c4/ }))
+    expect(await screen.findByRole("dialog")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(PAGE)
   })
 
   it("confirms a place here, after saying what that does", async () => {

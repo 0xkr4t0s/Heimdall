@@ -12,6 +12,7 @@ import type {
 import { StateMark } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { allVisible } from "@/features/code/model"
 import { useGeointMutation } from "@/features/geolocate/parts"
 import { listed } from "@/features/inbox/model"
 import { cn } from "@/lib/utils"
@@ -67,7 +68,9 @@ export function PlanReview({
         <h2 id={id} className="text-lg font-semibold">
           {inv.agent.plan ? "Approve its new plan?" : "Approve its plan?"}
         </h2>
-        <p className="break-words whitespace-pre-line">{plan.summary}</p>
+        <p className="break-words whitespace-pre-line">
+          {allVisible(plan.summary)}
+        </p>
         <p className="text-sm text-text-secondary">
           Only these tools will run, and only once you approve. Untick what it
           should leave out.
@@ -156,6 +159,8 @@ function ReviewStep({
 }) {
   const id = React.useId()
   const own = step.private ?? []
+  // A page the agent read may have put characters in that don't show.
+  const targets = listed(step.targets.map(allVisible))
   return (
     <li className="flex gap-3 border-b py-3">
       <input
@@ -169,7 +174,7 @@ function ReviewStep({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <label htmlFor={id} className="break-words">
           <span className="font-medium">
-            {n}. {step.purpose}
+            {n}. {allVisible(step.purpose)}
           </span>{" "}
           <span className="text-text-secondary">with {step.title}</span>
           {kept ? null : <span className="font-medium"> (left out)</span>}
@@ -178,10 +183,10 @@ function ReviewStep({
         <p className="text-sm break-words whitespace-pre-wrap text-text-secondary">
           {step.leaves
             ? step.targets.length
-              ? `Sends out: ${listed(step.targets)}`
+              ? `Sends out: ${targets}`
               : "Sends something out, but the plan doesn't say what"
             : step.targets.length
-              ? `Stays on this machine: ${listed(step.targets)}`
+              ? `Stays on this machine: ${targets}`
               : "Stays on this machine"}
         </p>
         {step.outside ? (
@@ -203,7 +208,7 @@ function ReviewStep({
                   {PRIVATE_KIND[v.kind]}:{" "}
                   {v.kind === "evidence"
                     ? "a file that isn't part of this investigation"
-                    : v.value}
+                    : allVisible(v.value)}
                 </li>
               ))}
             </ul>

@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { invalidateGraph } from "@/features/entities/invalidate"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import {
   candidateName,
   centreOf,
@@ -122,14 +123,13 @@ function Quote({ caseId, quote, sha256 }: { caseId: string } & Named) {
       {sha256 ? (
         <>
           {" "}
-          <Link
-            to="/cases/$caseId/evidence"
-            params={{ caseId }}
-            search={{ sha: sha256 }}
+          <EvidenceLink
+            caseId={caseId}
+            sha256={sha256}
             className="font-mono text-xs text-accent-foreground hover:underline"
           >
             {shortHash(sha256)}
-          </Link>
+          </EvidenceLink>
         </>
       ) : null}
     </blockquote>

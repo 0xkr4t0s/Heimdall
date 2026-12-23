@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Link } from "@tanstack/react-router"
 
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { evidenceUrl } from "@/features/geolocate/model"
 import { describeInput } from "@/features/geolocate/agent"
 import { count } from "@/features/inbox/model"
@@ -196,7 +197,13 @@ function LookupRow({
       {l.evidence.length ? (
         <span className="flex flex-wrap items-center gap-1.5 pt-1">
           {pictures.slice(0, PICTURES_SHOWN).map((e) => (
-            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+            <EvidenceLink
+              key={e.sha256}
+              caseId={caseId}
+              sha256={e.sha256}
+              title={`Evidence ${e.sha256}`}
+              className="rounded-sm font-mono text-xs text-accent-foreground hover:underline"
+            >
               <img
                 src={evidenceUrl(e.sha256, caseId)}
                 alt={e.name ?? `Evidence ${e.sha256.slice(0, 8)}`}
@@ -206,7 +213,13 @@ function LookupRow({
             </EvidenceLink>
           ))}
           {files.slice(0, PICTURES_SHOWN).map((e) => (
-            <EvidenceLink key={e.sha256} caseId={caseId} sha256={e.sha256}>
+            <EvidenceLink
+              key={e.sha256}
+              caseId={caseId}
+              sha256={e.sha256}
+              title={`Evidence ${e.sha256}`}
+              className="rounded-sm font-mono text-xs text-accent-foreground hover:underline"
+            >
               {e.name ?? shortHash(e.sha256)}
             </EvidenceLink>
           ))}
@@ -216,27 +229,5 @@ function LookupRow({
         </span>
       ) : null}
     </li>
-  )
-}
-
-function EvidenceLink({
-  caseId,
-  sha256,
-  children,
-}: {
-  caseId: string
-  sha256: string
-  children: React.ReactNode
-}) {
-  return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
-      title={`Evidence ${sha256}`}
-      className="rounded-sm font-mono text-xs text-accent-foreground hover:underline"
-    >
-      {children}
-    </Link>
   )
 }

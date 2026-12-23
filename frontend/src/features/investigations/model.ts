@@ -528,6 +528,22 @@ export function isOpen(
 }
 
 /**
+ * The decisions that still hold. A proposal is all that one run says of one thing, so while that run
+ * goes on it can say more of a thing that was decided on, and then that is open under the same id.
+ */
+export function stillDecided<
+  D extends { proposal: Pick<ProposalOut, "statements"> },
+>(decided: ReadonlyMap<string, D>, open: ProposalOut[]): Map<string, D> {
+  const still = new Map(decided)
+  for (const p of open) {
+    const seen = decided.get(p.id)?.proposal.statements.map((st) => st.id)
+    if (seen && p.statements.some((st) => !seen.includes(st.id)))
+      still.delete(p.id)
+  }
+  return still
+}
+
+/**
  * What accepting a proposal accepts with it: the server brings along the things its links point at,
  * as long as the same run proposed them and the graph doesn't have them.
  */

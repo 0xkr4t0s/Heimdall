@@ -503,7 +503,7 @@ function InvestigationDetail({
           It starts from {evidenceName(item.subject)}.
         </p>
       ) : null}
-      {item.detail && (item.reason === "done" || item.reason === "step") ? (
+      {item.detail && ["done", "step", "plan"].includes(item.reason ?? "") ? (
         <p className="text-xs text-muted-foreground">Written by the agent</p>
       ) : null}
       <CaseLink item={item} />
