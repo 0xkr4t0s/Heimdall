@@ -28,5 +28,8 @@ deploy/.env.restored
 # Default mount point for the private geolocation skill pack (ADR-0029)
 deploy/skills/
 
+# Records of eval runs on the smoke corpus: a session's hold the text of the private skills it read
+/crates/heimdall-ai-eval/geoint_corpus/records/
+
 # Timestamp authority certificates the operator adds (05 §6)
 deploy/certs/

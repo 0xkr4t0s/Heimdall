@@ -5,7 +5,8 @@
 //! recorded tool calls), [`bench`] runs the real agent runtime on each photo in a scratch database,
 //! answering tool calls from [`recordings`] (or running them for real and recording them),
 //! [`score`] measures the answers and checks the gate against the stored baseline, and [`judge`]
-//! compares the agent's reasoning with a person's. [`record`] keeps everything a run left behind. `heimdall geoint-eval` (in `heimdall-cli`) runs it.
+//! compares the agent's reasoning with a person's. [`record`] keeps everything a run left behind.
+//! `heimdall geoint-eval` (in `heimdall-cli`) runs it.
 
 pub mod bench;
 pub mod corpus;
