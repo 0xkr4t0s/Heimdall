@@ -79,6 +79,27 @@ describe("Asking in plain words (AI-015)", () => {
     expect(router.state.location.pathname).toBe(`/cases/${CASE}/ask/Q2`)
   })
 
+  it("carries what is written to a new investigation, and starts nothing (AI-009)", async () => {
+    const sent = mockQuestions()
+    server.use(
+      http.get(api("/cases/:id/investigations"), () =>
+        HttpResponse.json({ items: [] })
+      )
+    )
+    const { router } = await renderApp(`/cases/${CASE}/ask`)
+    const user = userEvent.setup()
+    await user.type(
+      await screen.findByLabelText("Ask this case"),
+      "Who runs it?"
+    )
+    await user.click(screen.getByRole("button", { name: "Investigate…" }))
+    expect(
+      await screen.findByLabelText("What should it find out?")
+    ).toHaveValue("Who runs it?")
+    expect(router.state.location.pathname).toBe(`/cases/${CASE}/investigations`)
+    expect(sent).toEqual([])
+  })
+
   it("asks every case from the Explorer", async () => {
     const sent = mockQuestions(second)
     const { router } = await renderApp("/explore")
@@ -87,6 +108,8 @@ describe("Asking in plain words (AI-015)", () => {
     await user.click(screen.getByRole("button", { name: "Ask" }))
     await waitFor(() => expect(router.state.location.pathname).toBe("/ask/Q2"))
     expect(sent[0].body).toEqual({ question: "Who?" })
+    // An investigation belongs to a case.
+    expect(screen.queryByRole("button", { name: "Investigate…" })).toBeNull()
   })
 
   it("says why a case can't be asked", async () => {
