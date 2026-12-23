@@ -18,9 +18,9 @@ burst = 2
 concurrency = 2
 
 [timeouts]
-# At most two model calls (the round's and the challenge), each up to the provider's own timeout
+# At most four model calls (the round's and three challenges), each up to the provider's own timeout
 # (HEIMDALL_AI__TIMEOUT_S, 300 s). A session takes no further turn with less than 300 s left; the next run does.
-run_s = 900
+run_s = 1500
 
 [egress]
 # Unused: the Claude provider sends through HEIMDALL_AI__ROUTE and Ollama is internal (ADR-0010).

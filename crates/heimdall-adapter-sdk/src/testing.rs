@@ -124,6 +124,8 @@ pub struct FakeLlm {
     pub max_input_chars: Option<i64>,
     pub has_vision: bool,
     pub image_limits: ImageLimits,
+    /// The reasoning a reply comes with when the request asks for it.
+    pub thinking: Vec<String>,
     pub calls: Mutex<Vec<LlmRequest>>,
 }
 
@@ -137,6 +139,7 @@ impl FakeLlm {
             max_input_chars: None,
             has_vision: true,
             image_limits: ImageLimits::default(),
+            thinking: Vec::new(),
             calls: Mutex::new(Vec::new()),
         }
     }
@@ -165,6 +168,7 @@ impl LlmSession for FakeLlm {
             return Err(AdapterError::not_configured("the fake model can't take images"));
         }
         let prompt = format!("{}.v{}", request.prompt, request.version.unwrap_or(1));
+        let thinking = if request.thinking { self.thinking.clone() } else { Vec::new() };
         lock(&self.calls).push(request);
         let reply = lock(&self.replies).pop_front();
         let Some(reply) = reply else {
@@ -177,7 +181,7 @@ impl LlmSession for FakeLlm {
             ("model".to_owned(), self.model.clone()),
             ("prompt".to_owned(), prompt),
         ]);
-        Ok(LlmReply { data, provenance, input_tokens: None, output_tokens: None })
+        Ok(LlmReply { data, thinking, provenance, input_tokens: None, output_tokens: None })
     }
 }
 

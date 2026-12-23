@@ -750,10 +750,14 @@ impl Runner<'_> {
         let mut step = Map::new();
         step.insert("round".into(), json!(round));
         let text = cut(Some(&turn.text), REASONING_CHARS);
+        let thinking = cut(Some(&turn.thinking.join("\n\n")), REASONING_CHARS);
         if text.is_empty() {
-            step.insert("note".into(), json!(cut(Some(&turn.thinking.join("\n\n")), REASONING_CHARS)));
+            step.insert("note".into(), json!(thinking));
         } else {
             step.insert("reasoning".into(), json!(text));
+            if !thinking.is_empty() {
+                step.insert("thinking".into(), json!(thinking));
+            }
         }
         step.insert("tool_calls".into(), json!(calls));
         step.insert("ai".into(), json!(ai));

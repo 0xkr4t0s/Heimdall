@@ -434,7 +434,8 @@ async fn claude_provider_matches_python() {
                 |c| json!({"text": c.text, "provenance": provenance(&c.provenance), "usage": [c.usage.input_tokens, c.usage.output_tokens]}),
             )
         } else {
-            let out_schema = OutputSchema { name: "Person", json_schema: &schema, accepts: &check };
+            let out_schema =
+                OutputSchema { name: "Person", json_schema: &schema, accepts: &check, thinking: false };
             outcome_json(
                 provider.structured(&prompt, &out_schema, max_tokens).await,
                 |c| json!({"data": c.data, "provenance": provenance(&c.provenance), "usage": [c.usage.input_tokens, c.usage.output_tokens]}),
@@ -612,7 +613,8 @@ async fn ollama_provider_matches_python() {
                 outcome_json(provider.embed(&texts).await, |e| json!({"embeddings": e}))
             }
             _ => {
-                let out_schema = OutputSchema { name: "Person", json_schema: &schema, accepts: &check };
+                let out_schema =
+                    OutputSchema { name: "Person", json_schema: &schema, accepts: &check, thinking: false };
                 outcome_json(
                     provider.structured(&prompt, &out_schema, max_tokens).await,
                     |c| json!({"data": c.data, "provenance": provenance(&c.provenance), "usage": [c.usage.input_tokens, c.usage.output_tokens]}),

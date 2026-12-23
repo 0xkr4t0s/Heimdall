@@ -209,6 +209,13 @@ pub struct GeointEvalArgs {
     /// Only this photo, by id (repeatable)
     #[arg(long)]
     pub item: Vec<String>,
+    /// Where each photo's full record goes, one JSON file per photo: the trail with the model's
+    /// reasoning, tool calls, checks and scores (default: records/<start time> in the corpus)
+    #[arg(long)]
+    pub records: Option<PathBuf>,
+    /// Keep no full records
+    #[arg(long = "no-records", conflicts_with = "records")]
+    pub no_records: bool,
     /// Rounds per photo
     #[arg(long = "max-rounds", default_value_t = 8, value_parser = clap::value_parser!(i64).range(1..=100))]
     pub max_rounds: i64,

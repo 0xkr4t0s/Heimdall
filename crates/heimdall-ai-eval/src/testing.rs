@@ -143,7 +143,12 @@ impl LlmProvider for ScriptedProvider {
             serde_json::from_str::<Value>(&text).ok().filter(|v| (schema.accepts)(v)).ok_or_else(|| {
                 AiError::parse_error(format!("{}: output does not match {}", prompt.id, schema.name))
             })?;
-        Ok(Structured { data, provenance: self.provenance(prompt), usage: Usage::default() })
+        Ok(Structured {
+            data,
+            thinking: Vec::new(),
+            provenance: self.provenance(prompt),
+            usage: Usage::default(),
+        })
     }
 
     async fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f64>>, AiError> {

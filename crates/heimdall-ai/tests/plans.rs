@@ -212,7 +212,8 @@ async fn who(provider: &dyn LlmProvider) -> Result<(Value, Usage), AiError> {
     let json_schema =
         json!({"type": "object", "properties": {"who": {"type": "string"}}, "required": ["who"]});
     let accepts = |v: &Value| v["who"].is_string();
-    let schema = OutputSchema { name: "Who is it", json_schema: &json_schema, accepts: &accepts };
+    let schema =
+        OutputSchema { name: "Who is it", json_schema: &json_schema, accepts: &accepts, thinking: false };
     provider.structured(&prompt(), &schema, None).await.map(|s| (s.data, s.usage))
 }
 

@@ -12,7 +12,7 @@ use heimdall_ai::ollama::OllamaProvider;
 use heimdall_ai::policy::{DEFAULT_POLICY, LLM_POLICIES, Providers, build_providers};
 use heimdall_ai::prompts::RenderedPrompt;
 use heimdall_ai::testing::{FakeProvider, fixed_providers};
-use heimdall_ai::{AiErrorClass, LlmProvider, structured};
+use heimdall_ai::{AiErrorClass, LlmProvider, OutputSchema, structured};
 use heimdall_core::config::{Effort, Settings};
 use heimdall_core::errors::ErrorClass;
 use heimdall_core::secret::Secret;
@@ -246,6 +246,30 @@ async fn ai006_output_that_never_matched_its_schema_is_asked_for_once_more() {
     let (base, _) = answering(vec![failed]).await;
     let err = person(&base).await.unwrap_err();
     assert_eq!((err.error_class(), counted(err.usage)), ("InvalidInput", (Some(100), Some(40))));
+}
+
+#[tokio::test]
+async fn ai002_the_reasoning_comes_with_the_answer_when_it_is_asked_for() {
+    let mut reply = answer("end_turn", ADA, json!({"input_tokens": 100, "output_tokens": 40}));
+    let summaries = json!([{"type": "thinking", "thinking": "She wrote notes.", "signature": "x"},
+        {"type": "thinking", "thinking": "", "signature": "y"}, {"type": "text", "text": ADA}]);
+    reply["content"] = summaries;
+    let (base, seen) = answering(vec![reply.clone(), reply]).await;
+    let provider =
+        claude(ResolvedRoute::new("direct", None), &[]).with_base_url(&base).without_retry_delays();
+    let json_schema = json!({"type": "object", "properties": {}});
+    let ask = async |thinking: bool| {
+        let schema = OutputSchema { name: "Person", json_schema: &json_schema, accepts: &|_| true, thinking };
+        provider.structured(&prompt(), &schema, None).await.unwrap()
+    };
+    let out = ask(true).await;
+    assert_eq!((out.thinking, &out.data["name"]), (vec!["She wrote notes.".to_owned()], &json!("Ada")));
+    ask(false).await;
+    // Nothing else about the request changes.
+    let mut seen: Vec<serde_json::Value> = seen.lock().unwrap().clone();
+    let asked = seen[0].as_object_mut().unwrap().remove("thinking");
+    assert_eq!(asked, Some(json!({"type": "adaptive", "display": "summarized"})));
+    assert_eq!(seen[0], seen[1]);
 }
 
 #[tokio::test]

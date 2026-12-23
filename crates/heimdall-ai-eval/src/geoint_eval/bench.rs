@@ -37,6 +37,7 @@ use tempfile::TempDir;
 
 use super::corpus::{self, Item};
 use super::judge::judge;
+use super::record::RunRecord;
 use super::recordings::{Recordings, Replay, of_run, recordable, recorded_adapters};
 use super::score::{Photo, Report, Setup, Summary, answer, summarize};
 use crate::run::{RETRY_ON, RETRY_WAIT_S, now_iso};
@@ -111,6 +112,8 @@ pub struct BenchParts {
     pub judge: bool,
     /// Run calls that have no recording for real, and record them.
     pub record: Option<Record>,
+    /// Where each photo's full record goes ([`RunRecord`]), one file per photo; made if it isn't there.
+    pub records: Option<PathBuf>,
 }
 
 /// Why the evaluation couldn't run at all.
@@ -153,6 +156,10 @@ impl Bench {
     pub async fn open(mut parts: BenchParts) -> Result<Self, BenchError> {
         // Everything that can refuse comes before the database.
         parts.providers.for_policy(&parts.policy).map_err(|e| stop(shown(&e)))?;
+        if let Some(dir) = &parts.records {
+            std::fs::create_dir_all(dir)
+                .map_err(|e| BenchError(format!("records: {}: {e}", dir.display())))?;
+        }
         let mut environ = parts.environ.clone();
         let built = heimdall_adapters::registry(&environ).map_err(stop)?;
         for part in &parts.off {
@@ -251,13 +258,39 @@ impl Bench {
             ..Photo::default()
         };
         let (case_id, id) = self.investigate(item).await?;
-        let broke_off = self.drive(item, &id, &mut photo.not_recorded).await?;
+        let driven = self.drive(item, &id, &mut photo.not_recorded).await;
+        let done = match driven {
+            Ok(broke_off) => self.measure(item, &case_id, &id, broke_off, &mut photo).await,
+            Err(e) => Err(e),
+        };
+        // Also of a run that failed: that is when it is wanted most.
+        let kept = self.keep(&case_id, &id, &photo).await;
+        done.and(kept)?;
+        Ok(photo)
+    }
+
+    async fn keep(&self, case_id: &str, id: &str, photo: &Photo) -> Result<(), BenchError> {
+        let Some(dir) = &self.parts.records else { return Ok(()) };
+        let mut conn = self.deps.db.acquire().await.map_err(stop)?;
+        let state = geoint::read_state(&mut conn, id, None, i64::MAX).await.map_err(stop)?;
+        RunRecord::read(&mut conn, case_id, photo, &state).await.map_err(stop)?.write(dir)
+    }
+
+    /// Fills in how the run went.
+    async fn measure(
+        &self,
+        item: &Item,
+        case_id: &str,
+        id: &str,
+        broke_off: Option<String>,
+        photo: &mut Photo,
+    ) -> Result<(), BenchError> {
         if broke_off.is_some() {
-            self.runtime.cancel(&id).await.map_err(stop)?;
+            self.runtime.cancel(id).await.map_err(stop)?;
         }
         let mut conn = self.deps.db.acquire().await.map_err(stop)?;
-        let state = geoint::read_state(&mut conn, &id, None, 10_000).await.map_err(stop)?;
-        let spent = ledger::totals(&mut conn, Some(&case_id), None, None).await.map_err(stop)?;
+        let state = geoint::read_state(&mut conn, id, None, 10_000).await.map_err(stop)?;
+        let spent = ledger::totals(&mut conn, Some(case_id), None, None).await.map_err(stop)?;
         drop(conn);
 
         let used = |key: &str| state.investigation.used.get(key).and_then(Value::as_i64).unwrap_or(0);
@@ -289,7 +322,7 @@ impl Bench {
                 }
             }
         }
-        Ok(photo)
+        Ok(())
     }
 
     async fn judge(&self, reference: &str, state: &GeointState) -> Result<super::judge::Judgement, AiError> {

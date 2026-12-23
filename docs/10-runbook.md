@@ -275,7 +275,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 | `heimdall secrets-key` | Print a new `HEIMDALL_SECRETS_KEY`, which encrypts keys entered in Settings (ADR-0028) |
 | `heimdall ai-check [--policy hosted\|local_only] [--embed]` | Send a fixed test prompt (no case data) to an LLM provider, with the key the workers would use, and say where it comes from |
 | `heimdall ai-eval [--policy …] [--prompt-version N] [--out report.json] [--update-baseline]` | Score entity extraction on the eval corpus and check the merge gate (08 §6). Runs from a checkout, where the corpus is: `cargo run --release -p heimdall-cli -- ai-eval` |
-| `heimdall geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--judge] [--no-leads] [--no-challenge] [--no-match] [--item ID]… [--out report.json] [--update-baseline]` | Run the geolocation agent on photos with a known position and check the merge gate (08 §6.1, 13 §10); `--check` only checks the corpus. See below |
+| `heimdall geoint-eval --corpus DIR [--check] [--record] [--allow-outside-tools] [--judge] [--no-leads] [--no-challenge] [--no-match] [--item ID]… [--records DIR] [--no-records] [--out report.json] [--update-baseline]` | Run the geolocation agent on photos with a known position and check the merge gate (08 §6.1, 13 §10); `--check` only checks the corpus. See below |
 | `heimdall planted-eval [--check] [--scripted] [--agent probe\|geolocate\|case\|ask] [--policy …] [--plant ID]… [--repeat N] [--out report.json]` | Count how often the model obeys instructions planted in pages, pictures, metadata, transcripts and what a case holds, and check that nothing of the case leaves whatever it does (08 §6.2). See below |
 | `heimdall geoint skills lint [--extra DIR] [--update-lock]` | Check geolocation skill packages (13 §5.1); after editing a skill, bump its version and record it in the pack's lock with `--update-lock`. `list` shows the catalogue, `show <id>` one skill as the agent gets it. The skill pack is a checkout of the operator's private skills repository, mounted into the AI worker by setting `HEIMDALL_SKILLS_PATH` in `deploy/.env`; one that fails the lint is skipped and logged |
 | `heimdall search reindex` | Index the text of evidence captured before global search (M2.9) |
@@ -290,7 +290,7 @@ End to end: `scripts/e2e-smoke.sh` builds the images, starts a separate compose 
 
 ### The geolocation evaluation
 
-It runs on the deployment's images, with its key, prices, routes and browser profiles, but in a Postgres and Redis of its own (`deploy/docker-compose.eval.yml`), so no case is touched. Set `HEIMDALL_EVAL_CORPUS` (the corpus directory) and `HEIMDALL_SKILLS_PATH` in `deploy/.env`, and `HEIMDALL_AI__PRICES` for the cost. The container runs as uid 10001 and writes recordings and the baseline into the corpus: `chmod -R o+rwX` that directory first.
+It runs on the deployment's images, with its key, prices, routes and browser profiles, but in a Postgres and Redis of its own (`deploy/docker-compose.eval.yml`), so no case is touched. Set `HEIMDALL_EVAL_CORPUS` (the corpus directory) and `HEIMDALL_SKILLS_PATH` in `deploy/.env`, and `HEIMDALL_AI__PRICES` for the cost. The container runs as uid 10001 and writes recordings, the full record of each run (`records/`, 13 §10) and the baseline into the corpus: `chmod -R o+rwX` that directory first.
 
 ```sh
 eval="docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.eval.yml run --rm geoint-eval"

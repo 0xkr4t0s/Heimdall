@@ -44,6 +44,12 @@ pub fn strict_tools(model: &str) -> usize {
     }
 }
 
+/// Whether the model reasons in a request that says nothing about it: every one from Claude 5 on. The
+/// ones before either don't unless asked, which would change what a call costs, or refuse the setting.
+pub fn thinks_unasked(model: &str) -> bool {
+    family_and_version(model).is_some_and(|(_, version)| version >= (5, 0))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,6 +71,16 @@ mod tests {
             "",
         ] {
             assert_eq!(image_limits(model), ImageLimits::CLAUDE_STANDARD, "{model}");
+        }
+    }
+
+    #[test]
+    fn ai012_which_models_reason_unasked() {
+        for model in ["claude-opus-5-6", "claude-sonnet-5", "claude-haiku-5-5", "claude-fable-5-2"] {
+            assert!(thinks_unasked(model), "{model}");
+        }
+        for model in ["claude-opus-4-8", "claude-haiku-4-5-20251001", "claude-next", "my-proxy-model"] {
+            assert!(!thinks_unasked(model), "{model}");
         }
     }
 

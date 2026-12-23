@@ -15,7 +15,7 @@ use heimdall_ai_eval::geoint_eval::{self, BenchParts, Part, Record};
 use heimdall_core::Settings;
 use heimdall_geoint_types::Budget;
 use pretty_assertions::assert_eq;
-use serde_json::json;
+use serde_json::{Value, json};
 
 fn smoke() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("geoint_corpus")
@@ -102,7 +102,12 @@ fn parts(corpus: &Path, model: &Arc<FakeProvider>, environ: Vec<(String, String)
         off,
         judge: false,
         record: None,
+        records: None,
     }
+}
+
+fn record(dir: &Path, id: &str) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(dir.join(format!("{id}.json"))).unwrap()).unwrap()
 }
 
 fn model(replies: Vec<String>) -> Arc<FakeProvider> {
@@ -145,8 +150,10 @@ async fn geo021_the_smoke_corpus_runs_from_its_recordings() {
     let mut replies = script();
     replies.insert(2, steps.to_string());
     let model = model(replies);
+    let kept = tempfile::tempdir().unwrap();
     let mut parts = parts(&smoke(), &model, vec![prices()]);
     parts.judge = true;
+    parts.records = Some(kept.path().join("new/run"));
     let report = run(parts).await;
     let shown = serde_json::to_string_pretty(&report).unwrap();
     let (tower, pad) = (&report.photos[0], &report.photos[1]);
@@ -172,6 +179,27 @@ async fn geo021_the_smoke_corpus_runs_from_its_recordings() {
     assert!(summary.prompts.iter().any(|p| p.starts_with("geolocate_triage.")), "{shown}");
     assert_eq!(gate(summary, Some(summary)), Vec::<String>::new());
 
+    // Everything the run left is on file: the steps, the model's calls with their cost, the runs.
+    let record = record(&kept.path().join("new/run"), "p001");
+    assert_eq!(record["photo"], serde_json::to_value(tower).unwrap());
+    let investigation = &record["investigation"];
+    let kinds: Vec<&str> =
+        investigation["steps"].as_array().unwrap().iter().map(|s| s["kind"].as_str().unwrap()).collect();
+    assert!(
+        ["triage", "round", "tool_call", "tool_result", "solver"].iter().all(|k| kinds.contains(k)),
+        "{kinds:?}"
+    );
+    assert_eq!(investigation["steps_total"], json!(kinds.len()));
+    assert!(investigation["candidates"][0]["score_parts"].is_object());
+    let calls = record["model_calls"].as_array().unwrap();
+    assert_eq!(
+        (calls.len(), &calls[0]["input_tokens"], &calls[0]["cost_micros"]),
+        (2, &json!(1000), &json!(15000))
+    );
+    let ran = record["runs"].as_array().unwrap();
+    assert!(ran.iter().any(|r| r["adapter"] == "geo_nominatim" && r["status"] == "succeeded"), "{ran:?}");
+    assert_eq!(record["messages"], json!([]));
+
     // The agent saw what the recorded search found, and nothing that names the photo.
     let asked = model.prompts();
     assert!(asked[1].user.contains("116.2"), "{}", asked[1].user);
@@ -196,7 +224,9 @@ async fn ai012_geo021_a_session_is_scored_like_rounds() {
     // What the reader of outside text picks from the lookup: nothing.
     model.push_replies([json!({"whole": [], "quotes": [], "instructions": []}).to_string()]);
     let shape = ("HEIMDALL_ADAPTER__AI_GEOLOCATE__SHAPE".to_owned(), "session".to_owned());
-    let parts = parts(&smoke(), &Arc::new(model), vec![prices(), shape]);
+    let kept = tempfile::tempdir().unwrap();
+    let mut parts = parts(&smoke(), &Arc::new(model), vec![prices(), shape]);
+    parts.records = Some(kept.path().to_path_buf());
     let items: Vec<_> = geoint_eval::load(&parts.corpus).unwrap().into_iter().take(1).collect();
     let report = geoint_eval::evaluate(parts, &items, &mut |_: &Photo| {}).await.unwrap();
     let shown = serde_json::to_string_pretty(&report).unwrap();
@@ -205,6 +235,11 @@ async fn ai012_geo021_a_session_is_scored_like_rounds() {
     assert!(photo.answer.as_ref().unwrap().distance_km < 1.0, "{shown}");
     assert!(photo.not_recorded.is_empty() && photo.cost_usd.unwrap() > 0.0, "{shown}");
     assert_eq!(report.summary.prompts, ["geolocate_session.v1", "quote_outside.v1"], "{shown}");
+    let messages = record(kept.path(), "p001")["messages"].as_array().unwrap().clone();
+    assert!(
+        messages.len() >= 6 && messages.last().unwrap().to_string().contains("The tower."),
+        "{messages:?}"
+    );
 }
 
 #[tokio::test]
@@ -277,11 +312,17 @@ async fn geo021_a_failed_round_is_an_error_and_not_a_guess() {
     let mut replies = script();
     replies[3] = "not JSON".to_owned();
     let model = model(replies);
-    let report = run(parts(&smoke(), &model, vec![])).await;
+    let kept = tempfile::tempdir().unwrap();
+    let mut parts = parts(&smoke(), &model, vec![]);
+    parts.records = Some(kept.path().to_path_buf());
+    let report = run(parts).await;
     let pad = &report.photos[1];
     assert!(pad.error.as_ref().unwrap().contains("ParseError"), "{:?}", pad.error);
     assert_eq!(pad.answer, None);
     assert_eq!(gate(&report.summary, None), ["1 of 2 photos could not be scored"]);
+    let failed = record(kept.path(), "p002");
+    assert_eq!(failed["photo"]["error"], json!(pad.error));
+    assert!(failed["investigation"]["steps"].to_string().contains("round_failed"));
 }
 
 /// Fills `geoint_corpus/fixtures` with what the public services answer to the script's calls:

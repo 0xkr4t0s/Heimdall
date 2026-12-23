@@ -249,7 +249,12 @@ impl LlmProvider for OllamaProvider {
         let data = read_output(message_content(&body), schema).ok_or_else(|| {
             AiError::parse_error(format!("{}: output does not match {}", prompt.id, schema.name))
         })?;
-        Ok(Structured { data, provenance: self.provenance(&body, prompt), usage: usage(&body) })
+        Ok(Structured {
+            data,
+            thinking: Vec::new(),
+            provenance: self.provenance(&body, prompt),
+            usage: usage(&body),
+        })
     }
 
     async fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f64>>, AiError> {

@@ -82,7 +82,8 @@ async fn geo021_the_gate_follows_the_stored_baseline() {
     let dir = tempfile::tempdir().unwrap();
     let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
     let (corpus, baseline, report) = (smoke().to_string_lossy().into_owned(), path("b.json"), path("r.json"));
-    let common = ["--corpus", &corpus, "--baseline", &baseline, "--max-rounds", "1"];
+    let records = path("records");
+    let common = ["--corpus", &corpus, "--baseline", &baseline, "--max-rounds", "1", "--records", &records];
     let run = async |args: &[&str], places| run(&[&common, args].concat(), script(places)).await;
 
     let (code, out) = run(&["--update-baseline", "--out", &report], RIGHT).await;
@@ -96,6 +97,8 @@ async fn geo021_the_gate_follows_the_stored_baseline() {
     let read = |path: &str| serde_json::from_str::<Value>(&std::fs::read_to_string(path).unwrap()).unwrap();
     assert_eq!(read(&report)["summary"], read(&baseline));
     assert_eq!(read(&report)["photos"][0]["id"], "p001");
+    assert!(out.contains(&format!("records: {records}\n")), "{out}");
+    assert_eq!(read(&path("records/p002.json"))["photo"], read(&report)["photos"][1]);
 
     let (code, out) = run(&["--update-baseline"], WRONG).await;
     assert_eq!(code, 1, "{out}");
