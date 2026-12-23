@@ -18,6 +18,7 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 
 ## 2. Shell and navigation
 
+- **Logo**: an H made of two watchtowers joined by a bridge, with the watchman's light above it, on a dark tile that is the same in both themes. `frontend/public/favicon.svg` is the drawing for up to 64 px, for the browser's tab. The rail and the sign-in page show `frontend/public/logo.svg` (`Logo` in `components/app-shell.tsx`), the same drawing with a light that looks left, right and down every 18 seconds and rests in between. With `prefers-reduced-motion` they show the still one.
 - **Rail** (shadcn `sidebar`, `collapsible="icon"`): Waiting for you, Cases, Explorer, Search, Monitors, Adapter health, Code; Settings at the bottom. **Waiting for you** is the first screen after sign-in and carries the count of what waits, in amber (UI-007).
 - **The browser's tab** names the page: "(4) Evidence · Grain terminal fire · Heimdall", the count first because a tab shows little more than the start. Every route names its page with `staticData: { title: "…" }`; a test fails for one that doesn't.
 - **Case workspace**: a header of one line, 48 px high, with the case title (cut short when it is long, whole on hover), the tabs, then New job and Reverse search. The tabs are Overview · Graph · Explorer · Ask · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes · Dossiers · Report (UI-001), each a TanStack Router link with its own URL. Those that fit show in this order and the rest are under **More**, which reads "More: Report" while one of them is open. Below 768 px the tabs have a line of their own.
@@ -334,5 +335,5 @@ Settings shows only whether each API key is set; values never reach the UI (NFR-
 - Text contrast ≥ 4.5:1 in both themes (the tokens above meet this for body and muted text on `card` and `background`).
 - Visible focus ring (`ring` token) on every interactive element; full keyboard operation.
 - Real `button`, `a`, `input` and `label` elements. Icon-only buttons have `aria-label`.
-- Respect `prefers-reduced-motion`. Motion only answers an action (opening, expanding, confirming).
+- Respect `prefers-reduced-motion`. Motion only answers an action (opening, expanding, confirming). The one exception is the logo's light (§2).
 - No network requests to third parties from the UI: fonts, icons and images are bundled or served by the API ([06-security-opsec.md](06-security-opsec.md)).

@@ -55,7 +55,7 @@ export function LoginPage({ redirectTo }: { redirectTo?: string }) {
         className="flex w-full max-w-[380px] flex-col gap-6 rounded-xl border bg-card px-8 py-9"
       >
         <div className="flex items-center gap-2.5">
-          <Logo />
+          <Logo className="size-12" />
           <span className="text-lg font-semibold">Heimdall</span>
         </div>
         <h1 className="text-xl font-semibold">Sign in</h1>
