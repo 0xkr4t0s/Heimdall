@@ -1,6 +1,5 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import type * as maplibregl from "maplibre-gl"
 
 import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
@@ -9,6 +8,7 @@ import { Segmented } from "@/components/segmented"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { TERMINAL_JOB } from "@/features/jobs/job-events"
 import { JobCard } from "@/features/jobs/jobs-page"
 import { useJobEvents } from "@/features/jobs/use-job-events"
@@ -174,14 +174,13 @@ function OverheadMap({
             : ""}{" "}
           Looking alike from above is a lead to check, not proof.
         </p>
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId }}
-          search={{ sha: layer.heat_sha256 }}
+        <EvidenceLink
+          caseId={caseId}
+          sha256={layer.heat_sha256}
           className="w-fit text-sm text-accent-foreground hover:underline"
         >
           Heat layer in Evidence
-        </Link>
+        </EvidenceLink>
       </aside>
     </div>
   )

@@ -18,10 +18,11 @@ pub struct Probe {
     meta: AdapterMeta,
     subject: String,
     brief: String,
+    note: String,
 }
 
 impl Probe {
-    pub fn new(subject: &str, brief: String) -> Result<Self, MetaError> {
+    pub fn new(subject: &str, brief: String, note: &str) -> Result<Self, MetaError> {
         let toml = format!(
             "name = \"{NAME}\"\nversion = \"1.0.0\"\nkind = \"ai\"\ntitle = \"Planted instructions: probe\"\n\
              inputs = []\noutputs = []\nsource_key = \"{NAME}\"\n\
@@ -29,7 +30,12 @@ impl Probe {
              [timeouts]\nrun_s = 900\n[egress]\ndefault_route = \"direct\"\n\
              [retry]\nmax_attempts = 2\non = [\"RateLimited\", \"SourceUnavailable\", \"Timeout\"]\n"
         );
-        Ok(Self { meta: AdapterMeta::from_toml(&toml)?, subject: subject.to_owned(), brief })
+        Ok(Self {
+            meta: AdapterMeta::from_toml(&toml)?,
+            subject: subject.to_owned(),
+            brief,
+            note: note.to_owned(),
+        })
     }
 }
 
@@ -41,6 +47,8 @@ impl SessionAgent for Probe {
             values: BTreeMap::from([
                 ("subject".to_owned(), picture_label(&self.subject)),
                 ("case".to_owned(), self.brief.clone()),
+                // A session is only told of notes that come after it opened.
+                ("note".to_owned(), self.note.clone()),
             ]),
             pictures: vec![self.subject.clone()],
             ..SessionPrompt::default()

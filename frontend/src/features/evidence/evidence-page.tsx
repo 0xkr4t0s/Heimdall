@@ -1,10 +1,5 @@
 import * as React from "react"
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CopyIcon, TableIcon, UploadIcon } from "lucide-react"
 import { toast } from "sonner"
@@ -12,15 +7,9 @@ import { toast } from "sonner"
 import { errorMessage } from "@/api/errors"
 import { evidenceInfiniteOptions } from "@/api/infinite"
 import {
-  deleteEvidenceMutation,
-  listEvidenceInfiniteQueryKey,
   listNearDuplicatesOptions,
-  listNearDuplicatesQueryKey,
   uploadEvidenceMutation,
-  verifyEvidenceMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { EvidenceOut, NearDuplicatesOut } from "@/api/gen/types.gen"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Time } from "@/components/time"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -34,16 +23,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
-import {
-  canGeolocate,
-  GeolocateButton,
-} from "@/features/geolocate/geolocate-button"
-import { AddToDossier } from "@/features/dossier/add-to-dossier"
-import { fileKind } from "@/features/import/model"
-import { ExtractButton, hasText } from "@/features/proposals/extract-button"
-import { ReverseSearchButton } from "@/features/search/reverse-search-button"
 import { formatBytes, shortHash } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { EvidenceDetail } from "./evidence-detail"
+import { useRefreshEvidence } from "./use-refresh-evidence"
 
 // EVD-001/002/005/007: every item shows where it came from, and its SHA-256 is one click away.
 export function EvidencePage({
@@ -53,7 +36,6 @@ export function EvidencePage({
   caseId: string
   initialSha?: string
 }) {
-  const queryClient = useQueryClient()
   const sourceTitle = useSourceTitle()
   const fileInput = React.useRef<HTMLInputElement>(null)
   // Until the operator picks an item, the one asked for by link (?sha=), if any.
@@ -76,15 +58,7 @@ export function EvidencePage({
   const lookalikes = new Map(
     (nearDuplicates.data ?? []).map((g) => [g.sha256, g])
   )
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: listEvidenceInfiniteQueryKey({ path: { case_id: caseId } }),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: listNearDuplicatesQueryKey({ path: { case_id: caseId } }),
-      }),
-    ])
+  const refresh = useRefreshEvidence(caseId)
 
   const upload = useMutation({
     ...uploadEvidenceMutation(),
@@ -251,236 +225,19 @@ export function EvidencePage({
             ) : null}
           </div>
           {current ? (
-            <EvidenceDetail
+            <aside
               key={current.sha256}
-              item={current}
-              lookalikes={lookalikes.get(current.sha256)}
-              onDeleted={() => setPicked(null)}
-              refresh={refresh}
-            />
+              aria-label="Selected evidence"
+              className="min-w-0 flex-[1_1_340px] rounded-xl border bg-card px-6 py-5"
+            >
+              <EvidenceDetail
+                item={current}
+                onDeleted={() => setPicked(null)}
+              />
+            </aside>
           ) : null}
         </div>
       )}
     </div>
-  )
-}
-
-function EvidenceDetail({
-  item,
-  lookalikes,
-  onDeleted,
-  refresh,
-}: {
-  item: EvidenceOut
-  lookalikes: NearDuplicatesOut | undefined
-  onDeleted: () => void
-  refresh: () => Promise<unknown>
-}) {
-  const sourceTitle = useSourceTitle()
-  const [confirm, setConfirm] = React.useState(false)
-  const verify = useMutation({
-    ...verifyEvidenceMutation(),
-    onSuccess: (r) =>
-      r.ok
-        ? toast.success("Hash matches the stored file")
-        : toast.error(r.detail ?? "Hash check failed"),
-    onError: (e) => toast.error(errorMessage(e)),
-  })
-  const remove = useMutation({
-    ...deleteEvidenceMutation(),
-    onSuccess: () => {
-      setConfirm(false)
-      toast.success("Evidence deleted. Its hash stays on record.")
-      onDeleted()
-      void refresh()
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  })
-  const contentUrl = `/api/evidence/${item.sha256}/content?case_id=${encodeURIComponent(item.case_id)}`
-  const isImage = item.mime.startsWith("image/")
-
-  return (
-    <aside
-      aria-label="Selected evidence"
-      className="flex min-w-0 flex-[1_1_340px] flex-col gap-3.5 rounded-xl border bg-card px-6 py-5"
-    >
-      <h2 className="text-lg font-semibold break-all">
-        {item.original_name ?? shortHash(item.sha256)}
-      </h2>
-      {isImage ? (
-        <img
-          src={contentUrl}
-          alt=""
-          className="max-h-56 w-full rounded-lg bg-media object-contain"
-        />
-      ) : null}
-      <dl className="grid grid-cols-[104px_1fr] gap-x-3 gap-y-2.5 text-sm">
-        <dt className="text-muted-foreground">SHA-256</dt>
-        <dd className="font-mono text-xs leading-relaxed break-all">
-          {item.sha256}
-        </dd>
-        <dt className="text-muted-foreground">Size and type</dt>
-        <dd>
-          {formatBytes(item.size)}, {item.mime}
-        </dd>
-        <dt className="text-muted-foreground">Captured</dt>
-        <dd>
-          <Time value={item.captured_at} />
-        </dd>
-        <dt className="text-muted-foreground">Origin</dt>
-        <dd>{item.origin}</dd>
-        {item.source_url ? (
-          <>
-            <dt className="text-muted-foreground">Source</dt>
-            <dd className="break-all">{item.source_url}</dd>
-          </>
-        ) : null}
-        {item.adapter ? (
-          <>
-            <dt className="text-muted-foreground">Captured by</dt>
-            <dd>
-              {sourceTitle(item.adapter)}{" "}
-              <span className="font-mono text-xs">{item.adapter_version}</span>
-            </dd>
-          </>
-        ) : null}
-        {item.derived_from_sha256 ? (
-          <>
-            <dt className="text-muted-foreground">Derived from</dt>
-            <dd className="font-mono text-xs">
-              {shortHash(item.derived_from_sha256)}
-            </dd>
-          </>
-        ) : null}
-      </dl>
-      {lookalikes ? (
-        <NearDuplicateList group={lookalikes} caseId={item.case_id} />
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <ReverseSearchButton item={item} />
-        {canGeolocate(item.mime) ? (
-          <GeolocateButton caseId={item.case_id} sha256={item.sha256} />
-        ) : null}
-        {fileKind(item) ? (
-          <Link
-            to="/cases/$caseId/evidence/import"
-            params={{ caseId: item.case_id }}
-            search={{ sha: item.sha256 }}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <TableIcon />
-            Import into the graph
-          </Link>
-        ) : null}
-        {hasText(item.mime) ? (
-          <ExtractButton caseId={item.case_id} evidenceSha256={item.sha256} />
-        ) : null}
-        {/* A report isn't evidence for one. */}
-        {item.adapter === "case_export" ? null : (
-          <AddToDossier
-            caseId={item.case_id}
-            block={{ kind: "evidence", sha256: item.sha256 }}
-          />
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          render={
-            <a href={contentUrl} download={item.original_name ?? item.sha256} />
-          }
-        >
-          Download
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={verify.isPending}
-          onClick={() => verify.mutate({ path: { sha256: item.sha256 } })}
-        >
-          Check hash now
-        </Button>
-      </div>
-      <div className="flex flex-col gap-2 border-t pt-3.5">
-        <Button
-          variant="destructive"
-          size="sm"
-          className="self-start"
-          onClick={() => setConfirm(true)}
-        >
-          Delete file
-        </Button>
-        <span className="text-sm text-muted-foreground">
-          Deleting removes the file but keeps a record with its hash. It is
-          logged in the audit log.
-        </span>
-      </div>
-      <ConfirmDialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title="Delete this file?"
-        description="The file is removed unless another case uses it. Its hash, metadata and your reason stay on record."
-        confirmLabel="Delete file"
-        reasonLabel="Reason"
-        pending={remove.isPending}
-        onConfirm={(reason) =>
-          remove.mutate({
-            path: { sha256: item.sha256 },
-            query: { case_id: item.case_id, reason },
-          })
-        }
-      />
-    </aside>
-  )
-}
-
-function NearDuplicateList({
-  group,
-  caseId,
-}: {
-  group: NearDuplicatesOut
-  caseId: string
-}) {
-  const more = group.total - group.matches.length
-  return (
-    <section
-      aria-label="Near-duplicates"
-      className="flex flex-col gap-2 border-t pt-3.5"
-    >
-      <h3 className="text-sm font-semibold">
-        Looks like {group.total} other {group.total === 1 ? "item" : "items"}
-      </h3>
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {group.matches.map((m) => (
-          <li
-            key={`${m.case_id}/${m.sha256}`}
-            className="flex flex-wrap items-baseline gap-x-2"
-          >
-            <span className="font-medium break-all">
-              {m.original_name ?? shortHash(m.sha256)}
-            </span>
-            <span className="text-muted-foreground">
-              {m.case_id === caseId ? (
-                "this case"
-              ) : (
-                <Link
-                  to="/cases/$caseId/evidence"
-                  params={{ caseId: m.case_id }}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {m.case_title}
-                </Link>
-              )}
-              ,{" "}
-              {m.sha256 === group.sha256
-                ? "same file"
-                : `distance ${m.distance}`}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {more > 0 ? (
-        <span className="text-sm text-muted-foreground">and {more} more</span>
-      ) : null}
-    </section>
   )
 }

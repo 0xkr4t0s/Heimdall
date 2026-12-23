@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useSourceTitle } from "@/features/adapters/tool-titles"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 
 export type HitKind = SearchHit["kind"]
 export type SearchParams = { q?: string; case?: string; kind?: HitKind }
@@ -238,14 +239,9 @@ function HitLink({ hit }: { hit: SearchHit }) {
     )
   if (hit.kind === "evidence")
     return (
-      <Link
-        to="/cases/$caseId/evidence"
-        params={params}
-        search={{ sha: hit.id }}
-        className={className}
-      >
+      <EvidenceLink caseId={hit.case_id} sha256={hit.id} className={className}>
         {hit.title}
-      </Link>
+      </EvidenceLink>
     )
   return hit.job_id ? (
     <Link

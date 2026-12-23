@@ -21,7 +21,7 @@ pub const HASH_SIZE: usize = 8;
 pub const SAMPLE: usize = HASH_SIZE * 4;
 
 /// Pillow refuses to open an image above twice its pixel limit (`DecompressionBombError`).
-const PHASH_MAX_PIXELS: u64 = 2 * PILLOW_MAX_IMAGE_PIXELS;
+pub(crate) const PHASH_MAX_PIXELS: u64 = 2 * PILLOW_MAX_IMAGE_PIXELS;
 
 fn dct_matrix() -> &'static [[f64; SAMPLE]; SAMPLE] {
     static MATRIX: OnceLock<[[f64; SAMPLE]; SAMPLE]> = OnceLock::new();

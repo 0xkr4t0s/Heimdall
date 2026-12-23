@@ -1,6 +1,5 @@
 import * as React from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -23,6 +22,7 @@ import {
 } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { shortHash } from "@/lib/format"
 
 type Citation = { quote?: string; start?: number; end?: number }
@@ -149,14 +149,13 @@ function ProposalCard({
             <span>Adds to an entity already in the graph</span>
           ) : null}
           {evidence ? (
-            <Link
-              to="/cases/$caseId/evidence"
-              params={{ caseId }}
-              search={{ sha: evidence }}
+            <EvidenceLink
+              caseId={caseId}
+              sha256={evidence}
               className="font-mono text-xs hover:text-foreground hover:underline"
             >
               from {shortHash(evidence)}
-            </Link>
+            </EvidenceLink>
           ) : null}
         </div>
       </header>

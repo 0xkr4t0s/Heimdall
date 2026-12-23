@@ -17,6 +17,7 @@ import {
 import { MarkShape } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import {
   boundsOf,
   formatLatLon,
@@ -596,14 +597,13 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
                         </button>
                         <OtherTime off={!gpsNow(g)} />
                         <span className="flex flex-wrap gap-x-3 text-sm">
-                          <Link
-                            to="/cases/$caseId/evidence"
-                            params={{ caseId }}
-                            search={{ sha: g.sha256 }}
+                          <EvidenceLink
+                            caseId={caseId}
+                            sha256={g.sha256}
                             className="text-accent-foreground hover:underline"
                           >
                             Evidence
-                          </Link>
+                          </EvidenceLink>
                           <NearbyLink
                             caseId={caseId}
                             point={[g.longitude, g.latitude]}

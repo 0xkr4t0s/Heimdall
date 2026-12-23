@@ -14,7 +14,8 @@ use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{DynamicImage, ExtendedColorType, ImageEncoder};
 
-use crate::decode::{self, PILLOW_MAX_IMAGE_PIXELS};
+use crate::decode::{self, DecodeError, Decoded, PILLOW_MAX_IMAGE_PIXELS};
+use crate::phash::PHASH_MAX_PIXELS;
 use crate::pytext::{py_isspace, py_repr};
 use crate::resample::{lanczos_u8_box, reduce};
 
@@ -261,14 +262,20 @@ fn pixels_for_prompt(raw: &[u8], label: &str, limits: ImageLimits) -> Result<Pix
             py_repr(label)
         )));
     }
+    Ok(upright_within(raw, decoded, |_, _| limits))
+}
+
+/// The decoded picture upright, in RGB or RGBA, and fitted to the limits its upright size gets.
+fn upright_within(raw: &[u8], decoded: Decoded, limits: impl Fn(u32, u32) -> ImageLimits) -> Pixels {
     let alpha = decode::pillow_has_alpha(raw, &decoded);
     let mut upright: DynamicImage = decoded.image;
     upright.apply_orientation(decoded.orientation);
     let source_size @ (width, height) = (upright.width(), upright.height());
     let pixels = decode::rgb_or_rgba(&upright, alpha);
     drop(upright);
-    let (data, width, height) = thumbnail(pixels, width, height, if alpha { 4 } else { 3 }, limits);
-    Ok(Pixels { data, width, height, alpha, source_size })
+    let bands = if alpha { 4 } else { 3 };
+    let (data, width, height) = thumbnail(pixels, width, height, bands, limits(width, height));
+    Pixels { data, width, height, alpha, source_size }
 }
 
 /// The interleaved RGB or RGBA picture [`prepare_image`] encodes, its size and whether it has
@@ -297,26 +304,63 @@ pub fn prepare_image(raw: &[u8], label: &str, limits: ImageLimits) -> Result<Ima
 }
 
 fn encode_within(raw: &[u8], label: &str, limits: ImageLimits) -> Result<ImagePart, AdapterError> {
-    let Pixels { data: pixels, width, height, alpha, source_size } = pixels_for_prompt(raw, label, limits)?;
-
-    // A new image from the raw pixel buffer carries no metadata at all (no exif, icc, comments).
-    let mut out = Cursor::new(Vec::new());
-    let encode_error =
-        |err: image::ImageError| AdapterError::invalid_input(format!("image could not be encoded: {err}"));
-    let media_type = if alpha {
-        PngEncoder::new_with_quality(&mut out, CompressionType::Best, FilterType::Adaptive)
-            .write_image(&pixels, width, height, ExtendedColorType::Rgba8)
-            .map_err(encode_error)?;
-        MediaType::Png
-    } else {
-        JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY)
-            .write_image(&pixels, width, height, ExtendedColorType::Rgb8)
-            .map_err(encode_error)?;
-        MediaType::Jpeg
-    };
-    let data = out.into_inner();
+    let pixels = pixels_for_prompt(raw, label, limits)?;
+    let (width, height, source_size) = (pixels.width, pixels.height, pixels.source_size);
+    let (media_type, data) = encode(&pixels)
+        .map_err(|err| AdapterError::invalid_input(format!("image could not be encoded: {err}")))?;
     assert_metadata_free(&data)?;
     Ok(ImagePart { label: label.to_owned(), media_type, data, width, height, source_size })
+}
+
+/// A new image from the raw pixel buffer: it carries no metadata at all (no exif, icc, comments).
+fn encode(pixels: &Pixels) -> Result<(MediaType, Vec<u8>), image::ImageError> {
+    let Pixels { data, width, height, alpha, .. } = pixels;
+    let mut out = Cursor::new(Vec::new());
+    let media_type = if *alpha {
+        PngEncoder::new_with_quality(&mut out, CompressionType::Best, FilterType::Adaptive).write_image(
+            data,
+            *width,
+            *height,
+            ExtendedColorType::Rgba8,
+        )?;
+        MediaType::Png
+    } else {
+        JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY).write_image(
+            data,
+            *width,
+            *height,
+            ExtendedColorType::Rgb8,
+        )?;
+        MediaType::Jpeg
+    };
+    Ok((media_type, out.into_inner()))
+}
+
+/// A picture made small for a screen: upright, bare of metadata, never enlarged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SmallPicture {
+    pub media_type: MediaType,
+    pub data: Vec<u8>,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// How many times longer than [`small_picture`]'s edge a long, narrow picture may stay.
+const SMALL_LONGEST: u32 = 10;
+
+/// `raw` with its long edge at `edge` pixels. A long, narrow picture (the screenshot of a whole page)
+/// keeps half of that on its short edge instead, up to ten times `edge` on the long one, so that a
+/// screen can show a readable part of it. It decodes what [`crate::phash`] decodes, so a picture
+/// that got a pHash when it was captured can be made small.
+pub fn small_picture(raw: &[u8], edge: u32) -> Result<SmallPicture, DecodeError> {
+    let decoded = decode::decode(raw, PHASH_MAX_PIXELS)?;
+    let pixels = upright_within(raw, decoded, |w, h| {
+        let (long, short) = (u64::from(w.max(h)), u64::from(w.min(h).max(1)));
+        let wanted = u32::try_from(long * u64::from(edge / 2) / short).unwrap_or(u32::MAX);
+        ImageLimits::edge(wanted.clamp(edge, edge.saturating_mul(SMALL_LONGEST)))
+    });
+    let (media_type, data) = encode(&pixels)?;
+    Ok(SmallPicture { media_type, data, width: pixels.width, height: pixels.height })
 }
 
 /// Raise unless `data` is a JPEG or PNG with no metadata segments or chunks.
@@ -441,6 +485,30 @@ mod tests {
         assert_eq!(part.media_type(), MediaType::Png);
         assert!(part.data().len() <= 200_000 && part.width() < 400, "{} bytes", part.data().len());
         assert_eq!(part.source_size(), (400, 300));
+    }
+
+    fn png_of(width: u32, height: u32) -> Vec<u8> {
+        let mut out = Cursor::new(Vec::new());
+        let blank = vec![200; (width * height * 3) as usize];
+        PngEncoder::new(&mut out).write_image(&blank, width, height, ExtendedColorType::Rgb8).unwrap();
+        out.into_inner()
+    }
+
+    #[test]
+    fn ui010_small_pictures_fit_and_long_ones_stay_readable() {
+        for ((w, h), size) in [
+            ((100, 50), (100, 50)),      // never enlarged
+            ((960, 720), (480, 360)),    // the long edge
+            ((640, 6400), (240, 2400)),  // a page's screenshot: half the edge across
+            ((200, 3000), (200, 3000)),  // narrower than that: as it is
+            ((300, 15_000), (96, 4800)), // and no longer than ten edges
+        ] {
+            let small = small_picture(&png_of(w, h), 480).unwrap();
+            assert_eq!((small.width, small.height), size, "{w}x{h}");
+            assert_eq!(small.media_type, MediaType::Jpeg);
+            assert!(assert_metadata_free(&small.data).is_ok());
+        }
+        assert!(small_picture(b"<svg/>", 480).is_err());
     }
 
     #[test]

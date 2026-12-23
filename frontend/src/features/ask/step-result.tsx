@@ -18,6 +18,7 @@ import {
   sentenceOf,
   sentenceText,
 } from "@/features/connections/model"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { nameOf, valueText, type Words } from "@/features/explore/model"
 import { useVocabulary } from "@/features/explore/use-words"
 import { schemaLabel } from "@/features/graph/model"
@@ -254,14 +255,9 @@ function FileLink({
 }) {
   const text = name || "A file without a name"
   return caseId && sha256 ? (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
-      className={link}
-    >
+    <EvidenceLink caseId={caseId} sha256={sha256} className={link}>
       {text}
-    </Link>
+    </EvidenceLink>
   ) : (
     <span>{text}</span>
   )

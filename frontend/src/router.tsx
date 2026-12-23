@@ -4,6 +4,7 @@ import { createRouter } from "@tanstack/react-router"
 import { isUnauthorized } from "@/api/errors"
 import { getInboxQueryKey } from "@/api/gen/@tanstack/react-query.gen"
 import { ScreenError } from "@/components/screen-error"
+import { scrollKeyOf } from "@/features/evidence/open-evidence"
 import { routeTree } from "./routeTree.gen"
 
 export type RouterContext = { queryClient: QueryClient }
@@ -18,6 +19,7 @@ export function createAppRouter(
     defaultPreload: "intent",
     defaultErrorComponent: ScreenError,
     scrollRestoration: true,
+    getScrollRestorationKey: scrollKeyOf,
     ...options,
   })
 }

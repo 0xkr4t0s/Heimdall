@@ -30,6 +30,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { GeolocateButton } from "@/features/geolocate/geolocate-button"
 import { formatDistance } from "@/features/geolocate/model"
 import { nearbyIncident } from "@/features/nearby/model"
@@ -548,14 +549,13 @@ function PlaceLine({
         </Link>
       )}
       {location.evidence_sha256 && location.evidence_sha256 !== sha256 ? (
-        <Link
-          to="/cases/$caseId/evidence"
-          params={{ caseId }}
-          search={{ sha: location.evidence_sha256 }}
+        <EvidenceLink
+          caseId={caseId}
+          sha256={location.evidence_sha256}
           className={LINK}
         >
           Evidence
-        </Link>
+        </EvidenceLink>
       ) : null}
       {location.subject_sha256 !== sha256 ? (
         <span className="text-muted-foreground">

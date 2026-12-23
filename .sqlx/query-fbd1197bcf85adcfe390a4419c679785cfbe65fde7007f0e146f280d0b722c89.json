@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sha256, derived_from_sha256 AS parent, run_id, source_url, captured_at,\n             deleted_at IS NULL AS \"live!\",\n             coalesce(deleted_at IS NULL\n               AND ($2::text IS NULL\n                    OR text_extracted @@ (websearch_to_tsquery('english'::regconfig, $2) || websearch_to_tsquery('simple'::regconfig, $2))\n                    OR strpos(lower(original_name), lower($2)) > 0 OR strpos(lower(source_url), lower($2)) > 0\n                    OR (length($2) >= 8 AND starts_with(sha256, lower($2))))\n               AND ($3::text[] IS NULL OR mime = ANY($3))\n               AND ($4::text[] IS NULL OR origin = ANY($4)), false) AS \"matches!\"\n           FROM evidence.item WHERE case_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sha256",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "parent",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "derived_from_sha256"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "source_url"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "captured_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "evidence.item",
+            "name": "captured_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "live!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "matches!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "fbd1197bcf85adcfe390a4419c679785cfbe65fde7007f0e146f280d0b722c89"
+}

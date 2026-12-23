@@ -2,6 +2,7 @@ import { deflateSync } from "node:zlib"
 import { expect, test, type Page } from "@playwright/test"
 
 import { seeded, signIn } from "./login.ts"
+import { openSection } from "./sections.ts"
 
 // MG.8a, MG.8b, V4a, V4b (UI-006, UI-008, GEO-010, GEO-012, GEO-003 part): a geolocation investigation worked by hand.
 // Open it from Evidence, mark a clue on the picture, put a candidate on the map, confirm it against
@@ -69,10 +70,9 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await caseDialog.getByLabel("Title").fill("E2E geolocate")
   await caseDialog.getByRole("button", { name: "Create case" }).click()
   await expect(page).toHaveURL(/\/cases\/[0-9A-Z]{26}$/)
-  const sections = page.getByRole("navigation", { name: "Case sections" })
 
   // Entry point: the Evidence tab.
-  await sections.getByRole("link", { name: "Evidence" }).click()
+  await openSection(page, "Evidence")
   await page.getByLabel("Upload files").setInputFiles({
     name: "street.png",
     mimeType: "image/png",
@@ -258,7 +258,7 @@ test("MG.8a: geolocate by hand, then see it on the map and in the graph", async 
   await page.goto(caseMapUrl)
 
   // And the graph has the geolocation, linked to the picture.
-  await sections.getByRole("link", { name: "Graph" }).click()
+  await openSection(page, "Graph")
   const inView = page.getByRole("navigation", { name: "Entities in view" })
   await expect(
     inView.getByRole("button", { name: "Harbour gate Geolocation" })

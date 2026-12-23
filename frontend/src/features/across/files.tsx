@@ -1,11 +1,11 @@
 import * as React from "react"
 import { useQueries } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
 import { FilmIcon, ImageIcon } from "lucide-react"
 
 import { getEvidenceOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { AcrossCase, EvidenceOut } from "@/api/gen/types.gen"
 import { Skeleton } from "@/components/ui/skeleton"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { evidenceUrl } from "@/features/search/model"
 import { shortHash } from "@/lib/format"
 import type { FileRef } from "./model"
@@ -74,15 +74,14 @@ export function Files({
         >
           {media.shown.map((k) => (
             <li key={`${k.file.caseId}:${k.file.sha256}`} className="min-w-0">
-              <Link
-                to="/cases/$caseId/evidence"
-                params={{ caseId: k.file.caseId }}
-                search={{ sha: k.file.sha256 }}
+              <EvidenceLink
+                caseId={k.file.caseId}
+                sha256={k.file.sha256}
                 className="flex flex-col gap-1 hover:underline"
               >
                 <Preview {...k} />
                 <span className="truncate text-base">{nameOf(k.item)}</span>
-              </Link>
+              </EvidenceLink>
               <p className="truncate text-sm text-muted-foreground">
                 {whyOf(k)}
               </p>
@@ -101,14 +100,13 @@ export function Files({
               key={`${k.file.caseId}:${k.file.sha256}`}
               className="flex min-w-0 flex-wrap gap-x-3 text-sm text-muted-foreground"
             >
-              <Link
-                to="/cases/$caseId/evidence"
-                params={{ caseId: k.file.caseId }}
-                search={{ sha: k.file.sha256 }}
+              <EvidenceLink
+                caseId={k.file.caseId}
+                sha256={k.file.sha256}
                 className="max-w-full truncate text-base text-accent-foreground hover:underline"
               >
                 {nameOf(k.item)}
-              </Link>
+              </EvidenceLink>
               <span>{whyOf(k)}</span>
               <span>{title(k.file.caseId)}</span>
             </li>

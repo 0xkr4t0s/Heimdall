@@ -5179,6 +5179,172 @@ export type EntitySetPatch = {
 };
 
 /**
+ * EvidenceEntryOut
+ */
+export type EvidenceEntryOut = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Adapter Version
+     */
+    adapter_version: string | null;
+    /**
+     * Archive Urls
+     */
+    archive_urls: {
+        [key: string]: unknown;
+    };
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Derived From Sha256
+     */
+    derived_from_sha256: string | null;
+    /**
+     * Excerpt
+     *
+     * The first 300 of them.
+     */
+    excerpt: string | null;
+    /**
+     * Kind
+     */
+    kind: 'image' | 'video' | 'audio' | 'page' | 'text' | 'document' | 'other';
+    /**
+     * Matches
+     *
+     * Whether it is one the filter was looking for; the others of its group came with it.
+     */
+    matches: boolean;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Origin
+     */
+    origin: string;
+    /**
+     * Original Name
+     */
+    original_name: string | null;
+    /**
+     * Phash
+     */
+    phash: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+    /**
+     * Text Length
+     *
+     * Characters (code points) of its stored text; 0 without one.
+     */
+    text_length: number;
+    /**
+     * Thumbnail
+     *
+     * Whether /thumbnail has a small picture of it.
+     */
+    thumbnail: boolean;
+    /**
+     * Transform
+     */
+    transform: {
+        [key: string]: unknown;
+    } | null;
+};
+
+/**
+ * EvidenceGroupOut
+ */
+export type EvidenceGroupOut = {
+    /**
+     * Adapter
+     */
+    adapter: string | null;
+    /**
+     * Captured At
+     */
+    captured_at: string;
+    /**
+     * Id
+     *
+     * The hash of the first item that came in. It never changes.
+     */
+    id: string;
+    /**
+     * Items
+     *
+     * What came in, then what was made from it, each oldest first.
+     */
+    items: Array<EvidenceEntryOut>;
+    /**
+     * Origin
+     */
+    origin: string | null;
+    /**
+     * Original Name
+     */
+    original_name: string | null;
+    /**
+     * Run Id
+     */
+    run_id: string | null;
+    /**
+     * Source Deleted
+     *
+     * What came in was deleted; the items were made from it.
+     */
+    source_deleted: boolean;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
+ * EvidenceGroupPage
+ */
+export type EvidenceGroupPage = {
+    /**
+     * Items
+     */
+    items: Array<EvidenceGroupOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+    /**
+     * Total
+     *
+     * Groups on all pages.
+     */
+    total: number;
+};
+
+/**
  * EvidenceOut
  */
 export type EvidenceOut = {
@@ -5260,6 +5426,40 @@ export type EvidencePage = {
      * Next Cursor
      */
     next_cursor: string | null;
+};
+
+/**
+ * EvidenceTextOut
+ */
+export type EvidenceTextOut = {
+    /**
+     * Case Id
+     */
+    case_id: string;
+    /**
+     * Length
+     */
+    length: number;
+    /**
+     * Mime
+     */
+    mime: string;
+    /**
+     * Next Offset
+     */
+    next_offset: number | null;
+    /**
+     * Offset
+     */
+    offset: number;
+    /**
+     * Sha256
+     */
+    sha256: string;
+    /**
+     * Text
+     */
+    text: string;
 };
 
 /**
@@ -16502,6 +16702,24 @@ export type ListEvidenceData = {
          * Cursor
          */
         cursor?: string | null;
+        /**
+         * Q
+         *
+         * Words in the stored text (web-search syntax), a part of the name or address, or the first 8 or more digits of the hash.
+         */
+        q?: string | null;
+        /**
+         * Kind
+         *
+         * Repeat it for any of several.
+         */
+        kind?: Array<'image' | 'video' | 'audio' | 'page' | 'text' | 'document' | 'other'> | null;
+        /**
+         * Origin
+         *
+         * Repeat it for any of several.
+         */
+        origin?: Array<'upload' | 'capture' | 'download' | 'api' | 'derived'> | null;
     };
     url: '/api/cases/{case_id}/evidence';
 };
@@ -16553,6 +16771,63 @@ export type UploadEvidenceResponses = {
 };
 
 export type UploadEvidenceResponse = UploadEvidenceResponses[keyof UploadEvidenceResponses];
+
+export type ListEvidenceGroupsData = {
+    body?: never;
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Q
+         *
+         * Words in the stored text (web-search syntax), a part of the name or address, or the first 8 or more digits of the hash.
+         */
+        q?: string | null;
+        /**
+         * Kind
+         *
+         * Repeat it for any of several.
+         */
+        kind?: Array<'image' | 'video' | 'audio' | 'page' | 'text' | 'document' | 'other'> | null;
+        /**
+         * Origin
+         *
+         * Repeat it for any of several.
+         */
+        origin?: Array<'upload' | 'capture' | 'download' | 'api' | 'derived'> | null;
+    };
+    url: '/api/cases/{case_id}/evidence/groups';
+};
+
+export type ListEvidenceGroupsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListEvidenceGroupsError = ListEvidenceGroupsErrors[keyof ListEvidenceGroupsErrors];
+
+export type ListEvidenceGroupsResponses = {
+    /**
+     * Successful Response
+     */
+    200: EvidenceGroupPage;
+};
+
+export type ListEvidenceGroupsResponse = ListEvidenceGroupsResponses[keyof ListEvidenceGroupsResponses];
 
 export type StartExportData = {
     body: ExportIn;
@@ -18542,6 +18817,82 @@ export type EvidenceContentErrors = {
 export type EvidenceContentError = EvidenceContentErrors[keyof EvidenceContentErrors];
 
 export type EvidenceContentResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type EvidenceTextData = {
+    body?: never;
+    path: {
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+        /**
+         * Offset
+         */
+        offset?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/evidence/{sha256}/text';
+};
+
+export type EvidenceTextErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EvidenceTextError = EvidenceTextErrors[keyof EvidenceTextErrors];
+
+export type EvidenceTextResponses = {
+    /**
+     * Successful Response
+     */
+    200: EvidenceTextOut;
+};
+
+export type EvidenceTextResponse = EvidenceTextResponses[keyof EvidenceTextResponses];
+
+export type EvidenceThumbnailData = {
+    body?: never;
+    path: {
+        /**
+         * Sha256
+         */
+        sha256: string;
+    };
+    query?: {
+        /**
+         * Case Id
+         */
+        case_id?: string | null;
+    };
+    url: '/api/evidence/{sha256}/thumbnail';
+};
+
+export type EvidenceThumbnailErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EvidenceThumbnailError = EvidenceThumbnailErrors[keyof EvidenceThumbnailErrors];
+
+export type EvidenceThumbnailResponses = {
     /**
      * Successful Response
      */

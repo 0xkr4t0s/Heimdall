@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { EvidenceLink } from "@/features/evidence/evidence-link"
 import { errorText } from "@/features/explore/queries"
 import { cn } from "@/lib/utils"
 import { QuestionForm } from "./ask-box"
@@ -446,15 +447,14 @@ function Cites({
           case "evidence":
             return (
               <li key={`f${cite.sha256}`}>
-                <Link
-                  to="/cases/$caseId/evidence"
-                  params={{ caseId: cite.case_id }}
-                  search={{ sha: cite.sha256 }}
+                <EvidenceLink
+                  caseId={cite.case_id}
+                  sha256={cite.sha256}
                   className={chip}
                 >
                   <FileTextIcon />
                   <span className="truncate">{citeName(cite)}</span>
-                </Link>
+                </EvidenceLink>
               </li>
             )
           case "note":

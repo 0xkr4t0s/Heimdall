@@ -30,6 +30,7 @@ use time::OffsetDateTime;
 use tokio::io::AsyncWriteExt;
 
 use crate::blobstore::FilesystemBlobStore;
+use crate::browse::list_matching;
 use crate::file_response::{FileResponse, internal_error};
 use crate::neardup::{self, DEFAULT_MAX_DISTANCE, MAX_DISTANCE_LIMIT, NearDupError};
 use crate::pydantic::{Obj, list};
@@ -93,9 +94,12 @@ pub fn router<O: SignedIn>(state: EvidenceState<O>) -> Router {
             "/api/cases/{case_id}/evidence",
             get(list_evidence::<O>).post(upload_evidence::<O>).layer(DefaultBodyLimit::disable()),
         )
+        .route("/api/cases/{case_id}/evidence/groups", get(browse::list_groups::<O>))
         .route("/api/cases/{case_id}/near-duplicates", get(list_near_duplicates::<O>))
         .route("/api/evidence/{sha256}", get(get_evidence::<O>).delete(delete_evidence::<O>))
         .route("/api/evidence/{sha256}/content", get(evidence_content::<O>))
+        .route("/api/evidence/{sha256}/text", get(browse::evidence_text::<O>))
+        .route("/api/evidence/{sha256}/thumbnail", get(browse::evidence_thumbnail::<O>))
         .route("/api/evidence/{sha256}/verify", post(verify_evidence::<O>))
         .route_layer(axum::middleware::from_fn_with_state(state.sessions.clone(), require_operator::<O>))
         .with_state(state)
@@ -180,10 +184,16 @@ macro_rules! in_transaction {
     }};
 }
 
+mod browse;
+
 // --- bodies ---------------------------------------------------------------------------------------
 
 /// `EvidenceOut`.
 fn evidence_out(item: &EvidenceItem) -> String {
+    evidence_fields(item).finish()
+}
+
+fn evidence_fields(item: &EvidenceItem) -> Obj {
     Obj::new()
         .str("sha256", &item.sha256)
         .str("case_id", &item.case_id)
@@ -200,14 +210,23 @@ fn evidence_out(item: &EvidenceItem) -> String {
         .value("transform", item.transform.as_ref().unwrap_or(&Value::Null))
         .opt_str("phash", item.phash.as_deref())
         .value("archive_urls", &item.archive_urls)
-        .finish()
 }
 
 // --- cursors --------------------------------------------------------------------------------------
 
 /// `base64(json.dumps([captured_at.isoformat(), sha256]))`.
 pub fn encode_cursor(item: &EvidenceItem) -> String {
-    heimdall_http::encode_cursor(&(py_isoformat(item.captured_at), &item.sha256))
+    cursor_at(item.captured_at, &item.sha256)
+}
+
+fn cursor_at(at: OffsetDateTime, sha256: &str) -> String {
+    heimdall_http::encode_cursor(&(py_isoformat(at), sha256))
+}
+
+/// The `cursor` parameter; absent or empty is the first page.
+fn cursor_param(cursor: Option<&str>) -> Result<Option<(OffsetDateTime, String)>, Problem> {
+    let Some(cursor) = cursor.filter(|c| !c.is_empty()) else { return Ok(None) };
+    decode_cursor(cursor).map(Some).ok_or_else(|| Problem::new(400, "cursor is not valid"))
 }
 
 /// The `(captured_at, sha256)` a cursor holds, or `None` where Python answers 400 ("cursor is not
@@ -259,7 +278,7 @@ async fn case_exists(conn: &mut PgConnection, case_id: &str) -> Result<bool, sql
     Ok(found.is_some())
 }
 
-/// `GET /api/cases/{case_id}/evidence`.
+/// `GET /api/cases/{case_id}/evidence`: newest first, all of it or what `q`, `kind` and `origin` leave.
 async fn list_evidence<O: SignedIn>(
     State(state): State<EvidenceState<O>>,
     Path(case_id): Path<String>,
@@ -269,21 +288,12 @@ async fn list_evidence<O: SignedIn>(
     let mut v = Validator::new();
     let limit = v.int(query.param("limit"), IntRule::with_default(50).ge(1).le(200));
     let cursor = v.opt_string(query.param("cursor"), StrRule::any());
+    let filter = browse::filter_params(&query, &mut v);
     v.finish()?;
-    let before = match cursor.as_deref() {
-        Some(c) if !c.is_empty() => {
-            Some(decode_cursor(c).ok_or_else(|| Problem::new(400, "cursor is not valid"))?)
-        }
-        _ => None,
-    };
+    let before = cursor_param(cursor.as_deref())?;
     in_transaction!(state.db, |conn| {
-        let items = service::list_items(
-            conn,
-            &case_id,
-            limit + 1,
-            before.as_ref().map(|(at, sha)| (*at, sha.as_str())),
-        )
-        .await?;
+        let before = before.as_ref().map(|(at, sha)| (*at, sha.as_str()));
+        let items = list_matching(conn, &case_id, &filter, limit + 1, before).await?;
         let page =
             heimdall_http::Page::from_overfetch(items, usize::try_from(limit).unwrap_or(50), encode_cursor);
         let body = Obj::new()

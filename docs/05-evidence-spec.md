@@ -78,7 +78,7 @@ The goal is that any finding in Heimdall can be traced back to an exact, unalter
 
 ## 5. Deletion (EVD-007)
 
-Only the operator can delete evidence, from the UI, with a reason. The blob is removed only if no other case references it. The `evidence.item` row is kept with `deleted_at` and `tombstone_reason`, so the hash stays on record, and the action is audited. An agent session of the case that was shown the picture is emptied and ended in the same transaction ([ADR-0049](adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md)).
+Only the operator can delete evidence, from the UI, with a reason. The blob is removed only if no other case references it, and its small picture (§8) with it. The `evidence.item` row is kept with `deleted_at` and `tombstone_reason`, so the hash stays on record, and the action is audited. An agent session of the case that was shown the picture is emptied and ended in the same transaction ([ADR-0049](adr/0049-a-session-is-stored-message-by-message-and-sleeps-between-jobs.md)).
 
 ## 6. Trusted timestamps (EVD-006, could-have)
 
@@ -159,3 +159,15 @@ python3 scripts/verify_export.py export.zip --stamp export.zip.tsr --root author
 ```
 
 The script uses only Python's standard library (3.9 or newer) and is not in the ZIP: get it from the repository. It checks that `manifest.sha256` lists exactly the files there with their hashes, that evidence has the hash in its name and in `manifest.json`, that the report and every bundle part are the ones the manifests name, and that every audit row gives its hash and follows the row before it where that one is included. Tokens are checked with the `openssl ts -verify` command of §6 when `openssl` is installed, and otherwise reported as not checked. It exits with 0 when nothing is wrong, 1 when something is, and 2 when the file isn't an export.
+
+## 8. Looking through evidence (UI-010)
+
+**Groups.** A group is one thing that came in, with everything made from it. It is worked out on each read (`heimdall_evidence::browse`); nothing is stored.
+
+- An item with `derived_from` belongs to the group of the item it was made from, over any number of steps.
+- Items that weren't derived and that one run fetched from one address (`run_id` and `source_url`) came in together: a page capture's five files, a video and its info JSON. The posts of a followed channel have an address each, so each is a group.
+- Everything else, such as an upload, is a group of its own.
+- A group stands where its first item came in, so a crop made today doesn't move an old upload. It keeps its place, its id and its name when that item is deleted, and says so once nothing that came in is left.
+- The same bytes are one item per case (§2 rule 1): a file that a second capture of a page found unchanged stays with the first. The manifest of the second still names it.
+
+**Small pictures.** `heimdall_evidence::thumbnail` makes one when it is first asked for and keeps it in `cache/thumbnails/` beside the blobs ([ADR-0072](adr/0072-small-pictures-are-kept-outside-the-evidence.md)). It is not evidence: no row, no hash, not in the backup or an export. It is upright and carries no metadata. A video is shown by the largest of its keyframes. An image that couldn't be decoded at capture has none.
