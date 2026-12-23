@@ -66,6 +66,8 @@ import {
   canRaise,
   count,
   describe,
+  evidenceName,
+  isCaseInvestigation,
   listed,
   placesText,
   proposedKinds,
@@ -467,7 +469,9 @@ function InvestigationDetail({
   const budget = canRaise(item)
   const goesOn = item.reason === "step" || item.reason === "round_failed"
   const pending = resume.isPending || next.isPending
-  const ready = item.reason === "done" && item.open_candidates > 0
+  const ofCase = isCaseInvestigation(item)
+  // Without a picture there is nothing to compare side by side (GEO-026).
+  const ready = !ofCase && item.reason === "done" && item.open_candidates > 0
 
   if (item.reason === "outside_tools")
     return (
@@ -485,13 +489,20 @@ function InvestigationDetail({
   const { title, detail } = describe(item, sourceTitle)
   return (
     <div className="flex flex-col gap-3.5">
-      <Subject item={item} kind={inv?.subject_kind} />
+      {ofCase ? null : <Subject item={item} kind={inv?.subject_kind} />}
       <Heading
         title={
-          item.reason === "done" ? `${sentence(placesText(item))}.` : title
+          item.reason === "done" && !ofCase
+            ? `${sentence(placesText(item))}.`
+            : title
         }
         text={item.detail || (item.reason === "done" ? undefined : detail)}
       />
+      {ofCase && item.subject ? (
+        <p className="break-words text-text-secondary">
+          It starts from {evidenceName(item.subject)}.
+        </p>
+      ) : null}
       {item.detail && (item.reason === "done" || item.reason === "step") ? (
         <p className="text-xs text-muted-foreground">Written by the agent</p>
       ) : null}
@@ -519,9 +530,11 @@ function InvestigationDetail({
           label={
             ready
               ? "Check it"
-              : budget && !aiOff
-                ? "Open it"
-                : "Open the investigation"
+              : item.reason === "plan"
+                ? "Read the plan"
+                : budget && !aiOff
+                  ? "Open it"
+                  : "Open the investigation"
           }
           main={!budget || aiOff}
           check={ready}
@@ -571,9 +584,11 @@ function OpenInvestigation({
   return (
     <Link
       to={
-        check
-          ? "/cases/$caseId/geolocate/$investigationId/check"
-          : "/cases/$caseId/geolocate/$investigationId"
+        isCaseInvestigation(item)
+          ? "/cases/$caseId/investigations/$investigationId"
+          : check
+            ? "/cases/$caseId/geolocate/$investigationId/check"
+            : "/cases/$caseId/geolocate/$investigationId"
       }
       params={{
         caseId: item.case.id,
@@ -595,6 +610,7 @@ function Subject({
   item: InboxInvestigation
   kind: string | undefined
 }) {
+  if (!item.subject) return null
   const src = evidenceUrl(item.subject.sha256, item.case.id)
   const className = "max-h-[45vh] w-full rounded-lg bg-media object-contain"
   if (!kind) return <Skeleton className="aspect-video w-full" />
@@ -728,7 +744,11 @@ function OutsideToolsDetail({
           <Key name="N" />
         </Button>
         <Link
-          to="/cases/$caseId/geolocate/$investigationId"
+          to={
+            isCaseInvestigation(item)
+              ? "/cases/$caseId/investigations/$investigationId"
+              : "/cases/$caseId/geolocate/$investigationId"
+          }
           params={{
             caseId: item.case.id,
             investigationId: item.investigation_id,
@@ -792,15 +812,30 @@ function ProposalsDetail({
       <StateMark state="not_checked" label="Not checked, written by AI" />
       <CaseLink item={item} />
       <Actions {...shared}>
-        <Link
-          to="/cases/$caseId/proposals"
-          params={{ caseId: item.case.id }}
-          className={buttonVariants()}
-          {...pressedBy("Enter")}
-        >
-          Review them
-          <Key name="Enter" />
-        </Link>
+        {item.investigation_id ? (
+          <Link
+            to="/cases/$caseId/investigations/$investigationId"
+            params={{
+              caseId: item.case.id,
+              investigationId: item.investigation_id,
+            }}
+            className={buttonVariants()}
+            {...pressedBy("Enter")}
+          >
+            Review them in the investigation
+            <Key name="Enter" />
+          </Link>
+        ) : (
+          <Link
+            to="/cases/$caseId/proposals"
+            params={{ caseId: item.case.id }}
+            className={buttonVariants()}
+            {...pressedBy("Enter")}
+          >
+            Review them
+            <Key name="Enter" />
+          </Link>
+        )}
       </Actions>
     </div>
   )

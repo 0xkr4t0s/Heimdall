@@ -118,6 +118,28 @@ export function placesText(inv: InboxInvestigation): string {
   return `${n.toLocaleString("en")} places fit${name ? `, led by ${name}` : ""}`
 }
 
+/** One of a goal or a text (AI-009), which has a screen of its own. */
+export const isCaseInvestigation = (inv: { goal: string | null }) =>
+  inv.goal !== null
+
+/** What an investigation asks: its own title, or where its picture was taken. */
+export function investigationTitle(inv: {
+  goal: string | null
+  title: string
+  subject: InboxEvidence | null
+}): string {
+  return isCaseInvestigation(inv)
+    ? inv.title
+    : `Where was ${subjectName(inv)} taken?`
+}
+
+function subjectName(inv: {
+  title: string
+  subject: InboxEvidence | null
+}): string {
+  return inv.subject ? evidenceName(inv.subject) : inv.title
+}
+
 const USED_UP: Record<string, string> = {
   "budget.rounds": "It has used up its rounds",
   "budget.tool_calls": "It has used up its tool calls",
@@ -139,11 +161,61 @@ export type Asks = {
   detail: string
 }
 
+function describeCaseInvestigation(
+  inv: InboxInvestigation,
+  sourceTitle: SourceTitle
+): Asks {
+  const reason = inv.reason ?? ""
+  const places = inv.open_candidates ? `: ${placesText(inv)}` : ""
+  const calls = `${listed(inv.tools.map(sourceTitle)) || "A tool"}, ${count(inv.held_calls, "call")}. It waits for your answer`
+  if (USED_UP[reason])
+    return {
+      title: `Decide if it may go on: ${inv.title}`,
+      detail: `${USED_UP[reason]}${places}`,
+    }
+  switch (reason) {
+    case "plan":
+      return {
+        title: `Read its plan: ${inv.title}`,
+        detail: "Nothing is looked up until you approve it",
+      }
+    case "done":
+      return {
+        title: `Check what it found: ${inv.title}`,
+        detail: `The agent finished${places}`,
+      }
+    case "step":
+      return {
+        title: `Let it take the next step: ${inv.title}`,
+        detail: `It waits for you before it goes on${places}`,
+      }
+    case "outside_tools":
+      return {
+        title: `Decide if it may use outside tools: ${inv.title}`,
+        detail: calls,
+      }
+    case "private_values":
+      return {
+        title: `Decide if it may send private details: ${inv.title}`,
+        detail: calls,
+      }
+    case "round_failed":
+      return {
+        title: `Look at what stopped it: ${inv.title}`,
+        detail: inv.detail ? sentence(inv.detail) : "The agent stopped",
+      }
+    default:
+      return { title: `It waits for you: ${inv.title}`, detail: inv.detail }
+  }
+}
+
 function describeInvestigation(
   inv: InboxInvestigation,
   sourceTitle: SourceTitle
 ): Asks {
-  const subject = evidenceName(inv.subject)
+  if (isCaseInvestigation(inv))
+    return describeCaseInvestigation(inv, sourceTitle)
+  const subject = subjectName(inv)
   const reason = inv.reason ?? ""
   if (USED_UP[reason])
     return {

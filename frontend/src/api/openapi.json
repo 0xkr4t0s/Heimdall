@@ -12787,6 +12787,18 @@
             "title": "Detail",
             "type": "string"
           },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a case investigation should find out (AI-009); null for the place of a picture.",
+            "title": "Goal"
+          },
           "held_calls": {
             "title": "Held Calls",
             "type": "integer"
@@ -12833,6 +12845,7 @@
                   "paused",
                   "outside_tools",
                   "private_values",
+                  "plan",
                   "budget.rounds",
                   "budget.tool_calls",
                   "budget.input_tokens",
@@ -12855,7 +12868,15 @@
             "type": "string"
           },
           "subject": {
-            "$ref": "#/components/schemas/InboxEvidence"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The picture, video or text it is about; null for one that has only a goal."
           },
           "title": {
             "title": "Title",
@@ -12878,6 +12899,7 @@
           "investigation_id",
           "title",
           "subject",
+          "goal",
           "reason",
           "detail",
           "tools",
@@ -13099,6 +13121,18 @@
             "title": "Id",
             "type": "string"
           },
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the agent of an investigation proposed them.",
+            "title": "Investigation Id"
+          },
           "job_id": {
             "title": "Job Id",
             "type": "string"
@@ -13147,6 +13181,7 @@
           "since",
           "run_id",
           "job_id",
+          "investigation_id",
           "adapter",
           "about",
           "proposal_ids",
@@ -13308,6 +13343,18 @@
           "case": {
             "$ref": "#/components/schemas/InboxCase"
           },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What a case investigation should find out (AI-009); null for the place of a picture.",
+            "title": "Goal"
+          },
           "id": {
             "description": "Names the item for as long as it is listed.",
             "title": "Id",
@@ -13344,7 +13391,15 @@
             "type": "string"
           },
           "subject": {
-            "$ref": "#/components/schemas/InboxEvidence"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InboxEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The picture, video or text it is about; null for one that has only a goal."
           },
           "title": {
             "title": "Title",
@@ -13359,6 +13414,7 @@
           "investigation_id",
           "title",
           "subject",
+          "goal",
           "round",
           "phase"
         ],

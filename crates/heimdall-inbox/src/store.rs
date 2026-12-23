@@ -122,7 +122,10 @@ pub struct WaitingInvestigation {
     pub since: OffsetDateTime,
     pub investigation_id: String,
     pub title: String,
-    pub subject: Named,
+    /// The picture, video or text it is about; `None` for one that has only a goal.
+    pub subject: Option<Named>,
+    /// What a case investigation should find out (AI-009); `None` for the place of a picture.
+    pub goal: Option<String>,
     /// `None` only when the stored state can't be read.
     pub reason: Option<&'static str>,
     pub detail: String,
@@ -143,6 +146,8 @@ pub struct WaitingProposals {
     pub since: OffsetDateTime,
     pub run_id: String,
     pub job_id: String,
+    /// Set when the agent of an investigation proposed them (AI-009).
+    pub investigation_id: Option<String>,
     pub adapter: String,
     pub about: About,
     pub proposal_ids: Vec<String>,
@@ -192,7 +197,10 @@ pub struct RunningInvestigation {
     pub since: OffsetDateTime,
     pub investigation_id: String,
     pub title: String,
-    pub subject: Named,
+    /// The picture, video or text it is about; `None` for one that has only a goal.
+    pub subject: Option<Named>,
+    /// What a case investigation should find out (AI-009); `None` for the place of a picture.
+    pub goal: Option<String>,
     pub round: i64,
     pub phase: &'static str,
 }
@@ -419,16 +427,15 @@ async fn waiting_recipes(conn: &mut PgConnection) -> Result<Page<WaitingRecipe>,
 }
 
 async fn waiting_investigations(conn: &mut PgConnection) -> Result<Page<WaitingInvestigation>, sqlx::Error> {
-    // The best candidate as the solver ranks them. Investigations of a goal or a text (AI-009) come in
-    // with their screen (W2.3): there is nowhere to decide on one yet.
+    // The best candidate as the solver ranks them.
     let rows = sqlx::query!(
-        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title,
-                  i.subject_sha256 AS "subject_sha256!", i.agent, i.updated_at,
-                  s.original_name AS subject_name, p.open AS "open!", l.id AS "candidate_id?",
+        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title, i.goal,
+                  i.subject_sha256, i.agent, i.updated_at,
+                  s.original_name AS "subject_name?", p.open AS "open!", l.id AS "candidate_id?",
                   l.label AS "label?", l.score::float8 AS score, count(*) OVER () AS "total!"
            FROM geoint.investigation i
            JOIN core."case" c ON c.id = i.case_id
-           JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256
+           LEFT JOIN evidence.item s ON s.case_id = i.case_id AND s.sha256 = i.subject_sha256
            CROSS JOIN LATERAL (
                SELECT count(*) AS open FROM geoint.candidate
                WHERE investigation_id = i.id AND status = 'proposed'
@@ -438,7 +445,7 @@ async fn waiting_investigations(conn: &mut PgConnection) -> Result<Page<WaitingI
                WHERE investigation_id = i.id AND status = 'proposed'
                ORDER BY rank NULLS LAST, score DESC NULLS LAST, created_at, id LIMIT 1
            ) l ON true
-           WHERE i.status = 'waiting' AND i.goal IS NULL AND c.status = 'open'
+           WHERE i.status = 'waiting' AND c.status = 'open'
            ORDER BY coalesce(i.agent #>> '{wait,since}', to_json(i.updated_at) #>> '{}') COLLATE "C", i.id
            LIMIT $1"#,
         MAX_ITEMS
@@ -458,7 +465,8 @@ async fn waiting_investigations(conn: &mut PgConnection) -> Result<Page<WaitingI
                 since: wait.as_ref().map_or(r.updated_at, |w| w.since.utc()),
                 investigation_id: r.id,
                 title: r.title,
-                subject: Named { sha256: r.subject_sha256, name: r.subject_name },
+                subject: r.subject_sha256.map(|sha256| Named { sha256, name: r.subject_name }),
+                goal: r.goal,
                 reason: wait.as_ref().map(|w| w.reason.as_str()),
                 detail: wait.as_ref().map(|w| w.detail.clone()).unwrap_or_default(),
                 tools: wait.map(|w| w.tools).unwrap_or_default(),
@@ -486,7 +494,8 @@ async fn waiting_proposals(conn: &mut PgConnection) -> Result<Page<WaitingPropos
                  AND run_id IS NOT NULL
                GROUP BY run_id, case_id, entity_id
            )
-           SELECT o.run_id AS "run_id!", o.case_id, c.title, r.job_id, r.input, r.adapter, min(o.since) AS "since!",
+           SELECT o.run_id AS "run_id!", o.case_id, c.title, r.job_id, j.investigation_id, r.input, r.adapter,
+                  min(o.since) AS "since!",
                   sum(o.statements)::bigint AS "statements!",
                   array_agg(o.entity_id ORDER BY o.entity_id) AS "entities!",
                   array_agg(e.schema ORDER BY o.entity_id) AS "schemas!",
@@ -495,8 +504,9 @@ async fn waiting_proposals(conn: &mut PgConnection) -> Result<Page<WaitingPropos
            JOIN core."case" c ON c.id = o.case_id
            JOIN graph.entity e ON e.id = o.entity_id
            JOIN jobs.adapter_run r ON r.id = o.run_id
+           JOIN jobs.job j ON j.id = r.job_id
            WHERE c.status = 'open'
-           GROUP BY o.run_id, o.case_id, c.title, r.job_id, r.input, r.adapter
+           GROUP BY o.run_id, o.case_id, c.title, r.job_id, j.investigation_id, r.input, r.adapter
            ORDER BY min(o.since), o.run_id LIMIT $1"#,
         MAX_ITEMS
     )
@@ -523,6 +533,7 @@ async fn waiting_proposals(conn: &mut PgConnection) -> Result<Page<WaitingPropos
                     .collect(),
                 run_id: r.run_id,
                 job_id: r.job_id,
+                investigation_id: r.investigation_id,
                 adapter: r.adapter,
                 schemas,
                 statements: r.statements,
@@ -584,18 +595,19 @@ pub async fn running(conn: &mut PgConnection) -> Result<Page<Running>, sqlx::Err
 async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningInvestigation>, sqlx::Error> {
     // Between two rounds an investigation has no unfinished run for a moment, and it still runs.
     let rows = sqlx::query!(
-        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title,
-                  i.subject_sha256 AS "subject_sha256!", i.agent,
-                  e.original_name AS subject_name, coalesce(s.ts, i.updated_at) AS "since!",
+        r#"SELECT i.id, i.case_id, c.title AS case_title, i.title, i.goal,
+                  i.subject_sha256, i.agent,
+                  e.original_name AS "subject_name?", coalesce(s.ts, i.updated_at) AS "since!",
                   count(*) OVER () AS "total!"
            FROM geoint.investigation i
            JOIN core."case" c ON c.id = i.case_id
-           JOIN evidence.item e ON e.case_id = i.case_id AND e.sha256 = i.subject_sha256
+           LEFT JOIN evidence.item e ON e.case_id = i.case_id AND e.sha256 = i.subject_sha256
            LEFT JOIN LATERAL (
                SELECT ts FROM geoint.step
                WHERE investigation_id = i.id AND kind = 'operator'
                  AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',
-                                              'outside_tools.allow', 'private.release')
+                                              'outside_tools.allow', 'private.release',
+                                              'plan.approve', 'plan.send_back')
                ORDER BY seq DESC LIMIT 1
            ) s ON true
            CROSS JOIN LATERAL (
@@ -604,7 +616,7 @@ async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningI
                FROM jobs.job j JOIN jobs.adapter_run r ON r.job_id = j.id
                WHERE j.investigation_id = i.id
            ) w
-           WHERE i.status = 'running' AND i.goal IS NULL AND (w.working > 0 OR w.stuck = 0)
+           WHERE i.status = 'running' AND (w.working > 0 OR w.stuck = 0)
            ORDER BY "since!", i.id LIMIT $1"#,
         MAX_ITEMS
     )
@@ -621,7 +633,8 @@ async fn running_investigations(conn: &mut PgConnection) -> Result<Page<RunningI
                 since: r.since,
                 investigation_id: r.id,
                 title: r.title,
-                subject: Named { sha256: r.subject_sha256, name: r.subject_name },
+                subject: r.subject_sha256.map(|sha256| Named { sha256, name: r.subject_name }),
+                goal: r.goal,
                 round: agent.round,
                 phase: agent.phase.as_str(),
             }

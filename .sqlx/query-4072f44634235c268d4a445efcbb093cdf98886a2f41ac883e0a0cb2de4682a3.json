@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "WITH open AS (\n               SELECT run_id, case_id, entity_id, count(*) AS statements, min(first_seen) AS since\n               FROM graph.statement\n               WHERE origin = 'ai' AND ai_status = 'proposed' AND retracted_at IS NULL\n                 AND run_id IS NOT NULL\n               GROUP BY run_id, case_id, entity_id\n           )\n           SELECT o.run_id AS \"run_id!\", o.case_id, c.title, r.job_id, r.input, r.adapter, min(o.since) AS \"since!\",\n                  sum(o.statements)::bigint AS \"statements!\",\n                  array_agg(o.entity_id ORDER BY o.entity_id) AS \"entities!\",\n                  array_agg(e.schema ORDER BY o.entity_id) AS \"schemas!\",\n                  count(*) OVER () AS \"total!\"\n           FROM open o\n           JOIN core.\"case\" c ON c.id = o.case_id\n           JOIN graph.entity e ON e.id = o.entity_id\n           JOIN jobs.adapter_run r ON r.id = o.run_id\n           WHERE c.status = 'open'\n           GROUP BY o.run_id, o.case_id, c.title, r.job_id, r.input, r.adapter\n           ORDER BY min(o.since), o.run_id LIMIT $1",
+  "query": "WITH open AS (\n               SELECT run_id, case_id, entity_id, count(*) AS statements, min(first_seen) AS since\n               FROM graph.statement\n               WHERE origin = 'ai' AND ai_status = 'proposed' AND retracted_at IS NULL\n                 AND run_id IS NOT NULL\n               GROUP BY run_id, case_id, entity_id\n           )\n           SELECT o.run_id AS \"run_id!\", o.case_id, c.title, r.job_id, j.investigation_id, r.input, r.adapter,\n                  min(o.since) AS \"since!\",\n                  sum(o.statements)::bigint AS \"statements!\",\n                  array_agg(o.entity_id ORDER BY o.entity_id) AS \"entities!\",\n                  array_agg(e.schema ORDER BY o.entity_id) AS \"schemas!\",\n                  count(*) OVER () AS \"total!\"\n           FROM open o\n           JOIN core.\"case\" c ON c.id = o.case_id\n           JOIN graph.entity e ON e.id = o.entity_id\n           JOIN jobs.adapter_run r ON r.id = o.run_id\n           JOIN jobs.job j ON j.id = r.job_id\n           WHERE c.status = 'open'\n           GROUP BY o.run_id, o.case_id, c.title, r.job_id, j.investigation_id, r.input, r.adapter\n           ORDER BY min(o.since), o.run_id LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -49,6 +49,17 @@
       },
       {
         "ordinal": 4,
+        "name": "investigation_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "jobs.job",
+            "name": "investigation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "input",
         "type_info": "Jsonb",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "adapter",
         "type_info": "Varchar",
         "origin": {
@@ -70,31 +81,31 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "since!",
         "type_info": "Timestamptz",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "statements!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "entities!",
         "type_info": "VarcharArray",
         "origin": "Expression"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "schemas!",
         "type_info": "VarcharArray",
         "origin": "Expression"
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "total!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -110,6 +121,7 @@
       false,
       false,
       false,
+      true,
       false,
       false,
       null,
@@ -119,5 +131,5 @@
       null
     ]
   },
-  "hash": "aedee67441cf8e7b4b30998a4b72fae002de9685d81368ed3fb8c752226a3fed"
+  "hash": "4072f44634235c268d4a445efcbb093cdf98886a2f41ac883e0a0cb2de4682a3"
 }

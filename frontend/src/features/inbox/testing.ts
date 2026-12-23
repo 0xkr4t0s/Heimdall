@@ -63,6 +63,7 @@ export function waitingInvestigation(
     investigation_id: "I1",
     title: "harbor.webp",
     subject: { sha256: SUBJECT, name: "harbor.webp" },
+    goal: null,
     reason: "done",
     detail: "The pier is the part to check.",
     tools: [],
@@ -83,6 +84,7 @@ export function waitingProposals(
     since: "2026-10-01T09:00:00Z",
     run_id: "R2",
     job_id: "J2",
+    investigation_id: null,
     adapter: "ai_extract",
     about: {
       evidence: { sha256: "b".repeat(64), name: "capture.txt" },
