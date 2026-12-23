@@ -4,7 +4,7 @@ Version 0.1 · 2026-10-03. Read this before any frontend work. Component choice:
 
 Reference mockups for every screen, in light and dark, are on the design canvas: <https://claude.ai/artifact/VDQXeCQ9AVd1KbAB4aXsYo> (private to the owner). Where the canvas and this doc disagree, this doc wins.
 
-Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) still has nine cards to build, from evidence opened in place to a one-line case header ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
+Being changed: [section V of the roadmap](09-roadmap.md#v--interface-upgrades-first-block) still has cards to build, from evidence opened in place to a case overview that answers ([ADR-0052](adr/0052-interface-upgraded-screen-by-screen.md)). Until a card merges, this doc describes what is built.
 
 ## 1. Direction: "Light table"
 
@@ -20,9 +20,9 @@ Heimdall is a verification workbench. The look is named after a photographer's l
 
 - **Rail** (shadcn `sidebar`, `collapsible="icon"`): Waiting for you, Cases, Explorer, Search, Monitors, Adapter health, Code; Settings at the bottom. **Waiting for you** is the first screen after sign-in and carries the count of what waits, in amber (UI-007).
 - **The browser's tab** names the page: "(4) Evidence · Grain terminal fire · Heimdall", the count first because a tab shows little more than the start. Every route names its page with `staticData: { title: "…" }`; a test fails for one that doesn't.
-- **Case workspace**: a header with the case title, then tabs Overview · Graph · Explorer · Ask · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes · Dossiers · Report (UI-001). The tabs are TanStack Router links, so each tab has its own URL.
+- **Case workspace**: a header of one line, 48 px high, with the case title (cut short when it is long, whole on hover), the tabs, then New job and Reverse search. The tabs are Overview · Graph · Explorer · Ask · Proposals · Map · Timeline · Incidents · Evidence · Jobs · Notes · Dossiers · Report (UI-001), each a TanStack Router link with its own URL. Those that fit show in this order and the rest are under **More**, which reads "More: Report" while one of them is open. Below 768 px the tabs have a line of their own.
 - Tools (reverse search, username search, etc.) open as jobs inside the case. Their working views live under the Jobs tab, e.g. `/cases/:id/jobs/:jobId`.
-- Page content is capped at 1360–1400 px wide with 40 px side padding. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
+- Page content has 40 px side padding. A case's screens of tables, maps and the graph, and Adapter health, use the full width; the case overview, reverse search and the screens outside a case are capped at 1000–1400 px, and text keeps its measure. It must stay usable at 1280 px (UI-005); below 768 px, panes stack.
 - The command palette (`command`, ⌘K or Ctrl+K, or its button on the rail) is available everywhere after sign-in (UI-004), except over an open dialog. Top to bottom it offers:
   - **Run on …**: the pivots of the entity open in the graph. A tool that can't run says why. Tools match on their own name, never on the entity's value, so typing a name can't leave Enter on an outside lookup.
   - **See … across cases**, for the same entity.
@@ -246,7 +246,7 @@ A caution that asks for nothing (a date that doesn't fit, a tool's note on its r
 | Need | shadcn component(s) | Notes |
 |---|---|---|
 | App rail | `sidebar` | `collapsible="icon"` |
-| Case tabs | `tabs` styled as links | Router-driven |
+| Case tabs | links, and `dropdown-menu` for More | Router-driven; `features/cases/case-tabs.tsx` measures which fit |
 | Tables (cases, evidence, jobs, results, adapters) | `table` + TanStack Table | Shared `DataTable` wrapper with density support |
 | Status | `badge` | `StateMark` and `StatusBadge`, see §6 |
 | Buttons | `button` | Add a `warning` variant (Needs you actions, e.g. "Open live browser") |
