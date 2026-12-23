@@ -181,7 +181,7 @@ The cards of the tables below keep their IDs, requirements, models and reserved 
 
 | WP | Lands in | Starts after |
 |----|----------|--------------|
-| H1 | fixtures | the owner's approval |
+| H1 | fixtures | the owner's approval (**done**, 2026-12-23) |
 | MG.14, MG.11b | the operator's private skills repository | now |
 | MG.5c | `heimdall-adapter-geo-streetlevel` | G1 |
 | MG.7b | a new adapter crate (`ai_geolocate`) | G2 (**done**) |
@@ -232,7 +232,7 @@ Rows MG.5 to MG.14, P0 and H1 come from the overhaul plan of 2026-12-18 (ADR-003
 | MG.3 ∥ | Skills registry: loader, `skill.toml` schema, triage selection, progressive loading, `heimdall geoint skills lint`; MG.3b moves the seed skills to the operator's private pack | GEO-013 | — | — | ADR-0029 |
 | MG.4 ∥ | Map foundation: `features/map/` (MapLibre, theme tokens), Protomaps basemap served by the API (`heimdall map fetch-basemap`), tile service in the worker through `core.egress` with disk cache, `geo_tiles` | GEO-003 (part) | — | — | — |
 | P0 ∥ | Land the overhaul plan in the docs: this table and the waves, the new requirement IDs in 01, doc 13's tools, loop and eval home, doc 11 rows for the new sources, doc 08's duplicate section, "public repo, private deployment" in README, CLAUDE.md and doc 00 (docs only) | GEO-020/021/023…028, MV-017…019, AI-009…011, CORE-013…015, INV-010 | — | Fable 5.2 medium | ADR-0032 |
-| H1 | Scrub the `media_ingest` fixture `2026-10-03_archiveorg_info.json` (both copies: `backend/heimdall/adapters/media_ingest/fixtures/` and `adapters/heimdall-adapter-media-ingest/tests/fixtures/`, then rerun `media_ingest_fixtures.py`, whose `parse.json` and `runs.json` carry one address): the two real email addresses and the commenter usernames become placeholders of the same shape; search every fixture for other real addresses or usernames and list the result in the PR. History is not rewritten | — (public-repo hygiene, 08 §2) | — | Opus 5.5 medium | — |
+| H1 | Scrub the `media_ingest` fixture `2026-10-03_archiveorg_info.json` (both copies: `backend/heimdall/adapters/media_ingest/fixtures/` and `adapters/heimdall-adapter-media-ingest/tests/fixtures/`, then rerun `media_ingest_fixtures.py`, whose `parse.json` and `runs.json` carry one address): the two real email addresses and the commenter usernames become placeholders of the same shape; search every fixture for other real addresses or usernames and list the result in the PR. History is not rewritten. **Done** in the Rust fixtures (the `backend/` copy went with R26); the golden values that depend on them were recomputed | — (public-repo hygiene, 08 §2) | — | Opus 5.5 medium | — |
 | MG.5a ∥ | `geo_overpass` (Overpass QL from a `near_feature` constraint over a box or polygon, area and result caps, query and response as evidence) + `geo_nominatim` (forward and reverse, 1 req/s); run results only, runnable by hand; verify each public instance's limits in 11 | GEO-015 | — | Fable 5.2 medium | — |
 | MG.5b ∥ | `geo_suncalc` (local): sun azimuth and elevation at a place and time; candidate times for a shadow bearing or ratio at a place; candidate latitudes for a ratio at a known time; GeoJSON line for the map | GEO-016 | — | Opus 5.5 medium | — |
 | MG.5c ∥ | `geo_streetlevel` (Mapillary API v4, on only with a client token): images near a point with id, position, compass angle and date, up to N captured as evidence. **Built** (Rust; the live canary still needs the operator's token) | GEO-017 | — | Opus 5.5 medium | — |
