@@ -310,8 +310,12 @@ impl LlmSession for Session<'_> {
         let prompt = Prompts::shipped().load(&request.prompt, version).unwrap();
         let rendered = render(&prompt, &request.values).unwrap();
         let accepts = |_: &Value| true;
-        let schema =
-            OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts: &accepts };
+        let schema = OutputSchema {
+            name: &request.schema_name,
+            json_schema: &request.schema,
+            accepts: &accepts,
+            thinking: false,
+        };
         let out = self
             .0
             .structured(&rendered, &schema, None)
@@ -322,6 +326,7 @@ impl LlmSession for Session<'_> {
         println!("  {:?} tokens in, {:?} out", out.usage.input_tokens, out.usage.output_tokens);
         Ok(LlmReply {
             data: out.data,
+            thinking: out.thinking,
             provenance,
             input_tokens: out.usage.input_tokens,
             output_tokens: out.usage.output_tokens,

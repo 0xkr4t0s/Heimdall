@@ -44,6 +44,8 @@ geoint-eval`. It has no Python reference.
   them through `heimdall_jobs::execute_run`, each with the registry that fits it. `Part` is what can
   be switched off.
 - `score`: `Photo`, `Summary`, `Report`, `gate`, `incomparable`, the baseline file.
+- `record`: `RunRecord`, everything a photo's run left in the scratch database, written to a file
+  before it is dropped.
 - `judge`: the optional reasoning score (`geolocate_judge.v1`).
 
 `geoint_corpus/` is the smoke corpus. A run may take hours on a real corpus; a scratch database older

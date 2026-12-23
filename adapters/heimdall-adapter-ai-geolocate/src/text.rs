@@ -19,6 +19,12 @@ pub fn one_line(text: &str, max: usize) -> String {
     clip(&text.split_whitespace().collect::<Vec<_>>().join(" "), max)
 }
 
+/// The summary of the model's reasoning as a trail step keeps it, None when the model gave none.
+pub fn thinking(summaries: &[String]) -> Option<String> {
+    let text = clip(summaries.join("\n\n").trim(), 8000);
+    (!text.is_empty()).then_some(text)
+}
+
 /// Data with the prompts' own block tags made harmless, so nothing a sign or a web page says can
 /// close a block and write outside it.
 pub fn defuse(text: &str) -> String {
@@ -39,6 +45,15 @@ mod tests {
         assert_eq!(clip("ulica Długa", 11), "ulica Długa");
         assert_eq!(clip("ulica Długa", 8), "ulica D…");
         assert_eq!(one_line("a\n b\t c", 10), "a b c");
+    }
+
+    #[test]
+    fn reasoning_is_kept_when_there_is_any() {
+        assert_eq!(
+            thinking(&["The kerb.".to_owned(), "The sign.".to_owned()]).unwrap(),
+            "The kerb.\n\nThe sign."
+        );
+        assert_eq!((thinking(&[]), thinking(&[" ".to_owned()])), (None, None));
     }
 
     #[test]

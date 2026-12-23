@@ -878,11 +878,34 @@ fn geo024_a_challenge_lowers_the_score_and_never_rules_out() {
     let scores: BTreeMap<&str, f64> = sol.scores.iter().map(|s| (s.id.as_str(), s.score.unwrap())).collect();
     assert_eq!(scores, [("warsaw", -0.1), ("berlin", 0.5)].into());
     assert!(gone(&sol).is_empty());
-    assert_eq!(sol.summary.ranked[0].id, "berlin");
     assert!(!parts(&sol)["berlin"].contains_key("challenge"));
     // Capped, and gone when the newest challenge found nothing.
     assert_eq!(part(&judge(json!([{"weight": 0.8}, {"weight": 0.8}]))), Some(-1.0));
     assert_eq!(part(&judge(json!([]))), None);
+}
+
+#[test]
+fn geo024_one_nobody_questioned_does_not_win_because_the_leader_was() {
+    let cands = [
+        cand_x("leader", 21.01, 52.23, json!({"supports": ["C01"]})),
+        cand_x("second", 13.40, 52.52, json!({"supports": ["C02"]})),
+        cand_x("third", 2.35, 48.85, json!({})),
+    ];
+    let clues = [clue(1, &[]), clue_with(2, &[], "proposed", 0.8)]; // 1.5, 0.9 and 0.5 before any challenge
+    let ranked = |challenged: &[(&str, f64)]| -> Vec<String> {
+        let of =
+            |(id, weight): &(&str, f64)| json!({"candidate_id": id, "contradictions": [{"weight": weight}]});
+        let facts = json!({"challenges": challenged.iter().map(of).collect::<Vec<_>>()});
+        run_with(&clues, &cands, facts).summary.ranked.iter().map(|r| r.id.clone()).collect()
+    };
+    assert_eq!(ranked(&[("leader", 0.3)]), ["leader", "second", "third"]);
+    assert_eq!(ranked(&[("leader", 0.8)]), ["leader", "second", "third"], "0.7 against an unchecked 0.9");
+    // Once the runner-up was questioned too, the scores decide.
+    assert_eq!(ranked(&[("leader", 0.8), ("second", 0.1)]), ["second", "leader", "third"]);
+    assert_eq!(ranked(&[("leader", 1.0), ("second", 0.8)]), ["leader", "third", "second"]);
+    // A questioned one that never led holds nothing back.
+    assert_eq!(ranked(&[("second", 0.1)]), ["leader", "second", "third"]);
+    assert_eq!(ranked(&[("third", 0.1)]), ["leader", "second", "third"]);
 }
 
 #[test]

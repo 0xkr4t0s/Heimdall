@@ -223,6 +223,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     // The model takes pictures half the photo's size, so its pixels are not the photo's.
     let mut model =
         FakeProvider::new([triage.to_string(), round.to_string(), challenge.to_string()]).with_usage(usage);
+    model.thinking = vec!["The pole has two holes.".to_owned()];
     model.image_limits = ImageLimits::edge(1200);
     let model = Arc::new(model);
     let hosted: Arc<dyn LlmProvider> = model.clone();
@@ -289,11 +290,121 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(of("round")["dropped"][0]["what"], "constraint");
     let challenged = steps.iter().find(|s| s["payload"]["event"] == "challenge").unwrap();
     assert_eq!(challenged["payload"]["candidate_id"], json!(opole.id));
+    // The way to each of the three answers is kept beside it.
+    for payload in [&of("triage"), &of("round"), &challenged["payload"]] {
+        assert_eq!(payload["thinking"], "The pole has two holes.", "{payload}");
+    }
 
     for w in workers {
         let _ = w.stop.send(());
         w.handle.await.unwrap().unwrap();
     }
+    env.db.drop().await;
+}
+
+/// One look that proposes these places (label, longitude, confidence) and ends the investigation, then
+/// `challenges` in turn. Returns the challenged labels, and the shortlist by rank.
+async fn shortlisted(
+    places: &[(&str, f64, f64)],
+    challenges: &[Value],
+) -> Option<(Vec<String>, Vec<String>)> {
+    let mut env = env(&[]).await?;
+    let place = |(label, lon, confidence): &(&str, f64, f64)| {
+        json!({"label": label, "lat": 50.5, "lon": lon,
+        "radius_m": 1000, "confidence": confidence, "supports": [], "contradicts": [], "reasoning": "So."})
+    };
+    let triage = json!({"assessment": "A road.", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": [
+        {"tool": "media_crop", "reason": "Look.",
+         "input": "{\"image_sha256\":\"subject\",\"x\":0,\"y\":0,\"width\":300,\"height\":200}"}]});
+    let round = json!({"assessment": "Settled.", "clues": [], "places": places.iter().map(place).collect::<Vec<_>>(),
+        "tool_calls": [], "skills": [], "references": [], "leads": [], "work_done": true,
+        "work_done_reason": "Nothing left."});
+    let replies = [&triage, &round].into_iter().chain(challenges).map(Value::to_string);
+    let model = Arc::new(FakeProvider::new(replies));
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+    let id = open(&env, photo(), 8).await;
+    let workers = [start(&env, "ai"), start(&env, "default")];
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let label = |id: &Value| end.candidates.iter().find(|c| *id == c.id).unwrap().label.clone();
+    let challenged = end.steps.iter().filter(|s| s.payload.get("event") == Some(&json!("challenge")));
+    let challenged = challenged.map(|s| label(&s.payload["candidate_id"])).collect();
+    let mut ranked: Vec<_> = end.candidates.iter().map(|c| (c.rank, c.label.clone())).collect();
+    ranked.sort();
+    assert_eq!(model.prompts().len(), 2 + challenges.len().min(3), "every reply was asked for");
+    for w in workers {
+        let _ = w.stop.send(());
+        w.handle.await.unwrap().unwrap();
+    }
+    env.db.drop().await;
+    Some((challenged, ranked.into_iter().map(|(_, label)| label).collect()))
+}
+
+#[tokio::test]
+async fn geo024_whoever_takes_the_lead_is_challenged_too() {
+    let against = |weight: &str| {
+        json!({"assessment": "Hm.", "contradictions": [
+        {"text": "The hill is missing.", "clues": [], "picture": "subject", "weight": weight}]})
+    };
+    let places = [("A", 17.0, 0.6), ("B", 18.0, 0.5), ("C", 19.0, 0.2)];
+    let three = ["A", "B", "C"].map(str::to_owned).to_vec();
+
+    let four = [places[0], places[1], places[2], ("D", 20.0, 0.1)];
+    let failed = json!({"nonsense": 1});
+    let decisive = [against("decisive"), against("decisive"), against("decisive")];
+    let (both_strong, second_stands, second_fails) = (
+        [against("strong"), against("strong")],
+        [against("strong"), against("weak")],
+        [against("strong"), failed],
+    );
+    let ran = tokio::join!(
+        shortlisted(&places, &both_strong),
+        shortlisted(&places, &second_stands),
+        shortlisted(&places, &second_fails),
+        shortlisted(&four, &decisive),
+    );
+    let (Some(both_strong), Some(second_stands), Some(second_fails), Some(all_fall)) = ran else { return };
+    // A loses 0.3 and B would lead unquestioned. Questioned, it loses as much, and A leads again.
+    assert_eq!(both_strong, (three[..2].to_vec(), three.clone()));
+    // B stands the questions, so it wins.
+    assert_eq!(second_stands.1, ["B", "A", "C"]);
+    // B's challenge fails, so nobody knows: A stays.
+    assert_eq!(second_fails, (three[..2].to_vec(), three.clone()));
+    // Three are asked about at most, and a fourth can't win for that.
+    assert_eq!(all_fall, (three, ["A", "D", "B", "C"].map(str::to_owned).to_vec()));
+}
+
+/// In a session the model answers a finding first. Whoever leads when it concludes again is challenged.
+#[tokio::test]
+async fn geo024_a_session_does_not_end_on_a_place_nobody_questioned() {
+    let place = |label: &str, lon: f64, confidence: f64| {
+        session_place(json!({"label": label, "lat": 50.5, "lon": lon, "confidence": confidence,
+            "supports": [], "fits": []}))
+    };
+    let places = json!({"places": [place("A", 17.0, 0.6), place("B", 18.0, 0.5)]});
+    let model = FakeProvider::conversing([
+        ScriptedTurn::calls([("add_places", places)]),
+        conclude("It is A."),
+        conclude("Then it is B."),
+        conclude("A after all."),
+    ]);
+    let against = json!({"assessment": "Hm.", "contradictions": [
+        {"text": "The hill is missing.", "clues": [], "picture": "subject", "weight": "strong"}]});
+    model.push_replies([against.to_string(), against.to_string()]);
+    let model = Arc::new(model);
+    let Some(env) = session_env(&model).await else { return };
+    let id = open(&env, photo(), 8).await;
+    let end = finish(&env, &id).await;
+    let agent = serde_json::to_value(&end.investigation).unwrap()["agent"].clone();
+    assert_eq!(agent["wait"]["detail"], "A after all.", "{agent}");
+    let asked: Vec<bool> = model.prompts().iter().map(|p| p.user.contains("K2: B")).collect();
+    assert_eq!(asked, [false, true]);
+    let first = end.candidates.iter().find(|c| c.rank == Some(1)).unwrap();
+    assert_eq!(first.label, "A");
     env.db.drop().await;
 }
 

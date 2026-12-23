@@ -670,7 +670,7 @@ impl LlmProvider for PlanProvider {
             let answered = self.ask(prompt, Some(schema), max_tokens, &conversation).await;
             if let Some((data, answer)) = held.take(answered)? {
                 let provenance = self.provenance(&answer, prompt);
-                return Ok(Structured { data, provenance, usage: answer.usage });
+                return Ok(Structured { data, thinking: Vec::new(), provenance, usage: answer.usage });
             }
         }
         Err(held.failed())

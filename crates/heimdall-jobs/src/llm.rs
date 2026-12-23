@@ -210,7 +210,12 @@ impl WorkerLlm {
             tx.commit().await.map_err(|e| self.failure.internal("DatabaseError", e))?;
             row
         };
-        let schema = OutputSchema { name: &request.schema_name, json_schema: &request.schema, accepts };
+        let schema = OutputSchema {
+            name: &request.schema_name,
+            json_schema: &request.schema,
+            accepts,
+            thinking: request.thinking,
+        };
         let out = match provider.structured(&rendered, &schema, None).await {
             Ok(out) => out,
             Err(err) => {
@@ -229,6 +234,7 @@ impl WorkerLlm {
             out.provenance.as_pairs().into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
         Ok(LlmReply {
             data: out.data,
+            thinking: out.thinking,
             provenance,
             input_tokens: out.usage.input_tokens,
             output_tokens: out.usage.output_tokens,

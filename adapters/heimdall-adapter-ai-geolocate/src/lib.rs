@@ -18,7 +18,8 @@
 //! - **Web leads** (GEO-023, [`leads`]): a place a found web page names is looked up and becomes a
 //!   candidate with that page as evidence.
 //! - **The challenge pass** (GEO-024, [`challenge`], prompt `geolocate_challenge`): the round that ends
-//!   the investigation also asks what speaks against the best candidate. Both have an off switch.
+//!   the investigation also asks what speaks against the best candidate, and against one that takes the
+//!   lead from it. Both have an off switch.
 //!
 //! The model call comes before the round's own writes, so a retried run repeats nothing; a run that
 //! was lost after writing its step only ends the round again.
@@ -41,7 +42,8 @@ use std::sync::LazyLock;
 use async_trait::async_trait;
 use heimdall_adapter_sdk::context::{SkillInfo, SkillReason};
 use heimdall_adapter_sdk::{
-    Adapter, AdapterError, AdapterMeta, LlmImage, RunContext, RunSummary, emit_result, structured,
+    Adapter, AdapterError, AdapterMeta, LlmImage, RunContext, RunSummary, emit_result,
+    structured_with_thinking,
 };
 use heimdall_geoint_types::{
     CandidateIn, GeointState, StepKind, StepView, ToolApproval, ToolBox, ToolRequest, ToolResult,
@@ -97,7 +99,7 @@ pub struct GeolocateRound {
     pub leads: usize,
     /// Why the agent is done, if it is.
     pub done: Option<String>,
-    /// The candidate its challenge pass questioned.
+    /// The first candidate its challenge pass questioned.
     pub challenged: Option<String>,
     /// How much of the answer was left out.
     pub dropped: usize,
@@ -268,6 +270,8 @@ struct Round<'a> {
 #[derive(Default)]
 struct Outcome {
     reasoning: String,
+    /// The summary of the model's reasoning, where it gave one.
+    thinking: Option<String>,
     extra: Map<String, Value>,
     clues: Vec<String>,
     candidates: Vec<String>,
@@ -390,9 +394,14 @@ impl Round<'_> {
             ("catalogue".to_owned(), room.take(&briefing::catalogue(&catalogue, &[]))),
         ]);
         let version = version(self.ctx, "triage_version")?;
-        let reply =
-            structured::<TriageReply>(self.ctx.llm()?, "geolocate_triage", self.images(), version, values)
-                .await?;
+        let reply = structured_with_thinking::<TriageReply>(
+            self.ctx.llm()?,
+            "geolocate_triage",
+            self.images(),
+            version,
+            values,
+        )
+        .await?;
         if self.ctx.cancelled().is_set() {
             return Ok(None);
         }
@@ -413,6 +422,7 @@ impl Round<'_> {
         let extra = [("scene_tags".to_owned(), json!(tags)), ("skills".to_owned(), json!(skills))];
         Ok(Some(Outcome {
             reasoning: clip(data.assessment.trim(), 4000),
+            thinking: text::thinking(&reply.thinking),
             extra: extra.into_iter().collect(),
             candidates,
             calls,
@@ -493,9 +503,14 @@ impl Round<'_> {
             ("pictures".to_owned(), shown.join(", ")),
         ]);
         let version = version(self.ctx, "round_version")?;
-        let reply =
-            structured::<RoundReply>(self.ctx.llm()?, "geolocate_round", self.images(), version, values)
-                .await?;
+        let reply = structured_with_thinking::<RoundReply>(
+            self.ctx.llm()?,
+            "geolocate_round",
+            self.images(),
+            version,
+            values,
+        )
+        .await?;
         if self.ctx.cancelled().is_set() {
             return Ok(None);
         }
@@ -538,6 +553,7 @@ impl Round<'_> {
         let extra = [("skills".to_owned(), json!(skills)), ("references".to_owned(), json!(references))];
         Ok(Some(Outcome {
             reasoning: clip(data.assessment.trim(), 4000),
+            thinking: text::thinking(&reply.thinking),
             extra: extra.into_iter().collect(),
             clues: clue_ids,
             candidates,
@@ -581,6 +597,9 @@ impl Round<'_> {
             ("ai", json!(out.ai)),
         ] {
             payload.insert(key.to_owned(), value);
+        }
+        if let Some(text) = out.thinking {
+            payload.insert("thinking".to_owned(), json!(text));
         }
         g.add_step(id, if triage { StepKind::Triage } else { StepKind::Round }, payload).await?;
         let challenged = close(self.ctx, self.input, self.limits, out.done.as_deref()).await?;

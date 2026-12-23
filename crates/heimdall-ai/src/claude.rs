@@ -23,7 +23,7 @@ use reqwest::Response;
 use reqwest::header::HeaderMap;
 use serde_json::{Map, Value, json};
 
-use crate::claude_models::{cache_read_per_mille, image_limits, strict_tools};
+use crate::claude_models::{cache_read_per_mille, image_limits, strict_tools, thinks_unasked};
 use crate::conversation::Conversation;
 use crate::guard::{Secrets, check_conversation, check_prompt};
 use crate::ledger::CHARS_PER_TOKEN;
@@ -530,6 +530,17 @@ fn text_blocks(msg: &Value) -> Result<Vec<&str>, AiError> {
         .collect())
 }
 
+/// The summaries of the model's reasoning; a block without one is left out.
+fn thinking_blocks(msg: &Value) -> Vec<String> {
+    let blocks = msg.get("content").and_then(Value::as_array).into_iter().flatten();
+    blocks
+        .filter(|b| b.get("type").and_then(Value::as_str) == Some("thinking"))
+        .filter_map(|b| b.get("thinking").and_then(Value::as_str))
+        .filter(|t| !t.trim().is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
 pub(crate) fn stop_reason(msg: &Value) -> Option<&str> {
     msg.get("stop_reason").and_then(Value::as_str)
 }
@@ -614,7 +625,11 @@ impl LlmProvider for ClaudeProvider {
         self.preflight(prompt).await?;
         let transformed = transform_schema(schema.json_schema).map_err(|e| AiError::invalid_input(e.0))?;
         let format = json!({"schema": transformed, "type": "json_schema"});
-        let body = self.body(prompt, max_tokens, Some(format))?;
+        let mut body = self.body(prompt, max_tokens, Some(format))?;
+        if schema.thinking && thinks_unasked(&self.config.model) {
+            // Only what comes back changes: the model reasons, and bills it, alike without a summary.
+            body["thinking"] = json!({"type": "adaptive", "display": "summarized"});
+        }
         let (mut msg, mut usage) = self.ask(&body).await?;
         if stop_reason(&msg) == Some(SCHEMA_ENFORCEMENT_FAILED) {
             // The request is valid and the same one can succeed: once more, and both are paid for.
@@ -635,7 +650,8 @@ impl LlmProvider for ClaudeProvider {
             return Err(AiError::parse_error(format!("{}: no structured output in the response", prompt.id))
                 .with_usage(usage));
         };
-        Ok(Structured { data, provenance: self.provenance(&msg, &prompt.id), usage })
+        let thinking = thinking_blocks(&msg);
+        Ok(Structured { data, thinking, provenance: self.provenance(&msg, &prompt.id), usage })
     }
 
     fn converses(&self) -> bool {

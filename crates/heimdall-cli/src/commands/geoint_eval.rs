@@ -93,6 +93,12 @@ pub async fn geoint_eval_with(
         }
         ProviderSource::Fixed(providers) => providers,
     };
+    let records = (!args.no_records).then(|| {
+        args.records.clone().unwrap_or_else(|| {
+            let started = heimdall_ai_eval::run::now_iso().replace("+00:00", "Z").replace(':', "");
+            args.corpus.join("records").join(started)
+        })
+    });
     let parts = BenchParts {
         corpus: args.corpus.clone(),
         settings,
@@ -108,6 +114,7 @@ pub async fn geoint_eval_with(
         off,
         judge: args.judge,
         record,
+        records: records.clone(),
     };
     let mut lost: Option<CliError> = None;
     let outcome = {
@@ -127,6 +134,9 @@ pub async fn geoint_eval_with(
         Err(e) => return refuse(console, e),
     };
     let now = &report.summary;
+    if let Some(dir) = &records {
+        console.echo(&format!("records: {}", dir.display()))?;
+    }
 
     if let Some(out) = &args.out {
         let text = serde_json::to_string_pretty(&report).map_err(CliError::failed)? + "\n";

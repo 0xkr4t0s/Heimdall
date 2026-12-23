@@ -1000,6 +1000,9 @@ impl Run {
                 .then(py_float_cmp(cands[b].view.confidence, cands[a].view.confidence))
                 .then_with(|| cands[a].view.id.cmp(&cands[b].view.id))
         });
+        if let Some(at) = held_first(&live, &scores, challenges) {
+            live[..=at].rotate_right(1);
+        }
         for (rank, i) in live.into_iter().enumerate() {
             scores[i].rank = Some(rank as i64 + 1);
         }
@@ -1085,6 +1088,23 @@ impl Run {
         }
         Ok(codes.difference(&space.banned).cloned().collect())
     }
+}
+
+/// Where in `live`, best score first, the candidate stands that goes to first place although another
+/// scores more (GEO-024). A challenge can only take points off, so a leader that was questioned would
+/// lose to one that nobody questioned. When the best score is such a one's, and a questioned candidate
+/// led before its challenge, the best of the questioned stays ahead.
+fn held_first(live: &[usize], scores: &[CandidateScore], challenges: &[Challenge]) -> Option<usize> {
+    let questioned = |i: usize| challenges.iter().any(|c| c.candidate_id == scores[i].id);
+    let first = *live.first()?;
+    if questioned(first) {
+        return None;
+    }
+    let before = |i: usize| {
+        scores[i].score.unwrap_or(0.0) - scores[i].score_parts.get("challenge").copied().unwrap_or(0.0)
+    };
+    let led = live.iter().any(|&i| questioned(i) && before(i) > before(first));
+    if led { live.iter().position(|&i| questioned(i)) } else { None }
 }
 
 fn stamp(t: OffsetDateTime) -> PyDateTime {

@@ -165,6 +165,7 @@ pub fn request(result: &ToolResult, texts: &[Outside]) -> LlmRequest {
         images: Vec::new(),
         version: None,
         values: values.map(|(k, v)| (k.to_owned(), v)).into(),
+        thinking: false,
     }
 }
 

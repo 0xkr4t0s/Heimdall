@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT run_id, model, prompt, images, input_tokens, output_tokens, cost_micros\n             FROM core.ai_usage WHERE case_id = $1 ORDER BY id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "run_id",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "model",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "model"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "prompt",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "prompt"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "images",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "images"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "input_tokens",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "input_tokens"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "output_tokens",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "output_tokens"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "cost_micros",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "core.ai_usage",
+            "name": "cost_micros"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "5efde802e2d97b1d0ed6b3cc16dabbc54645c23118086470d7ba2089d7d4e7ae"
+}

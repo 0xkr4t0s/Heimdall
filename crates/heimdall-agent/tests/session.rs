@@ -31,7 +31,8 @@ async fn ai012_an_investigation_is_one_conversation_over_the_jobs_it_starts() {
         ("geo_suncalc".to_owned(), json!({"q": "Opole", "reason": "to be sure"})),
         job("geo_suncalc", "fail"),
     ])
-    .saying("The road looks Polish.");
+    .saying("The road looks Polish.")
+    .thinking("Red kerbs.");
     let model = FakeProvider::conversing([looks, asks, says("It is Opole.")])
         .with_usage(Usage { input_tokens: Some(1000), output_tokens: Some(100) });
     let with_tool: Change = |a| a.with_tool("think_about", SessionAnswer::new("Drive on the right."));
@@ -76,6 +77,7 @@ async fn ai012_an_investigation_is_one_conversation_over_the_jobs_it_starts() {
     assert_eq!(rounds.len(), 3);
     assert_eq!((&rounds[0]["note"], &rounds[0]["round"]), (&json!("Which pictures are there?"), &json!(1)));
     assert_eq!(rounds[1]["reasoning"], "The road looks Polish.");
+    assert_eq!((&rounds[1]["thinking"], rounds[0].get("thinking")), (&json!("Red kerbs."), None));
     assert_eq!(
         rounds[1]["tool_calls"][2],
         json!({"tool": "geo_suncalc", "input": {"q": "Opole"}, "reason": "to be sure"})

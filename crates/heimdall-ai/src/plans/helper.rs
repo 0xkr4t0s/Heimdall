@@ -310,7 +310,7 @@ impl LlmProvider for HelperProvider {
         for _ in 0..Held::TIMES {
             if let Some((data, answer)) = held.take(self.ask(&question).await)? {
                 let provenance = self.provenance(&answer, prompt);
-                return Ok(Structured { data, provenance, usage: answer.usage });
+                return Ok(Structured { data, thinking: Vec::new(), provenance, usage: answer.usage });
             }
         }
         Err(held.failed())

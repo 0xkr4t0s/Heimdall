@@ -1,5 +1,6 @@
 //! The challenge pass (GEO-024, 13 §4.5): before the shortlist goes to the operator, one more model
-//! call is asked only what speaks against the best candidate.
+//! call is asked only what speaks against the best candidate. When that costs it the lead, the one that
+//! would take its place is asked about too, so nobody wins only for not having been questioned.
 //!
 //! It runs in the round that ends the investigation: the round said it is done, or it is the budget's
 //! last. What it finds is kept as a `runtime` step (`event: "challenge"`) whose `solver` part lowers
@@ -9,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use heimdall_adapter_sdk::{AdapterError, LlmImage, RunContext, structured};
+use heimdall_adapter_sdk::{AdapterError, LlmImage, RunContext, structured_with_thinking};
 use heimdall_core::canonical::sha256_hex;
 use heimdall_geoint_types::{CandidateView, GeointState, StepKind, StepView, ToolBox, ToolResult};
 use serde::Serialize;
@@ -19,7 +20,7 @@ use crate::briefing::{self, Refs};
 use crate::check::{self, Notes};
 use crate::pictures::{self, Picture};
 use crate::reply::ChallengeReply;
-use crate::text::{clip, defuse, one_line};
+use crate::text::{clip, defuse, one_line, thinking};
 use crate::{Limits, Room, session};
 
 /// How serious a contradiction can be, and what it takes off the score. The score's other parts are
@@ -27,6 +28,9 @@ use crate::{Limits, Room, session};
 pub const SEVERITIES: [(&str, f64); 3] = [("weak", 0.1), ("strong", 0.3), ("decisive", 0.8)];
 /// The most all of them take off together (the solver's `max_challenge` is the same).
 const MAX_PENALTY: f64 = 1.0;
+/// Challenges in one round at most. The solver keeps a questioned leader ahead of a candidate that is
+/// still unquestioned after them (13 §4.1).
+const MAX_CHALLENGES: usize = 3;
 /// Contradictions kept of one answer.
 const MAX_CONTRADICTIONS: usize = 20;
 
@@ -51,10 +55,13 @@ pub fn is_last(done: Option<&str>, toolbox: &ToolBox) -> bool {
     done.is_some() || toolbox.rounds_left <= 0
 }
 
-/// The best candidate nobody has decided on.
+/// The candidate with the best score that nobody has decided on. It isn't always the one ranked first:
+/// the solver holds that place for a questioned leader until this one was questioned too.
 fn top(state: &GeointState) -> Option<(usize, &CandidateView)> {
     let open = state.candidates.iter().enumerate().filter(|(_, c)| c.status == "proposed");
-    open.filter(|(_, c)| c.rank.is_some()).min_by_key(|(_, c)| c.rank)
+    let score = |c: &CandidateView| c.score.unwrap_or(f64::NEG_INFINITY);
+    open.filter(|(_, c)| c.rank.is_some())
+        .min_by(|(_, a), (_, b)| score(b).total_cmp(&score(a)).then(a.rank.cmp(&b.rank)))
 }
 
 /// What a challenge of `c` rests on: a second one of the same candidate and clues says nothing new.
@@ -67,12 +74,16 @@ pub(crate) fn is_challenge(step: &StepView) -> bool {
     step.kind == "runtime" && step.payload.get("event").and_then(Value::as_str) == Some("challenge")
 }
 
+fn in_round(step: &StepView, round: i64) -> bool {
+    step.payload.get("round").and_then(Value::as_i64) == Some(round)
+}
+
 /// Whether this round, or an earlier one on the same basis, already challenged the candidate.
-fn asked(state: &GeointState, round: i64, basis: &str) -> bool {
+fn asked(state: &GeointState, round: i64, candidate: &str, basis: &str) -> bool {
+    let is = |s: &StepView, key: &str, value: &str| s.payload.get(key).and_then(Value::as_str) == Some(value);
     state.steps.iter().filter(|s| is_challenge(s)).any(|s| {
-        let same = s.payload.get("basis").and_then(Value::as_str) == Some(basis);
-        s.payload.get("round").and_then(Value::as_i64) == Some(round)
-            || (same && !s.payload.contains_key("error"))
+        (in_round(s, round) && is(s, "candidate_id", candidate))
+            || (is(s, "basis", basis) && !s.payload.contains_key("error"))
     })
 }
 
@@ -129,7 +140,7 @@ fn read(given: &[Value], refs: &Refs<'_>, pictures: &[Picture], notes: &mut Note
     out
 }
 
-/// What the model was shown and answered, ready for the step.
+/// What the model was shown and answered, ready for the step, and the most serious thing it found.
 async fn ask(
     ctx: &dyn RunContext,
     state: &GeointState,
@@ -138,7 +149,7 @@ async fn ask(
     limits: &Limits,
     at: usize,
     candidate: &CandidateView,
-) -> Result<Map<String, Value>, AdapterError> {
+) -> Result<(Map<String, Value>, &'static str), AdapterError> {
     let subject = state.investigation.subject_sha256.as_str();
     let llm = ctx.llm()?;
     let images = limits.images_for(llm.input_chars().await?);
@@ -170,7 +181,9 @@ async fn ask(
     ]);
     let version = crate::version(ctx, "challenge_version")?;
     let parts = pictures.iter().map(|p| LlmImage { label: p.label.clone(), data: p.data.clone() }).collect();
-    let reply = structured::<ChallengeReply>(llm, "geolocate_challenge", parts, version, values).await?;
+    let reply =
+        structured_with_thinking::<ChallengeReply>(llm, "geolocate_challenge", parts, version, values)
+            .await?;
 
     let mut notes = Notes::default();
     let found = read(&reply.data.contradictions, &refs, &pictures, &mut notes);
@@ -180,22 +193,32 @@ async fn ask(
     let penalty = found.iter().map(Contradiction::weight).sum::<f64>().min(MAX_PENALTY);
     let against: Vec<Value> =
         found.iter().map(|c| json!({"clue_ids": c.clue_ids, "weight": c.weight()})).collect();
-    let payload = [
+    let mut payload: Map<String, Value> = [
         ("assessment", json!(clip(reply.data.assessment.trim(), 4000))),
         ("contradictions", json!(found)),
         ("penalty", json!((penalty * 1e6).round() / 1e6)),
         ("dropped", json!(notes.0)),
         ("ai", json!(reply.provenance)),
         ("solver", json!({"challenges": [{"candidate_id": candidate.id, "contradictions": against}]})),
-    ];
-    Ok(payload.into_iter().map(|(k, v)| (k.to_owned(), v)).collect())
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_owned(), v))
+    .collect();
+    if let Some(text) = thinking(&reply.thinking) {
+        payload.insert("thinking".to_owned(), json!(text));
+    }
+    let worst =
+        SEVERITIES.iter().rev().map(|(name, _)| *name).find(|s| found.iter().any(|c| c.severity == *s));
+    Ok((payload, worst.unwrap_or("weak")))
 }
 
-/// Challenges the best candidate, if there is one that wasn't challenged on the same basis. Returns
-/// its id once it was. Never fails for the model's sake: the shortlist stands without a challenge.
+/// Challenges the best candidate, and then each one that takes the lead from it, until the leader was
+/// already challenged on the same basis. Returns the first that was. Never fails for the model's sake:
+/// the shortlist stands without a challenge.
 ///
 /// `toolbox` is what a round has left. Without one it is a session that asks: what the challenge finds
-/// goes back into the conversation, so it gets no text from outside either ([`session::own_words`]).
+/// goes back into the conversation, so it gets no text from outside either ([`session::own_words`]),
+/// and a finding that isn't weak ends the pass, because the model answers it before anything else.
 pub(crate) async fn run(
     ctx: &dyn RunContext,
     investigation_id: &str,
@@ -203,32 +226,65 @@ pub(crate) async fn run(
     toolbox: Option<&ToolBox>,
     limits: &Limits,
 ) -> Result<Option<String>, AdapterError> {
-    if !limits.challenge || toolbox.is_some_and(|t| t.input_tokens_left <= 0) {
+    if !limits.challenge {
         return Ok(None);
     }
-    let state = ctx.read_geoint(investigation_id, crate::MAX_STEPS).await?;
-    let Some((at, candidate)) = top(&state) else { return Ok(None) };
-    let basis = basis(&state, candidate);
-    if asked(&state, round, &basis) {
-        return Ok(None);
+    let mut left = toolbox.cloned();
+    let mut done: Vec<String> = Vec::new();
+    while left.as_ref().is_none_or(|t| t.input_tokens_left > 0) {
+        let state = ctx.read_geoint(investigation_id, crate::MAX_STEPS).await?;
+        let Some((at, candidate)) = top(&state) else { break };
+        let basis = basis(&state, candidate);
+        let so_far = state.steps.iter().filter(|s| is_challenge(s) && in_round(s, round)).count();
+        if so_far >= MAX_CHALLENGES
+            || done.contains(&candidate.id)
+            || asked(&state, round, &candidate.id, &basis)
+        {
+            break;
+        }
+        let Some(found) = one(ctx, &state, at, &basis, round, left.as_ref(), limits).await? else { break };
+        done.push(candidate.id.clone());
+        if left.is_none() && found != "weak" {
+            break;
+        }
+        if left.is_some() {
+            left = Some(ctx.geoint()?.tools(investigation_id).await?);
+        }
     }
+    Ok(done.into_iter().next())
+}
+
+/// Challenges one candidate and writes the step. Returns the most serious thing it found (`weak` when
+/// it found nothing), or None when the call failed or the run was cancelled.
+async fn one(
+    ctx: &dyn RunContext,
+    state: &GeointState,
+    at: usize,
+    basis: &str,
+    round: i64,
+    toolbox: Option<&ToolBox>,
+    limits: &Limits,
+) -> Result<Option<&'static str>, AdapterError> {
+    let candidate = &state.candidates[at];
     let (mut results, fresh) = crate::tool_results(&state.steps);
     results.extend(fresh);
     ctx.progress(75.0, "asking what speaks against the best candidate").await?;
     let answer = if toolbox.is_some() {
-        ask(ctx, &state, toolbox, &results, limits, at, candidate).await
+        ask(ctx, state, toolbox, &results, limits, at, candidate).await
     } else {
-        let (own, results) = session::own_words(&state, results);
+        let (own, results) = session::own_words(state, results);
         ask(ctx, &own, toolbox, &results, limits, at, &own.candidates[at]).await
     };
     if ctx.cancelled().is_set() {
         return Ok(None);
     }
-    let challenged = answer.is_ok();
-    let mut payload = answer.unwrap_or_else(|e| {
-        ctx.log().warning("geolocate.challenge_failed", &[("error", json!(e.message))]);
-        Map::from_iter([("error".to_owned(), json!(one_line(&e.message, 500)))])
-    });
+    let (mut payload, worst) = match answer {
+        Ok((payload, worst)) => (payload, Some(worst)),
+        Err(e) => {
+            ctx.log().warning("geolocate.challenge_failed", &[("error", json!(e.message))]);
+            (Map::from_iter([("error".to_owned(), json!(one_line(&e.message, 500)))]), None)
+        }
+    };
     for (key, value) in [
         ("event", json!("challenge")),
         ("round", json!(round)),
@@ -237,6 +293,6 @@ pub(crate) async fn run(
     ] {
         payload.insert(key.to_owned(), value);
     }
-    ctx.geoint()?.add_step(investigation_id, StepKind::Runtime, payload).await?;
-    Ok(challenged.then(|| candidate.id.clone()))
+    ctx.geoint()?.add_step(&state.investigation.id, StepKind::Runtime, payload).await?;
+    Ok(worst)
 }

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.message FROM geoint.session s JOIN geoint.session_message m ON m.session_id = s.id\n             WHERE s.investigation_id = $1 ORDER BY s.created_at, s.id, m.seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "message",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "geoint.session_message",
+            "name": "message"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f141ef702307d2315a09f7df7f8846706edc9333ee92723d8c2cbbb9b292af91"
+}

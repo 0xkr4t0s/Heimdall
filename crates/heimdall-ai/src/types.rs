@@ -74,6 +74,8 @@ pub struct Completion {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Structured<T = Value> {
     pub data: T,
+    /// Summaries of the model's reasoning, in order, where they were asked for and it gave any.
+    pub thinking: Vec<String>,
     pub provenance: Provenance,
     pub usage: Usage,
 }

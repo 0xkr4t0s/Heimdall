@@ -124,6 +124,8 @@ pub struct FakeProvider {
     pub secrets: Secrets,
     /// What every reply reports; the default reports nothing, like a provider that gives no counts.
     pub usage: Usage,
+    /// The reasoning a structured answer comes with when it is asked for.
+    pub thinking: Vec<String>,
     state: Mutex<Recorded>,
 }
 
@@ -138,6 +140,7 @@ impl Default for FakeProvider {
             image_limits: ImageLimits::default(),
             secrets: Secrets::new(),
             usage: Usage::default(),
+            thinking: Vec::new(),
             state: Mutex::new(Recorded::default()),
         }
     }
@@ -298,7 +301,8 @@ impl LlmProvider for FakeProvider {
         let data: Value = read_output(&text, schema).ok_or_else(|| {
             AiError::parse_error(format!("{}: output does not match {}", prompt.id, schema.name))
         })?;
-        Ok(Structured { data, provenance: self.provenance(prompt), usage: self.usage })
+        let thinking = if schema.thinking { self.thinking.clone() } else { Vec::new() };
+        Ok(Structured { data, thinking, provenance: self.provenance(prompt), usage: self.usage })
     }
 
     /// Hosted ones do, as in production.

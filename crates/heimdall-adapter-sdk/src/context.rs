@@ -317,12 +317,17 @@ pub struct LlmRequest {
     pub images: Vec<LlmImage>,
     pub version: Option<i64>,
     pub values: BTreeMap<String, String>,
+    /// Ask for a summary of the model's reasoning too ([`LlmReply::thinking`]).
+    pub thinking: bool,
 }
 
 /// What a structured call returns: the output and its provenance (AI-002).
 #[derive(Debug, Clone, PartialEq)]
 pub struct LlmReply<T> {
     pub data: T,
+    /// Summaries of the model's reasoning, in order: only where the request asked for them and the
+    /// model gives any.
+    pub thinking: Vec<String>,
     /// `{"provider", "model", "prompt"}`: pass it to `emit_entity` as `ai`.
     pub provenance: BTreeMap<String, String>,
     /// What the provider counted for this call (AI-011), None when it gave no number.
@@ -373,20 +378,50 @@ pub async fn structured<T: StructuredOutput>(
     version: Option<i64>,
     values: BTreeMap<String, String>,
 ) -> Result<LlmReply<T>, AdapterError> {
-    let request = LlmRequest {
+    read_reply(llm, request::<T>(prompt, images, version, values)).await
+}
+
+/// [`structured`], with a summary of the model's reasoning beside the answer where the model gives
+/// one. For answers whose way there is worth keeping; it costs the same.
+pub async fn structured_with_thinking<T: StructuredOutput>(
+    llm: &dyn LlmSession,
+    prompt: &str,
+    images: Vec<LlmImage>,
+    version: Option<i64>,
+    values: BTreeMap<String, String>,
+) -> Result<LlmReply<T>, AdapterError> {
+    read_reply(llm, LlmRequest { thinking: true, ..request::<T>(prompt, images, version, values) }).await
+}
+
+fn request<T: StructuredOutput>(
+    prompt: &str,
+    images: Vec<LlmImage>,
+    version: Option<i64>,
+    values: BTreeMap<String, String>,
+) -> LlmRequest {
+    LlmRequest {
         prompt: prompt.to_owned(),
         schema: T::json_schema(),
         schema_name: T::NAME.to_owned(),
         images,
         version,
         values,
-    };
+        thinking: false,
+    }
+}
+
+async fn read_reply<T: StructuredOutput>(
+    llm: &dyn LlmSession,
+    request: LlmRequest,
+) -> Result<LlmReply<T>, AdapterError> {
+    let prompt = request.prompt.clone();
     let reply = llm.structured_value(request).await?;
-    let shown = reply.provenance.get("prompt").cloned().unwrap_or_else(|| prompt.to_owned());
+    let shown = reply.provenance.get("prompt").cloned().unwrap_or(prompt);
     let data = serde_json::from_value::<T>(reply.data)
         .map_err(|_| AdapterError::parse_error(format!("{shown}: output does not match {}", T::NAME)))?;
     Ok(LlmReply {
         data,
+        thinking: reply.thinking,
         provenance: reply.provenance,
         input_tokens: reply.input_tokens,
         output_tokens: reply.output_tokens,

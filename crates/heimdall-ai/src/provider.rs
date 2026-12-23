@@ -18,6 +18,9 @@ pub struct OutputSchema<'a> {
     pub name: &'a str,
     pub json_schema: &'a Value,
     pub accepts: &'a (dyn Fn(&Value) -> bool + Send + Sync),
+    /// Ask for a summary of the model's reasoning beside the answer ([`Structured::thinking`]). A
+    /// provider that has none to give answers without.
+    pub thinking: bool,
 }
 
 impl std::fmt::Debug for OutputSchema<'_> {
@@ -104,11 +107,11 @@ pub async fn structured<T: DeserializeOwned>(
     max_tokens: Option<u32>,
 ) -> Result<Structured<T>, AiError> {
     let accepts = |v: &Value| serde_json::from_value::<T>(v.clone()).is_ok();
-    let schema = OutputSchema { name, json_schema, accepts: &accepts };
+    let schema = OutputSchema { name, json_schema, accepts: &accepts, thinking: false };
     let out = provider.structured(prompt, &schema, max_tokens).await?;
     let data = serde_json::from_value::<T>(out.data)
         .map_err(|_| AiError::parse_error(format!("{}: output does not match {name}", prompt.id)))?;
-    Ok(Structured { data, provenance: out.provenance, usage: out.usage })
+    Ok(Structured { data, thinking: out.thinking, provenance: out.provenance, usage: out.usage })
 }
 
 /// The JSON text of a structured answer, checked as pydantic's `model_validate_json` would be:
