@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Link } from "@tanstack/react-router"
 
 import { Time } from "@/components/time"
 import {
@@ -10,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { EvidenceLink as PanelLink } from "@/features/evidence/evidence-link"
 import { evidenceUrl } from "@/features/search/model"
 import { formatDate, shortHash } from "@/lib/format"
 
@@ -111,17 +111,11 @@ export function EvidenceLink({
 }) {
   if (!sha256) return null
   return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
-      title={sha256}
-      className={LINK}
-    >
+    <PanelLink caseId={caseId} sha256={sha256} title={sha256} className={LINK}>
       {children ?? (
         <span className="font-mono whitespace-nowrap">{shortHash(sha256)}</span>
       )}
-    </Link>
+    </PanelLink>
   )
 }
 
@@ -138,10 +132,9 @@ export function Picture({
   large?: boolean
 }) {
   return (
-    <Link
-      to="/cases/$caseId/evidence"
-      params={{ caseId }}
-      search={{ sha: sha256 }}
+    <PanelLink
+      caseId={caseId}
+      sha256={sha256}
       title="Open the evidence item"
       className="block w-fit max-w-full"
     >
@@ -155,7 +148,7 @@ export function Picture({
             : "h-16 max-w-40 rounded-md bg-media object-contain"
         }
       />
-    </Link>
+    </PanelLink>
   )
 }
 
