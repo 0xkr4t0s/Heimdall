@@ -216,7 +216,7 @@ export function NearbyPage({
         </p>
       ) : null}
       <div className="flex flex-wrap items-stretch gap-5">
-        <div className="relative h-[calc(100svh-22rem)] min-h-[30rem] min-w-0 flex-[2_1_520px] overflow-hidden rounded-xl border bg-card">
+        <div className="relative h-[calc(100svh-22rem)] min-h-[30rem] min-w-0 flex-[2_1_520px] overflow-hidden rounded-xl border bg-card md:h-[calc(100svh-17rem)]">
           {cfg ? (
             <MapView
               config={cfg}
@@ -239,7 +239,7 @@ export function NearbyPage({
         </div>
         <section
           aria-labelledby="nearby-results"
-          className="flex h-[calc(100svh-22rem)] min-h-[30rem] min-w-0 flex-[1_1_360px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card px-5 py-4"
+          className="flex h-[calc(100svh-22rem)] min-h-[30rem] min-w-0 flex-[1_1_360px] flex-col gap-3 overflow-y-auto rounded-xl border bg-card px-5 py-4 md:h-[calc(100svh-17rem)]"
         >
           <h3
             id="nearby-results"

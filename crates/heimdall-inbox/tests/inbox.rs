@@ -335,13 +335,27 @@ async fn ui007_an_investigation_waits_with_its_reason_and_its_best_open_place() 
     seed.investigation("odd", "c1", &photo, "waiting", &json!({"wait": {"reason": "new one"}})).await;
     seed.investigation("put-away", "old", &photo, "waiting", &done).await;
     seed.investigation("confirmed", "c1", &photo, "confirmed", &json!({})).await;
-    // Those of a goal or a text have no screen to open yet (AI-009, card W2.3).
-    seed.investigation("goal", "c1", &photo, "waiting", &wait("plan", "2026-12-02T10:00:00Z", json!([])))
+    // Those of a goal or a text (AI-009): a goal has no evidence.
+    seed.investigation("goal", "c1", &photo, "waiting", &wait("plan", "2026-12-02T11:00:00Z", json!([])))
         .await;
+    seed.sql(
+        "UPDATE geoint.investigation SET subject_kind = 'goal', subject_sha256 = NULL, goal = 'Who?' WHERE id = $1",
+        &["goal"],
+    )
+    .await;
     seed.investigation("post", "c1", &photo, "running", &json!({"round": 1, "phase": "round"})).await;
-    let of_a_text =
-        "UPDATE geoint.investigation SET subject_kind = 'text', goal = 'Who?' WHERE id IN ($1, $2)";
-    seed.sql(of_a_text, &["goal", "post"]).await;
+    seed.sql(
+        "UPDATE geoint.investigation SET subject_kind = 'text', goal = 'Where?' WHERE id = $1",
+        &["post"],
+    )
+    .await;
+    seed.sql(
+        "INSERT INTO geoint.step (investigation_id, seq, kind, payload, ts) VALUES
+         ($1, 1, 'operator', '{\"action\": \"agent.start\"}', '2026-12-02T11:00:00Z'),
+         ($1, 2, 'operator', '{\"action\": \"plan.approve\"}', '2026-12-02T11:10:00Z')",
+        &["post"],
+    )
+    .await;
 
     // Two at work, one of them held up by a page only a person can pass.
     let at_work = json!({"round": 2, "phase": "tools"});
@@ -365,9 +379,9 @@ async fn ui007_an_investigation_waits_with_its_reason_and_its_best_open_place() 
     let answer = inbox(&db).await;
     assert_eq!(
         ids(&answer["waiting"]),
-        ["run:r1", "investigation:held", "investigation:done", "investigation:odd"]
+        ["run:r1", "investigation:held", "investigation:done", "investigation:goal", "investigation:odd"]
     );
-    assert_eq!(answer["waiting_total"], 4);
+    assert_eq!(answer["waiting_total"], 5);
     let run = &answer["waiting"][0];
     assert_eq!((&run["investigation_id"], &run["about"]["text"]), (&json!("stuck"), &json!("quay")));
     let held = &answer["waiting"][1];
@@ -380,15 +394,21 @@ async fn ui007_an_investigation_waits_with_its_reason_and_its_best_open_place() 
         json!({
             "kind": "investigation", "id": "investigation:done", "case": {"id": "c1", "title": "Port Verra"},
             "since": "2026-12-02T10:00:00Z", "investigation_id": "done", "title": "Where is done",
-            "subject": {"sha256": photo, "name": "harbor.webp"}, "reason": "done", "detail": "why",
+            "subject": {"sha256": photo, "name": "harbor.webp"}, "goal": null, "reason": "done", "detail": "why",
             "tools": [], "held_calls": 0, "open_candidates": 3,
             "leading": {"candidate_id": "c", "label": "Quay c", "score": 0.25},
         })
     );
-    let odd = &answer["waiting"][3];
+    let goal = &answer["waiting"][3];
+    assert_eq!((&goal["subject"], &goal["goal"]), (&Value::Null, &json!("Who?")));
+    assert_eq!(goal["reason"], "plan");
+    let odd = &answer["waiting"][4];
     assert_eq!((&odd["reason"], &odd["since"]), (&Value::Null, &json!("2026-12-02T12:00:00Z")));
 
-    assert_eq!(ids(&answer["running"]), ["investigation:busy"]);
+    assert_eq!(ids(&answer["running"]), ["investigation:busy", "investigation:post"]);
+    let post = &answer["running"][1];
+    assert_eq!((&post["goal"], &post["since"]), (&json!("Where?"), &json!("2026-12-02T11:10:00Z")));
+    assert_eq!(post["subject"], json!({"sha256": photo, "name": "harbor.webp"}));
     let busy = &answer["running"][0];
     assert_eq!((&busy["since"], &busy["phase"]), (&json!("2026-12-02T11:00:00Z"), &json!("tools")));
     assert_eq!(answer["finished_total"], 0);
@@ -405,8 +425,11 @@ async fn ui007_proposals_wait_by_run_and_merge_suggestions_one_by_one() {
     let (early, late) = ("2026-12-02T09:00:00Z", "2026-12-02T10:00:00Z");
     seed.job("j1", "c1", "succeeded", ("2026-11-02T09:00:00Z", "2026-11-02T09:01:00Z"), "", &input).await;
     seed.run("r1", "j1", "ai_extract", "succeeded", &input).await;
-    for (job, run, case) in [("j0", "r0", "c2"), ("j9", "r9", "old")] {
-        seed.job(job, case, "succeeded", (early, early), "", &json!({})).await;
+    // One by the agent of an investigation (AI-009).
+    seed.photo(&page, "c2", "capture.txt").await;
+    seed.investigation("inv", "c2", &page, "open", &json!({})).await;
+    for (job, run, case, inv) in [("j0", "r0", "c2", "inv"), ("j9", "r9", "old", "")] {
+        seed.job(job, case, "succeeded", (early, early), inv, &json!({})).await;
         seed.run(run, job, "ai_extract", "succeeded", &json!({})).await;
     }
     for (id, case, schema) in [
@@ -444,12 +467,14 @@ async fn ui007_proposals_wait_by_run_and_merge_suggestions_one_by_one() {
         answer["waiting"][0],
         json!({
             "kind": "proposals", "id": "proposals:r1", "case": {"id": "c1", "title": "Port Verra"},
-            "since": early, "run_id": "r1", "job_id": "j1", "adapter": "ai_extract",
+            "since": early, "run_id": "r1", "job_id": "j1", "investigation_id": null,
+            "adapter": "ai_extract",
             "about": {"evidence": {"sha256": page, "name": "capture.txt"}, "evidence_total": 1, "text": null},
             "proposal_ids": ["r1.e1", "r1.e2", "r1.e3"], "schemas": {"Address": 2, "UserAccount": 1},
             "statements": 4,
         })
     );
+    assert_eq!(answer["waiting"][1]["investigation_id"], "inv");
     // The same proposals the case's own list has.
     let mut conn = db.acquire().await.unwrap();
     let mut listed: Vec<String> = heimdall_graph::proposals::list_proposals(&mut conn, "c1", 500)

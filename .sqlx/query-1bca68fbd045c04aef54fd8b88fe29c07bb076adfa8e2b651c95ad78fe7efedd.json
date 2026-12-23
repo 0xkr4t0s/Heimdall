@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title,\n                  i.subject_sha256 AS \"subject_sha256!\", i.agent,\n                  e.original_name AS subject_name, coalesce(s.ts, i.updated_at) AS \"since!\",\n                  count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           JOIN evidence.item e ON e.case_id = i.case_id AND e.sha256 = i.subject_sha256\n           LEFT JOIN LATERAL (\n               SELECT ts FROM geoint.step\n               WHERE investigation_id = i.id AND kind = 'operator'\n                 AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',\n                                              'outside_tools.allow', 'private.release')\n               ORDER BY seq DESC LIMIT 1\n           ) s ON true\n           CROSS JOIN LATERAL (\n               SELECT count(*) FILTER (WHERE r.status IN ('queued', 'running')) AS working,\n                      count(*) FILTER (WHERE r.status = 'needs_human') AS stuck\n               FROM jobs.job j JOIN jobs.adapter_run r ON r.job_id = j.id\n               WHERE j.investigation_id = i.id\n           ) w\n           WHERE i.status = 'running' AND i.goal IS NULL AND (w.working > 0 OR w.stuck = 0)\n           ORDER BY \"since!\", i.id LIMIT $1",
+  "query": "SELECT i.id, i.case_id, c.title AS case_title, i.title, i.goal,\n                  i.subject_sha256, i.agent,\n                  e.original_name AS \"subject_name?\", coalesce(s.ts, i.updated_at) AS \"since!\",\n                  count(*) OVER () AS \"total!\"\n           FROM geoint.investigation i\n           JOIN core.\"case\" c ON c.id = i.case_id\n           LEFT JOIN evidence.item e ON e.case_id = i.case_id AND e.sha256 = i.subject_sha256\n           LEFT JOIN LATERAL (\n               SELECT ts FROM geoint.step\n               WHERE investigation_id = i.id AND kind = 'operator'\n                 AND payload ->> 'action' IN ('agent.start', 'agent.next', 'agent.resume',\n                                              'outside_tools.allow', 'private.release',\n                                              'plan.approve', 'plan.send_back')\n               ORDER BY seq DESC LIMIT 1\n           ) s ON true\n           CROSS JOIN LATERAL (\n               SELECT count(*) FILTER (WHERE r.status IN ('queued', 'running')) AS working,\n                      count(*) FILTER (WHERE r.status = 'needs_human') AS stuck\n               FROM jobs.job j JOIN jobs.adapter_run r ON r.job_id = j.id\n               WHERE j.investigation_id = i.id\n           ) w\n           WHERE i.status = 'running' AND (w.working > 0 OR w.stuck = 0)\n           ORDER BY \"since!\", i.id LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -49,7 +49,18 @@
       },
       {
         "ordinal": 4,
-        "name": "subject_sha256!",
+        "name": "goal",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "geoint.investigation",
+            "name": "goal"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "subject_sha256",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "agent",
         "type_info": "Jsonb",
         "origin": {
@@ -70,8 +81,8 @@
         }
       },
       {
-        "ordinal": 6,
-        "name": "subject_name",
+        "ordinal": 7,
+        "name": "subject_name?",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -81,13 +92,13 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "since!",
         "type_info": "Timestamptz",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "total!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -104,11 +115,12 @@
       false,
       false,
       true,
+      true,
       false,
       true,
       null,
       null
     ]
   },
-  "hash": "3fe6f9e58dc2cf422557a3de12855b9f8af25dc00e71f390b1edfc3d4f0ff0f2"
+  "hash": "1bca68fbd045c04aef54fd8b88fe29c07bb076adfa8e2b651c95ad78fe7efedd"
 }
