@@ -25,6 +25,11 @@ pub struct OsmRequest {
     pub params: Vec<(String, String)>,
     /// Form fields (httpx's `data=`).
     pub data: Option<Vec<(String, String)>>,
+    /// A JSON body; `data` is left empty then.
+    pub json: Option<serde_json::Value>,
+    /// Gives back a 403 or 5xx answer instead of the error it means, for a service that says in the
+    /// body which of several things went wrong.
+    pub keep_refusals: bool,
     pub headers: Vec<(String, String)>,
     pub timeout: Duration,
     pub max_bytes: usize,
@@ -39,6 +44,8 @@ impl OsmRequest {
             label: label.into(),
             params: Vec::new(),
             data: None,
+            json: None,
+            keep_refusals: false,
             headers: Vec::new(),
             timeout: Duration::from_secs(30),
             max_bytes: 5_000_000,
@@ -46,7 +53,7 @@ impl OsmRequest {
     }
 }
 
-/// An answer below 500 other than 403, 418 and 429.
+/// An answer below 500 other than 403, 418 and 429, or any but 429 with `keep_refusals`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OsmResponse {
     pub status: u16,
@@ -91,6 +98,9 @@ async fn fetch(ctx: &dyn RunContext, req: &OsmRequest) -> Result<OsmResponse, Ad
     if let Some(data) = &req.data {
         request = request.form(data.clone());
     }
+    if let Some(json) = &req.json {
+        request = request.json(json);
+    }
     let mut resp = match request.send().await {
         Ok(resp) => resp,
         Err(HttpError::Rate(e)) => return Err(e),
@@ -104,6 +114,7 @@ async fn fetch(ctx: &dyn RunContext, req: &OsmRequest) -> Result<OsmResponse, Ad
                 retry_after(resp.headers()),
             ));
         }
+        _ if req.keep_refusals => {}
         403 | 418 => return Err(AdapterError::blocked(format!("{label}: HTTP {status}"))),
         // Overpass: no slot freed in time, or the server is overloaded.
         504 => return Err(AdapterError::source_unavailable(format!("{label}: HTTP 504 (server busy)"))),
@@ -240,6 +251,23 @@ mod tests {
         req.max_bytes = 10;
         let err = fetch(&ctx, &req).await.unwrap_err();
         assert_eq!(err.class, ErrorClass::ParseError);
+    }
+
+    #[tokio::test]
+    async fn a_json_body_is_sent_and_refusals_are_kept_on_request() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(wiremock::matchers::body_json(serde_json::json!({"plate": "AB12CDE"})))
+            .respond_with(ResponseTemplate::new(500).set_body_string("no credit"))
+            .mount(&server)
+            .await;
+        let ctx = ctx();
+        let mut req = OsmRequest::new(Method::POST, server.uri(), "Plates");
+        req.json = Some(serde_json::json!({"plate": "AB12CDE"}));
+        assert_eq!(fetch(&ctx, &req).await.unwrap_err().class, ErrorClass::SourceUnavailable);
+        req.keep_refusals = true;
+        let kept = fetch(&ctx, &req).await.unwrap();
+        assert_eq!((kept.status, kept.body.as_slice()), (500, b"no credit".as_slice()));
     }
 
     #[tokio::test]

@@ -1,0 +1,21 @@
+{
+  "plate": "XXX1234",
+  "make": "DEMO MOTORS SAMPLE",
+  "model": "SAMPLE",
+  "engine_cc": 1600,
+  "color": "ΛΕΥΚΟ",
+  "first_registration_date": "2015-06-15",
+  "kteo_next_due": "2027-06-15",
+  "is_insured": "Ναι",
+  "vehicle_status": "ΣΕ ΚΙΝΗΣΗ",
+  "vehicle_type": "ΕΠΙΒΑΤΙΚΟ",
+  "usage_type": "ΙΔΙΩΤΙΚΗ",
+  "chassis_number": "SAMPLE00000000001",
+  "is_active": "Ναι",
+  "odometer_km": 85000,
+  "taxable_hp": 11,
+  "kteo_inspection_type": "Περιοδικός",
+  "kteo_inspection_date": "2025-06-15",
+  "license_issued_date": "2015-06-15",
+  "first_registration_abroad_date": null
+}

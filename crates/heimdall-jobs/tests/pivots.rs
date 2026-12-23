@@ -79,6 +79,38 @@ async fn graph007_an_email_value_is_offered_as_an_address() {
     assert_eq!(values, expected);
 }
 
+/// A plate is offered only with its country, because the same letters and digits are given out in several.
+#[tokio::test]
+async fn inv012_a_vehicles_plate_is_offered_with_its_country() {
+    let Some(db) = TestDatabase::migrated().await else { return };
+    let pool = db.runtime();
+    let mut conn = pool.acquire().await.unwrap();
+    let of = |member: &str, prop: &str, prop_type: PropertyType, value: &str| Statement {
+        entity_id: member.to_owned(),
+        ..statement(prop, prop_type, value)
+    };
+    let number =
+        |member: &str, value: &str| of(member, "registrationNumber", PropertyType::Identifier, value);
+    let country = |member: &str, value: &str| of(member, "country", PropertyType::Country, value);
+    let statements = [
+        number("e1", "AB12 CDE"),
+        country("e1", "gb"),
+        // Another member's country says nothing about this one, and with two it isn't clear which.
+        number("e2", "XX999X"),
+        number("e3", "ZZ000ZZ"),
+        country("e3", "fr"),
+        country("e3", "it"),
+    ];
+    let kind = "NumberPlate".to_owned();
+    let vehicle = |schema: &str| Entity { schema: schema.to_owned(), ..entity() };
+    let values = pivot_values(&mut conn, &vehicle("Vehicle"), Some(&statements)).await.unwrap();
+    let plates: Vec<&PivotValue> = values.iter().filter(|v| v.kind == kind).collect();
+    assert_eq!(plates, [&PivotValue { kind: kind.clone(), value: "gb:AB12CDE".to_owned() }]);
+    // A ship's or an aircraft's registration is no plate.
+    let values = pivot_values(&mut conn, &vehicle("Vessel"), Some(&statements)).await.unwrap();
+    assert!(values.iter().all(|v| v.kind != kind));
+}
+
 #[tokio::test]
 async fn graph007_text_evidence_is_offered_as_text() {
     let Some(db) = TestDatabase::migrated().await else { return };

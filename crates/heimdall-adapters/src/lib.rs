@@ -86,6 +86,7 @@ catalogue! {
     inv_company => heimdall_adapter_inv_company,
     inv_email => heimdall_adapter_inv_email,
     inv_phone => heimdall_adapter_inv_phone,
+    inv_plate => heimdall_adapter_inv_plate,
     inv_username => heimdall_adapter_inv_username,
     media_c2pa => heimdall_adapter_media_c2pa,
     media_crop => heimdall_adapter_media_crop,
@@ -137,6 +138,7 @@ pub const WITHOUT_REFERENCE: &[&str] = &[
     "inv_company",           // W2.10
     "inv_email",             // W2.8
     "inv_phone",             // W2.9
+    "inv_plate",             // W2.17
     "media_c2pa",            // W1.5
     "media_forensics",       // W1.7
     "ti_ahmia",              // W2.16

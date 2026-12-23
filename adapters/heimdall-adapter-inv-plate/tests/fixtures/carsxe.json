@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "input": {
+    "plate": "0TEST00",
+    "state": "CA",
+    "country": "US"
+  },
+  "description": "2021 Testmake Six SE",
+  "make": "Testmake",
+  "model": "Six",
+  "trim": "SE",
+  "vin": "TESTVIN0000000006",
+  "year": "2021",
+  "body_style": "SEDAN 4-DR",
+  "color": "Silver",
+  "engine_size": "2.5",
+  "fuel_type": "Gasoline",
+  "drive_type": "FWD",
+  "transmission": "8-Speed Automatic",
+  "assembly": "United States",
+  "owner": "Jane Example"
+}

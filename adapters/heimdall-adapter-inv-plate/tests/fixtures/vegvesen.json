@@ -1,0 +1,60 @@
+{
+  "kjoretoydataListe": [
+    {
+      "kjoretoyId": {
+        "kjennemerke": "ZZ 00000",
+        "understellsnummer": "TESTVIN0000000002"
+      },
+      "forstegangsregistrering": {
+        "registrertForstegangNorgeDato": "2020-05-06"
+      },
+      "registrering": {
+        "registreringsstatus": {
+          "kodeBeskrivelse": "Registrert"
+        }
+      },
+      "godkjenning": {
+        "tekniskGodkjenning": {
+          "kjoretoyklassifisering": {
+            "beskrivelse": "Personbil"
+          },
+          "tekniskeData": {
+            "generelt": {
+              "merke": [
+                {
+                  "merke": "TESTMERKE"
+                }
+              ],
+              "handelsbetegnelse": [
+                "TEST TO"
+              ]
+            },
+            "karosseriOgLasteplan": {
+              "rFarge": [
+                {
+                  "kodeNavn": "Rød"
+                }
+              ]
+            },
+            "miljodata": {
+              "miljoOgdrivstoffGruppe": [
+                {
+                  "drivstoffKodeMiljodata": {
+                    "kodeNavn": "Elektrisk"
+                  }
+                }
+              ]
+            },
+            "persontall": {
+              "sitteplasserTotalt": 5
+            }
+          }
+        }
+      },
+      "periodiskKjoretoyKontroll": {
+        "kontrollfrist": "2028-05-06",
+        "sistGodkjent": "2024-04-30"
+      }
+    }
+  ]
+}

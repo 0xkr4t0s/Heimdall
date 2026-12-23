@@ -41,6 +41,7 @@ pub mod llm;
 pub mod models;
 pub mod pivots;
 pub mod plan_queue;
+pub mod plate_keys;
 pub mod pyval;
 pub mod queue;
 pub mod recipe;
