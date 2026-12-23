@@ -15,6 +15,7 @@ use sqlx::PgConnection;
 use time::OffsetDateTime;
 
 use crate::blobstore::{BlobError, FilesystemBlobStore, StoredBlob};
+use crate::browse::Filter;
 use crate::mime::{self, MimeError};
 use crate::text::{MAX_TEXT_BYTES, is_text_mime, searchable_text};
 
@@ -580,23 +581,7 @@ pub async fn list_items(
     limit: i64,
     before: Option<(OffsetDateTime, &str)>,
 ) -> Result<Vec<EvidenceItem>, EvidenceError> {
-    let (before_at, before_sha) = before.map_or((None, None), |(at, s)| (Some(at), Some(s)));
-    let rows = sqlx::query_as!(
-        ItemRow,
-        "SELECT sha256, case_id, size, mime, original_name, captured_at, source_url, origin, adapter, \
-         adapter_version, run_id, derived_from_sha256, transform, phash::text AS phash_bits, \
-         archive_urls, deleted_at, tombstone_reason \
-         FROM evidence.item WHERE case_id = $1 AND deleted_at IS NULL \
-         AND ($2::timestamptz IS NULL OR (captured_at, sha256) < ($2, $3::varchar)) \
-         ORDER BY captured_at DESC, sha256 DESC LIMIT $4",
-        case_id,
-        before_at,
-        before_sha,
-        limit,
-    )
-    .fetch_all(&mut *conn)
-    .await?;
-    Ok(rows.into_iter().map(EvidenceItem::from).collect())
+    crate::browse::list_matching(conn, case_id, &Filter::default(), limit, before).await
 }
 
 /// Fill `text_content` for text evidence captured before global search (CORE-007), up to `limit`
