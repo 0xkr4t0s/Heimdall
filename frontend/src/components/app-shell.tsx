@@ -93,7 +93,7 @@ function Shell({
       <Sidebar collapsible="icon">
         <SidebarHeader className="items-center py-5">
           <Link to="/" aria-label="Heimdall home" className="rounded-lg">
-            <Logo />
+            <Logo className="size-10" />
           </Link>
         </SidebarHeader>
         <SidebarContent className="px-2 pt-1.5">
