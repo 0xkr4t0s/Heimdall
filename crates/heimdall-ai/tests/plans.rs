@@ -21,7 +21,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use heimdall_ai::ledger::{self, Call, LedgerError};
 use heimdall_ai::plans::chatgpt::{self, AuthServer};
 use heimdall_ai::plans::{
-    self, HelperAccess, HelperCaller, HelperDesk, HelperProvider, ListedPrice, PlanAnswer, PlanAuth,
+    self, Choice, HelperAccess, HelperCaller, HelperDesk, HelperProvider, ListedPrice, PlanAnswer, PlanAuth,
     PlanConfig, PlanDesk, PlanId, PlanProvider, PlanTask,
 };
 use heimdall_ai::policy::load_providers;
@@ -31,6 +31,7 @@ use heimdall_ai::{AiError, LlmProvider, OutputSchema, Usage};
 use heimdall_core::config::{Effort, Settings};
 use heimdall_core::errors::AdapterError;
 use heimdall_core::secret::Secret;
+use heimdall_core::sound::{Hearing, Sound};
 use heimdall_core::vault::new_master_key;
 use heimdall_egress::{ResolvedRoute, build_sdk_http_client};
 use heimdall_helper_protocol::{Failure, FailureCode};
@@ -184,6 +185,7 @@ fn plan(id: PlanId, p: &Provider, auth: PlanAuth) -> PlanProvider {
         plan: id.plan(),
         model: "the-model".to_owned(),
         vision: false,
+        hearing: id.sound().is_some().then_some(Hearing { max_s: 2.0 }),
         auth,
         route: direct(),
         secrets: [KEY.to_owned()].into(),
@@ -205,6 +207,7 @@ fn prompt() -> RenderedPrompt {
         system: "Be exact.".to_owned(),
         user: "Who?".to_owned(),
         images: Vec::new(),
+        sounds: Vec::new(),
     }
 }
 
@@ -507,7 +510,7 @@ async fn ai017_the_models_that_can_answer_with_what_they_take_and_cost() {
     p.then(
         200,
         json!({"data": [
-            model("a/sees", json!(["text", "image"]), json!(["text"]), price.clone()),
+            model("a/sees", json!(["text", "image", "audio"]), json!(["text"]), price.clone()),
             model("a/sees:batch", json!(["text", "image"]), json!(["text"]), price.clone()),
             model("a/paints", json!(["text"]), json!(["image"]), price),
             model("a/picks", json!(["text"]), json!(["text"]), json!({"prompt": "-1", "completion": "-1"})),
@@ -516,6 +519,7 @@ async fn ai017_the_models_that_can_answer_with_what_they_take_and_cost() {
     let listed = keyed(PlanId::OpenRouter, &p).models().await.unwrap();
     let of = |i: usize| (listed[i].id.as_str(), listed[i].vision, listed[i].price);
     assert_eq!(listed.len(), 2);
+    assert_eq!([listed[0].hears, listed[1].hears], [Some(true), Some(false)]);
     assert_eq!(of(0), ("a/sees", Some(true), Some(ListedPrice { input: 0.8, output: 40.0 })));
     assert_eq!(of(1), ("a/picks", Some(false), None));
 
@@ -530,6 +534,77 @@ async fn ai017_the_models_that_can_answer_with_what_they_take_and_cost() {
     );
     let listed = keyed(PlanId::Mistral, &p).models().await.unwrap();
     assert_eq!((listed.len(), listed[0].vision), (1, Some(true)));
+}
+
+fn tone(seconds: usize) -> Sound {
+    let samples = [7_u8, 0].repeat(16_000 * seconds);
+    let size = u32::try_from(samples.len()).unwrap();
+    let mut wav =
+        b"RIFF\0\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x80\x3e\0\0\0\x7d\0\0\x02\0\x10\0data".to_vec();
+    wav.extend_from_slice(&size.to_le_bytes());
+    wav.extend_from_slice(&samples);
+    Sound::read("S-1", &wav).unwrap()
+}
+
+#[tokio::test]
+async fn ai018_sound_goes_to_the_connections_that_take_it_in_their_own_form() {
+    let p = Provider::start().await;
+    let heard = prompt().with_sounds(vec![tone(1)]);
+    let data = base64::engine::general_purpose::STANDARD.encode(tone(1).data());
+
+    p.says("ok");
+    keyed(PlanId::OpenAi, &p).complete(&heard, None).await.unwrap();
+    let content = p.seen()[0].json()["input"][0]["content"].clone();
+    assert_eq!(content[0]["text"], "Recording: S-1");
+    let url = format!("data:audio/wav;base64,{data}");
+    assert_eq!(content[1], json!({"type": "input_audio", "audio_url": url}));
+    assert_eq!(content[2]["text"], "Who?");
+
+    for id in [PlanId::Gemini, PlanId::OpenRouter] {
+        p.chats("ok");
+        keyed(id, &p).complete(&heard, None).await.unwrap();
+        let messages = p.seen()[0].json()["messages"].clone();
+        let content = &messages.as_array().unwrap().last().unwrap()["content"];
+        let part = json!({"type": "input_audio", "input_audio": {"data": data, "format": "wav"}});
+        assert_eq!((&content[1], &content[2]["text"]), (&part, &json!("Who?")));
+    }
+
+    // More than it takes, or a connection that takes none: refused before anything is sent.
+    let long = prompt().with_sounds(vec![tone(3)]);
+    let e = keyed(PlanId::Gemini, &p).complete(&long, None).await.unwrap_err();
+    assert_eq!(e.error_class(), "InvalidInput");
+    for id in [PlanId::ChatGpt, PlanId::Mistral, PlanId::Kimi] {
+        let e = keyed(id, &p).complete(&heard, None).await.unwrap_err();
+        assert!(e.message.contains("can't take sound"), "{}", e.message);
+    }
+    assert!(p.seen().is_empty());
+}
+
+#[test]
+fn ai018_what_hears_depends_on_the_connection_and_the_model() {
+    let hears = |plan: PlanId, model: &str, said: Option<bool>| {
+        Choice { plan, model: model.to_owned(), vision: true, hears: said }.hearing().is_some()
+    };
+    for (plan, model, said, wanted) in [
+        (PlanId::OpenAi, "gpt-6.3-astra", None, true),
+        (PlanId::OpenAi, "gpt-6.3-astra-2026-12-01", None, true),
+        (PlanId::OpenAi, "gpt-6.3-astra-mini", None, false),
+        (PlanId::OpenAi, "gpt-6.3-astra", Some(false), false),
+        (PlanId::OpenAi, "gpt-7", Some(true), true),
+        // The same model over the plan sign-in, whatever the operator says.
+        (PlanId::ChatGpt, "gpt-6.3-astra", None, false),
+        (PlanId::ChatGpt, "gpt-6.3-astra", Some(true), false),
+        (PlanId::Gemini, "gemini-4-neon", None, true),
+        (PlanId::OpenRouter, "a/b", None, false),
+        (PlanId::OpenRouter, "a/b", Some(true), true),
+        (PlanId::Mistral, "voxtral", Some(true), false),
+    ] {
+        assert_eq!(hears(plan, model, said), wanted, "{plan:?} {model} {said:?}");
+    }
+    // A choice stored before this was asked.
+    let old: Choice =
+        serde_json::from_value(json!({"plan": "gemini", "model": "gemini-4-neon", "vision": true})).unwrap();
+    assert!(old.hearing().is_some());
 }
 
 #[tokio::test]
@@ -683,7 +758,10 @@ async fn ai014_a_plan_on_the_helper_is_chosen_once_the_operator_signed_in() {
     // The list comes from the helper, and no worker is asked.
     b.helper.then(Ok(json!({"models": [{"id": "opus", "name": "Opus", "vision": true}]})));
     let models = b.ok("GET", "/api/ai/plans/claudecode/models", None).await;
-    assert_eq!(models, json!({"models": [{"id": "opus", "name": "Opus", "vision": true, "price": null}]}));
+    assert_eq!(
+        models,
+        json!({"models": [{"id": "opus", "name": "Opus", "vision": true, "hears": false, "price": null}]})
+    );
     let (caller, action, input) = b.helper.seen().remove(0);
     assert_eq!((caller.actor.as_str(), action.as_str()), ("operator", "ask_models"));
     assert_eq!(input, json!({"provider": "claude"}));
@@ -1100,7 +1178,7 @@ async fn ai014_a_plan_is_chosen_in_place_of_the_claude_api_and_never_falls_back(
         (&json!(true), &json!("WXYZ"), &json!("ruled_out"))
     );
     let out = b.ok("PUT", "/api/ai/plan-choice", choose).await;
-    assert_eq!(out["choice"], json!({"plan": "glm", "model": "glm-5.4", "vision": false}));
+    assert_eq!(out["choice"], json!({"plan": "glm", "model": "glm-5.4", "vision": false, "hears": false}));
     for (path, status) in [("nope", StatusCode::NOT_FOUND), ("chatgpt", StatusCode::CONFLICT)] {
         assert_eq!(b.send("PUT", &format!("/api/ai/plans/{path}/key"), key(true), true).await.0, status);
     }

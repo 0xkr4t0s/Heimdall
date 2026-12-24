@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use heimdall_adapter_sdk::{AdapterError, LlmImage, RunContext, structured_with_thinking};
+use heimdall_adapter_sdk::{AdapterError, LlmImage, RunContext, structured_with_sound};
 use heimdall_core::canonical::sha256_hex;
 use heimdall_geoint_types::{CandidateView, GeointState, StepKind, StepView, ToolBox, ToolResult};
 use serde::Serialize;
@@ -154,7 +154,7 @@ async fn ask(
     let subject = state.investigation.subject_sha256.as_str();
     let llm = ctx.llm()?;
     let video = match state.investigation.subject_kind.as_str() {
-        "video" => Video::read(ctx, subject, results).await?,
+        "video" => Video::read(ctx, subject, results, limits.listen_s(ctx).await?).await?,
         _ => None,
     };
     let images = limits.images_for(llm.input_chars().await?, video.is_some());
@@ -190,9 +190,9 @@ async fn ask(
     ]);
     let version = crate::version(ctx, "challenge_version")?;
     let parts = pictures.iter().map(|p| LlmImage { label: p.label.clone(), data: p.data.clone() }).collect();
+    let parts = (parts, video.as_ref().map(Video::sounds).unwrap_or_default());
     let reply =
-        structured_with_thinking::<ChallengeReply>(llm, "geolocate_challenge", parts, version, values)
-            .await?;
+        structured_with_sound::<ChallengeReply>(llm, "geolocate_challenge", parts, version, values).await?;
 
     let mut notes = Notes::default();
     let found = read(&reply.data.contradictions, &refs, &pictures, &mut notes);

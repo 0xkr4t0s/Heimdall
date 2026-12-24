@@ -1,10 +1,10 @@
-# MV-020: a chosen stretch of a video or recording, as a sheet of timed frames and a picture of its sound.
+# MV-020: a chosen stretch of a video or recording, as a sheet of timed frames a picture of its sound, and the sound itself.
 name = "media_watch"
-version = "1.0.0"
+version = "1.1.0"
 kind = "tool"
 title = "Look at part of a video or recording"
 inputs = ["Evidence"]
-outputs = ["FrameSheet", "SoundPicture"]
+outputs = ["FrameSheet", "SoundPicture", "SoundClip"]
 source_key = "ffmpeg"
 enabled_by_default = true
 requires = []
@@ -29,7 +29,7 @@ max_attempts = 1
 on = []
 
 [config]
-max_sound_s = 1800   # the longest stretch whose sound is drawn; ffmpeg holds all of it in memory
+max_sound_s = 1800   # the longest stretch whose sound is drawn or saved; ffmpeg holds all of it in memory
 ffmpeg_bin = "ffmpeg"
 ffprobe_bin = "ffprobe"
 

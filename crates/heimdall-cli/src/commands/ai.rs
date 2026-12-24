@@ -111,23 +111,6 @@ pub async fn ai_check(
     outcome
 }
 
-/// Temporary: `PlanProvider::probe` on the plan chosen in Settings.
-pub async fn ai_probe(
-    console: &mut Console<'_>,
-    settings: &Settings,
-    environ: &[(String, String)],
-) -> Result<u8, CliError> {
-    let providers = providers("hosted", console, settings, environ).await?;
-    let hosted = providers.for_policy("hosted").map_err(|e| ai_failure(&e))?;
-    let Some(plan) = hosted.as_any().downcast_ref::<heimdall_ai::plans::PlanProvider>() else {
-        return Err(CliError::failed("the hosted AI isn't a plan reached over an API"));
-    };
-    for line in plan.probe().await {
-        console.echo(&line)?;
-    }
-    Ok(0)
-}
-
 async fn check(
     policy: &str,
     embed: bool,

@@ -87,6 +87,7 @@ impl OllamaProvider {
         format: Option<&Value>,
     ) -> Result<Map<String, Value>, AiError> {
         check_prompt(prompt, &self.config.secrets)?;
+        prompt.assert_silent(&self.config.model)?;
         let size = (prompt.system.chars().count() + prompt.user.chars().count()) as i64;
         let room = self.prompt_room();
         if size > room {

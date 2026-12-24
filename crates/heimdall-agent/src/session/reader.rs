@@ -170,6 +170,7 @@ pub fn request(result: &ToolResult, texts: &[Outside]) -> LlmRequest {
         schema,
         schema_name: "Reply".to_owned(),
         images: Vec::new(),
+        sounds: Vec::new(),
         version: None,
         values: values.map(|(k, v)| (k.to_owned(), v)).into(),
         thinking: false,

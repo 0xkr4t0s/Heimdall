@@ -53,7 +53,6 @@ pub async fn dispatch(
         Command::AiCheck { policy, embed } => {
             ai::ai_check(&policy, embed.embed, console, &settings(environ)?, environ).await
         }
-        Command::AiProbe => ai::ai_probe(console, &settings(environ)?, environ).await,
         Command::AiEval(args) => eval::ai_eval(args, console, environ).await,
         Command::GeointEval(args) => geoint_eval::geoint_eval(args, console, environ).await,
         Command::PlantedEval(args) => planted_eval::planted_eval(args, console, environ).await,

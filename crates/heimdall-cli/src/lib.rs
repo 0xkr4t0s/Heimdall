@@ -92,9 +92,6 @@ pub enum Command {
         #[command(flatten)]
         embed: EmbedFlag,
     },
-    /// Temporary: send a made-up sound and video and show what comes back.
-    #[command(name = "ai-probe", hide = true)]
-    AiProbe,
     /// Measure entity extraction on the eval corpus and check the merge gate (08 §6, AI-007).
     ///
     /// Exit codes: 0 the gate passes, 1 it doesn't, 2 the eval couldn't run.

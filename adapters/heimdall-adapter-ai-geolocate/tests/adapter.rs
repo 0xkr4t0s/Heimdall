@@ -7,6 +7,7 @@ use std::io::Cursor;
 
 use heimdall_adapter_ai_geolocate::reply::{ChallengeReply, RoundReply, TriageReply};
 use heimdall_adapter_ai_geolocate::{RoundInput, adapter, session};
+use heimdall_adapter_sdk::Hearing;
 use heimdall_adapter_sdk::context::{LogLevel, SkillInfo};
 use heimdall_adapter_sdk::testing::{FakeContext, FakeLlm, FakeSkill, FakeSkills};
 use heimdall_adapter_sdk::{
@@ -20,10 +21,10 @@ use serde_json::{Value, json};
 
 const INV: &str = "01JF6Z0000000000000000000A";
 const TS: &str = "2026-12-22T12:00:00Z";
-const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v2.md");
-const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v5.md");
+const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v3.md");
+const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v6.md");
 const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v2.md");
-const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v1.md");
+const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v2.md");
 
 // ---------- an investigation in memory ----------
 
@@ -1484,6 +1485,123 @@ async fn geo019_a_clue_keeps_its_frame_or_the_moment_it_was_said() {
         ]
     );
     assert_eq!(whys(&own_step(&ctx)), ["clue: the transcript doesn't have the quoted words"]);
+}
+
+// ---------- a model that hears (AI-018) ----------
+
+impl Case {
+    /// The opening round and what it brought a model that hears: the sheet and `seconds` of the sound.
+    fn listened(mut self, seconds: f64) -> (Self, String) {
+        self.step("runtime", json!({"event": "overview", "round": 1, "tool_calls": []}));
+        self.watched("1.1", json!({"frames": 24, "sound": false}), &[0.0, 45.0], (1200, 800), 20);
+        let clip = self.clip("1.2", 0.0, seconds);
+        (self, clip)
+    }
+
+    fn clip(&mut self, call: &str, start: f64, end: f64) -> String {
+        let clip = self.file(&format!("{call}.wav"), format!("sound {call}").as_bytes(), "audio/wav");
+        let input = json!({"media_sha256": self.subject, "start_s": start, "end_s": end, "frames": 0,
+            "sound": false, "clip": true});
+        let made = json!([{"kind": "geoint", "schema": "SoundClip", "payload":
+            {"clip_sha256": clip, "media_sha256": self.subject, "start_s": start, "end_s": end}}]);
+        self.result(call, "media_watch", input, made, &[(&clip, "audio/wav")]);
+        clip
+    }
+
+    fn heard_by(&self, max_s: f64, replies: &[Value]) -> FakeContext {
+        let mut llm = FakeLlm::new(replies.iter().map(Value::to_string));
+        llm.hearing = Some(Hearing { max_s });
+        self.context_with(llm)
+    }
+}
+
+fn labels_of(ctx: &FakeContext, call: usize) -> Vec<String> {
+    ctx.llm_calls()[call].sounds.iter().map(|s| s.label.clone()).collect()
+}
+
+#[tokio::test]
+async fn ai018_a_model_that_hears_gets_the_sound_and_no_transcript_is_made() {
+    let case = Case::video();
+    let opening = |ctx: &FakeContext| calls(ctx, "finish_round").remove(0)["tool_calls"].clone();
+    // The provider's limit and the setting both hold.
+    for (max_s, end_s) in [(180.0, 180.0), (1200.0, 300.0)] {
+        let ctx = case.heard_by(max_s, &[]);
+        run(&ctx, 1).await.unwrap();
+        let asked = opening(&ctx);
+        assert_eq!(asked.as_array().unwrap().len(), 2);
+        assert_eq!(asked[1]["tool"], "media_watch");
+        assert_eq!(
+            asked[1]["input"],
+            json!({"media_sha256": case.subject, "end_s": end_s, "frames": 0, "sound": false, "clip": true})
+        );
+    }
+    // Switched off, it is as for a model that can't hear.
+    let ctx = with_switch(case.heard_by(1200.0, &[]), "max_listen_s", json!(0));
+    run(&ctx, 1).await.unwrap();
+    assert_eq!(opening(&ctx)[1]["tool"], "media_transcribe");
+}
+
+#[tokio::test]
+async fn ai018_what_the_model_heard_is_a_clue_at_its_moment() {
+    let (mut case, clip) = Case::video().listened(60.0);
+    case.step("triage", json!({"round": 2, "reasoning": "", "scene_tags": ["video"], "skills": []}));
+    let audio = |n: &str, reading: Value| {
+        let mut c = clue(json!({"skill": ""}));
+        let changes = json!({"ref": n, "type": "audio", "summary": format!("Heard {n}"), "picture": "", "box": [],
+            "reading": reading, "constraints": []});
+        c.as_object_mut().unwrap().extend(changes.as_object().unwrap().clone());
+        c
+    };
+    let pair = |key: &str, value: &str| json!({"key": key, "value": value});
+    let clues = round_reply(json!({"clues": [
+        audio("words", json!([pair("quote", "Opole"), pair("time", "0:12")])),
+        audio("siren", json!([pair("sound", "two tones"), pair("time", "0:40")])),
+        // Past what was heard, and without a time.
+        audio("later", json!([pair("quote", "Brzeg"), pair("time", "1:10")])),
+        audio("whenever", json!([pair("quote", "Brzeg")])),
+    ]}));
+    let ctx = case.heard_by(1200.0, std::slice::from_ref(&clues));
+    run(&ctx, 3).await.unwrap();
+    let label = format!("P-{}", &clip[..8]);
+    assert_eq!(labels_of(&ctx, 0), [label.as_str()]);
+    let told = ctx.llm_calls()[0].values["investigation"].clone();
+    assert!(
+        told.contains(&format!("Recording {label:?}: the video's own sound from 0:00 to 1:00")),
+        "{told}"
+    );
+    assert!(!told.contains("not written down"), "{told}");
+    let added = calls(&ctx, "add_clues").remove(0);
+    let got: Vec<_> = added["clues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| json!([c["evidence_sha256"], c["value"]["at_s"], c["value"]["heard_by"].is_string()]))
+        .collect();
+    assert_eq!(got, [json!([clip, 12.0, true]), json!([clip, 40.0, false])]);
+    let why = "clue: its words aren't in a transcript, and its time is in no recording";
+    assert_eq!(whys(&own_step(&ctx)), [why, why]);
+
+    // The same trail with a model that can't hear: no sound is sent, and words need a transcript.
+    let ctx = case.context(&[clues]);
+    run(&ctx, 3).await.unwrap();
+    assert!(labels_of(&ctx, 0).is_empty());
+    assert!(ctx.llm_calls()[0].values["investigation"].contains("not written down"));
+    assert_eq!(whys(&own_step(&ctx)).len(), 3);
+}
+
+/// The newest stretches come first when not all of them fit, in the order of the video.
+#[tokio::test]
+async fn ai018_a_round_gives_no_more_sound_than_the_model_takes() {
+    let (mut case, first) = Case::video().listened(30.0);
+    case.step("triage", json!({"round": 2, "reasoning": "", "scene_tags": ["video"], "skills": []}));
+    let late = case.clip("2.1", 60.0, 80.0);
+    let name = |sha: &str| format!("P-{}", &sha[..8]);
+    for (max_s, shown) in [(60.0, vec![name(&first), name(&late)]), (40.0, vec![name(&late)]), (10.0, vec![])]
+    {
+        let ctx = case.heard_by(max_s, &[round_reply(json!({}))]);
+        run(&ctx, 3).await.unwrap();
+        assert_eq!(labels_of(&ctx, 0), shown, "{max_s}");
+    }
 }
 
 /// The limit on pictures holds for a video, and the frames with clues are kept before the others.

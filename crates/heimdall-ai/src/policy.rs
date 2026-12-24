@@ -295,6 +295,7 @@ pub async fn plan_provider<K: AsRef<str>, V: AsRef<str>>(
         plan,
         model: choice.model.clone(),
         vision: choice.vision,
+        hearing: choice.hearing(),
         auth,
         route: route_for(settings, &settings.ai.route)?,
         secrets,

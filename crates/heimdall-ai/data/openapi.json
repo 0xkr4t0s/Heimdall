@@ -608,6 +608,11 @@
             "type": "string",
             "title": "Standing"
           },
+          "takes_sound": {
+            "type": "boolean",
+            "title": "Takes Sound",
+            "description": "A question over this connection can carry sound, for a model that hears"
+          },
           "says": {
             "type": "string",
             "title": "Says"
@@ -665,6 +670,7 @@
           "connects_with",
           "billing",
           "standing",
+          "takes_sound",
           "says",
           "says_url",
           "manage_url",
@@ -690,6 +696,12 @@
             "type": "boolean",
             "default": false,
             "title": "Vision"
+          },
+          "hears": {
+            "type": "boolean",
+            "default": false,
+            "title": "Hears",
+            "description": "The model gets a video's sound itself, not only its transcript"
           }
         },
         "required": [
@@ -713,6 +725,18 @@
             "type": "boolean",
             "default": false,
             "title": "Vision"
+          },
+          "hears": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hears",
+            "description": "The model takes sound. Null: as far as is known of it. Without effect where the connection takes none."
           },
           "price": {
             "anyOf": [
@@ -774,6 +798,18 @@
             "title": "Vision",
             "description": "It takes pictures. Null when the provider's list doesn't say."
           },
+          "hears": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hears",
+            "description": "It takes sound over this connection. Null when neither the provider's list nor its documentation says."
+          },
           "price": {
             "anyOf": [
               {
@@ -791,6 +827,7 @@
           "id",
           "name",
           "vision",
+          "hears",
           "price"
         ],
         "title": "AiPlanModel",

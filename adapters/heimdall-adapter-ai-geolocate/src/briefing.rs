@@ -336,7 +336,9 @@ fn hint(tool: &str) -> &'static str {
         "media_watch" => {
             "Shows a stretch of a video, start_s to end_s, as one sheet of frames with their times. With frames \
              1 it saves the frame at start_s at full size, to read, crop or search with. With sound true it \
-             also draws the sound as a picture; leave it false unless you need that."
+             also draws the sound as a picture; leave it false unless you need that. With clip true, sound \
+             false and frames 0 it saves the stretch's sound: you hear it in the next round if you were given \
+             a recording in this one."
         }
         "media_transcribe" => "Writes down the speech in a recording and names its language.",
         "web_search" => {

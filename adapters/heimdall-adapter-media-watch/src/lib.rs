@@ -5,8 +5,9 @@
 //! |--------|-------|
 //! | [`FrameSheet`] | frames spread evenly over the stretch, each with its time; a single frame comes at full size |
 //! | [`SoundPicture`] | the sound as a spectrogram with its time axis, and the loudest moments in numbers |
+//! | [`SoundClip`] | the sound itself as a WAV file, for a model that hears (AI-018) |
 //!
-//! Whoever looks starts wide and then asks for a shorter stretch around what they saw. Both pictures are
+//! Whoever looks starts wide and then asks for a shorter stretch around what they saw. All of them are
 //! derived evidence (EVD-008). Everything runs locally, through ffmpeg.
 
 pub mod parse;
@@ -70,6 +71,8 @@ pub struct WatchInput {
     /// 0 for none.
     pub frames: u32,
     pub sound: bool,
+    /// Save the sound itself.
+    pub clip: bool,
 }
 
 impl WatchInput {
@@ -81,6 +84,7 @@ impl WatchInput {
             end_s: None,
             frames: DEFAULT_FRAMES,
             sound: true,
+            clip: false,
         }
     }
 }
@@ -145,10 +149,15 @@ impl AdapterInput for WatchInput {
             Some(Err(message)) => errors.push(InputError::at("sound", message)),
             None => {}
         }
+        match object.get("clip").map(lax::boolean) {
+            Some(Ok(clip)) => input.clip = clip,
+            Some(Err(message)) => errors.push(InputError::at("clip", message)),
+            None => {}
+        }
         if errors.is_empty() && input.end_s.is_some_and(|end| end <= input.start_s) {
             errors.push(InputError::at("end_s", "The end should come after the start"));
         }
-        if errors.is_empty() && input.frames == 0 && !input.sound {
+        if errors.is_empty() && input.frames == 0 && !input.sound && !input.clip {
             errors.push(InputError::new(Vec::new(), "Choose frames, the sound, or both"));
         }
         if errors.is_empty() { Ok(input) } else { Err(errors) }
@@ -188,6 +197,12 @@ impl AdapterInput for WatchInput {
                     "default": true,
                     "description": "Draw the sound as a picture: time from left to right, low to high tones from bottom to top, brighter is louder",
                     "title": "Sound",
+                    "type": "boolean",
+                },
+                "clip": {
+                    "default": false,
+                    "description": "Save the sound itself as a recording, for an AI that can listen",
+                    "title": "Recording",
                     "type": "boolean",
                 },
             },
@@ -233,6 +248,15 @@ pub struct SoundPicture {
     pub silent_share: f64,
     pub width: u32,
     pub height: u32,
+}
+
+/// The sound of the stretch as a recording of its own.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SoundClip {
+    pub clip_sha256: String,
+    pub media_sha256: String,
+    pub start_s: f64,
+    pub end_s: f64,
 }
 
 /// The stretch, once the file's length is known.
@@ -481,6 +505,29 @@ impl Bench<'_> {
     }
 }
 
+impl Bench<'_> {
+    async fn clip(&self, stretch: Stretch, preroll_s: f64) -> Result<SoundClip, AdapterError> {
+        self.ctx.progress(95.0, "Saving the sound").await?;
+        let out = self.ctx.scratch_dir()?.join("clip.wav");
+        let span = (stretch.start_s, stretch.span_s());
+        let argv = parse::clip_argv(&self.ffmpeg, &self.media, span, preroll_s, &out.to_string_lossy());
+        let run = self.tool(&argv).await?;
+        if run.returncode != 0 {
+            return Err(AdapterError::parse_error(format!("ffmpeg failed: {}", complaint(&run))));
+        }
+        let raw = tokio::fs::read(&out).await.map_err(|err| broken("can't read the recording", err))?;
+        let name =
+            format!("sound_{}_{:.1}-{:.1}s.wav", &self.media_sha256[..12], stretch.start_s, stretch.end_s);
+        let about = json!({"start_s": stretch.start_s, "end_s": stretch.end_s});
+        Ok(SoundClip {
+            clip_sha256: self.capture(raw, "audio/wav", name, "sound_clip", about).await?,
+            media_sha256: self.media_sha256.clone(),
+            start_s: stretch.start_s,
+            end_s: stretch.end_s,
+        })
+    }
+}
+
 /// The adapter. ffmpeg's version is asked once per adapter.
 #[derive(Debug, Clone, Default)]
 pub struct MediaWatch {
@@ -558,19 +605,25 @@ impl Adapter for MediaWatch {
                 None => missing.push("the file has no video".to_owned()),
             }
         }
-        if input.sound {
+        if input.sound || input.clip {
             if !probe.audio {
                 missing.push("the file has no sound".to_owned());
             } else if stretch.span_s() > bench.max_sound_s {
                 missing.push(format!(
-                    "the sound is drawn for at most {:.0} minutes at a time",
+                    "the sound is taken for at most {:.0} minutes at a time",
                     bench.max_sound_s / 60.0
                 ));
             } else if stretch.span_s() < MIN_SOUND_S {
-                missing.push("the stretch is too short to draw its sound".to_owned());
+                missing.push("the stretch is too short for its sound".to_owned());
             } else {
-                emit_result(ctx, &bench.sound(stretch, probe.preroll_s).await?).await?;
-                made.push("the sound".to_owned());
+                if input.sound {
+                    emit_result(ctx, &bench.sound(stretch, probe.preroll_s).await?).await?;
+                    made.push("the sound".to_owned());
+                }
+                if input.clip {
+                    emit_result(ctx, &bench.clip(stretch, probe.preroll_s).await?).await?;
+                    made.push("a recording".to_owned());
+                }
             }
         }
         if made.is_empty() {

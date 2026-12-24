@@ -388,6 +388,7 @@ fn system_blocks(system: &str) -> Value {
 
 /// The user turn: plain text, or each image (labelled) followed by the text (AI-008).
 fn content(prompt: &RenderedPrompt) -> Result<Value, AiError> {
+    prompt.assert_silent("Claude")?;
     if prompt.images.is_empty() {
         return Ok(json!(prompt.user));
     }

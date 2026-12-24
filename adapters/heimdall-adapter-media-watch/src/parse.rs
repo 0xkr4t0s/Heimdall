@@ -186,6 +186,53 @@ pub fn sound_argv(
     ])
 }
 
+/// Saves the sound of a stretch for a model that hears (AI-018): one channel, 16 kHz, 16 bits, and nothing
+/// of what else the file says about itself. Silence fills what the sound lacks, so a moment of the
+/// recording is `start_s` and that moment in the file.
+pub fn clip_argv(
+    ffmpeg: &str,
+    media: &str,
+    (start_s, span_s): (f64, f64),
+    preroll_s: f64,
+    out: &str,
+) -> Vec<String> {
+    let (from, skip) = approach(start_s, preroll_s);
+    let until = skip + span_s;
+    let filters = format!(
+        "aresample={SAMPLE_RATE}:async=1:first_pts=0,aformat=channel_layouts=mono,\
+         apad=whole_dur={until:.6},atrim=start={skip:.6}:end={until:.6},asetpts=PTS-STARTPTS"
+    );
+    owned(&[
+        ffmpeg,
+        "-hide_banner",
+        "-nostdin",
+        "-v",
+        "error",
+        "-protocol_whitelist",
+        "file,pipe",
+        "-ss",
+        &format!("{from:.6}"),
+        "-t",
+        &format!("{until:.6}"),
+        "-i",
+        media,
+        "-map",
+        "0:a:0",
+        "-af",
+        &filters,
+        "-map_metadata",
+        "-1",
+        "-fflags",
+        "+bitexact",
+        "-c:a",
+        "pcm_s16le",
+        "-f",
+        "wav",
+        "-y",
+        out,
+    ])
+}
+
 /// A moment of the sound and how loud it is, in dB below the loudest a file can hold.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Level {

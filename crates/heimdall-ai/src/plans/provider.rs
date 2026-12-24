@@ -10,6 +10,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use heimdall_core::config::Effort;
 use heimdall_core::errors::ErrorClass;
 use heimdall_core::secret::Secret;
+use heimdall_core::sound::{Hearing, Sound};
 use heimdall_egress::{ROUTE_CHECK_TIMEOUT, ResolvedRoute, build_sdk_http_client, ensure_route_up};
 use heimdall_imaging::assert_metadata_free;
 use heimdall_store::Database;
@@ -54,6 +55,8 @@ pub struct PlanConfig {
     pub plan: &'static Plan,
     pub model: String,
     pub vision: bool,
+    /// See [`Choice::hearing`](super::Choice::hearing).
+    pub hearing: Option<Hearing>,
     pub auth: PlanAuth,
     pub route: ResolvedRoute,
     pub secrets: Secrets,
@@ -64,12 +67,12 @@ pub struct PlanConfig {
 
 #[derive(Debug, Clone)]
 pub struct PlanProvider {
-    pub(super) config: PlanConfig,
-    pub(super) client: reqwest::Client,
-    pub(super) server: AuthServer,
-    pub(super) base_url: String,
-    pub(super) models_url: String,
-    pub(super) sleep_between_retries: bool,
+    config: PlanConfig,
+    client: reqwest::Client,
+    server: AuthServer,
+    base_url: String,
+    models_url: String,
+    sleep_between_retries: bool,
 }
 
 /// One answer.
@@ -124,6 +127,9 @@ pub struct PlanModel {
     pub name: String,
     /// It takes pictures. `None` when the list doesn't say.
     pub vision: Option<bool>,
+    /// It takes sound, over this provider. `None` when neither the list nor its documentation says.
+    #[serde(default)]
+    pub hears: Option<bool>,
     /// `None` when the list doesn't say, and for the subscriptions.
     #[serde(default)]
     pub price: Option<ListedPrice>,
@@ -166,7 +172,7 @@ impl PlanProvider {
         &self.config.secrets
     }
 
-    pub(super) async fn credential(&self, rejected: Option<&Secret>) -> Result<Secret, AiError> {
+    async fn credential(&self, rejected: Option<&Secret>) -> Result<Secret, AiError> {
         match &self.config.auth {
             PlanAuth::Key(key) => Ok(key.clone()),
             PlanAuth::ChatGpt { db, master } => {
@@ -222,6 +228,11 @@ impl PlanProvider {
             content.push(json!({"type": "input_text", "text": format!("Image: {}", image.label())}));
             content.push(json!({"type": "input_image", "detail": "high", "image_url": data_url(image)}));
         }
+        for sound in &prompt.sounds {
+            content.push(json!({"type": "input_text", "text": format!("Recording: {}", sound.label())}));
+            let data = format!("data:audio/wav;base64,{}", B64.encode(sound.data()));
+            content.push(json!({"type": "input_audio", "audio_url": data}));
+        }
         content.push(json!({"type": "input_text", "text": prompt.user}));
         let mut body = json!({
             "model": self.config.model,
@@ -257,7 +268,7 @@ impl PlanProvider {
         effort: Option<&str>,
     ) -> Result<Value, AiError> {
         let system = system_with(prompt, schema);
-        let user = if prompt.images.is_empty() {
+        let user = if prompt.images.is_empty() && prompt.sounds.is_empty() {
             json!(prompt.user)
         } else {
             let mut parts = Vec::new();
@@ -265,6 +276,11 @@ impl PlanProvider {
                 assert_metadata_free(image.data())?;
                 parts.push(json!({"type": "text", "text": format!("Image: {}", image.label())}));
                 parts.push(json!({"type": "image_url", "image_url": {"url": data_url(image)}}));
+            }
+            for sound in &prompt.sounds {
+                let data = json!({"data": B64.encode(sound.data()), "format": "wav"});
+                parts.push(json!({"type": "text", "text": format!("Recording: {}", sound.label())}));
+                parts.push(json!({"type": "input_audio", "input_audio": data}));
             }
             parts.push(json!({"type": "text", "text": prompt.user}));
             Value::Array(parts)
@@ -387,7 +403,7 @@ impl PlanProvider {
         self.config.plan.name
     }
 
-    pub(super) fn transport(&self, e: &reqwest::Error) -> AiError {
+    fn transport(&self, e: &reqwest::Error) -> AiError {
         if e.is_timeout() {
             AiError::timeout(format!("{} timed out", self.name()))
         } else {
@@ -619,8 +635,25 @@ impl PlanProvider {
         }
     }
 
+    /// Refuses more sound than the model takes over this provider.
+    fn assert_heard(&self, prompt: &RenderedPrompt) -> Result<(), AiError> {
+        let Some(Hearing { max_s }) = self.config.hearing else {
+            return prompt.assert_silent(&self.config.model);
+        };
+        let asked: f64 = prompt.sounds.iter().map(Sound::seconds).sum();
+        if asked <= max_s {
+            return Ok(());
+        }
+        Err(AiError::invalid_input(format!(
+            "{}: {asked:.0} s of sound, and {} takes {max_s:.0} s at a time",
+            prompt.id,
+            self.name()
+        )))
+    }
+
     async fn preflight(&self, prompt: &RenderedPrompt) -> Result<(), AiError> {
         check_prompt(prompt, &self.config.secrets)?;
+        self.assert_heard(prompt)?;
         ensure_route_up(&self.config.route, ROUTE_CHECK_TIMEOUT).await?;
         Ok(())
     }
@@ -650,7 +683,11 @@ impl PlanProvider {
                 Fault::Again(e, _) | Fault::Final(e) | Fault::Effort(e) => return Err(e),
             }
         };
-        read_models(&body, self.per_token()).ok_or_else(|| self.unexpected())
+        let mut models = read_models(&body, self.per_token()).ok_or_else(|| self.unexpected())?;
+        for model in &mut models {
+            model.hears = self.config.plan.id.hears(&model.id, model.hears);
+        }
+        Ok(models)
     }
 }
 
@@ -692,7 +729,8 @@ fn read_models(body: &Value, per_token: bool) -> Option<Vec<PlanModel>> {
         let id = item["slug"].as_str().or_else(|| item["id"].as_str()).filter(|id| !id.is_empty())?;
         let id = id.strip_prefix("models/").unwrap_or(id);
         let name = item["display_name"].as_str().or_else(|| item["name"].as_str()).unwrap_or(id);
-        let mut model = PlanModel { id: id.to_owned(), name: name.to_owned(), vision: None, price: None };
+        let mut model =
+            PlanModel { id: id.to_owned(), name: name.to_owned(), vision: None, hears: None, price: None };
         if !per_token {
             return Some(model);
         }
@@ -706,6 +744,7 @@ fn read_models(body: &Value, per_token: bool) -> Option<Vec<PlanModel>> {
             return None;
         }
         model.vision = has(&architecture["input_modalities"], "image").or_else(|| can["vision"].as_bool());
+        model.hears = has(&architecture["input_modalities"], "audio");
         let price = &item["pricing"];
         model.price = per_million(&price["prompt"])
             .zip(per_million(&price["completion"]))
@@ -878,6 +917,10 @@ impl LlmProvider for PlanProvider {
 
     fn vision(&self) -> bool {
         self.config.vision
+    }
+
+    fn hearing(&self) -> Option<Hearing> {
+        self.config.hearing
     }
 
     fn as_any(&self) -> &dyn std::any::Any {
