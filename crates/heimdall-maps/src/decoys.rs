@@ -98,21 +98,29 @@ fn apart(a: (i64, i64), b: (i64, i64)) -> i64 {
     round(a.0 - b.0).max(round(a.1 - b.1))
 }
 
-/// Four different points, one of them `square`; all four in populated land if that can be had, else
-/// on land. The condition is on all four alike, so meeting it says nothing about which is which.
+/// What kind of land a square is by what the world map holds there: populated, any land, or sea.
+fn kind(held: usize) -> usize {
+    [LAND, POPULATED].iter().filter(|least| held >= **least).count()
+}
+
+/// Four different points, one of them `square`, all of the same kind of land if that can be had, else
+/// as many as can. The kind has to be the same, and not just good enough: a lonely place among towns
+/// would be the one that had to make do.
 fn draw(square: (i64, i64), holds: impl Fn((i64, i64)) -> usize) -> Moves {
     let at = |(dx, dy): (i64, i64)| ((square.0 + dx).rem_euclid(SIDE), (square.1 + dy).rem_euclid(SIDE));
-    let good =
-        |moves: &Moves, least: usize| holds(square) >= least && moves.iter().all(|m| holds(at(*m)) >= least);
-    for least in [POPULATED, LAND] {
-        for _ in 0..DRAWS {
-            let moves = points();
-            if good(&moves, least) {
-                return moves;
-            }
+    let own = kind(holds(square));
+    let mut best = (0, points());
+    for _ in 0..DRAWS {
+        let moves = points();
+        let alike = moves.iter().filter(|m| kind(holds(at(**m))) == own).count();
+        if alike == moves.len() {
+            return moves;
+        }
+        if alike > best.0 {
+            best = (alike, moves);
         }
     }
-    points()
+    best.1
 }
 
 /// Four different points drawn alike, as seen from the first.
@@ -167,11 +175,18 @@ mod tests {
     }
 
     #[test]
-    fn decoys_lie_on_land_where_there_is_some() {
+    fn decoys_lie_on_the_same_kind_of_land_as_the_place() {
         // Land to the east of 70, sea to the west.
         for _ in 0..50 {
             let moves = draw((72, 40), |(x, _)| if x >= 70 { 20_000 } else { 93 });
             assert!(moves.iter().all(|(dx, _)| 72 + dx >= 70));
+        }
+        // A lonely place with towns to the east gets lonely decoys, and one at sea decoys at sea.
+        for own in [5_000, 93] {
+            for _ in 0..50 {
+                let moves = draw((72, 40), |(x, _)| if x > 73 { 20_000 } else { own });
+                assert!(moves.iter().all(|(dx, _)| 72 + dx <= 73), "{own}");
+            }
         }
         // An island: any will do.
         draw((72, 40), |s| if s == (72, 40) { 20_000 } else { 93 });
