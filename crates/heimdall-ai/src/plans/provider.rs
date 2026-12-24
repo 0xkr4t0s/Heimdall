@@ -64,12 +64,12 @@ pub struct PlanConfig {
 
 #[derive(Debug, Clone)]
 pub struct PlanProvider {
-    config: PlanConfig,
-    client: reqwest::Client,
-    server: AuthServer,
-    base_url: String,
-    models_url: String,
-    sleep_between_retries: bool,
+    pub(super) config: PlanConfig,
+    pub(super) client: reqwest::Client,
+    pub(super) server: AuthServer,
+    pub(super) base_url: String,
+    pub(super) models_url: String,
+    pub(super) sleep_between_retries: bool,
 }
 
 /// One answer.
@@ -166,7 +166,7 @@ impl PlanProvider {
         &self.config.secrets
     }
 
-    async fn credential(&self, rejected: Option<&Secret>) -> Result<Secret, AiError> {
+    pub(super) async fn credential(&self, rejected: Option<&Secret>) -> Result<Secret, AiError> {
         match &self.config.auth {
             PlanAuth::Key(key) => Ok(key.clone()),
             PlanAuth::ChatGpt { db, master } => {
@@ -387,7 +387,7 @@ impl PlanProvider {
         self.config.plan.name
     }
 
-    fn transport(&self, e: &reqwest::Error) -> AiError {
+    pub(super) fn transport(&self, e: &reqwest::Error) -> AiError {
         if e.is_timeout() {
             AiError::timeout(format!("{} timed out", self.name()))
         } else {

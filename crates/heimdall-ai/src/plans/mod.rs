@@ -17,6 +17,7 @@
 pub mod chatgpt;
 pub mod desk;
 pub mod helper;
+mod probe;
 mod provider;
 pub mod routes;
 
