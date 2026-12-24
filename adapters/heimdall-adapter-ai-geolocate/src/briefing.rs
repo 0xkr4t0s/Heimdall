@@ -15,7 +15,7 @@ use crate::check::{Named, common};
 use crate::pages;
 use crate::pictures::{self, Picture};
 use crate::text::{clip, defuse, one_line};
-use crate::video::Video;
+use crate::video::{TranscriptLimits, Video};
 
 /// An investigation with short names for its clues and candidates.
 #[derive(Debug, Clone, Copy)]
@@ -174,8 +174,8 @@ pub fn shortlist(refs: &Refs<'_>) -> String {
 pub enum About<'a> {
     Nothing,
     Picture(&'a Picture),
-    /// The video, the pictures shown of it, and how much of its transcript is given.
-    Video(&'a Video, &'a [Picture], usize),
+    /// The video, the pictures shown of it, and the limits on its transcript.
+    Video(&'a Video, &'a [Picture], TranscriptLimits),
 }
 
 /// The `<investigation>` block. `toolbox` is what a round has left; a session counts otherwise.
@@ -190,8 +190,8 @@ pub fn investigation(refs: &Refs<'_>, toolbox: Option<&ToolBox>, about: About<'_
         About::Picture(p) => {
             let _ = writeln!(out, "Picture {:?}: {} x {} pixels as shown.", p.label, p.shown.0, p.shown.1);
         }
-        About::Video(video, shown, transcript_chars) => {
-            let _ = writeln!(out, "{}", video.about(shown, transcript_chars));
+        About::Video(video, shown, limits) => {
+            let _ = writeln!(out, "{}", video.about(shown, limits));
         }
     }
     if let Some(toolbox) = toolbox {

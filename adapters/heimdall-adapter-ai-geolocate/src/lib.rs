@@ -60,7 +60,7 @@ use crate::check::{Dropped, Notes, Reference};
 use crate::pages::Page;
 use crate::pictures::Picture;
 use crate::text::{clip, defuse, one_line};
-use crate::video::Video;
+use crate::video::{TranscriptLimits, Video};
 pub use input::RoundInput;
 pub use reply::{ChallengeReply, RoundReply, TriageReply};
 
@@ -114,7 +114,7 @@ struct Limits {
     images: usize,
     /// The same for a video, whose frames are pictures of their own.
     video_images: usize,
-    transcript_chars: usize,
+    transcript: TranscriptLimits,
     skills: usize,
     chars: usize,
     reference_chars: usize,
@@ -177,7 +177,7 @@ impl Limits {
         Ok(Self {
             images: size("max_images")?.max(1),
             video_images: size("max_video_images")?.max(1),
-            transcript_chars: size("transcript_chars")?,
+            transcript: TranscriptLimits { chars: size("transcript_chars")?, runs: size("max_transcripts")? },
             skills: size("max_skills")?,
             chars: size("max_chars")?,
             reference_chars: size("reference_chars")?,
@@ -207,7 +207,7 @@ impl Limits {
     /// What a briefing says about the subject.
     fn about<'a>(&self, video: Option<&'a Video>, pictures: &'a [Picture]) -> About<'a> {
         match (video, pictures.first()) {
-            (Some(video), _) => About::Video(video, pictures, self.transcript_chars),
+            (Some(video), _) => About::Video(video, pictures, self.transcript),
             (None, Some(subject)) => About::Picture(subject),
             (None, None) => About::Nothing,
         }
@@ -328,6 +328,7 @@ impl Round<'_> {
             pictures: self.pictures,
             results: &results,
             max: self.limits.tool_calls,
+            transcripts: self.limits.transcript.runs,
             video: self.video.map(|_| self.state.investigation.subject_sha256.as_str()),
         };
         let mut calls = check::tool_calls(given, &tools, notes);

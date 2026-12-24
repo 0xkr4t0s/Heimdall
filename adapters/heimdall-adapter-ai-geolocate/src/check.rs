@@ -493,6 +493,8 @@ pub struct Tools<'a> {
     /// Every result the trail still has.
     pub results: &'a [ToolResult],
     pub max: usize,
+    /// How often one recording may be written down, the opening round's run included.
+    pub transcripts: usize,
     /// Set when the subject is a video: its hash, which no tool for pictures takes.
     pub video: Option<&'a str>,
 }
@@ -585,6 +587,16 @@ pub fn tool_calls(given: &[Value], t: &Tools<'_>, notes: &mut Notes) -> Vec<Tool
         if out.iter().any(|c| c.tool == tool && c.input == input) {
             notes.drop("tool_call", &shown, "twice in one answer");
             continue;
+        }
+        if tool == video::TRANSCRIBE {
+            // Another language or a translation is a new input, but the same sound.
+            let media = input.get("media_sha256").and_then(Value::as_str).unwrap_or("");
+            let asked = out.iter().filter(|c| c.tool == tool && video::is_of(&c.input, media)).count();
+            if video::transcripts(t.results, media) + asked >= t.transcripts {
+                let why = format!("this recording may be written down {} times at most", t.transcripts);
+                notes.drop("tool_call", &shown, why);
+                continue;
+            }
         }
         if out.len() >= t.max.min(left) {
             let why =
