@@ -1,10 +1,8 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { ArrowDownIcon, ArrowUpIcon, FileIcon, LinkIcon } from "lucide-react"
 import type * as maplibregl from "maplibre-gl"
 
-import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type {
   DossierChainLink,
   DossierChainNow,
@@ -30,6 +28,8 @@ import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import { viewOf } from "./model"
 import { Sources } from "./sources"
+import { fallbackImagery } from "@/features/map/style"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 // What a block shows now. Everything here is the API's answer; nothing of it is kept in the dossier.
 
@@ -279,7 +279,7 @@ function MapBlock({
   /** Shows only this part from now on, or all of it again. */
   onViewChange?: (view: ViewBounds | null) => void
 }) {
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const [colors, setColors] = React.useState(readColors)
   React.useEffect(() => observeTheme(() => setColors(readColors())), [])
   const overlay = React.useMemo(
@@ -336,11 +336,7 @@ function MapBlock({
         {config.data ? (
           <MapView
             config={config.data}
-            imagery={
-              config.data.basemap
-                ? null
-                : (config.data.imagery[0]?.name ?? null)
-            }
+            imagery={fallbackImagery(config.data)}
             overlay={overlay}
             onReady={(m) => {
               map.current = m

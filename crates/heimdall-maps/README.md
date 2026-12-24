@@ -8,7 +8,11 @@ The map's server side in Rust (card R17, ADR-0043, GEO-003): the PMTiles v3 form
 | `extract` | `RangeReader`, `plan`, `wanted_ids`, `spans`, `extract()` (header, directories, merged range reads, four at a time), the extract's metadata and header | `maps/extract.py` |
 | `basemap` | `MapPaths`, `basemap_info`, `fetch_basemap` (latest build, extract, glyphs and sprites eight at a time, manifest), the retrying `get` | `maps/basemap.py` |
 | `tiles` | `TileService` (source check, Redis rate limit `ratelimit:tiles:<name>`, egress client per route), `TileCache` (atomic writes, absent markers), `sniff_image` | `maps/tiles.py` |
-| `routes` | `router(MapsState)`: `GET /map/config`, `/map/basemap.pmtiles` (ranges), `/map/fonts/{fontstack}/{file}`, `/map/sprites/{name}`, `/map/tiles/{source}/{z}/{x}/{y}` | `api/routes/mapping.py` |
+| `cover` | Which blocks are asked for in place of one tile, with their three decoys (13 §8.2, ADR-0076) | new |
+| `flights` | One fetch per group of blocks, two at a time, a failure remembered for 15 s | new |
+| `streets` | The street map read by range from the planet archive, and its groups on disk | new |
+| `streaming` | On or off, the built-in satellite source, the world map that installs itself | new |
+| `routes` | `router(MapsState)`: `/map/streaming`, `/map/streets/{z}/{x}/{y}`, `GET /map/config`, `/map/basemap.pmtiles` (ranges), `/map/fonts/{fontstack}/{file}`, `/map/sprites/{name}`, `/map/tiles/{source}/{z}/{x}/{y}` | `api/routes/mapping.py` |
 | `pyjson`, `pystr`, `pyfmt`, `urljoin` | The parts of Python's `json`, `str`, number formatting and `urljoin` the above depend on (ordered objects, lone surrogates, `$` before a final newline, Unicode digits) | standard library |
 
 Every request goes through `heimdall-egress`: `fetch_basemap` and the tile service build their clients with `build_http_client(route_for(settings, "basemap" | "tiles"))` after `ensure_route_up`, and fail closed when the route is down. `heimdall-api` (R21) mounts `router(state)` under `/api` behind the operator sign-in, security headers and fallbacks; `MapsState` holds the settings and an `Arc<dyn TileRequester>` (R21 passes a `TileService` on its Redis connection). The CLI (R22) calls `fetch_basemap(&settings, &FetchOptions, say)`. The crate also depends on `heimdall-evidence` (layer 2) for FastAPI's `FileResponse` and the pydantic response writer.

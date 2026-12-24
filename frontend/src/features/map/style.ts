@@ -7,6 +7,7 @@ import type {
 } from "maplibre-gl"
 
 import type { MapConfig } from "@/api/gen/types.gen"
+import { AREA_PROTOCOL } from "./area-protocol"
 import { HATCH_PREFIX, MARK_PREFIX, MOVER_PREFIX, NAME_SEP } from "./marks"
 
 // The MapLibre style for Heimdall's map (docs/13-geolocation.md §8). Everything it references comes
@@ -77,6 +78,26 @@ function absolute(origin: string, path: string): string {
   return path.startsWith("http") ? path : `${origin}${path}`
 }
 
+/** Whether there is a street map: one that streams, or a downloaded one. */
+export function hasStreets(config: MapConfig): boolean {
+  return Boolean(config.stream || config.basemap)
+}
+
+/** The imagery a map without a layer switch shows: none, unless there is nothing else to show. */
+export function fallbackImagery(config: MapConfig): string | null {
+  return hasStreets(config) ? null : (config.imagery[0]?.name ?? null)
+}
+
+/** The layers a map can switch between. */
+export function layerOptions(
+  config: MapConfig
+): { value: string; label: string }[] {
+  return [
+    ...(hasStreets(config) ? [{ value: "basemap", label: "Map" }] : []),
+    ...config.imagery.map((s) => ({ value: s.name, label: s.title })),
+  ]
+}
+
 export type StyleOptions = {
   /** Name of the imagery source to show under the labels, or null for the vector basemap only. */
   imagery: string | null
@@ -108,21 +129,30 @@ export function buildStyle(
   }
   const bm = config.basemap
   const flavorName = tokens.dark ? "dark" : "light"
-  if (bm) {
+  const stream = config.stream
+  if (stream || bm) {
     sources[BASEMAP_SOURCE] = {
       type: "vector",
-      url: `pmtiles://${absolute(origin, bm.url)}`,
+      ...(stream
+        ? {
+            tiles: [`${AREA_PROTOCOL}://${absolute(origin, stream.tiles)}`],
+            maxzoom: stream.max_zoom,
+          }
+        : bm
+          ? { url: `pmtiles://${absolute(origin, bm.url)}` }
+          : {}),
       attribution: config.attribution,
     }
     style = layers(BASEMAP_SOURCE, basemapFlavor(tokens), { lang: "en" })
-    if (!bm.glyphs) style = style.filter((l) => l.type !== "symbol") // no fonts: no labels
+    if (!bm?.glyphs) style = style.filter((l) => l.type !== "symbol") // no fonts: no labels
   }
   const raster = config.imagery.find((s) => s.name === imagery)
   if (raster) {
     const id = `imagery-${raster.name}`
+    const tiles = absolute(origin, raster.tiles)
     sources[id] = {
       type: "raster",
-      tiles: [absolute(origin, raster.tiles)],
+      tiles: [raster.covered ? `${AREA_PROTOCOL}://${tiles}` : tiles],
       tileSize: 256,
       minzoom: raster.min_zoom,
       maxzoom: raster.max_zoom,

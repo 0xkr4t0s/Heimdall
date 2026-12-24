@@ -1,13 +1,12 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
-
-import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { MapConfig } from "@/api/gen/types.gen"
 import { PageHeader } from "@/components/page-header"
 import { Segmented } from "@/components/segmented"
 import { Skeleton } from "@/components/ui/skeleton"
 import { readPreference, writePreference } from "@/lib/preferences"
 import { MapView } from "./map-view"
+import { layerOptions } from "./style"
+import { useMapConfig } from "./use-map-config"
 
 // The Map page (MG.4): the basemap and imagery sources, until the case Map tab (MG.8) and the
 // geolocation workspace put things on it.
@@ -15,6 +14,7 @@ import { MapView } from "./map-view"
 const LAYER_PREF = "map.layer"
 
 function description(cfg: MapConfig): string | undefined {
+  if (cfg.stream) return "Loads as you look around, with decoy areas"
   const bm = cfg.basemap
   if (!bm) return undefined
   const detail = bm.detail_bbox
@@ -24,7 +24,7 @@ function description(cfg: MapConfig): string | undefined {
 }
 
 export function MapPage() {
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const [layer, setLayer] = React.useState(
     () => readPreference(LAYER_PREF) ?? "basemap"
   )
@@ -46,10 +46,8 @@ export function MapPage() {
   }
   const cfg = config.data
   const imagery = cfg.imagery.find((s) => s.name === layer)?.name ?? null
-  const options = [
-    ...(cfg.basemap ? [{ value: "basemap", label: "Map" }] : []),
-    ...cfg.imagery.map((s) => ({ value: s.name, label: s.title })),
-  ]
+  const options = layerOptions(cfg)
+  const installing = !cfg.basemap && cfg.stream
   const choose = (value: string) => {
     setLayer(value)
     writePreference(LAYER_PREF, value)
@@ -71,7 +69,23 @@ export function MapPage() {
           ) : null
         }
       />
-      {cfg.basemap || cfg.imagery.length ? (
+      {installing ? (
+        <div
+          role="status"
+          className="m-6 rounded-lg border border-dashed p-8 text-base text-muted-foreground md:mx-10"
+        >
+          <p className="font-medium text-foreground">
+            {installing.state === "failed"
+              ? "The world map couldn't be installed yet"
+              : "Installing the world map"}
+          </p>
+          <p className="mt-2">
+            {installing.state === "failed"
+              ? `${installing.detail ?? "No reason given."} Heimdall tries again by itself.`
+              : "This happens once and takes a minute or two. The map opens here when it is ready."}
+          </p>
+        </div>
+      ) : cfg.basemap || cfg.imagery.length ? (
         <div className="min-h-[24rem] flex-1">
           <MapView
             config={cfg}
@@ -89,7 +103,7 @@ export function MapPage() {
             heimdall map fetch-basemap --bbox west,south,east,north
           </pre>
           <p className="mt-3">
-            Imagery sources are optional and set with HEIMDALL_MAP__IMAGERY.
+            Or turn on "Load maps as I look around" in Settings.
           </p>
         </div>
       )}

@@ -1,12 +1,10 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import type * as maplibregl from "maplibre-gl"
 
 import {
   addCandidateMutation,
   addClueMutation,
-  getMapConfigOptions,
   rejectCandidateMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
 import type {
@@ -72,6 +70,8 @@ import {
   useGeointMutation,
 } from "./parts"
 import { useLayerSwitches, useMapLayers } from "./use-map-layers"
+import { fallbackImagery, hasStreets, layerOptions } from "@/features/map/style"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 // The map pane (13 §8, §11): candidates with their state marks, the areas clues rule in or out, what
 // the tools found as layers that switch on and off, the ranked shortlist, and the tools to add a
@@ -127,7 +127,7 @@ export function MapPane({
   solver: SolverSummary | null | undefined
   toolTitles: Record<string, string>
 }) {
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const colors = useOverlayColors()
   const map = React.useRef<maplibregl.Map | null>(null)
   // The agent's first candidates bring the map to them; after that it stays where it is put.
@@ -251,12 +251,7 @@ export function MapPane({
 
   const cfg = config.data
   const imagery = cfg?.imagery.find((s) => s.name === layer)?.name ?? null
-  const layers = cfg
-    ? [
-        ...(cfg.basemap ? [{ value: "basemap", label: "Map" }] : []),
-        ...cfg.imagery.map((s) => ({ value: s.name, label: s.title })),
-      ]
-    : []
+  const layers = cfg ? layerOptions(cfg) : []
   const selected = candidates.find((c) => c.id === selectedCandidateId) ?? null
 
   return (
@@ -326,7 +321,7 @@ export function MapPane({
         {cfg ? (
           <MapView
             config={cfg}
-            imagery={cfg.basemap ? imagery : (imagery ?? cfg.imagery[0]?.name)}
+            imagery={imagery ?? fallbackImagery(cfg)}
             overlay={overlay}
             cursor={tool === "select" ? undefined : "crosshair"}
             onMapClick={onMapClick}
@@ -358,7 +353,7 @@ export function MapPane({
             onClose={() => setPicked(null)}
           />
         ) : null}
-        {cfg && !cfg.basemap && cfg.imagery.length === 0 ? (
+        {cfg && !hasStreets(cfg) && cfg.imagery.length === 0 ? (
           <p className="pointer-events-none absolute right-14 bottom-10 left-3 rounded-md border bg-card/95 px-3 py-2 text-xs text-muted-foreground">
             No basemap yet, so the map is blank. Fetch it once on the server
             with{" "}

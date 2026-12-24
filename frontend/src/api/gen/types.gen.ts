@@ -8040,6 +8040,12 @@ export type ImageryOut = {
      */
     attribution: string;
     /**
+     * Covered
+     *
+     * Fetched a block and its decoys at a time (13 §8.2): the tiles answer 202 while that goes on.
+     */
+    covered?: boolean;
+    /**
      * Max Zoom
      */
     max_zoom: number;
@@ -9565,6 +9571,63 @@ export type MapConfig = {
      * Imagery
      */
     imagery: Array<ImageryOut>;
+    stream?: MapStreamOut;
+};
+
+/**
+ * MapStreamOut
+ *
+ * The street map loaded as it is looked at; absent when the map is set to download only.
+ */
+export type MapStreamOut = {
+    /**
+     * Detail
+     *
+     * Why it couldn't be installed.
+     */
+    detail: string | null;
+    /**
+     * Max Zoom
+     */
+    max_zoom: number;
+    /**
+     * State
+     *
+     * Whether the world map is there yet.
+     */
+    state: 'ready' | 'installing' | 'failed';
+    /**
+     * Tiles
+     */
+    tiles: string;
+};
+
+/**
+ * MapStreaming
+ */
+export type MapStreaming = {
+    /**
+     * Detail
+     */
+    detail: string | null;
+    /**
+     * On
+     */
+    on: boolean;
+    /**
+     * State
+     */
+    state: 'ready' | 'installing' | 'failed' | 'off';
+};
+
+/**
+ * MapStreamingIn
+ */
+export type MapStreamingIn = {
+    /**
+     * On
+     */
+    on: boolean;
 };
 
 /**
@@ -21434,6 +21497,93 @@ export type GetSpriteResponses = {
      */
     200: unknown;
 };
+
+export type GetMapStreamingData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/map/streaming';
+};
+
+export type GetMapStreamingResponses = {
+    /**
+     * Successful Response
+     */
+    200: MapStreaming;
+};
+
+export type GetMapStreamingResponse = GetMapStreamingResponses[keyof GetMapStreamingResponses];
+
+export type SetMapStreamingData = {
+    body: MapStreamingIn;
+    path?: never;
+    query?: never;
+    url: '/api/map/streaming';
+};
+
+export type SetMapStreamingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetMapStreamingError = SetMapStreamingErrors[keyof SetMapStreamingErrors];
+
+export type SetMapStreamingResponses = {
+    /**
+     * Successful Response
+     */
+    200: MapStreaming;
+};
+
+export type SetMapStreamingResponse = SetMapStreamingResponses[keyof SetMapStreamingResponses];
+
+export type GetStreetTileData = {
+    body?: never;
+    path: {
+        /**
+         * Z
+         */
+        z: number;
+        /**
+         * X
+         */
+        x: number;
+        /**
+         * Y
+         */
+        y: number;
+    };
+    query?: never;
+    url: '/api/map/streets/{z}/{x}/{y}';
+};
+
+export type GetStreetTileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetStreetTileError = GetStreetTileErrors[keyof GetStreetTileErrors];
+
+export type GetStreetTileResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+    /**
+     * On its way: ask again
+     */
+    202: unknown;
+    /**
+     * Nothing there
+     */
+    204: void;
+};
+
+export type GetStreetTileResponse = GetStreetTileResponses[keyof GetStreetTileResponses];
 
 export type GetTileData = {
     body?: never;

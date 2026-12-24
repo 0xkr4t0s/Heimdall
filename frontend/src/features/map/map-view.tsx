@@ -9,6 +9,7 @@ import { Protocol } from "pmtiles"
 import type { MapConfig } from "@/api/gen/types.gen"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
+import { AREA_PROTOCOL, areaStatus, loadArea } from "./area-protocol"
 import { drawImage, IMAGE_SCALE } from "./marks"
 import {
   buildStyle,
@@ -30,6 +31,7 @@ function setUpMapLibre() {
   setUp = true
   maplibregl.setWorkerUrl(workerUrl)
   maplibregl.addProtocol("pmtiles", new Protocol().tile)
+  maplibregl.addProtocol(AREA_PROTOCOL, loadArea)
 }
 
 export function readMapTokens(): MapTokens {
@@ -219,11 +221,38 @@ export function MapView({
   }, [cursor])
 
   return (
-    <div
-      ref={container}
-      role="region"
-      aria-label="Map"
-      className={cn("relative h-full w-full bg-canvas", className)}
-    />
+    <div className={cn("relative h-full w-full", className)}>
+      <div
+        ref={container}
+        role="region"
+        aria-label="Map"
+        className="relative h-full w-full bg-canvas"
+      />
+      <AreaNote />
+    </div>
+  )
+}
+
+/** Says that an area is still coming, or why it isn't. */
+function AreaNote() {
+  const { waiting, problem } = React.useSyncExternalStore(
+    areaStatus.subscribe,
+    areaStatus.get
+  )
+  const text = waiting
+    ? "Loading this area…"
+    : problem
+      ? `Couldn't load this area: ${problem}`
+      : null
+  return (
+    <p
+      role="status"
+      className={cn(
+        "pointer-events-none absolute top-3 left-1/2 max-w-[80%] -translate-x-1/2 rounded-md border bg-card/95 px-3 py-1.5 text-xs text-muted-foreground",
+        text ? undefined : "sr-only"
+      )}
+    >
+      {text}
+    </p>
   )
 }

@@ -1,10 +1,9 @@
 import * as React from "react"
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import type { FeatureCollection } from "geojson"
 import type * as maplibregl from "maplibre-gl"
 
 import { errorMessage } from "@/api/errors"
-import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { ExploreItem, ExploreSet } from "@/api/gen/types.gen"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -14,6 +13,8 @@ import { MapView } from "@/features/map/map-view"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { entities, MAP_COLUMNS, placeOf, type Place } from "./model"
 import { exploreOptions } from "./queries"
+import { fallbackImagery } from "@/features/map/style"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 const FAMILIES = [1, 2, 3, 4, 5].map((n) => `--chart-${n}`)
 
@@ -68,7 +69,7 @@ export function SetMap({
   className?: string
   onOpen: (item: ExploreItem) => void
 }) {
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const found = useInfiniteQuery(
     exploreOptions({ set, columns: MAP_COLUMNS, limit: 500 })
   )
@@ -142,11 +143,7 @@ export function SetMap({
         {config.data ? (
           <MapView
             config={config.data}
-            imagery={
-              config.data.basemap
-                ? null
-                : (config.data.imagery[0]?.name ?? null)
-            }
+            imagery={fallbackImagery(config.data)}
             overlay={overlay}
             onReady={(m) => {
               map.current = m

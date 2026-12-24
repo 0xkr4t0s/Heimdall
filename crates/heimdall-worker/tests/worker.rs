@@ -59,7 +59,10 @@ async fn redis() -> (redis::Client, ConnectionManager) {
 }
 
 fn settings(vars: &[(&str, String)]) -> Settings {
-    Settings::from_vars(vars.iter().map(|(k, v)| ((*k).to_owned(), v.clone()))).unwrap()
+    // No worker of these tests installs the world map.
+    let quiet = [("HEIMDALL_MAP__STREAM".to_owned(), "false".to_owned())];
+    Settings::from_vars(quiet.into_iter().chain(vars.iter().map(|(k, v)| ((*k).to_owned(), v.clone()))))
+        .unwrap()
 }
 
 struct Env {

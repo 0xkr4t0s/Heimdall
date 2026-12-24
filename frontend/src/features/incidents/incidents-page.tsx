@@ -12,7 +12,6 @@ import { toast } from "sonner"
 import { ApiError, errorMessage } from "@/api/errors"
 import {
   getIncidentOptions,
-  getMapConfigOptions,
   listIncidentsOptions,
   removeIncidentMediaMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
@@ -54,6 +53,7 @@ import {
   togetherText,
 } from "./model"
 import { keepIncident } from "./queries"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 // MV-019: the images and videos of one event, each with its confirmed location and its time, on one
 // map and one time axis. A number ties an item's marker to its row. Everything the map and the axis
@@ -311,7 +311,7 @@ function IncidentMediaView({
   incident: IncidentOut
 }) {
   const { media, together } = incident
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const [selected, setSelected] = React.useState<string | null>(null)
   const [open, setOpen] = React.useState<Record<string, boolean>>({})
   const list = React.useRef<HTMLUListElement>(null)

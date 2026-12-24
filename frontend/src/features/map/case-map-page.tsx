@@ -6,7 +6,6 @@ import type * as maplibregl from "maplibre-gl"
 
 import {
   getEntityOptions,
-  getMapConfigOptions,
   getTimelineOptions,
   jobResultsOptions,
   listEntitiesOptions,
@@ -79,6 +78,8 @@ import {
 } from "./time-window"
 import { TrackingSection } from "./tracking-section"
 import { useMovers } from "./use-movers"
+import { fallbackImagery, hasStreets } from "./style"
+import { useMapConfig } from "./use-map-config"
 
 // The case Map tab (GEO-003): the locations the operator confirmed in the geolocation workbench,
 // read from the graph, other entities with coordinates, the GPS positions files carry in their own
@@ -109,7 +110,7 @@ const coords = (lat: number, lon: number) =>
 
 export function CaseMapPage({ caseId }: { caseId: string }) {
   const path = { case_id: caseId }
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const entities = useQuery(
     listEntitiesOptions({ path, query: { schema: [GEOLOCATION_SCHEMA] } })
   )
@@ -364,7 +365,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
   }
 
   const cfg = config.data
-  const hasMap = Boolean(cfg && (cfg.basemap || cfg.imagery.length))
+  const hasMap = Boolean(cfg && (hasStreets(cfg) || cfg.imagery.length))
   const nothing =
     ready &&
     pointCount === 0 &&
@@ -381,7 +382,7 @@ export function CaseMapPage({ caseId }: { caseId: string }) {
           {cfg ? (
             <MapView
               config={cfg}
-              imagery={cfg.basemap ? null : (cfg.imagery[0]?.name ?? null)}
+              imagery={fallbackImagery(cfg)}
               overlay={overlay}
               cursor={corners === null && !site ? undefined : "crosshair"}
               onMapClick={onMapClick}

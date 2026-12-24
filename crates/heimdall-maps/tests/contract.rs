@@ -33,8 +33,12 @@ impl TileRequester for NoWorker {
 #[tokio::test]
 async fn map_routes_answer_as_the_python_api_did() {
     let dir = tempfile::tempdir().unwrap();
-    let settings =
-        Settings::from_vars([("HEIMDALL_EVIDENCE_DIR", dir.path().to_string_lossy().into_owned())]).unwrap();
+    let settings = Settings::from_vars([
+        ("HEIMDALL_EVIDENCE_DIR", dir.path().to_string_lossy().into_owned()),
+        // The recording is of a map that doesn't stream.
+        ("HEIMDALL_MAP__STREAM", "false".to_owned()),
+    ])
+    .unwrap();
     let app: Router = Router::new()
         .nest("/api", router(MapsState { settings: Arc::new(settings), tiles: Arc::new(NoWorker) }))
         .fallback(heimdall_http::fallback::fallback)

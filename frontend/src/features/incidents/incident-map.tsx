@@ -9,6 +9,7 @@ import { MapView } from "@/features/map/map-view"
 import { observeTheme, token } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import { groupNear, numbersLabel, type Place } from "./model"
+import { fallbackImagery } from "@/features/map/style"
 
 /** Markers nearer than this on screen become one. */
 const NEAR_PX = 30
@@ -109,7 +110,7 @@ export function IncidentMap({
   return (
     <MapView
       config={config}
-      imagery={config.basemap ? null : (config.imagery[0]?.name ?? null)}
+      imagery={fallbackImagery(config)}
       overlay={overlay}
       onReady={setMap}
     />

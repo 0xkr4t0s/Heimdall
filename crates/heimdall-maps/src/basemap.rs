@@ -427,8 +427,8 @@ pub async fn fetch_assets(
         }
     }
     let results: Vec<Result<bool, MapError>> =
-        stream::iter(jobs.iter().map(|(url, dest, _, _)| async move {
-            let resp = get(client, url, &[]).await?;
+        stream::iter(jobs.clone().into_iter().map(|(url, dest, _, _)| async move {
+            let resp = get(client, &url, &[]).await?;
             if resp.status == 404 {
                 return Ok(false);
             }
@@ -441,7 +441,7 @@ pub async fn fetch_assets(
             if let Some(parent) = dest.parent() {
                 tokio::fs::create_dir_all(parent).await?;
             }
-            tokio::fs::write(dest, &resp.body).await?;
+            tokio::fs::write(&dest, &resp.body).await?;
             Ok(true)
         }))
         .buffered(ASSET_CONCURRENCY)

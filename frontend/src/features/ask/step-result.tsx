@@ -1,10 +1,8 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import type { FeatureCollection } from "geojson"
 import type * as maplibregl from "maplibre-gl"
 
-import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type {
   ExploreChain,
   ExploreItem,
@@ -37,6 +35,8 @@ import {
   textOf,
   type Json,
 } from "./model"
+import { fallbackImagery } from "@/features/map/style"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 const link = "text-accent-foreground hover:underline"
 
@@ -612,7 +612,7 @@ function PlacesMap({
 }: {
   places: { latitude: number; longitude: number }[]
 }) {
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const [overlay] = React.useState<FeatureCollection>(() => ({
     type: "FeatureCollection",
     features: places.map(({ latitude, longitude }) => ({
@@ -641,9 +641,7 @@ function PlacesMap({
     <div className="h-80 overflow-hidden rounded-lg border">
       <MapView
         config={config.data}
-        imagery={
-          config.data.basemap ? null : (config.data.imagery[0]?.name ?? null)
-        }
+        imagery={fallbackImagery(config.data)}
         overlay={overlay}
         onReady={fit}
       />
