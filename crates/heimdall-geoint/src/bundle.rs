@@ -27,7 +27,8 @@ use crate::service::{self, Confirmation, GeointError, Investigation, OPERATOR, R
 /// The manifest's `type`, by which a reader (the case export, W1.1) knows a bundle.
 pub const MANIFEST_TYPE: &str = "geolocation_verification";
 /// Raised when the manifest's shape changes in a way a reader has to know about. 2 added `marks`;
-/// everything version 1 has is as it was.
+/// everything version 1 has is as it was. `subject_frame` came later without a new version: it is
+/// null for anything but a video, and a reader that doesn't know it loses nothing it had.
 pub const MANIFEST_VERSION: i64 = 2;
 /// What the parts' `transform` names as the tool.
 const TOOL: &str = "heimdall-geoint";
@@ -37,7 +38,9 @@ const TOOL: &str = "heimdall-geoint";
 pub struct BundleRequest {
     pub accuracy_m: Option<f64>,
     pub label: Option<String>,
-    /// The part of the subject that was compared; none: the whole picture.
+    /// Of a video, the frame that was compared: it stands for the subject wherever a picture is needed.
+    pub subject_frame_sha256: Option<String>,
+    /// The part of the subject, or of its frame, that was compared; none: the whole picture.
     pub subject_box: Option<Region>,
     /// What it was compared with: any live evidence of the case but the subject.
     pub reference_sha256: Option<String>,
@@ -205,7 +208,8 @@ fn box_json(at: Option<PixelBox>) -> Value {
     at.map_or(Value::Null, |b| json!({"x": b.x, "y": b.y, "width": b.width, "height": b.height}))
 }
 
-/// Captures parts as evidence derived from the subject.
+/// Captures parts as evidence derived from the subject (or, pictures, from the frame of a video).
+#[derive(Clone, Copy)]
 struct Capture<'a> {
     store: &'a FilesystemBlobStore,
     case_id: &'a str,
@@ -334,7 +338,7 @@ pub async fn confirm_with_bundle(
     candidate_id: &str,
     req: &BundleRequest,
 ) -> Result<(CandidateView, Bundle)> {
-    let (subject, reference) = {
+    let (subject, frame, reference) = {
         let mut conn = db.acquire().await?;
         let (inv, _) = service::confirmable(&mut conn, candidate_id, false).await?;
         if inv.goal.is_some() {
@@ -350,15 +354,30 @@ pub async fn confirm_with_bundle(
             return Err(GeointError::new(422, "a region of the reference needs a reference"));
         }
         let subject = live(&mut conn, &inv.case_id, &inv.subject_sha256, "subject").await?;
+        let frame = match &req.subject_frame_sha256 {
+            Some(sha256) => {
+                let frame = live(&mut conn, &inv.case_id, sha256, "frame").await?;
+                let of_it = frame.derived_from_sha256.as_deref() == Some(&*subject.sha256);
+                if !subject.mime.starts_with("video/") || !is_picture(&frame) || !of_it {
+                    return Err(GeointError::new(422, format!("{sha256} is not a frame of the subject")));
+                }
+                Some(frame)
+            }
+            None => None,
+        };
+        if req.reference_sha256.is_some() && req.reference_sha256 == req.subject_frame_sha256 {
+            return Err(GeointError::new(422, "the reference is the subject itself"));
+        }
         let reference = match &req.reference_sha256 {
             Some(sha256) => Some(live(&mut conn, &inv.case_id, sha256, "reference").await?),
             None => None,
         };
-        (subject, reference)
+        (subject, frame, reference)
     };
+    // What the pictures are cut from.
+    let shown = frame.clone().unwrap_or_else(|| subject.clone());
     let drawn = {
-        let (store, subject, reference, req) =
-            (store.clone(), subject.clone(), reference.clone(), req.clone());
+        let (store, subject, reference, req) = (store.clone(), shown.clone(), reference.clone(), req.clone());
         tokio::task::spawn_blocking(move || draw(&store, &subject, reference.as_ref(), &req))
             .await
             .map_err(|e| GeointError::Internal(e.to_string()))??
@@ -367,6 +386,9 @@ pub async fn confirm_with_bundle(
     let mut tx = db.begin().await?;
     let conn: &mut PgConnection = &mut tx;
     let (inv, cand) = service::confirmable(conn, candidate_id, true).await?;
+    if let Some(item) = &frame {
+        live(conn, &inv.case_id, &item.sha256, "frame").await?;
+    }
     if let Some(item) = &reference {
         // It may have been deleted while the pictures were drawn.
         live(conn, &inv.case_id, &item.sha256, "reference").await?;
@@ -380,11 +402,12 @@ pub async fn confirm_with_bundle(
         investigation_id: &inv.id,
         candidate_id,
     };
+    let from_picture = Capture { subject_sha256: &shown.sha256, ..capture };
     let mut parts = Vec::new();
     let mut listed = Vec::new();
     if let Some((at, png)) = drawn.crop {
-        let shown = json!({"op": "crop", "box": box_json(Some(at))});
-        let part = capture.part(conn, "subject_crop", "subject_crop.png", png, shown).await?;
+        let how = json!({"op": "crop", "box": box_json(Some(at))});
+        let part = from_picture.part(conn, "subject_crop", "subject_crop.png", png, how).await?;
         listed.push(part_json(&part, json!({"box": box_json(Some(at))})));
         parts.push(part);
     }
@@ -395,15 +418,16 @@ pub async fn confirm_with_bundle(
         parts.push(part);
     }
     if let (Some(png), Some(item)) = (drawn.side_by_side, &reference) {
-        let left = parts.iter().find(|p| p.role == "subject_crop").map_or(&subject.sha256, |p| &p.sha256);
+        let left = parts.iter().find(|p| p.role == "subject_crop").map_or(&shown.sha256, |p| &p.sha256);
         let sides = json!({
             "left": {"sha256": left},
             "right": {"sha256": item.sha256, "box": box_json(drawn.reference_box)},
         });
         let mut transform = object(sides.clone());
         transform.insert("op".to_owned(), json!("side_by_side"));
-        let part =
-            capture.part(conn, "side_by_side", "side_by_side.png", png, Value::Object(transform)).await?;
+        let part = from_picture
+            .part(conn, "side_by_side", "side_by_side.png", png, Value::Object(transform))
+            .await?;
         listed.push(part_json(&part, sides));
         parts.push(part);
     }
@@ -444,6 +468,7 @@ pub async fn confirm_with_bundle(
         "marks": marks,
         "challenge": challenge,
         "subject": origin(&subject),
+        "subject_frame": frame.as_ref().map(origin),
         "parts": listed,
         "left_out": drawn.left_out,
     });

@@ -400,6 +400,8 @@ struct BundleConfirm {
     accuracy_m: Option<f64>,
     #[serde(default)]
     label: Option<String>,
+    #[serde(default)]
+    subject_frame_sha256: Option<String>,
     #[serde(default, deserialize_with = "lax::de_opt_vec_f64")]
     subject_box: Option<Vec<f64>>,
     #[serde(default)]
@@ -419,6 +421,7 @@ async fn confirm_with_bundle(State(st): State<GeointRoutes>, path: PathParams, b
     let request = BundleRequest {
         accuracy_m: body.accuracy_m,
         label: body.label,
+        subject_frame_sha256: body.subject_frame_sha256,
         subject_box: region(body.subject_box),
         reference_sha256: body.reference_sha256,
         reference_box: region(body.reference_box),

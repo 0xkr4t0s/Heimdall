@@ -2,6 +2,7 @@ import * as React from "react"
 
 import type {
   CandidateView,
+  ClueView,
   InvestigationView,
   StepView,
 } from "@/api/gen/types.gen"
@@ -15,12 +16,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { OpenedFrames } from "./frames"
 import {
   boxToPercent,
   candidateName,
   centreOf,
   evidenceUrl,
   formatLatLon,
+  framesOf,
+  videoFrames,
 } from "./model"
 import { inputClass } from "./parts"
 import { NO_BOX, Picture, readRegion, RegionFields } from "./picture"
@@ -42,6 +46,7 @@ export function ConfirmLocationDialog({
   onConfirmed = onClose,
   investigation: inv,
   candidate,
+  clues,
   steps,
   toolName,
   initialReference = null,
@@ -51,6 +56,7 @@ export function ConfirmLocationDialog({
   onConfirmed?: () => void
   investigation: InvestigationView
   candidate: CandidateView
+  clues: ClueView[]
   steps: StepView[]
   toolName: (id: string) => string
   /** The picture it was already being compared with. */
@@ -58,6 +64,9 @@ export function ConfirmLocationDialog({
 }) {
   const caseId = inv.case_id
   const isVideo = inv.subject_kind === "video"
+  /** Of a video, the frame that is compared. */
+  const [frame, setFrame] = React.useState<string | null>(null)
+  const picture = isVideo ? frame : inv.subject_sha256
   const [accuracy, setAccuracy] = React.useState(
     candidate.radius_m ? String(candidate.radius_m) : ""
   )
@@ -67,6 +76,12 @@ export function ConfirmLocationDialog({
   const [referenceRegion, setReferenceRegion] = React.useState(NO_BOX)
 
   const { evidence, choices } = useReferences(inv, steps, toolName)
+  const usable = framesOf(evidence.data ?? [], inv.subject_sha256)
+  const frames = isVideo
+    ? videoFrames(inv.subject_sha256, steps, clues).filter((f) =>
+        usable.has(f.sha256)
+      )
+    : []
   const confirm = useConfirmLocation(inv, onConfirmed)
 
   const { value, invalid: badAccuracy } = readAccuracy(accuracy)
@@ -100,17 +115,32 @@ export function ConfirmLocationDialog({
             <h3 className="text-base font-medium">Your picture</h3>
             {isVideo ? (
               <p className="text-sm text-muted-foreground">
-                A video has no single picture to mark, so the bundle has no crop
-                and no side-by-side.
+                {frames.length
+                  ? "Pick the frame that shows the place. Without one, the bundle has no crop and no side-by-side."
+                  : evidence.isPending
+                    ? "Loading the video's frames…"
+                    : "There is no opened frame of this video to compare, so the bundle has no crop and no side-by-side."}
               </p>
-            ) : (
+            ) : null}
+            {frames.length ? (
+              <OpenedFrames
+                caseId={caseId}
+                frames={frames}
+                selected={frame}
+                onSelect={(f) => {
+                  setFrame(f?.sha256 ?? null)
+                  setSubjectRegion(NO_BOX)
+                }}
+              />
+            ) : null}
+            {picture ? (
               <>
                 <p className="text-sm text-muted-foreground">
                   Drag over the part that shows the place, or leave it for the
                   whole picture.
                 </p>
                 <Picture
-                  src={evidenceUrl(inv.subject_sha256, caseId)}
+                  src={evidenceUrl(picture, caseId)}
                   testId="compare-subject"
                   draftBox={subject.box}
                   onDraw={(box) => setSubjectRegion(boxToPercent(box))}
@@ -123,7 +153,7 @@ export function ConfirmLocationDialog({
                   invalid={subject.invalid}
                 />
               </>
-            )}
+            ) : null}
           </section>
           <section
             aria-label="Compared with"
@@ -218,7 +248,8 @@ export function ConfirmLocationDialog({
                 path: { candidate_id: candidate.id },
                 body: {
                   accuracy_m: value,
-                  subject_box: isVideo ? null : subject.box,
+                  ...(frame ? { subject_frame_sha256: frame } : {}),
+                  subject_box: picture ? subject.box : null,
                   reference_sha256: reference,
                   reference_box: reference ? ref.box : null,
                   note: note.trim(),

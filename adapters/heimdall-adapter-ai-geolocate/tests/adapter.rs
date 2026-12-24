@@ -20,8 +20,8 @@ use serde_json::{Value, json};
 
 const INV: &str = "01JF6Z0000000000000000000A";
 const TS: &str = "2026-12-22T12:00:00Z";
-const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v1.md");
-const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v4.md");
+const TRIAGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_triage.v2.md");
+const ROUND_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_round.v5.md");
 const SESSION_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_session.v2.md");
 const CHALLENGE_PROMPT: &str = include_str!("../../../crates/heimdall-ai/prompts/geolocate_challenge.v1.md");
 
@@ -887,18 +887,12 @@ async fn nfr_text_in_the_data_cannot_leave_its_block() {
 // ---------- the model and the run ----------
 
 #[tokio::test]
-async fn geo011_a_model_that_cannot_see_or_a_video_ends_the_round_before_a_call() {
+async fn geo011_a_model_that_cannot_see_ends_the_round_before_a_call() {
     let case = Case::new();
     let mut blind = FakeLlm::new([]);
     blind.has_vision = false;
     let ctx = case.context_with(blind);
     assert_eq!(run(&ctx, 1).await.unwrap_err().class, ErrorClass::NotConfigured);
-    assert!(ctx.geoint_calls().is_empty());
-
-    let mut case = Case::new();
-    case.state["investigation"]["subject_kind"] = json!("video");
-    let ctx = case.context(&[]);
-    assert_eq!(run(&ctx, 1).await.unwrap_err().class, ErrorClass::InvalidInput);
     assert!(ctx.geoint_calls().is_empty());
 }
 
@@ -1314,4 +1308,201 @@ async fn geo024_a_challenge_that_fails_is_kept_and_the_round_still_ends() {
     run(&ctx, 2).await.unwrap();
     assert_eq!(ctx.llm_calls()[0].prompt, "geolocate_challenge");
     assert_eq!(calls(&ctx, "finish_round")[0]["done"], "Settled.");
+}
+
+// ---------- a video (GEO-019) ----------
+
+const VTT: &str = "WEBVTT\n\n00:00:12.000 --> 00:00:15.000\nWe just left Opole\n\n\
+    00:00:15.000 --> 00:00:18.500\nGłówne, next stop Brzeg.\n";
+
+impl Case {
+    /// An investigation on a video, with its tools on offer.
+    fn video() -> Self {
+        let mut case = Self::new();
+        case.subject = case.file("trip.mp4", b"no real video: only the tools open it", "video/mp4");
+        case.state["investigation"]["subject_sha256"] = json!(case.subject);
+        case.state["investigation"]["subject_kind"] = json!("video");
+        for tool in ["media_crop", "media_keyframes", "media_ocr", "media_transcribe", "media_watch"] {
+            case.offer(tool, "auto");
+        }
+        case
+    }
+
+    fn watched(&mut self, call: &str, input: Value, times: &[f64], size: (u32, u32), shade: u8) -> String {
+        let sheet = self.file(&format!("{call}.png"), &png(size.0, size.1, shade), "image/png");
+        let mut asked = json!({"media_sha256": self.subject});
+        asked.as_object_mut().unwrap().extend(input.as_object().unwrap().clone());
+        let start = asked["start_s"].as_f64().unwrap_or(0.0);
+        let payload = json!({"media_sha256": self.subject, "sheet_sha256": sheet, "start_s": start, "end_s": 90.0,
+            "times_s": times, "columns": 6, "rows": 4, "width": size.0, "height": size.1});
+        let results = json!([{"kind": "geoint", "schema": "FrameSheet", "payload": payload}]);
+        self.result(call, "media_watch", asked, results, &[(&sheet, "image/png")]);
+        sheet
+    }
+
+    /// The opening round and what its two calls brought.
+    fn opened(mut self) -> (Self, String, String) {
+        self.step("runtime", json!({"event": "overview", "round": 1, "tool_calls": []}));
+        let times: Vec<f64> = (0..24).map(|i| f64::from(i) * 3.75).collect();
+        let sheet = self.watched("1.1", json!({"frames": 24, "sound": false}), &times, (1200, 800), 20);
+        let vtt = self.file("trip.vtt", VTT.as_bytes(), "text/vtt");
+        let said =
+            json!([{"payload": {"media_sha256": self.subject, "transcript_sha256": vtt, "language": "en"}}]);
+        let input = json!({"media_sha256": self.subject});
+        self.result("1.2", "media_transcribe", input, said, &[(&vtt, "text/vtt")]);
+        (self, sheet, vtt)
+    }
+}
+
+#[tokio::test]
+async fn geo019_a_video_opens_with_its_frames_and_its_speech_and_no_model() {
+    let mut case = Case::video();
+    let ctx = case.context(&[]);
+    run(&ctx, 1).await.unwrap();
+    assert!(ctx.llm_calls().is_empty());
+    let step = &calls(&ctx, "add_step")[0];
+    assert_eq!((&step["kind"], &step["payload"]["event"]), (&json!("runtime"), &json!("overview")));
+    let asked = calls(&ctx, "finish_round").remove(0);
+    let inputs: Vec<_> =
+        asked["tool_calls"].as_array().unwrap().iter().map(|c| (&c["tool"], &c["input"])).collect();
+    assert_eq!(
+        inputs,
+        [
+            (&json!("media_watch"), &json!({"media_sha256": case.subject, "frames": 24, "sound": false})),
+            (&json!("media_transcribe"), &json!({"media_sha256": case.subject})),
+        ]
+    );
+
+    // The run was lost after its step: the round ends without a second one.
+    case.step("runtime", json!({"event": "overview", "round": 1, "tool_calls": []}));
+    let ctx = case.context(&[]);
+    run(&ctx, 1).await.unwrap();
+    assert_eq!((calls(&ctx, "add_step").len(), calls(&ctx, "finish_round").len()), (0, 1));
+
+    // No frames came: the next round says why, and one resumed later asks again.
+    let input = json!({"media_sha256": case.subject, "frames": 24, "sound": false});
+    case.result("1.1", "media_watch", input, json!([]), &[]);
+    let failed = case.state["steps"].as_array_mut().unwrap().last_mut().unwrap();
+    failed["payload"]["status"] = json!("failed");
+    failed["payload"]["detail"] = json!("no video stream");
+    let ctx = case.context(&[]);
+    let err = run(&ctx, 2).await.unwrap_err();
+    assert_eq!(err.class, ErrorClass::InvalidInput);
+    assert!(err.message.contains("no video stream"), "{}", err.message);
+    let ctx = case.context(&[]);
+    run(&ctx, 3).await.unwrap();
+    assert_eq!(calls(&ctx, "finish_round").len(), 1);
+
+    // Without the tool there is nothing to look at.
+    case.tools.clear();
+    let ctx = case.context(&[]);
+    assert_eq!(run(&ctx, 3).await.unwrap_err().class, ErrorClass::NotConfigured);
+}
+
+#[tokio::test]
+async fn geo019_triage_sees_the_sheet_and_the_transcript() {
+    let (case, sheet, _) = Case::video().opened();
+    let ctx = case.context(&[json!({
+        "assessment": "A train ride.", "scene_tags": ["rural"], "skills": [], "guesses": [],
+        "tool_calls": [
+            call("media_watch", &json!({"media_sha256": "subject", "start_s": 15, "frames": 1})),
+            call("media_ocr", &json!({"image_sha256": "subject"})),
+        ],
+    })]);
+    run(&ctx, 2).await.unwrap();
+    let asked = &ctx.llm_calls()[0];
+    assert_eq!(asked.prompt, "geolocate_triage");
+    let label = format!("P-{}", &sheet[..8]);
+    assert_eq!(asked.images.iter().map(|i| i.label.as_str()).collect::<Vec<_>>(), [label.as_str()]);
+    let told = &asked.values["investigation"];
+    for part in [
+        "The subject is a video, 1:30 long",
+        &format!("Picture {label:?}: a sheet of 24 frames from 0:00 to 1:30"),
+        "(language as detected: en)",
+        "[0:15] Główne, next stop Brzeg.",
+    ] {
+        assert!(told.contains(part), "{part} in {told}");
+    }
+    assert!(!asked.values["tools"].contains("media_keyframes"));
+    let step = own_step(&ctx);
+    assert_eq!(step["scene_tags"], json!(["rural", "video"]));
+    assert_eq!(whys(&step), ["tool_call: the subject is a video; open a frame of it and use that"]);
+    let asked = &calls(&ctx, "finish_round")[0]["tool_calls"];
+    assert_eq!(asked[0]["input"], json!({"media_sha256": case.subject, "start_s": 15, "frames": 1}));
+}
+
+#[tokio::test]
+async fn geo019_a_clue_keeps_its_frame_or_the_moment_it_was_said() {
+    let (mut case, sheet, vtt) = Case::video().opened();
+    case.step("triage", json!({"round": 2, "reasoning": "A ride.", "scene_tags": ["video"], "skills": []}));
+    let frame = case.watched("2.1", json!({"start_s": 15, "frames": 1}), &[15.04], (1200, 800), 30);
+    let crop = case.file("crop.png", &png(300, 200, 40), "image/png");
+    let cut = json!([{"payload": {"sha256": crop, "source_sha256": frame, "x": 600, "y": 400, "width": 300, "height": 200}}]);
+    case.result("2.2", "media_crop", json!({"image_sha256": frame}), cut, &[(&crop, "image/png")]);
+    let name = |sha: &str| format!("P-{}", &sha[..8]);
+    let clue = |changes: Value| {
+        let mut c = clue(json!({"skill": ""}));
+        c.as_object_mut().unwrap().extend(changes.as_object().unwrap().clone());
+        c
+    };
+    let heard = |n: &str, quote: &str| {
+        clue(json!({"ref": n, "type": "audio", "summary": format!("Says {quote}"), "picture": "", "box": [],
+            "reading": [{"key": "quote", "value": quote}], "constraints": []}))
+    };
+    let ctx = case.context(&[round_reply(json!({"clues": [
+        clue(json!({"summary": "On the frame", "picture": name(&frame), "box": [600, 400, 1200, 800]})),
+        clue(json!({"ref": "n2", "summary": "On the crop", "picture": name(&crop), "box": [0, 0, 300, 200]})),
+        clue(json!({"ref": "n3", "summary": "On the sheet", "picture": name(&sheet), "box": [],
+            "reading": [{"key": "time", "value": "1:03.75"}]})),
+        heard("n4", "Opole Główne"),
+        heard("n5", "Wrocław"),
+    ]}))]);
+    run(&ctx, 3).await.unwrap();
+
+    let asked = &ctx.llm_calls()[0];
+    let shown: Vec<String> = asked.images.iter().map(|i| i.label.clone()).collect();
+    assert_eq!(shown, [name(&sheet), name(&crop), name(&frame)]);
+    let told = &asked.values["investigation"];
+    assert!(told.contains("the frame at 0:15;") && told.contains("a part of the frame at 0:15;"), "{told}");
+    assert!(told.contains("[0:12] We just left Opole"), "every round has the transcript: {told}");
+
+    let added = calls(&ctx, "add_clues").remove(0);
+    let got: Vec<_> = added["clues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| json!([c["frame_sha256"], c["evidence_sha256"], c["bbox"], c["value"]["at_s"]]))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            json!([frame, null, [0.5, 0.5, 1.0, 1.0], 15.04]),
+            json!([frame, crop, [0.5, 0.5, 0.75, 0.75], 15.04]),
+            json!([null, sheet, null, 63.75]),
+            // Said over two cues: the moment is where it begins.
+            json!([null, vtt, null, 12.0]),
+        ]
+    );
+    assert_eq!(whys(&own_step(&ctx)), ["clue: the transcript doesn't have the quoted words"]);
+}
+
+/// The limit on pictures holds for a video, and the frames with clues are kept before the others.
+#[tokio::test]
+async fn geo019_the_frames_of_a_round_are_capped() {
+    let (mut case, sheet, _) = Case::video().opened();
+    let frames: Vec<String> = (0..12_u8)
+        .map(|i| {
+            let at = f64::from(i);
+            case.watched(&format!("2.{i}"), json!({"start_s": at, "frames": 1}), &[at], (120, 80), 100 + i)
+        })
+        .collect();
+    case.clue("01CLUEA", "Station sign", "accepted");
+    case.state["clues"][0]["frame_sha256"] = json!(frames[1]);
+    case.step("round", json!({"round": 2, "reasoning": "", "tool_calls": []}));
+    let ctx = case.context(&[round_reply(json!({}))]);
+    run(&ctx, 3).await.unwrap();
+    let shown: Vec<String> = ctx.llm_calls()[0].images.iter().map(|i| i.label.clone()).collect();
+    let name = |sha: &str| format!("P-{}", &sha[..8]);
+    assert_eq!(shown.len(), 10);
+    assert_eq!(shown[..3], [name(&sheet), name(&frames[1]), name(&frames[11])]);
 }

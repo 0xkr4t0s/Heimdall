@@ -21,6 +21,7 @@ use crate::check::{self, Notes};
 use crate::pictures::{self, Picture};
 use crate::reply::ChallengeReply;
 use crate::text::{clip, defuse, one_line, thinking};
+use crate::video::Video;
 use crate::{Limits, Room, session};
 
 /// How serious a contradiction can be, and what it takes off the score. The score's other parts are
@@ -152,8 +153,15 @@ async fn ask(
 ) -> Result<(Map<String, Value>, &'static str), AdapterError> {
     let subject = state.investigation.subject_sha256.as_str();
     let llm = ctx.llm()?;
-    let images = limits.images_for(llm.input_chars().await?);
-    let pictures = pictures::gather(ctx, subject, results, images).await?;
+    let video = match state.investigation.subject_kind.as_str() {
+        "video" => Video::read(ctx, subject, results).await?,
+        _ => None,
+    };
+    let images = limits.images_for(llm.input_chars().await?, video.is_some());
+    let pictures = match &video {
+        Some(video) => video.gather_for_challenge(ctx, state, results, images).await?,
+        None => pictures::gather(ctx, subject, results, images).await?,
+    };
     let refs = Refs { state };
     let labels = pictures::labels(subject, results);
     let mut room = Room::of(limits.chars, llm.input_chars().await?, pictures.len());
@@ -168,7 +176,8 @@ async fn ask(
     // A conversation names the subject by its hash like any picture; here it is `subject`.
     let named = pictures::label(subject, "");
     let ours = |text: String| text.replace(&named, pictures::SUBJECT);
-    let investigation = ours(briefing::investigation(&refs, toolbox, pictures.first()));
+    let investigation =
+        ours(briefing::investigation(&refs, toolbox, limits.about(video.as_ref(), &pictures)));
     let values = BTreeMap::from([
         ("candidate".to_owned(), room.take(&ours(defuse(&about)))),
         ("investigation".to_owned(), room.take(&investigation)),

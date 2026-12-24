@@ -61,6 +61,7 @@ fn ai013_only_the_tools_that_work_on_this_machine_go_unchecked() {
             "media_metadata",
             "media_ocr",
             "media_transcribe",
+            "media_watch",
         ]
     );
 }

@@ -12,6 +12,8 @@ use heimdall_geoint_types::ToolResult;
 use heimdall_imaging::{ImageLimits, prepare_image};
 use serde_json::Value;
 
+use crate::video::{self, Frame};
+
 /// The label of the investigation's own picture.
 pub const SUBJECT: &str = "subject";
 
@@ -32,7 +34,7 @@ pub fn labels(subject: &str, results: &[ToolResult]) -> BTreeMap<String, String>
     out
 }
 
-/// Where a crop was cut from the subject, in the subject's own pixels.
+/// Where a crop was cut from the subject or from a frame of it, in that picture's own pixels.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Cut {
     pub x: f64,
@@ -52,8 +54,10 @@ pub struct Picture {
     pub shown: (u32, u32),
     /// Width and height of the evidence item, upright: the pixels `media_crop` counts in.
     pub full: (u32, u32),
-    /// Set when it is a crop of the subject.
+    /// Set when it is a crop of the subject, or of a frame of a video.
     pub cut: Option<Cut>,
+    /// The frame of the video it is, or was cut from.
+    pub frame: Option<Frame>,
 }
 
 impl Picture {
@@ -67,7 +71,7 @@ impl Picture {
     ) -> Result<Self, AdapterError> {
         let part = prepare_image(&data, &label, limits)?;
         let shown = (part.width(), part.height());
-        Ok(Self { label, sha256, data, shown, full: part.source_size(), cut })
+        Ok(Self { label, sha256, data, shown, full: part.source_size(), cut, frame: None })
     }
 
     /// A box in shown pixels as fractions of the picture. `None` unless it is a box: four finite
@@ -83,14 +87,14 @@ impl Picture {
         (b[0] < b[2] && b[1] < b[3]).then_some(b)
     }
 
-    /// The same box on the subject: the workspace draws clue boxes there. `None` for a picture that
-    /// isn't the subject or a crop of it.
-    pub fn on_subject(&self, b: [f64; 4], subject_full: (u32, u32)) -> Option<[f64; 4]> {
-        if self.label == SUBJECT {
-            return Some(b);
-        }
-        let cut = self.cut?;
-        let (w, h) = (f64::from(subject_full.0), f64::from(subject_full.1));
+    /// The same box on the subject, or on the frame of a video: the workspace draws clue boxes there.
+    /// `None` for a picture that is neither one of them nor a crop of one.
+    pub fn on_subject(&self, b: [f64; 4], subject_full: Option<(u32, u32)>) -> Option<[f64; 4]> {
+        let Some(cut) = self.cut else {
+            return (self.label == SUBJECT || self.frame.is_some()).then_some(b);
+        };
+        let full = self.frame.as_ref().map(|f| f.size).or(subject_full)?;
+        let (w, h) = (f64::from(full.0), f64::from(full.1));
         let x = |v: f64| ((cut.x + v * cut.width) / w).clamp(0.0, 1.0);
         let y = |v: f64| ((cut.y + v * cut.height) / h).clamp(0.0, 1.0);
         let out = [x(b[0]), y(b[1]), x(b[2]), y(b[3])];
@@ -107,14 +111,15 @@ impl Picture {
     }
 }
 
-/// The crop of the subject that made `sha256`, from the results of `media_crop`.
-fn cut_of(sha256: &str, subject: &str, results: &[ToolResult]) -> Option<Cut> {
+/// The crop that made `sha256` and what it was cut from, one of `sources`, from the results of
+/// `media_crop`.
+fn cut_of<'a>(sha256: &str, sources: &[&'a str], results: &[ToolResult]) -> Option<(Cut, &'a str)> {
     results.iter().filter(|r| r.tool == "media_crop").flat_map(|r| &r.results).find_map(|r| {
         let p = r.get("payload")?;
         let is = |key: &str, sha: &str| p.get(key).and_then(Value::as_str) == Some(sha);
         let n = |key: &str| p.get(key).and_then(Value::as_f64);
-        (is("sha256", sha256) && is("source_sha256", subject)).then_some(())?;
-        Some(Cut { x: n("x")?, y: n("y")?, width: n("width")?, height: n("height")? })
+        let source = sources.iter().find(|s| is("sha256", sha256) && is("source_sha256", s))?;
+        Some((Cut { x: n("x")?, y: n("y")?, width: n("width")?, height: n("height")? }, *source))
     })
 }
 
@@ -136,35 +141,56 @@ pub(crate) async fn load(
     let data = tokio::fs::read(&file.path)
         .await
         .map_err(|e| AdapterError::parse_error(format!("{label} could not be read: {e}")))?;
-    let cut = cut_of(sha256, subject, results);
+    let frames = video::frames(results, subject);
+    let sources: Vec<&str> =
+        std::iter::once(subject).chain(frames.iter().map(|f| f.sha256.as_str())).collect();
+    let (cut, source) = cut_of(sha256, &sources, results).unzip();
+    let frame = frames.iter().find(|f| f.sha256 == source.unwrap_or(sha256)).cloned();
     let sha256 = sha256.to_owned();
-    tokio::task::spawn_blocking(move || Picture::read(label, sha256, data, cut, limits))
+    let picture = tokio::task::spawn_blocking(move || Picture::read(label, sha256, data, cut, limits))
         .await
-        .map_err(|e| AdapterError::parse_error(format!("a picture could not be read: {e}")))?
+        .map_err(|e| AdapterError::parse_error(format!("a picture could not be read: {e}")))??;
+    Ok(Picture { frame, ..picture })
 }
 
-/// The subject, then the newest pictures `fresh` tool results captured, at most `max` in all. A tool's
-/// picture that can't be shown is left out with a log line; the subject has to be there.
+/// The pictures `results` captured, newest first.
+pub(crate) fn newest(results: &[ToolResult]) -> Vec<&str> {
+    let all = results.iter().rev().flat_map(|r| r.evidence.iter().rev());
+    all.filter(|e| e.mime.starts_with("image/")).map(|e| e.sha256.as_str()).collect()
+}
+
+/// The subject, then the newest pictures `fresh` tool results captured, at most `max` in all.
 pub async fn gather(
     ctx: &dyn RunContext,
     subject: &str,
     fresh: &[ToolResult],
     max: usize,
 ) -> Result<Vec<Picture>, AdapterError> {
+    load_all(ctx, subject, newest(fresh).into_iter(), subject, fresh, max).await
+}
+
+/// `first`, then those of `wanted` in their order, each once, at most `max` in all. A picture that
+/// can't be shown is left out with a log line; `first` has to be there.
+pub(crate) async fn load_all(
+    ctx: &dyn RunContext,
+    first: &str,
+    wanted: impl Iterator<Item = &str>,
+    subject: &str,
+    results: &[ToolResult],
+    max: usize,
+) -> Result<Vec<Picture>, AdapterError> {
     let limits = ctx.llm()?.image_limits().await?;
-    let mut out = vec![load(ctx, subject, subject, fresh, limits).await?];
-    let mut wanted: Vec<&str> = Vec::new();
-    for evidence in fresh.iter().rev().flat_map(|r| r.evidence.iter().rev()) {
-        let sha = evidence.sha256.as_str();
-        if evidence.mime.starts_with("image/") && sha != subject && !wanted.contains(&sha) {
-            wanted.push(sha);
-        }
-    }
+    let mut out = vec![load(ctx, first, subject, results, limits).await?];
+    let mut seen = vec![first];
     for sha in wanted {
         if out.len() >= max.max(1) {
             break;
         }
-        match load(ctx, sha, subject, fresh, limits).await {
+        if seen.contains(&sha) {
+            continue;
+        }
+        seen.push(sha);
+        match load(ctx, sha, subject, results, limits).await {
             Ok(picture) => out.push(picture),
             Err(e) => ctx.log().warning(
                 "geolocate.picture_skipped",

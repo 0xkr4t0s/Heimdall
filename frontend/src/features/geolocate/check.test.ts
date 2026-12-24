@@ -4,9 +4,12 @@ import type {
   CandidateView,
   CheckMarkView,
   ClueView,
+  EvidenceOut,
 } from "@/api/gen/types.gen"
+import { makeEvidence } from "@/test/msw"
 import {
   closeUp,
+  comparedFrame,
   comparedRegions,
   distanceM,
   nextUnmarked,
@@ -17,6 +20,7 @@ import {
   savedCheck,
   toSave,
   type Mark,
+  type PlaceCheck,
 } from "./check"
 import type { Bbox } from "./model"
 
@@ -209,6 +213,35 @@ describe("what the bundle cuts", () => {
       reference: null,
     })
     expect(comparedRegions([clue("C")], place, "s", null).subject).toBeNull()
+  })
+})
+
+describe("the frame a video is compared on (GEO-019)", () => {
+  const on = (id: string, frame: string | null) =>
+    clue(id, { frame_sha256: frame })
+  const cut = (sha256: string, from = "video") =>
+    makeEvidence({ sha256, mime: "image/jpeg", derived_from_sha256: from })
+  const clues = [on("A", "f1"), on("B", "f1"), on("C", "f2"), on("D", null)]
+
+  it("is the one with the most clues, and pairs drawn on the reference count first", () => {
+    const evidence = [cut("f1"), cut("f2")]
+    const frame = (of: ClueView[], place: PlaceCheck) =>
+      comparedFrame(of, place, "r", "video", evidence)
+    expect(frame(clues, NOTHING_CHECKED)).toBe("f1")
+    const place = {
+      ...NOTHING_CHECKED,
+      regions: { C: { r: [0, 0, 1, 1] as Bbox } },
+    }
+    expect(frame(clues, place)).toBe("f2")
+    expect(frame([clues[3]], place)).toBeNull()
+  })
+
+  it("is never one the bundle refuses: deleted, or recorded as cut from another video", () => {
+    const frame = (evidence: EvidenceOut[]) =>
+      comparedFrame(clues, NOTHING_CHECKED, "r", "video", evidence)
+    expect(frame([cut("f2")])).toBe("f2")
+    expect(frame([cut("f1", "copy"), cut("f2")])).toBe("f2")
+    expect(frame([])).toBeNull()
   })
 })
 

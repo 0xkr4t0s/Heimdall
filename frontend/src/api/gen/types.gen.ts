@@ -1604,6 +1604,12 @@ export type BundleConfirm = {
         number,
         number
     ] | null;
+    /**
+     * Subject Frame Sha256
+     *
+     * For a video: the frame of it that was compared, live evidence cut from it; `subject_box` is then a region of this frame
+     */
+    subject_frame_sha256?: string | null;
 };
 
 /**

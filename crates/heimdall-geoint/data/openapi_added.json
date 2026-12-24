@@ -189,6 +189,19 @@
             ],
             "title": "Label"
           },
+          "subject_frame_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Frame Sha256",
+            "description": "For a video: the frame of it that was compared, live evidence cut from it; `subject_box` is then a region of this frame"
+          },
           "subject_box": {
             "anyOf": [
               {
