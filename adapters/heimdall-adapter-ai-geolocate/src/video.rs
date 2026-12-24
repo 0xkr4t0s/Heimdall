@@ -72,12 +72,23 @@ enum Speech {
     },
 }
 
+/// The limits on a recording's transcript.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TranscriptLimits {
+    /// How much of it a round is given, in characters.
+    pub chars: usize,
+    /// How often the same recording may be written down.
+    pub runs: usize,
+}
+
 /// What the tool results say about the subject, a video.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Video {
     frames: Vec<Frame>,
     stretches: Vec<Stretch>,
     speech: Speech,
+    /// How often the speech was written down, in whatever language.
+    transcripts: usize,
 }
 
 /// `1:23` or `1:02:03`; tenths only where there are any.
@@ -206,6 +217,18 @@ fn cues(vtt: &str) -> Vec<Cue> {
     out
 }
 
+/// Whether a call's input is about the recording `media`.
+pub fn is_of(input: &Map<String, Value>, media: &str) -> bool {
+    text(input, "media_sha256") == media
+}
+
+/// How often `media` was written down: a run in another language or a translation counts, a failed one
+/// doesn't.
+pub fn transcripts(results: &[ToolResult], media: &str) -> usize {
+    let done = |r: &&ToolResult| r.tool == TRANSCRIBE && r.status == ToolStatus::Succeeded;
+    results.iter().filter(done).filter(|r| is_of(&r.input, media)).count()
+}
+
 /// The spoken language, from the result or else from the run's summary (`12 segments of speech (pl)`):
 /// a long transcript's result reaches the trail cut.
 fn language(call: &ToolResult) -> String {
@@ -216,9 +239,7 @@ fn language(call: &ToolResult) -> String {
 
 async fn speech(ctx: &dyn RunContext, results: &[ToolResult], video: &str) -> Result<Speech, AdapterError> {
     let ours = |r: &&ToolResult| {
-        r.tool == TRANSCRIBE
-            && text(&r.input, "media_sha256") == video
-            && text(&r.input, "task") != "translate"
+        r.tool == TRANSCRIBE && is_of(&r.input, video) && text(&r.input, "task") != "translate"
     };
     let mut why = None;
     for call in results.iter().rev().filter(ours) {
@@ -347,6 +368,7 @@ impl Video {
             frames: frames(results, video),
             stretches: all,
             speech: speech(ctx, results, video).await?,
+            transcripts: transcripts(results, video),
         }))
     }
 
@@ -419,7 +441,7 @@ impl Video {
     }
 
     /// What the briefing says about the video: its length, the pictures shown, the transcript.
-    pub fn about(&self, shown: &[Picture], transcript_chars: usize) -> String {
+    pub fn about(&self, shown: &[Picture], limits: TranscriptLimits) -> String {
         let mut out = vec![format!(
             "The subject is a video, {} long (label {:?} in a tool input).",
             clock(self.overview().end_s),
@@ -438,7 +460,7 @@ impl Video {
             Speech::None(why) => out.push(format!("Speech: {why}.")),
             Speech::Heard { language, cues, .. } => {
                 out.push(format!("Transcript (language as detected: {language}):"));
-                let mut left = transcript_chars;
+                let mut left = limits.chars;
                 for (i, cue) in cues.iter().enumerate() {
                     let line = format!("[{}] {}", clock(cue.at_s), one_line(&cue.text, 1000));
                     let n = line.chars().count();
@@ -450,6 +472,18 @@ impl Video {
                     out.push(line);
                 }
             }
+        }
+        if self.transcripts > 0 {
+            let more = if self.transcripts < limits.runs {
+                "Another language or a translation counts too, and rarely makes unclear speech clear: \
+                 ask only when you can name the language."
+            } else {
+                "A further call on it is dropped; use the calls left to check places."
+            };
+            out.push(format!(
+                "media_transcribe has run on this recording {} of at most {} times. {more}",
+                self.transcripts, limits.runs
+            ));
         }
         out.join("\n")
     }

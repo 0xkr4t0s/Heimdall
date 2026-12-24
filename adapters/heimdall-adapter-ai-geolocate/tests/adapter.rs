@@ -1506,3 +1506,57 @@ async fn geo019_the_frames_of_a_round_are_capped() {
     assert_eq!(shown.len(), 10);
     assert_eq!(shown[..3], [name(&sheet), name(&frames[1]), name(&frames[11])]);
 }
+
+/// The same sound in one language after another used up a fifth of the calls of the first real run.
+#[tokio::test]
+async fn geo019_a_recording_is_written_down_a_few_times_at_most() {
+    let (mut case, _, vtt) = Case::video().opened();
+    let other = case.file("other.mp4", b"another recording", "video/mp4");
+    case.result("1.3", "media_ingest", json!({}), json!([]), &[(&other, "video/mp4")]);
+    let again = |media: &str, language: &str| {
+        call("media_transcribe", &json!({"media_sha256": media, "language": language}))
+    };
+    let ask = || {
+        round_reply(json!({"tool_calls": [
+            again("subject", "ur"), again("subject", "bn"), again("subject", "hi"), again(&other, "ur"),
+        ]}))
+    };
+    let languages = |ctx: &FakeContext| -> Vec<Value> {
+        let asked = calls(ctx, "finish_round").remove(0);
+        asked["tool_calls"].as_array().unwrap().iter().map(|c| c["input"]["language"].clone()).collect()
+    };
+    case.step("triage", json!({"round": 2, "reasoning": "", "scene_tags": ["video"], "skills": []}));
+
+    // The opening run counts, and so do calls of the same answer. Another recording has its own count.
+    let ctx = case.context(&[ask()]);
+    run(&ctx, 3).await.unwrap();
+    assert_eq!(languages(&ctx), ["ur", "bn", "ur"]);
+    assert_eq!(whys(&own_step(&ctx)), ["tool_call: this recording may be written down 3 times at most"]);
+    let told = |ctx: &FakeContext| ctx.llm_calls()[0].values["investigation"].clone();
+    assert!(
+        told(&ctx).contains("on this recording 1 of at most 3 times. Another language"),
+        "{}",
+        told(&ctx)
+    );
+
+    // A run that failed told nothing and doesn't count.
+    for (id, extra) in [("2.1", json!({"language": "ur"})), ("2.2", json!({"task": "translate"}))] {
+        let mut input = json!({"media_sha256": case.subject});
+        input.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        case.result(id, "media_transcribe", input, json!([]), &[(&vtt, "text/vtt")]);
+    }
+    let last = |case: &mut Case, status: &str| {
+        let steps = case.state["steps"].as_array_mut().unwrap();
+        steps.last_mut().unwrap()["payload"]["status"] = json!(status);
+    };
+    last(&mut case, "failed");
+    let ctx = case.context(&[ask()]);
+    run(&ctx, 3).await.unwrap();
+    assert_eq!(languages(&ctx), ["bn", "ur"]);
+
+    last(&mut case, "succeeded");
+    let ctx = case.context(&[ask()]);
+    run(&ctx, 3).await.unwrap();
+    assert_eq!(languages(&ctx), ["ur"]);
+    assert!(told(&ctx).contains("3 of at most 3 times. A further call on it is dropped"), "{}", told(&ctx));
+}
