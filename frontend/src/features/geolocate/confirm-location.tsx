@@ -23,6 +23,7 @@ import {
   centreOf,
   evidenceUrl,
   formatLatLon,
+  framesOf,
   videoFrames,
 } from "./model"
 import { inputClass } from "./parts"
@@ -63,7 +64,6 @@ export function ConfirmLocationDialog({
 }) {
   const caseId = inv.case_id
   const isVideo = inv.subject_kind === "video"
-  const frames = isVideo ? videoFrames(inv.subject_sha256, steps, clues) : []
   /** Of a video, the frame that is compared. */
   const [frame, setFrame] = React.useState<string | null>(null)
   const picture = isVideo ? frame : inv.subject_sha256
@@ -76,6 +76,12 @@ export function ConfirmLocationDialog({
   const [referenceRegion, setReferenceRegion] = React.useState(NO_BOX)
 
   const { evidence, choices } = useReferences(inv, steps, toolName)
+  const usable = framesOf(evidence.data ?? [], inv.subject_sha256)
+  const frames = isVideo
+    ? videoFrames(inv.subject_sha256, steps, clues).filter((f) =>
+        usable.has(f.sha256)
+      )
+    : []
   const confirm = useConfirmLocation(inv, onConfirmed)
 
   const { value, invalid: badAccuracy } = readAccuracy(accuracy)
@@ -111,7 +117,9 @@ export function ConfirmLocationDialog({
               <p className="text-sm text-muted-foreground">
                 {frames.length
                   ? "Pick the frame that shows the place. Without one, the bundle has no crop and no side-by-side."
-                  : "No frame of this video was opened, so the bundle has no crop and no side-by-side."}
+                  : evidence.isPending
+                    ? "Loading the video's frames…"
+                    : "There is no opened frame of this video to compare, so the bundle has no crop and no side-by-side."}
               </p>
             ) : null}
             {frames.length ? (

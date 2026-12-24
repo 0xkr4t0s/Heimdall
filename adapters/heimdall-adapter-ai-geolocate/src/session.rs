@@ -76,7 +76,8 @@ pub(crate) fn wrote(step: &StepView) -> bool {
 }
 
 /// Whether the investigation runs as a session: it began as one, or it is new and the setting says so.
-/// One that began in rounds ends in rounds, and a video always has rounds (13 §4.9). A model that can't hold a conversation always has rounds.
+/// One that began in rounds ends in rounds. A video (13 §4.9) and a model that can't hold a conversation
+/// always have rounds.
 pub(crate) async fn holds(
     ctx: &dyn RunContext,
     state: &GeointState,

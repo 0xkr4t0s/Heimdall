@@ -625,6 +625,17 @@ export function videoFrames(
     .sort((a, b) => (a.atS ?? Infinity) - (b.atS ?? Infinity) || 0)
 }
 
+/** The pictures cut straight from the video that are still evidence: what a bundle takes as its frame. */
+export function framesOf(evidence: EvidenceOut[], video: string): Set<string> {
+  return new Set(
+    evidence
+      .filter(
+        (e) => e.derived_from_sha256 === video && e.mime.startsWith("image/")
+      )
+      .map((e) => e.sha256)
+  )
+}
+
 // ---------- trail ----------
 
 export type TrailEntry = {

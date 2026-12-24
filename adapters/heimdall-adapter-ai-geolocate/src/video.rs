@@ -9,6 +9,8 @@
 //!
 //! Nothing is kept between rounds: all of this is read back from the trail's tool results.
 
+use std::collections::BTreeSet;
+
 use heimdall_adapter_sdk::{AdapterError, RunContext};
 use heimdall_geoint_types::{ClueType, GeointState, StepView, ToolBox, ToolRequest, ToolResult, ToolStatus};
 use serde_json::{Map, Value, json};
@@ -247,23 +249,61 @@ async fn speech(ctx: &dyn RunContext, results: &[ToolResult], video: &str) -> Re
     Ok(why.map_or(Speech::Unasked, Speech::None))
 }
 
-/// What is compared when words are looked up: letters and digits only.
-fn bare(text: &str) -> String {
-    text.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect()
+/// Text as it is compared when words are looked up: letters and digits only, and where words begin and
+/// end in it.
+#[derive(Default)]
+struct Bare {
+    text: String,
+    edges: BTreeSet<usize>,
+}
+
+impl Bare {
+    fn push(&mut self, text: &str) {
+        self.edges.insert(self.text.len());
+        for c in text.to_lowercase().chars() {
+            if c.is_alphanumeric() {
+                self.text.push(c);
+            } else {
+                self.edges.insert(self.text.len());
+            }
+        }
+        self.edges.insert(self.text.len());
+    }
+
+    /// Whether `quote` stands at `at` as whole words: "Nice" isn't said in "then I certainly".
+    fn has(&self, at: usize, quote: &str) -> bool {
+        let whole = |edge: usize, c: Option<char>| self.edges.contains(&edge) || c.is_some_and(runs_on);
+        self.text[at..].starts_with(quote)
+            && whole(at, quote.chars().next())
+            && whole(at + quote.len(), quote.chars().next_back())
+    }
+}
+
+/// Whether a script puts no space between words, or joins endings to a name (Korean).
+fn runs_on(c: char) -> bool {
+    matches!(c,
+        '\u{0e00}'..='\u{0eff}' // Thai, Lao
+        | '\u{1000}'..='\u{109f}' // Burmese
+        | '\u{1780}'..='\u{17ff}' // Khmer
+        | '\u{3040}'..='\u{30ff}' // kana
+        | '\u{3400}'..='\u{9fff}' | '\u{f900}'..='\u{faff}' | '\u{20000}'..='\u{323af}' // Han
+        | '\u{ac00}'..='\u{d7af}' // Hangul
+    )
 }
 
 /// When `quote` begins to be said. It may run over several cues.
 fn said_at(cues: &[Cue], quote: &str) -> Option<f64> {
-    let quote = bare(quote);
-    if quote.is_empty() {
+    let mut wanted = Bare::default();
+    wanted.push(quote);
+    if wanted.text.is_empty() {
         return None;
     }
-    let (mut all, mut starts) = (String::new(), Vec::new());
+    let (mut all, mut starts) = (Bare::default(), Vec::new());
     for cue in cues {
-        starts.push((all.len(), cue.at_s));
-        all.push_str(&bare(&cue.text));
+        starts.push((all.text.len(), cue.at_s));
+        all.push(&cue.text);
     }
-    let at = all.find(&quote)?;
+    let at = all.text.char_indices().map(|(i, _)| i).find(|i| all.has(*i, &wanted.text))?;
     starts.iter().rev().find(|(start, _)| *start <= at).map(|(_, at_s)| *at_s)
 }
 
@@ -545,5 +585,24 @@ mod tests {
         assert_eq!(said_at(&cues, "na dworcu Opole"), Some(1.5));
         assert_eq!(said_at(&cues, "Wrocław"), None);
         assert_eq!(said_at(&cues, "..."), None);
+    }
+
+    #[test]
+    fn geo019_a_quote_is_whole_words() {
+        let said =
+            |text: &str, quote: &str| said_at(&[Cue { at_s: 1.0, text: text.to_owned() }], quote).is_some();
+        for (text, quote) in [("Then I certainly left", "Nice"), ("Metropole", "Opole"), ("Romeo", "Rome")] {
+            assert!(!said(text, quote), "{quote} in {text}");
+        }
+        // The first place it stands in isn't a word of its own, the second is.
+        for (text, quote) in [
+            ("Then I certainly liked Nice.", "nice"),
+            ("in Baden-Baden", "Baden Baden"),
+            ("L'Aquila", "Aquila"),
+            ("我们在东京车站", "东京"),
+            ("서울에서 왔어요", "서울"),
+        ] {
+            assert!(said(text, quote), "{quote} in {text}");
+        }
     }
 }

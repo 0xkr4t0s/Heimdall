@@ -663,7 +663,13 @@ function CheckPlace({
                 // A video is compared on one of its frames, or on none.
                 const frame =
                   inv.subject_kind === "video"
-                    ? comparedFrame(clues, place, against)
+                    ? comparedFrame(
+                        clues,
+                        place,
+                        against,
+                        inv.subject_sha256,
+                        evidence.data ?? []
+                      )
                     : null
                 const whole = inv.subject_kind === "video" && frame === null
                 const boxes = comparedRegions(

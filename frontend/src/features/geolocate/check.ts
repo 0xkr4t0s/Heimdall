@@ -12,6 +12,7 @@ import {
   centreOf,
   clueName,
   formatDistance,
+  framesOf,
   isBbox,
   sameSource,
   VERDICT_LABEL,
@@ -204,16 +205,20 @@ export function comparedRegions(
 
 /**
  * The frame that stands for a video in the bundle: the one with the most clues marked on both
- * pictures, then with the most clues. Null when no clue was read on a frame.
+ * pictures, then with the most clues. Null when no clue was read on a frame that can be used: the
+ * bundle takes only evidence that is still there and was cut from the video.
  */
 export function comparedFrame(
   clues: ClueView[],
   place: PlaceCheck,
-  reference: string | null
+  reference: string | null,
+  video: string,
+  evidence: EvidenceOut[]
 ): string | null {
+  const usable = framesOf(evidence, video)
   const score = new Map<string, number>()
   for (const c of clues) {
-    if (!c.frame_sha256) continue
+    if (!c.frame_sha256 || !usable.has(c.frame_sha256)) continue
     const paired = reference && place.regions[c.id]?.[reference]
     score.set(
       c.frame_sha256,

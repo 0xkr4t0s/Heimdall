@@ -8,6 +8,7 @@ import type {
   CheckMarkIn,
   CheckMarkView,
   ClueView,
+  EvidenceOut,
   GeointState,
   InvestigationView,
   MapConfig,
@@ -1813,7 +1814,10 @@ describe("Checking a location (UI-008, GEO-012)", () => {
   const CHECK = `${PAGE}/check`
 
   /** Two places, three clues, and what they can be compared with: two views and an upload. */
-  function checkable(over: Partial<GeointState> = {}) {
+  function checkable(
+    over: Partial<GeointState> = {},
+    made: EvidenceOut[] = []
+  ) {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       left: 0,
       top: 0,
@@ -1878,6 +1882,7 @@ describe("Checking a location (UI-008, GEO-012)", () => {
           items: [
             makeEvidence(),
             makeEvidence({ sha256: QUAY, original_name: "quay.jpg" }),
+            ...made,
           ],
           next_cursor: null,
         })
@@ -2249,9 +2254,10 @@ describe("Checking a location (UI-008, GEO-012)", () => {
 
   it("compares a video's clue on the frame it was read from", async () => {
     const frame = "f".repeat(64)
-    const be = checkable({
-      investigation: investigation({ subject_kind: "video" }),
-    })
+    const be = checkable(
+      { investigation: investigation({ subject_kind: "video" }) },
+      [makeEvidence({ sha256: frame, derived_from_sha256: SUBJECT })]
+    )
     be.state.clues[0].frame_sha256 = frame
     const user = userEvent.setup()
     await renderApp(CHECK)
@@ -2274,6 +2280,64 @@ describe("Checking a location (UI-008, GEO-012)", () => {
         },
       ])
     )
+  })
+
+  it("takes only frames of a video that are still evidence", async () => {
+    const [gone, there] = ["f".repeat(64), "e".repeat(64)]
+    const be = checkable(
+      { investigation: investigation({ subject_kind: "video" }) },
+      [makeEvidence({ sha256: there, derived_from_sha256: SUBJECT })]
+    )
+    be.state.clues[0].frame_sha256 = gone
+    for (const [sheet_sha256, at] of [
+      [gone, 4],
+      [there, 8],
+    ])
+      be.addStep(
+        {
+          tool: "media_watch",
+          status: "succeeded",
+          input: { media_sha256: SUBJECT, frames: 1 },
+          results: [
+            { payload: { media_sha256: SUBJECT, sheet_sha256, times_s: [at] } },
+          ],
+        },
+        { kind: "tool_result" }
+      )
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+
+    // A place without clues is confirmed in the dialog, which lists the frames.
+    await user.click(screen.getByRole("button", { name: "Not this place" }))
+    await user.click(await screen.findByRole("button", { name: "Rule it out" }))
+    await screen.findByRole("heading", { name: "Is this West Terminal?" })
+    await user.click(screen.getByRole("button", { name: "Confirm location" }))
+    const dialog = await screen.findByRole("dialog")
+    const frames = await within(dialog).findByRole("list", {
+      name: "Opened frames",
+    })
+    expect(
+      within(frames)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label"))
+    ).toEqual(["Frame at 0:08.0"])
+  })
+
+  it("confirms a video without a crop when its clue's frame is gone", async () => {
+    const be = checkable({
+      investigation: investigation({ subject_kind: "video" }),
+    })
+    be.state.clues[0].frame_sha256 = "f".repeat(64)
+    const user = userEvent.setup()
+    await renderApp(CHECK)
+    await screen.findByTestId("check-reference")
+    await user.keyboard("1")
+    await user.keyboard("1")
+    await confirmPlace(user)
+    await waitFor(() => expect(be.sent.bundle).toHaveLength(1))
+    expect(be.sent.bundle[0]).not.toHaveProperty("subject_frame_sha256")
+    expect(be.sent.bundle[0]).toMatchObject({ subject_box: null })
   })
 
   it("has nothing to check once the location is confirmed", async () => {
