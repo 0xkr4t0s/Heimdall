@@ -26,18 +26,27 @@ use heimdall_core::errors::AdapterError;
 use heimdall_evidence::file_response::{FileResponse, internal_error};
 use heimdall_evidence::pydantic::{Obj, float, list};
 use heimdall_http::params::parse_float;
-use heimdall_http::{IntRule, PathParams, Problem, Validator};
+use heimdall_http::{FieldError, IntRule, PathParams, Problem, RawBody, Validator};
 use heimdall_imaging::tilemath::valid_tile;
 use regex::Regex;
 
 use crate::basemap::{BasemapInfo, MapPaths, basemap_info};
 use crate::pyjson::PyJson;
 use crate::pystr::{match_dollar, py_repr};
+use crate::streaming::{
+    imagery_source, imagery_sources, install_failure, installed, set_streaming, streaming,
+};
+use crate::streets::{
+    STREET_MAX_ZOOM, STREET_MIME, STREET_MIN_ZOOM, STREETS, Street, StreetCache, read_tile,
+};
 use crate::tiles::{Cached, TileCache, check_source, source_name_ok};
 
 /// Tiles and assets change rarely; the browser may keep them, never a shared cache.
 pub const ASSET_CACHE: &str = "private, max-age=86400";
 pub const TILE_CACHE: &str = "private, max-age=3600";
+/// How long a request waits for the worker to begin a covered area (13 §8.2). The browser asks again
+/// until the area is there: waiting here would take up the few connections it has.
+const COVERED_WAIT: Duration = Duration::from_secs(1);
 
 static SPRITE_FILE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?P<flavor>[A-Za-z0-9_-]{1,64})(?P<retina>@2x)?\.(?P<ext>json|png)$")
@@ -80,7 +89,7 @@ pub struct MapsState {
     pub tiles: Arc<dyn TileRequester>,
 }
 
-/// The five routes, with their state applied (paths without `/api`).
+/// The routes, with their state applied (paths without `/api`).
 pub fn router<S>(state: MapsState) -> Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -92,6 +101,8 @@ where
         .route("/map/{file}", get(get_map_file))
         .route("/map/fonts/{fontstack}/{file}", get(get_glyphs))
         .route("/map/sprites/{name}", get(get_sprite))
+        .route("/map/streaming", get(get_streaming).put(put_streaming))
+        .route("/map/streets/{z}/{x}/{y}", get(get_street))
         .route("/map/tiles/{source}/{z}/{x}/{y}", get(get_tile))
         .with_state(state)
 }
@@ -178,6 +189,147 @@ fn json_response(body: String) -> Response {
     res
 }
 
+/// How the streamed map is doing: `ready`, `installing` or `failed`, with the reason.
+fn stream_state(settings: &Settings) -> (&'static str, Option<String>) {
+    if installed(settings) {
+        return ("ready", None);
+    }
+    match install_failure(settings) {
+        Some(detail) => ("failed", Some(detail)),
+        None => ("installing", None),
+    }
+}
+
+/// Settings' view of the choice between streaming and download only (13 §8.2).
+async fn get_streaming(State(state): State<MapsState>) -> Response {
+    let on = streaming(&state.settings);
+    let (status, detail) = stream_state(&state.settings);
+    let status = if on || status == "ready" { status } else { "off" };
+    let detail = detail.filter(|_| on);
+    json_response(
+        Obj::new().bool("on", on).str("state", status).opt_str("detail", detail.as_deref()).finish(),
+    )
+}
+
+async fn put_streaming(state: State<MapsState>, raw: RawBody) -> Response {
+    let refused = |loc: &[&str], msg: &str| {
+        Problem::invalid(vec![FieldError::new(loc.iter().copied(), msg.to_owned())]).into_response()
+    };
+    let RawBody::Json(serde_json::Value::Object(body)) = raw else {
+        return refused(&["body"], heimdall_http::body::NOT_AN_OBJECT);
+    };
+    let on = match body.get("on") {
+        None => return refused(&["body", "on"], heimdall_http::params::FIELD_REQUIRED),
+        Some(serde_json::Value::Bool(on)) => *on,
+        Some(_) => return refused(&["body", "on"], "Input should be a valid boolean"),
+    };
+    if let Err(e) = set_streaming(&state.settings, on) {
+        tracing::error!(error = %e, "map.streaming_choice_failed");
+        return internal_error();
+    }
+    tracing::info!(on, "map.streaming_chosen");
+    get_streaming(state).await
+}
+
+/// The area is on its way: ask again.
+fn on_its_way() -> Response {
+    let mut res = Response::new(Body::empty());
+    *res.status_mut() = StatusCode::ACCEPTED;
+    res.headers_mut().insert(header::RETRY_AFTER, HeaderValue::from_static("1"));
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    res
+}
+
+/// Has the worker begin a covered area; the problem to answer with when it can't.
+async fn begin_covered(state: &MapsState, source: &str, z: i64, x: i64, y: i64) -> Result<(), Problem> {
+    match state.tiles.request(source, z, x, y, COVERED_WAIT).await {
+        // Not answered yet: the worker is busy, and the browser asks again.
+        Ok(_) | Err(TileRequestError::Timeout) => Ok(()),
+        Err(TileRequestError::Adapter(e)) => Err(Problem::new(503, format!("map unavailable: {e}"))),
+        Err(TileRequestError::Other(kind)) => {
+            tracing::warn!(source, z, error = %kind, "map.area_failed");
+            Err(Problem::new(503, "map unavailable"))
+        }
+    }
+}
+
+/// A street map tile: from the installed basemap, else from the areas kept, else 202 while its area
+/// is fetched.
+async fn get_street(State(state): State<MapsState>, path: PathParams) -> Response {
+    let mut v = Validator::new();
+    let z = v.int(path.param("z"), IntRule::required().ge(0).le(STREET_MAX_ZOOM));
+    let x = v.int(path.param("x"), IntRule::required().ge(0).le(1i64 << STREET_MAX_ZOOM));
+    let y = v.int(path.param("y"), IntRule::required().ge(0).le(1i64 << STREET_MAX_ZOOM));
+    if let Err(problem) = v.finish() {
+        return problem.into_response();
+    }
+    if !valid_tile(z, x, y) {
+        return Problem::new(404, "no such tile").into_response();
+    }
+    if !streaming(&state.settings) {
+        return Problem::new(404, "the map is set to download only").into_response();
+    }
+    let read = || {
+        let settings = state.settings.clone();
+        async move {
+            tokio::task::spawn_blocking(move || {
+                let basemap = MapPaths::of(&settings).basemap();
+                if basemap.is_file()
+                    && let Some(data) = read_tile(&basemap, z, x, y)?
+                {
+                    return Ok(Street::Kept { data: Some(data), stale: false });
+                }
+                let max_age_s = settings.map.street_refresh_days * 86400.0;
+                StreetCache::of(&settings).get(z, x, y, max_age_s)
+            })
+            .await
+            .map_err(|e| crate::MapError::Other(e.to_string()))?
+        }
+    };
+    let failed = |e: crate::MapError| {
+        tracing::error!(error = %e, z, "map.street_failed");
+        internal_error()
+    };
+    let mut found = match read().await {
+        Ok(found) => found,
+        Err(e) => return failed(e),
+    };
+    if z < STREET_MIN_ZOOM {
+        // The world map has these; until it is installed, they are on their way with it.
+        return match found {
+            Street::Miss if !installed(&state.settings) => on_its_way(),
+            Street::Miss => tile_response(StatusCode::NO_CONTENT, Vec::new(), None),
+            Street::Kept { data, .. } => street_response(data),
+        };
+    }
+    if !matches!(found, Street::Kept { stale: false, .. }) {
+        let begun = begin_covered(&state, STREETS, z, x, y).await;
+        if found == Street::Miss {
+            if let Err(problem) = begun {
+                return problem.into_response();
+            }
+            found = match read().await {
+                Ok(found) => found,
+                Err(e) => return failed(e),
+            };
+        }
+    }
+    match found {
+        Street::Miss => on_its_way(),
+        Street::Kept { data, .. } => street_response(data),
+    }
+}
+
+fn street_response(data: Option<Vec<u8>>) -> Response {
+    let Some(data) = data else { return tile_response(StatusCode::NO_CONTENT, Vec::new(), None) };
+    let packed = data.starts_with(b"\x1f\x8b");
+    let mut res = tile_response(StatusCode::OK, data, Some(STREET_MIME));
+    if packed {
+        res.headers_mut().insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+    }
+    res
+}
+
 async fn get_map_config(State(state): State<MapsState>) -> Response {
     let paths = MapPaths::of(&state.settings);
     let info = match tokio::task::spawn_blocking(move || basemap_info(&paths)).await {
@@ -199,7 +351,7 @@ async fn get_map_config(State(state): State<MapsState>) -> Response {
         },
     };
     let mut imagery = Vec::new();
-    for (name, source) in &state.settings.map.imagery {
+    for (name, source) in &imagery_sources(&state.settings) {
         if source.encoding != TileEncoding::Image {
             continue; // elevation tiles (13 §6.3) are data for geo_terrain, not a map layer
         }
@@ -207,25 +359,31 @@ async fn get_map_config(State(state): State<MapsState>) -> Response {
             tracing::warn!(source = %name, error = %e, "map.imagery_misconfigured");
             continue;
         }
-        imagery.push(
-            Obj::new()
-                .str("name", name)
-                .str("title", if source.title.is_empty() { name } else { &source.title })
-                .str("attribution", &source.attribution)
-                .int("min_zoom", i64::from(source.min_zoom))
-                .int("max_zoom", i64::from(source.max_zoom))
-                .str("tiles", &format!("/api/map/tiles/{name}/{{z}}/{{x}}/{{y}}"))
-                .finish(),
-        );
+        let entry = Obj::new()
+            .str("name", name)
+            .str("title", if source.title.is_empty() { name } else { &source.title })
+            .str("attribution", &source.attribution)
+            .int("min_zoom", i64::from(source.min_zoom))
+            .int("max_zoom", i64::from(source.max_zoom))
+            .str("tiles", &format!("/api/map/tiles/{name}/{{z}}/{{x}}/{{y}}"));
+        // Newer than the recorded answers, so it is only there when it says something.
+        imagery.push(if source.cover { entry.bool("covered", true) } else { entry }.finish());
     }
-    let attribution = if info.is_some() { "© OpenStreetMap contributors · Protomaps" } else { "" };
-    json_response(
-        Obj::new()
-            .raw("basemap", &basemap)
-            .raw("imagery", &list(imagery))
-            .str("attribution", attribution)
-            .finish(),
-    )
+    let on = streaming(&state.settings);
+    let attribution = if on || info.is_some() { "© OpenStreetMap contributors · Protomaps" } else { "" };
+    let config =
+        Obj::new().raw("basemap", &basemap).raw("imagery", &list(imagery)).str("attribution", attribution);
+    if !on {
+        return json_response(config.finish());
+    }
+    let (status, detail) = stream_state(&state.settings);
+    let stream = Obj::new()
+        .str("tiles", "/api/map/streets/{z}/{x}/{y}")
+        .int("max_zoom", STREET_MAX_ZOOM)
+        .str("state", status)
+        .opt_str("detail", detail.as_deref())
+        .finish();
+    json_response(config.raw("stream", &stream).finish())
 }
 
 async fn get_basemap(State(state): State<MapsState>, headers: HeaderMap) -> Response {
@@ -338,7 +496,7 @@ async fn get_tile(
         return problem.into_response();
     }
     let source = path.get("source").unwrap_or_default().to_owned();
-    let cfg = if source_name_ok(&source) { state.settings.map.imagery.get(&source) } else { None };
+    let cfg = if source_name_ok(&source) { imagery_source(&state.settings, &source) } else { None };
     let Some(cfg) = cfg else {
         return Problem::new(404, format!("no imagery source {}", py_repr(&source))).into_response();
     };
@@ -354,7 +512,18 @@ async fn get_tile(
         Ok(Ok(hit)) => hit,
         _ => return internal_error(),
     };
-    if hit == Cached::Miss {
+    if hit == Cached::Miss && cfg.cover {
+        if let Err(problem) = begin_covered(&state, &source, z, x, y).await {
+            return problem.into_response();
+        }
+        hit = match read(cache, source).await {
+            Ok(Ok(hit)) => hit,
+            _ => return internal_error(),
+        };
+        if hit == Cached::Miss {
+            return on_its_way();
+        }
+    } else if hit == Cached::Miss {
         let wait = Duration::try_from_secs_f64(state.settings.map.tile_wait_s).unwrap_or(Duration::ZERO);
         match state.tiles.request(&source, z, x, y, wait).await {
             Ok(_) => {}

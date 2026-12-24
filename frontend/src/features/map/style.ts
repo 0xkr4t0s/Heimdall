@@ -7,6 +7,7 @@ import type {
 } from "maplibre-gl"
 
 import type { MapConfig } from "@/api/gen/types.gen"
+import { AREA_PROTOCOL } from "./area-protocol"
 import { HATCH_PREFIX, MARK_PREFIX, MOVER_PREFIX, NAME_SEP } from "./marks"
 
 // The MapLibre style for Heimdall's map (docs/13-geolocation.md §8). Everything it references comes
@@ -26,6 +27,13 @@ export const OVERLAY_LAYERS = [
   "overlay-movers",
   "overlay-marks",
 ]
+
+/**
+ * A picture source that is asked for whole areas is drawn from two zoom ranges: the far one, fetched
+ * for the whole world, and the near one, fetched by area with decoys (docs/13-geolocation.md §8.2).
+ */
+const FAR_MAX_ZOOM = 4
+const NEAR_MIN_ZOOM = 7
 
 /** A picture laid on the map, such as a heat layer. */
 export type MapPicture = {
@@ -77,6 +85,26 @@ function absolute(origin: string, path: string): string {
   return path.startsWith("http") ? path : `${origin}${path}`
 }
 
+/** Whether there is a street map: one that streams, or a downloaded one. */
+export function hasStreets(config: MapConfig): boolean {
+  return Boolean(config.stream || config.basemap)
+}
+
+/** The imagery a map without a layer switch shows: none, unless there is nothing else to show. */
+export function fallbackImagery(config: MapConfig): string | null {
+  return hasStreets(config) ? null : (config.imagery[0]?.name ?? null)
+}
+
+/** The layers a map can switch between. */
+export function layerOptions(
+  config: MapConfig
+): { value: string; label: string }[] {
+  return [
+    ...(hasStreets(config) ? [{ value: "basemap", label: "Map" }] : []),
+    ...config.imagery.map((s) => ({ value: s.name, label: s.title })),
+  ]
+}
+
 export type StyleOptions = {
   /** Name of the imagery source to show under the labels, or null for the vector basemap only. */
   imagery: string | null
@@ -108,32 +136,60 @@ export function buildStyle(
   }
   const bm = config.basemap
   const flavorName = tokens.dark ? "dark" : "light"
-  if (bm) {
+  const stream = config.stream
+  if (stream || bm) {
     sources[BASEMAP_SOURCE] = {
       type: "vector",
-      url: `pmtiles://${absolute(origin, bm.url)}`,
+      ...(stream
+        ? {
+            tiles: [`${AREA_PROTOCOL}://${absolute(origin, stream.tiles)}`],
+            maxzoom: stream.max_zoom,
+          }
+        : bm
+          ? { url: `pmtiles://${absolute(origin, bm.url)}` }
+          : {}),
       attribution: config.attribution,
     }
     style = layers(BASEMAP_SOURCE, basemapFlavor(tokens), { lang: "en" })
-    if (!bm.glyphs) style = style.filter((l) => l.type !== "symbol") // no fonts: no labels
+    if (!bm?.glyphs) style = style.filter((l) => l.type !== "symbol") // no fonts: no labels
   }
   const raster = config.imagery.find((s) => s.name === imagery)
   if (raster) {
     const id = `imagery-${raster.name}`
-    sources[id] = {
-      type: "raster",
-      tiles: [absolute(origin, raster.tiles)],
-      tileSize: 256,
-      minzoom: raster.min_zoom,
-      maxzoom: raster.max_zoom,
-      attribution: raster.attribution || raster.title,
+    const add = (
+      id: string,
+      tiles: string,
+      minzoom: number,
+      maxzoom: number
+    ) => {
+      sources[id] = {
+        type: "raster",
+        tiles: [tiles],
+        tileSize: 256,
+        minzoom,
+        maxzoom,
+        attribution: raster.attribution || raster.title,
+      }
+      addPicture({
+        id,
+        type: "raster",
+        source: id,
+        paint: { "raster-fade-duration": 0 },
+      })
     }
-    addPicture({
-      id,
-      type: "raster",
-      source: id,
-      paint: { "raster-fade-duration": 0 },
-    })
+    const tiles = absolute(origin, raster.tiles)
+    const { min_zoom: min, max_zoom: max } = raster
+    if (!raster.covered) add(id, tiles, min, max)
+    else {
+      // The zooms in between would show the provider where a zoom-in is heading, or take the whole
+      // world at that zoom: they are drawn from the far picture, which also fills in for near tiles
+      // that are on their way.
+      const waits = `${AREA_PROTOCOL}://${tiles}`
+      if (min <= FAR_MAX_ZOOM)
+        add(`${id}-far`, waits, min, Math.min(max, FAR_MAX_ZOOM))
+      if (max >= NEAR_MIN_ZOOM)
+        add(id, waits, Math.max(min, NEAR_MIN_ZOOM), max)
+    }
   }
   if (picture) {
     sources[PICTURE_SOURCE] = {

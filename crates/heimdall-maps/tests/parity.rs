@@ -536,6 +536,7 @@ async fn routes_match_python() {
         }
         let settings = Settings::from_vars([
             ("HEIMDALL_MAP__DIR", root.to_string_lossy().into_owned()),
+            ("HEIMDALL_MAP__STREAM", "false".to_owned()),
             ("HEIMDALL_MAP__IMAGERY", w["imagery"].as_str().unwrap().to_owned()),
             ("HEIMDALL_MAP__TILE_WAIT_S", "7.5".to_owned()),
         ])

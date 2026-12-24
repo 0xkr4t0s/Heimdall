@@ -71,6 +71,34 @@ describe("Map page", () => {
     expect(window.localStorage.getItem("heimdall:map.layer")).toBe("sat")
   })
 
+  it("says that the world map installs itself, and why it can't", async () => {
+    let detail: string | null = null
+    server.use(
+      http.get(api("/map/config"), () =>
+        HttpResponse.json({
+          basemap: null,
+          imagery: withBasemap.imagery,
+          attribution: "",
+          stream: {
+            tiles: "/api/map/streets/{z}/{x}/{y}",
+            max_zoom: 15,
+            state: detail ? "failed" : "installing",
+            detail,
+          },
+        } satisfies MapConfig)
+      )
+    )
+    const { unmount } = await renderApp("/map")
+    expect(
+      await screen.findByText("Installing the world map")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("map")).not.toBeInTheDocument()
+    unmount()
+    detail = "route vpn is down"
+    await renderApp("/map")
+    expect(await screen.findByText(/route vpn is down/)).toBeInTheDocument()
+  })
+
   it("is in the navigation", async () => {
     server.use(
       http.get(api("/map/config"), () => HttpResponse.json(withBasemap))

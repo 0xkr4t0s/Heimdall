@@ -598,7 +598,8 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
 
 - **MapLibre GL** in `frontend/src/features/map/`, styled from the theme tokens at runtime like the graph.
 - **The UI makes no third-party requests** (12 §10). Tiles come from the API:
-  - **Vector basemap**: a local Protomaps `.pmtiles` extract on the blob volume (`heimdall map fetch-basemap` downloads it once through the egress route), served by the API with range requests. Works offline.
+  - **Vector basemap**: a local Protomaps `.pmtiles` extract on the blob volume, served by the API with range requests. The worker installs the world by itself; `heimdall map fetch-basemap` adds an area at street level. Works offline.
+  - **Streets and satellite as you look around** (§8.2): on by default, loaded by the worker an area at a time with decoy areas, and kept.
   - **Imagery** (optional): a configured XYZ imagery source fetched by the **tile service** in the worker through `core.egress`, cached on disk, and served by the API from the cache. The API itself still never calls out ([ADR-0030](adr/0030-agent-in-the-loop-geolocation.md) explains the split). A Sentinel scene found by `geo_cdse` plugs in as another source (§6.5).
 - Layers in the workbench: candidates (ranked, with their state marks, leads marked), the solver's candidate space (shaded; eliminated area dimmed), Overpass hits, the sun-azimuth line, street-level and street view points (and the prior heatmap if GEO-018 returns).
 
@@ -611,13 +612,37 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
 - **`ctx.map_tile`** gives adapters the same service, and **`geo_tiles`** captures a `span`×`span` mosaic around a point as PNG evidence whose `transform` lists each tile's URL and fetch time, the zoom, the extent and the point's pixel position. It emits nothing to the graph.
 - **Frontend** (`frontend/src/features/map/`): `MapView` (MapLibre GL 6 with the `pmtiles` protocol; the worker script is bundled and served same-origin, so the CSP needs no `blob:`), `buildStyle` (Protomaps' light or dark layers with surfaces and labels from the theme tokens; imagery between the basemap's fills and its labels; labels dropped when no fonts were fetched; an `overlay` GeoJSON source for points, lines and areas whose features style themselves through their properties (`color`, `fillOpacity`, `lineWidth`, `lineOpacity`, `radius`, `strokeColor`, `strokeWidth`; `mover`, `heading` and `label` make a point an aircraft that points where it flies); `MapView` reports clicks with the overlay features under them, and through `onViewChange` what part of the world it shows), and a **Map** page in the sidebar with a layer switch. Without a basemap or imagery the page says how to fetch it.
 
+### 8.2 The map loads as you look around
+
+Decided in [ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md); `cover.rs`, `decoys.rs`, `flights.rs`, `streets.rs` and `streaming.rs` in `heimdall-maps`.
+
+- **On or off:** `map.stream` (default on), and the choice in **Settings, Maps** goes before it (`streaming.json` in the map directory; a file that can't be read means off). Off, nothing is fetched and only what was downloaded is shown, with the areas that were kept left on disk.
+- **The world map installs itself:** the default worker fetches the world to `world_zoom` with fonts and sprites when there is none, one worker at a time, and tries again after 1 to 15 minutes when it fails. The map page and Settings say that it is on its way, or why not. An extract the operator fetched is never replaced.
+- **What is asked for in place of a tile:**
+
+| Wanted | Fetched | Decoys |
+|---|---|---|
+| Street tile, zoom 0 to 6 | nothing: the installed world map has it | none |
+| Street tile, zoom 7 to 10 | its whole zoom-7 square at that zoom | three |
+| Street tile, zoom 11 to 15 | its whole zoom-10 block at that zoom | three |
+| Satellite tile (or a source with `cover`), zoom 0 to 4 | the whole world at that zoom | none |
+| zoom 5 and 6 | nothing: the map draws them from zoom 4 | none |
+| zoom 7 and deeper | its zoom-7 square, from zoom 10 a block of 8 by 8 tiles | three |
+
+- **The three decoys** are the block moved by whole zoom-7 squares. The distances are drawn when a region is first looked at (four points within 6 by 6 squares, one of them the place, on the same kind of land, populated, thinly populated or sea, where that can be had), kept in `decoys.json`, and used for everything within 8 squares of what was looked at there. They are the same at every zoom, so a view, a zoom in and a pan look the same at all four places. The order is random.
+- **What the provider can still tell:** the rough region, the zoom, the time, and that one of four places was looked at. An empty area is a less likely target than a city. Panning from one region into another that was looked at before shows a seam at the real place only. For a place that must not be hinted at, turn streaming off and fetch a large area with `fetch-basemap`.
+- **Kept:** the wanted block under `streets/`, up to `street_cache_gb` (5) and for `street_refresh_days` (180), or in the tile cache. Decoys are fetched whole and dropped: a decoy that was kept would not be asked for when it is looked at, and that would tell it apart.
+- **Failures:** each part is tried again by the worker, wanted or not. If one still fails, nothing of the block is kept, and the next try asks for all of it with its decoys.
+- **Waiting:** two blocks with their decoys at a time, each once. A tile that isn't there yet is a 202 with `Retry-After`; the map's `area://` protocol asks again and the map says "Loading this area…". A failure is shown on the map and tried again after 15 seconds.
+- **Not covered:** imagery and elevation sources of the operator without `cover: true`, which `geo_tiles` and `geo_terrain` ask for single tiles, and everything the other tools look up.
+
 ## 9. Security and OPSEC
 
 - Images sent to a model are re-encoded from pixels (no EXIF, XMP, ICC, thumbnails), downscaled to the model's limit, and only the subject or its crops are sent. The original evidence never changes.
 - The case's `llm_policy` governs images exactly as text: `hosted` (Claude), `local_only` (the Ollama vision model in `HEIMDALL_AI__OLLAMA_VISION_MODEL`), `disabled` (the workbench still works by hand: clues, Overpass, sun, map, confirm).
 - Tool calls that send case media off the machine are gated (§6) and carry the noisy badge.
 - Skill files and reference tables are checked by the secret guard like prompts; no keys in skills.
-- Imagery and elevation tile requests show the tile host which area is being looked at. They leave through each source's egress route (default `vpn`) from the worker, never from the browser or the API, and the cache means an area is fetched once. The basemap extract's range requests show the build host the `--bbox`, once.
+- Imagery and elevation tile requests show the tile host which area is being looked at. They leave through each source's egress route (default `vpn`) from the worker, never from the browser or the API, and the cache means an area is fetched once. A streamed map asks for whole areas and decoys instead, which leaves the host the rough region and four candidates (§8.2). The basemap extract's range requests show the build host the `--bbox`, once.
 
 ## 10. Evaluation (GEO-021)
 

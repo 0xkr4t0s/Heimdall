@@ -1321,3 +1321,14 @@ Real ffmpeg on a made video of four colours, silent but for one tone, as an MP4 
 - UI-014, random (`ui014_undo_restores_random_cases_exactly`): cases with several sources, links, shared emails and LEIs; undoing every decision, the last first, leaves each state exactly as it was. Left out of the comparison are open merge suggestions that a merge has overtaken, which an undo clears away. `DECISIONS_SEED` and `DECISIONS_CASES` run others; the card ran over 1,000.
 - AI-002, the passage: offsets count code points (an emoji before it doesn't shift the mark), the quote is looked for when its place is missing or doesn't match, a text of 300,000 characters opens at the part that has it, and a passage that isn't there is said not to be and quoted.
 - UI-014, the screen: the source follows the value to another text, a picture, a deleted file or none; the keys, which rest in a field and while the evidence panel is open and decide nothing in the first moment; Shift A with edits and a refusal; the reason of a refused undo.
+
+### Critical test cases, the streamed map
+
+`heimdall-maps/src/cover.rs`, `src/decoys.rs`, `heimdall-maps/tests/streaming.rs` (a loopback server that writes down what it is asked), `frontend/src/features/map/area-protocol.test.ts`, `features/settings/map-streaming.test.tsx`.
+
+- GEO-003, NFR-009, what the provider sees: whole journeys (views of 1400 by 900 pixels zooming from 7 to 15, panning across squares and back out, from 40 places in a square) give the same requests step by step from each of the four points, for streets and pictures; the same against the loopback server with the real fetches. A satellite picture below zoom 7 is the whole world.
+- NFR-009, failures: a server that refuses one tile sees the same tries and the same later requests whether the tile was wanted or a decoy.
+- NFR-009, the draw (`decoys.rs`): a region keeps its decoys after a restart and as it grows, another gets its own, the place is anywhere among the four, decoys are on land where there is some, and an unreadable file stops the fetch.
+- GEO-003: with streaming off, or a choice that can't be read, nothing is asked for. A tile that isn't there yet is a 202 and then the tile, byte for byte as the archive has it. A map that is installed is left alone.
+- GEO-003, the browser: it asks again until the tile is there, stops when the map no longer needs it, and shows why an area can't be loaded; it never falls back to satellite while the world map installs.
+- Live (`live_streets_of_berlin`, ignored): streets and satellite of one place through a route from `HEIMDALL_TEST_LIVE_ROUTES`.

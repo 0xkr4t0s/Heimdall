@@ -458,6 +458,8 @@ fn app(tmp: &Path, routes: &str) -> (Router, Arc<FakeTiles>, Settings) {
         ("HEIMDALL_EVIDENCE_DIR", tmp.join("evidence").to_string_lossy().into_owned()),
         ("HEIMDALL_EGRESS__ROUTES", routes.to_owned()),
         ("HEIMDALL_MAP__IMAGERY", IMAGERY.to_owned()),
+        // The streamed map has its own tests (streaming.rs).
+        ("HEIMDALL_MAP__STREAM", "false".to_owned()),
     ]);
     let tiles = Arc::new(FakeTiles {
         cache: TileCache::new(s.map_dir().join("tiles")),

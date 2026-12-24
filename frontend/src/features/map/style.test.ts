@@ -4,6 +4,7 @@ import type { MapConfig } from "@/api/gen/types.gen"
 import {
   BASEMAP_SOURCE,
   buildStyle,
+  fallbackImagery,
   initialView,
   PICTURE_SOURCE,
   type MapPicture,
@@ -48,6 +49,47 @@ const config: MapConfig = {
   imagery: [sat],
   attribution: "© OpenStreetMap contributors · Protomaps",
 }
+
+const streamed: MapConfig = {
+  ...config,
+  stream: {
+    tiles: "/api/map/streets/{z}/{x}/{y}",
+    max_zoom: 15,
+    state: "ready",
+    detail: null,
+  },
+}
+
+describe("a streamed map (GEO-003)", () => {
+  it("reads streets and covered pictures through the protocol that waits", () => {
+    const covered = { ...sat, covered: true }
+    const style = buildStyle({ ...streamed, imagery: [covered] }, tokens, {
+      imagery: "sat",
+      origin: ORIGIN,
+    })
+    expect(style.sources[BASEMAP_SOURCE]).toMatchObject({
+      type: "vector",
+      tiles: [`area://${ORIGIN}/api/map/streets/{z}/{x}/{y}`],
+      maxzoom: 15,
+    })
+    const tiles = [`area://${ORIGIN}/api/map/tiles/sat/{z}/{x}/{y}`]
+    // Nothing is asked for between the world picture and the areas with decoys.
+    expect(style.sources["imagery-sat-far"]).toMatchObject({
+      tiles,
+      maxzoom: 4,
+    })
+    expect(style.sources["imagery-sat"]).toMatchObject({ tiles, minzoom: 7 })
+    const ids = style.layers.map((l) => l.id)
+    expect(ids.indexOf("imagery-sat-far")).toBeLessThan(
+      ids.indexOf("imagery-sat")
+    )
+  })
+
+  it("never falls back to satellite while the world map installs", () => {
+    expect(fallbackImagery({ ...streamed, basemap: null })).toBeNull()
+    expect(fallbackImagery({ ...config, basemap: null })).toBe("sat")
+  })
+})
 
 describe("buildStyle", () => {
   it("lays a picture from the API over the imagery and under the labels (GEO-027)", () => {

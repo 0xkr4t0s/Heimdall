@@ -34,6 +34,7 @@ import { readPreference, writePreference } from "@/lib/preferences"
 import { AiPlansField } from "./ai-plans"
 import { AssistantsSection } from "./assistants"
 import { LocalHelperSection } from "./local-helper"
+import { MapStreamingSection } from "./map-streaming"
 import { PlateServicesSection } from "./plate-services"
 import { SpendCapsField } from "./spend-caps"
 
@@ -165,6 +166,7 @@ export function SettingsPage() {
             ]}
           />
         </section>
+        <MapStreamingSection />
         <AiSection />
         <PlateServicesSection />
         <AssistantsSection />

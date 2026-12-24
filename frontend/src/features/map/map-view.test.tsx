@@ -102,7 +102,7 @@ describe("MapView", () => {
   it("serves its worker from our origin and reads the basemap through the pmtiles protocol", () => {
     render(<MapView config={config} imagery="sat" />)
     expect(calls.workerUrl).toBe("/assets/maplibre-gl-worker.mjs")
-    expect(calls.protocols).toEqual(["pmtiles"])
+    expect(calls.protocols).toEqual(["pmtiles", "area"])
     expect(Object.keys(calls.styles[0].sources)).toContain("imagery-sat")
   })
 

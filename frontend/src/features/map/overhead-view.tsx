@@ -1,8 +1,6 @@
 import * as React from "react"
-import { useQuery } from "@tanstack/react-query"
 import type * as maplibregl from "maplibre-gl"
 
-import { getMapConfigOptions } from "@/api/gen/@tanstack/react-query.gen"
 import type { JobOut } from "@/api/gen/types.gen"
 import { Segmented } from "@/components/segmented"
 import { Label } from "@/components/ui/label"
@@ -28,6 +26,8 @@ import {
   type OverheadMatch,
   type OverheadSearch,
 } from "./overhead"
+import { layerOptions } from "./style"
+import { useMapConfig } from "./use-map-config"
 
 // One overhead search (GEO-027): the heat layer on the map and the best places beside it.
 
@@ -73,7 +73,7 @@ function OverheadMap({
   caseId: string
 }) {
   const { layer, matches } = search
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
   const cfg = config.data
   const [chosen, setChosen] = React.useState<string | null>(null)
   const [heat, setHeat] = React.useState(true)
@@ -86,10 +86,7 @@ function OverheadMap({
     [search, selected, colors]
   )
 
-  const backgrounds = [
-    ...(cfg?.basemap ? [{ value: "basemap", label: "Map" }] : []),
-    ...(cfg?.imagery ?? []).map((s) => ({ value: s.name, label: s.title })),
-  ]
+  const backgrounds = cfg ? layerOptions(cfg) : []
   const background = chosen ?? backgrounds[0]?.value ?? "basemap"
   const [topLeft, , bottomRight] = layer.corners
 

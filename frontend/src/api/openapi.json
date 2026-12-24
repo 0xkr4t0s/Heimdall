@@ -13159,6 +13159,11 @@
             "title": "Attribution",
             "type": "string"
           },
+          "covered": {
+            "description": "Fetched a block and its decoys at a time (13 \u00a78.2): the tiles answer 202 while that goes on.",
+            "title": "Covered",
+            "type": "boolean"
+          },
           "max_zoom": {
             "title": "Max Zoom",
             "type": "integer"
@@ -15697,6 +15702,9 @@
             },
             "title": "Imagery",
             "type": "array"
+          },
+          "stream": {
+            "$ref": "#/components/schemas/MapStreamOut"
           }
         },
         "required": [
@@ -15705,6 +15713,98 @@
           "attribution"
         ],
         "title": "MapConfig",
+        "type": "object"
+      },
+      "MapStreamOut": {
+        "description": "The street map loaded as it is looked at; absent when the map is set to download only.",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it couldn't be installed.",
+            "title": "Detail"
+          },
+          "max_zoom": {
+            "title": "Max Zoom",
+            "type": "integer"
+          },
+          "state": {
+            "description": "Whether the world map is there yet.",
+            "enum": [
+              "ready",
+              "installing",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tiles": {
+            "title": "Tiles",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tiles",
+          "max_zoom",
+          "state",
+          "detail"
+        ],
+        "title": "MapStreamOut",
+        "type": "object"
+      },
+      "MapStreaming": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "installing",
+              "failed",
+              "off"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "state",
+          "detail"
+        ],
+        "title": "MapStreaming",
+        "type": "object"
+      },
+      "MapStreamingIn": {
+        "properties": {
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "title": "MapStreamingIn",
         "type": "object"
       },
       "McpAccessIn": {
@@ -35117,6 +35217,137 @@
           }
         },
         "summary": "Get Sprite",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/streaming": {
+      "get": {
+        "description": "Whether the map loads as it is looked at, and how the world map's own installation is doing (13 \u00a78.2).",
+        "operationId": "get_map_streaming",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapStreaming"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Map Streaming",
+        "tags": [
+          "map"
+        ]
+      },
+      "put": {
+        "description": "Switches between loading as the map is looked at and download only. The worker reads it before every fetch.",
+        "operationId": "set_map_streaming",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapStreamingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapStreaming"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Map Streaming",
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/api/map/streets/{z}/{x}/{y}": {
+      "get": {
+        "description": "A street map tile (vector, gzip). 202 with `Retry-After` while the area around it is fetched, 204 where there is nothing, 404 when the map is set to download only.",
+        "operationId": "get_street_tile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "z",
+            "required": true,
+            "schema": {
+              "maximum": 15,
+              "minimum": 0,
+              "title": "Z",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "x",
+            "required": true,
+            "schema": {
+              "maximum": 32768,
+              "minimum": 0,
+              "title": "X",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "y",
+            "required": true,
+            "schema": {
+              "maximum": 32768,
+              "minimum": 0,
+              "title": "Y",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-protobuf": {}
+            },
+            "description": "Successful Response"
+          },
+          "202": {
+            "description": "On its way: ask again"
+          },
+          "204": {
+            "description": "Nothing there"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Street Tile",
         "tags": [
           "map"
         ]

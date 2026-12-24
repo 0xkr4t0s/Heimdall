@@ -8,13 +8,18 @@
 //! Cache layout: `tiles/<source>/<z>/<x>/<y>` holds the image bytes as received; `<y>.absent` marks
 //! a tile the source answered 404 (or 204) for. Either is fetched again after the source's
 //! `refresh_days`.
+//!
+//! A source with `cover` (the built-in satellite is one) and the street map are never asked for one
+//! tile: a miss fetches the tile's block and its decoys ([`crate::cover`], 13 §8.2), and keeps the
+//! block when all of it came.
 
 use std::collections::HashMap;
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use futures::stream::{self, StreamExt};
 use heimdall_core::config::{ImagerySource, Settings, TileEncoding};
 use heimdall_core::errors::AdapterError;
 use heimdall_egress::{
@@ -25,10 +30,22 @@ use heimdall_imaging::tilemath::valid_tile;
 use redis::aio::ConnectionLike;
 use regex::Regex;
 use reqwest::Client;
+use tokio::sync::watch;
 
 use crate::MapError;
 use crate::basemap::transport_error_name;
+use crate::cover::{Block, Moves, picture_block, shuffled, street_block};
+use crate::decoys::Decoys;
+use crate::flights::{Ended, Flights};
 use crate::pystr::{match_dollar, py_repr};
+use crate::streaming::{imagery_source, streaming};
+use crate::streets::{STREET_MAX_ZOOM, STREET_MIME, STREET_MIN_ZOOM, STREETS, Street, Streets};
+
+/// Tiles of a covered source fetched at once, and how many may fail before the rest is left.
+const PICTURES_AT_ONCE: usize = 8;
+const PICTURE_FAILURES: usize = 8;
+/// The waits before a failed one is tried again, wanted or not.
+const PICTURE_RETRIES: [Duration; 2] = [Duration::from_millis(500), Duration::from_secs(2)];
 
 static SOURCE_NAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z0-9][a-z0-9_-]{0,31}$").unwrap_or_else(|_| unreachable!()));
@@ -192,37 +209,62 @@ fn remove_if_there(path: &Path) -> std::io::Result<()> {
     }
 }
 
-/// Fetches and caches imagery tiles. One per worker process; clients are kept per egress route.
-/// `C` is the Redis connection the rate limit buckets live on.
+/// Fetches and caches imagery tiles and street areas. One per worker process; clients are kept per
+/// egress route. `C` is the Redis connection the rate limit buckets live on.
 pub struct TileService<C> {
-    settings: Settings,
-    redis: C,
+    inner: Arc<Inner<C>>,
     pub cache: TileCache,
-    clients: Mutex<HashMap<String, Client>>,
 }
 
-impl<C: ConnectionLike + Clone + Send + Sync> TileService<C> {
+struct Inner<C> {
+    settings: Settings,
+    redis: C,
+    cache: TileCache,
+    clients: Mutex<HashMap<String, Client>>,
+    streets: Streets,
+    decoys: Decoys,
+    flights: Flights,
+}
+
+/// What a tile of a covered source is waited for with.
+enum Waiting {
+    Tile(Option<Tile>),
+    Flight(watch::Receiver<Ended>),
+}
+
+impl<C: ConnectionLike + Clone + Send + Sync + 'static> TileService<C> {
     pub fn new(settings: Settings, redis: C) -> Self {
         let cache = TileCache::new(settings.map_dir().join("tiles"));
-        Self { settings, redis, cache, clients: Mutex::new(HashMap::new()) }
+        let inner = Inner {
+            streets: Streets::new(settings.clone()),
+            decoys: Decoys::of(&settings),
+            settings,
+            redis,
+            cache: cache.clone(),
+            clients: Mutex::default(),
+            flights: Flights::default(),
+        };
+        Self { inner: Arc::new(inner), cache }
     }
 
-    /// A configured source, checked.
-    pub fn source(&self, name: &str) -> Result<&ImagerySource, AdapterError> {
-        let source = self.settings.map.imagery.get(name).ok_or_else(|| {
+    /// An imagery source, checked: one the operator configured or the built-in satellite.
+    pub fn source(&self, name: &str) -> Result<ImagerySource, AdapterError> {
+        let source = imagery_source(&self.inner.settings, name).ok_or_else(|| {
             AdapterError::not_configured(format!(
                 "no imagery source {} (HEIMDALL_MAP__IMAGERY)",
                 py_repr(name)
             ))
         })?;
-        check_source(name, source)?;
+        check_source(name, &source)?;
         Ok(source)
     }
 
-    /// The first source that holds pictures (elevation sources are asked for by name). "First" is
-    /// in key order here; Python keeps the order of the JSON in `HEIMDALL_MAP__IMAGERY`.
+    /// The first configured source that holds pictures (elevation sources and the built-in satellite
+    /// are asked for by name). "First" is in key order here; Python keeps the order of the JSON in
+    /// `HEIMDALL_MAP__IMAGERY`.
     pub fn default_source(&self) -> Result<String, AdapterError> {
-        self.settings
+        self.inner
+            .settings
             .map
             .imagery
             .iter()
@@ -238,22 +280,217 @@ impl<C: ConnectionLike + Clone + Send + Sync> TileService<C> {
         self.cache.get(name, z, x, y, source.refresh_days * 86400.0)
     }
 
-    /// The tile, from the cache or fetched now; `None` when the source has none there.
+    /// The tile, from the cache or fetched now; `None` when the source has none there. For a covered
+    /// source this waits for the whole block and its decoys.
     pub async fn get(&self, name: &str, z: i64, x: i64, y: i64) -> Result<Option<Tile>, MapError> {
-        let source = self.source(name)?.clone();
+        let mut ended = match self.begin(name, z, x, y).await? {
+            Waiting::Tile(tile) => return Ok(tile),
+            Waiting::Flight(ended) => ended,
+        };
+        let end = ended.wait_for(Option::is_some).await.map(|end| end.clone());
+        match end {
+            Ok(Some(Err(e))) => return Err(e.into()),
+            Ok(_) => {}
+            Err(_) => return Err(MapError::Other("the fetch of a map area stopped".to_owned())),
+        }
+        self.inner
+            .kept(name, z, x, y)?
+            .ok_or_else(|| AdapterError::source_unavailable(format!("{name}: the tile did not come")).into())
+    }
+
+    /// For the API's tile requests: a covered source's block and decoys are begun and not waited
+    /// for (`None` until the tile is cached), so a slow area holds no slot of the worker.
+    pub async fn request(&self, name: &str, z: i64, x: i64, y: i64) -> Result<Option<Tile>, MapError> {
+        match self.begin(name, z, x, y).await? {
+            Waiting::Tile(tile) => Ok(tile),
+            Waiting::Flight(_) => Ok(None),
+        }
+    }
+
+    async fn begin(&self, name: &str, z: i64, x: i64, y: i64) -> Result<Waiting, MapError> {
+        let inner = self.inner.clone();
+        if name == STREETS {
+            if !streaming(&inner.settings) {
+                return Err(AdapterError::not_configured("the map is set to download only").into());
+            }
+            if !valid_tile(z, x, y) || !(STREET_MIN_ZOOM..=STREET_MAX_ZOOM).contains(&z) {
+                return Err(AdapterError::invalid_input("bad tile address").into());
+            }
+            if let Some(kept) = inner.kept(name, z, x, y)? {
+                return Ok(Waiting::Tile(kept));
+            }
+            let block = street_block(z, x, y);
+            return Ok(Waiting::Flight(self.inner.flights.join(
+                &flight_key(name, z, block),
+                move || async move {
+                    let client = inner.client(&inner.settings.map.route, Duration::from_secs(120)).await?;
+                    let moves = inner.moves(block).await?;
+                    inner.streets.fetch(&client, z, block, &moves).await
+                },
+            )?));
+        }
+        let source = self.source(name)?;
         if !valid_tile(z, x, y) || !(i64::from(source.min_zoom)..=i64::from(source.max_zoom)).contains(&z) {
             return Err(
                 AdapterError::invalid_input(format!("tile {z}/{x}/{y} is outside source {name}")).into()
             );
         }
-        let url = tile_url(&source, z, x, y);
+        if !source.cover {
+            return Ok(Waiting::Tile(inner.fetch(name, &source, z, x, y).await?));
+        }
+        if let Some(kept) = inner.kept(name, z, x, y)? {
+            return Ok(Waiting::Tile(kept));
+        }
+        let block = picture_block(z, x, y);
+        let key = flight_key(name, z, block);
+        let name = name.to_owned();
+        Ok(Waiting::Flight(
+            self.inner
+                .flights
+                .join(&key, move || async move { inner.fetch_pictures(&name, &source, z, block).await })?,
+        ))
+    }
+
+    /// Drops the clients (`aclose`).
+    pub fn close(&self) {
+        self.inner.clients.lock().unwrap_or_else(|p| p.into_inner()).clear();
+    }
+}
+
+fn flight_key(name: &str, z: i64, block: Block) -> String {
+    format!("{name}/{z}/{}/{}", block.x, block.y)
+}
+
+impl<C: ConnectionLike + Clone + Send + Sync + 'static> Inner<C> {
+    /// A covered source's tile, if it is on disk: `Some(None)` when the source has none there.
+    fn kept(&self, name: &str, z: i64, x: i64, y: i64) -> Result<Option<Option<Tile>>, MapError> {
+        if name == STREETS {
+            return Ok(match self.streets.cache.get(z, x, y, self.streets.max_age_s())? {
+                Street::Kept { data, stale: false } => Some(data.map(|data| Tile {
+                    data,
+                    mime: STREET_MIME,
+                    fetched_at: now(),
+                    url: String::new(),
+                })),
+                _ => None,
+            });
+        }
+        let Some(source) = imagery_source(&self.settings, name) else { return Ok(None) };
+        Ok(match self.cache.get(name, z, x, y, source.refresh_days * 86400.0)? {
+            Cached::Tile(hit) => Some(Some(Tile { url: tile_url(&source, z, x, y), ..hit })),
+            Cached::Absent => Some(None),
+            Cached::Miss => None,
+        })
+    }
+
+    /// The decoys of a block; a larger one has none.
+    async fn moves(&self, block: Block) -> Result<Moves, AdapterError> {
+        let failed = |e: String| AdapterError::source_unavailable(format!("map decoys: {e}"));
+        let Some(square) = block.square() else { return Err(failed("none for so large an area".to_owned())) };
+        let decoys = self.decoys.clone();
+        tokio::task::spawn_blocking(move || decoys.moves(square))
+            .await
+            .map_err(|e| failed(e.to_string()))?
+            .map_err(|e| failed(e.to_string()))
+    }
+
+    /// Every tile of the block and its decoys, all mixed and whatever is cached. The block is kept
+    /// once all of them came. One that fails, wanted or not, fails them all, and the next try asks
+    /// for all again.
+    async fn fetch_pictures(
+        &self,
+        name: &str,
+        source: &ImagerySource,
+        z: i64,
+        block: Block,
+    ) -> Result<(), AdapterError> {
+        let client = &self.client(&source.route, Duration::from_secs(20)).await?;
+        let blocks = match block.square() {
+            Some(_) => block.with_decoys(&self.moves(block).await?),
+            None => vec![block],
+        };
+        let tiles = shuffled(blocks.into_iter().flat_map(|b| b.tiles(z).map(move |tile| (b, tile))));
+        let mut fetches = stream::iter(tiles.into_iter().map(|(b, tile)| async move {
+            let mut result = self.download(client, name, source, tile).await;
+            for wait in PICTURE_RETRIES {
+                if result.is_ok() {
+                    break;
+                }
+                tokio::time::sleep(wait).await;
+                result = self.download(client, name, source, tile).await;
+            }
+            result.map(|picture| (b == block).then_some((tile, picture)))
+        }))
+        .buffer_unordered(PICTURES_AT_ONCE);
+        let as_adapter = |e: MapError| match e {
+            MapError::Adapter(e) => e,
+            e => AdapterError::source_unavailable(format!("imagery {name}: {e}")),
+        };
+        let mut wanted = Vec::new();
+        let mut first_error = None;
+        let mut failed = 0;
+        while let Some(result) = fetches.next().await {
+            match result {
+                Ok(tile) => wanted.extend(tile),
+                Err(e) => {
+                    failed += 1;
+                    first_error.get_or_insert(as_adapter(e));
+                    // The server is refusing or gone; the tiles are mixed, so stopping tells it nothing.
+                    if failed >= PICTURE_FAILURES {
+                        break;
+                    }
+                }
+            }
+        }
+        if let Some(e) = first_error {
+            return Err(e);
+        }
+        for ((z, x, y), picture) in wanted {
+            self.keep(name, z, x, y, picture.as_ref().map(|(data, _)| data.as_slice()))
+                .map_err(as_adapter)?;
+        }
+        Ok(())
+    }
+
+    fn keep(&self, name: &str, z: i64, x: i64, y: i64, data: Option<&[u8]>) -> Result<(), MapError> {
+        match data {
+            Some(data) => self.cache.put(name, z, x, y, data),
+            None => self.cache.put_absent(name, z, x, y),
+        }
+    }
+
+    /// One tile, from the cache or the source.
+    async fn fetch(
+        &self,
+        name: &str,
+        source: &ImagerySource,
+        z: i64,
+        x: i64,
+        y: i64,
+    ) -> Result<Option<Tile>, MapError> {
+        let url = tile_url(source, z, x, y);
         match self.cache.get(name, z, x, y, source.refresh_days * 86400.0)? {
             Cached::Absent => return Ok(None),
             Cached::Tile(hit) => return Ok(Some(Tile { url, ..hit })),
             Cached::Miss => {}
         }
         check_public_url(&url)?;
-        let client = self.client(&source.route).await?;
+        let client = self.client(&source.route, Duration::from_secs(20)).await?;
+        let picture = self.download(&client, name, source, (z, x, y)).await?;
+        self.keep(name, z, x, y, picture.as_ref().map(|(data, _)| data.as_slice()))?;
+        Ok(picture.map(|(data, mime)| Tile { data, mime, fetched_at: now(), url }))
+    }
+
+    /// One tile from the source, in its turn: the image and its type, or `None` when there is none.
+    async fn download(
+        &self,
+        client: &Client,
+        name: &str,
+        source: &ImagerySource,
+        (z, x, y): (i64, i64, i64),
+    ) -> Result<Option<(Vec<u8>, &'static str)>, MapError> {
+        let url = &tile_url(source, z, x, y);
+        check_public_url(url)?;
         let mut limiter = RateLimiter::new(
             self.redis.clone(),
             &format!("tiles:{name}"),
@@ -266,7 +503,7 @@ impl<C: ConnectionLike + Clone + Send + Sync> TileService<C> {
             Err(e) => return Err(MapError::Other(e.to_string())),
         }
         let resp = client
-            .get(&url)
+            .get(url)
             .header("Accept", "image/avif,image/webp,image/png,image/jpeg;q=0.9")
             .send()
             .await
@@ -278,7 +515,6 @@ impl<C: ConnectionLike + Clone + Send + Sync> TileService<C> {
             AdapterError::source_unavailable(format!("imagery {name}: {}", transport_error_name(&e)))
         })?;
         if matches!(status, 204 | 404) {
-            self.cache.put_absent(name, z, x, y)?;
             return Ok(None);
         }
         if status == 429 {
@@ -300,28 +536,21 @@ impl<C: ConnectionLike + Clone + Send + Sync> TileService<C> {
             ))
             .into());
         };
-        self.cache.put(name, z, x, y, &data)?;
-        Ok(Some(Tile { data: data.to_vec(), mime, fetched_at: now(), url }))
+        Ok(Some((data.to_vec(), mime)))
     }
 
-    async fn client(&self, route_name: &str) -> Result<Client, AdapterError> {
+    async fn client(&self, route_name: &str, timeout: Duration) -> Result<Client, AdapterError> {
         let route = route_for(&self.settings, route_name)?;
         // Fail closed: never a direct fallback.
         ensure_route_up(&route, ROUTE_CHECK_TIMEOUT).await?;
         let mut clients = self.clients.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(c) = clients.get(route_name) {
+        let key = format!("{route_name}/{}", timeout.as_secs());
+        if let Some(c) = clients.get(&key) {
             return Ok(c.clone());
         }
-        let client = build_http_client(
-            &route,
-            &HttpClientOptions { timeout: Duration::from_secs(20), ..HttpClientOptions::default() },
-        )?;
-        clients.insert(route_name.to_owned(), client.clone());
+        let client =
+            build_http_client(&route, &HttpClientOptions { timeout, ..HttpClientOptions::default() })?;
+        clients.insert(key, client.clone());
         Ok(client)
-    }
-
-    /// Drops the clients (`aclose`).
-    pub fn close(&self) {
-        self.clients.lock().unwrap_or_else(|p| p.into_inner()).clear();
     }
 }

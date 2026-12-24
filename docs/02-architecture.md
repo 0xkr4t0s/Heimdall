@@ -160,7 +160,7 @@ heimdall/
 | 3 | `heimdall-geoint` | Investigations, clues, candidates, steps, skills registry and lint, routes | `geoint/` (rest) |
 | 3 | `heimdall-cases` | Cases, notes, global search, routes | `cases/`, `search/` |
 | 3 | `heimdall-fusion` | Cross-engine result fusion, the first-uploader finder (03 §9), routes | `fusion/` |
-| 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, imagery tile service and cache, routes | `maps/` |
+| 3 | `heimdall-maps` | Basemap fetch, PMTiles extract, the streamed map with its decoy areas, imagery tile service and cache, routes | `maps/` |
 | 3 | `heimdall-explore` | One typed query over the graph, for one case or all: a page of entities, counts by any property, saved sets (GRAPH-011); the shortest chains between two sets, the most connected things (GRAPH-012); one thing across cases, now or on a past date (GRAPH-013); routes | new in Rust (Q2a, Q3a, Q4a) |
 | 3 | `heimdall-tables` | CSV and Excel files that are evidence, read as tables, mapped to entities and links, previewed and loaded as an import; saved mappings (GRAPH-009); routes | new in Rust (Q1b) |
 | 3 | `heimdall-helper-link` | The API's end of the local helper: pairing, the one connection, calling an action, its audit entries; the coding session, its terminal, and the review and sending of its changes (AI-016); signing in to the subscriptions it runs (AI-014); routes, the helper's WebSocket and the terminal's | new in Rust (K1 to K3, S2) |

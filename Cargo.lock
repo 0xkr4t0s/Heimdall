@@ -3385,6 +3385,7 @@ dependencies = [
  "heimdall-imaging",
  "hex",
  "pretty_assertions",
+ "rand 0.10.5",
  "redis",
  "regex",
  "reqwest",

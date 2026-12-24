@@ -52,6 +52,14 @@ fn dumped(settings: &Settings) -> (Value, Value, String) {
     for name in ["session_max_usd", "session_max_minutes", "case_agent_adapter"] {
         values["geoint"].as_object_mut().unwrap().remove(name);
     }
+    // And the streamed map (GEO-003).
+    let map = values["map"].as_object_mut().unwrap();
+    for name in ["stream", "stream_url", "satellite_url", "street_cache_gb", "street_refresh_days"] {
+        map.remove(name);
+    }
+    for source in map["imagery"].as_object_mut().unwrap().values_mut() {
+        source.as_object_mut().unwrap().remove("cover");
+    }
     let auto_tools = values["geoint"]["auto_tools"].as_array_mut().unwrap();
     auto_tools.retain(|tool| !TOOLS_WITHOUT_REFERENCE.contains(&text(tool)));
     // The default model has moved on since the reference was frozen.

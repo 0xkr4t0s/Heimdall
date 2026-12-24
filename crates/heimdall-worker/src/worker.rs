@@ -39,6 +39,7 @@ use heimdall_jobs::skills::SkillLoader;
 use heimdall_jobs::tile_queue::{self, TileAnswer, TileRequest};
 use heimdall_jobs::{Deps, Enqueuer, PgEnqueuer, execute_run, recover_orphans};
 use heimdall_maps::TileService;
+use heimdall_maps::streaming::{install_world, installed, streaming};
 use heimdall_monitors::Engine;
 use heimdall_monitors::areas::Areas;
 use heimdall_monitors::push::push_alerts;
@@ -242,6 +243,7 @@ impl Worker {
         loops.spawn(listen(shared.clone(), wake.clone(), stop_rx.clone()));
         if shared.spec.tiles && shared.tiles.is_some() {
             loops.spawn(serve_tiles(shared.clone(), stop_rx.clone()));
+            loops.spawn(install_map(shared.clone(), stop_rx.clone()));
         }
         if shared.spec.plans {
             loops.spawn(serve_plans(shared.clone(), stop_rx.clone()));
@@ -462,11 +464,53 @@ async fn fetch_tile(
     mut redis: ConnectionManager,
     _busy: Busy,
 ) {
-    let result = tiles.get(&request.source, request.z, request.x, request.y).await;
+    let result = tiles.request(&request.source, request.z, request.x, request.y).await;
     let answer = TileAnswer::from_result(&result);
     shared.done(matches!(answer, TileAnswer::Done { .. }));
     if let Err(e) = tile_queue::answer(&mut redis, &request, &answer).await {
         tracing::warn!(error = %e, "tiles.answer_failed");
+    }
+}
+
+/// Installs the world map while the map streams and there is none (13 §8.2): at the first start, and
+/// after streaming is switched on. Tried again after a minute, then less and less often.
+async fn install_map(shared: Arc<Shared>, mut stop: watch::Receiver<bool>) {
+    const LOCK: &str = "heimdall:map:install";
+    const LOOK_AGAIN: Duration = Duration::from_secs(60);
+    const LONGEST: Duration = Duration::from_secs(15 * 60);
+    let settings = shared.deps.settings.clone();
+    let mut redis = shared.deps.redis.clone();
+    let mut wait = LOOK_AGAIN;
+    loop {
+        let mut pause = LOOK_AGAIN;
+        if !installed(&settings) && streaming(&settings) {
+            // One worker at a time; the lock runs out if that one dies.
+            let mut lock = redis::cmd("SET");
+            lock.arg(LOCK).arg(1).arg("NX").arg("EX").arg(1800);
+            let mine = lock.query_async::<Option<String>>(&mut redis).await.is_ok_and(|set| set.is_some());
+            if mine {
+                let result = tokio::select! {
+                    () = stopped(&mut stop) => None,
+                    result = install_world(&settings) => Some(result),
+                };
+                if let Err(e) = redis::cmd("DEL").arg(LOCK).query_async::<()>(&mut redis).await {
+                    tracing::warn!(error = %e, "map.install_unlock_failed");
+                }
+                match result {
+                    None => return,
+                    Some(Ok(_)) => wait = LOOK_AGAIN,
+                    Some(Err(e)) => {
+                        tracing::warn!(error = %e, "map.install_failed");
+                        pause = wait;
+                        wait = (wait * 2).min(LONGEST);
+                    }
+                }
+            }
+        }
+        tokio::select! {
+            () = stopped(&mut stop) => return,
+            () = tokio::time::sleep(pause) => {}
+        }
     }
 }
 

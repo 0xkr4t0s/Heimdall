@@ -5,7 +5,6 @@ import type * as maplibregl from "maplibre-gl"
 
 import {
   getCaseOptions,
-  getMapConfigOptions,
   getNearbyJobOptions,
   listJobsQueryKey,
   startNearbyJobMutation,
@@ -48,6 +47,8 @@ import {
 import { addedOptions, heldOptions } from "./queries"
 import { QuestionForm } from "./question-form"
 import { SourceList } from "./sources"
+import { fallbackImagery } from "@/features/map/style"
+import { useMapConfig } from "@/features/map/use-map-config"
 
 // GEO-030: what else was at a place at a time. What Heimdall holds shows at once and asks nobody;
 // the outside sources are a job the operator starts here. Both answers are one list by time, and
@@ -81,7 +82,7 @@ export function NearbyPage({
   const question = questionOf(search)
   const kase = useQuery(getCaseOptions({ path: { case_id: caseId } }))
   const archived = kase.data?.status === "archived"
-  const config = useQuery(getMapConfigOptions())
+  const config = useMapConfig()
 
   // ---------- the two answers ----------
   const held = useQuery(heldOptions(question))
@@ -220,7 +221,7 @@ export function NearbyPage({
           {cfg ? (
             <MapView
               config={cfg}
-              imagery={cfg.basemap ? null : (cfg.imagery[0]?.name ?? null)}
+              imagery={fallbackImagery(cfg)}
               overlay={overlay}
               cursor={picking ? "crosshair" : undefined}
               onMapClick={onMapClick}

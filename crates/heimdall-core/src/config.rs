@@ -379,6 +379,10 @@ pub struct ImagerySource {
     pub refresh_days: f64,
     #[serde(default)]
     pub encoding: TileEncoding,
+    /// Ask for a block of 8 by 8 tiles and three decoy blocks in place of one tile (13 §8.2), 256
+    /// requests in all. For a source that allows that many.
+    #[serde(default)]
+    pub cover: bool,
 }
 
 impl ImagerySource {
@@ -434,6 +438,18 @@ pub struct MapSettings {
     pub imagery: BTreeMap<String, ImagerySource>,
     /// How long the API waits for the tile service on a cache miss.
     pub tile_wait_s: f64,
+    /// Load the street map and the satellite picture as they are looked at, a large area and its
+    /// decoys at a time (13 §8.2). The choice made in Settings goes before this.
+    pub stream: bool,
+    /// A PMTiles archive of the Protomaps basemap to stream from, such as a copy of your own;
+    /// without it the newest build of `builds_url`.
+    pub stream_url: Option<String>,
+    /// The built-in satellite source; empty for none.
+    pub satellite_url: String,
+    /// Street areas kept on disk, in GB; the oldest go first.
+    pub street_cache_gb: f64,
+    /// Street areas older than this are fetched again when they are looked at.
+    pub street_refresh_days: f64,
 }
 
 impl MapSettings {
@@ -458,6 +474,13 @@ impl Default for MapSettings {
             max_tiles: 400_000,
             imagery: BTreeMap::new(),
             tile_wait_s: 20.0,
+            stream: true,
+            stream_url: None,
+            satellite_url:
+                "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg"
+                    .to_owned(),
+            street_cache_gb: 5.0,
+            street_refresh_days: 180.0,
         }
     }
 }
@@ -821,6 +844,14 @@ impl Settings {
         ] {
             if zoom > limit {
                 return Err(ConfigError::at(&["map", name], format!("expected a zoom from 0 to {limit}")));
+            }
+        }
+        for (name, value) in [
+            ("street_cache_gb", self.map.street_cache_gb),
+            ("street_refresh_days", self.map.street_refresh_days),
+        ] {
+            if value.is_nan() || value < 0.0 {
+                return Err(ConfigError::at(&["map", name], not_negative));
             }
         }
         let collector = &self.collector;
