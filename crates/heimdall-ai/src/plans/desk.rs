@@ -83,7 +83,7 @@ pub async fn perform<K: AsRef<str>, V: AsRef<str>>(
         PlanTask::Revoke => revoke(db, settings).await.map(|confirmed| PlanAnswer::Done { confirmed }),
         PlanTask::Models { plan } => {
             // Any model will do: the list doesn't depend on it.
-            let choice = Choice { plan: *plan, model: String::new(), vision: false };
+            let choice = Choice { plan: *plan, model: String::new(), vision: false, hears: None };
             match plan_provider(db, settings, environ, &choice).await {
                 Ok(provider) => list(&provider).await,
                 Err(e) => Err(e),

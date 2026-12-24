@@ -27,6 +27,7 @@ use heimdall_ai::policy::Providers;
 use heimdall_ai::prompts::{self, Prompts};
 use heimdall_ai::{AiError, AiErrorClass, LlmProvider, OutputSchema};
 use heimdall_core::config::AiSettings;
+use heimdall_core::sound::{Hearing, Sound};
 use heimdall_core::{AdapterError, ErrorClass};
 use heimdall_imaging::{ImageLimits, prepare_image};
 use heimdall_store::Database;
@@ -177,12 +178,21 @@ impl WorkerLlm {
                 images.push(image);
             }
         }
-        let rendered = rendered.with_images(images);
+        let sounds: Result<Vec<Sound>, AdapterError> =
+            request.sounds.iter().map(|s| Sound::read(&s.label, &s.data)).collect();
+        let rendered = rendered.with_images(images).with_sounds(sounds?);
         self.rate.acquire().await?;
         let provider = self.get().await?; // after the wait for a token, right before anything is sent
         if !rendered.images.is_empty() && !provider.vision() {
             return Err(AdapterError::not_configured(format!(
                 "the case's model ({}) can't take images",
+                provider.model()
+            ))
+            .into());
+        }
+        if !rendered.sounds.is_empty() && provider.hearing().is_none() {
+            return Err(AdapterError::not_configured(format!(
+                "the case's model ({}) can't take sound",
                 provider.model()
             ))
             .into());
@@ -284,6 +294,10 @@ impl LlmSession for WorkerLlm {
 
     async fn image_limits(&self) -> Result<ImageLimits, AdapterError> {
         Ok(self.get().await?.image_limits())
+    }
+
+    async fn hearing(&self) -> Result<Option<Hearing>, AdapterError> {
+        Ok(self.get().await?.hearing())
     }
 
     async fn converses(&self) -> Result<bool, AdapterError> {

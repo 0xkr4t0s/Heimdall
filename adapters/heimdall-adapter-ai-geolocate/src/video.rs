@@ -3,7 +3,8 @@
 //! No model takes the file itself, so the investigation opens with two local tool calls instead of a
 //! question: `media_watch` for a sheet of frames over the whole video, and `media_transcribe` for the
 //! speech. Triage and the rounds see the sheet and the transcript, and open single frames with
-//! `media_watch`. A clue is read on such a frame, or in the transcript, and keeps where that was:
+//! `media_watch`. A model that hears (AI-018) gets the sound itself in place of the transcript: a second
+//! `media_watch` call saves it, and each round gives it as a recording. A clue is read on such a frame, in the transcript, or heard, and keeps where that was:
 //! `frame_sha256`, and the moment as `at_s` in its value. The model names pictures and quotes words;
 //! code looks up the times.
 //!
@@ -11,6 +12,7 @@
 
 use std::collections::BTreeSet;
 
+use heimdall_adapter_sdk::context::LlmSound;
 use heimdall_adapter_sdk::{AdapterError, RunContext};
 use heimdall_geoint_types::{ClueType, GeointState, StepView, ToolBox, ToolRequest, ToolResult, ToolStatus};
 use serde_json::{Map, Value, json};
@@ -30,6 +32,8 @@ const OVERVIEW_FRAMES: i64 = 24;
 pub const OVERVIEW: &str = "overview";
 /// Where a clue's `value` keeps its moment, in seconds from the start of the video.
 pub const AT: &str = "at_s";
+/// Set in the `value` of a clue whose quoted words only the model heard.
+const HEARD_BY: &str = "heard_by";
 
 /// One frame of the video, opened as evidence.
 #[derive(Debug, Clone, PartialEq)]
@@ -48,6 +52,14 @@ struct Stretch {
     end_s: f64,
     /// How many frames; none: a picture of the sound.
     frames: Option<usize>,
+}
+
+/// A saved stretch of the video's sound.
+#[derive(Debug, Clone, PartialEq)]
+struct Clip {
+    sha256: String,
+    start_s: f64,
+    end_s: f64,
 }
 
 /// Something said in the video.
@@ -87,6 +99,10 @@ pub struct Video {
     frames: Vec<Frame>,
     stretches: Vec<Stretch>,
     speech: Speech,
+    /// The sound the model hears, in the order of the video. Empty for one that can't.
+    heard: Vec<(Clip, LlmSound)>,
+    /// Seconds of sound a round may give; 0 for a model that can't hear.
+    listen_s: f64,
     /// How often the speech was written down, in whatever language.
     transcripts: usize,
 }
@@ -185,6 +201,45 @@ fn stretches(results: &[ToolResult], video: &str) -> Vec<Stretch> {
         Some(Stretch { sha256: sha256.to_owned(), start_s, end_s, frames })
     };
     payloads(results, WATCH).filter_map(of).collect()
+}
+
+/// The sound saved from `video`, newest first.
+fn clips(results: &[ToolResult], video: &str) -> Vec<Clip> {
+    let of = |(_, p): (&ToolResult, &Map<String, Value>)| {
+        let sha256 = text(p, "clip_sha256").to_owned();
+        let ours = !sha256.is_empty() && text(p, "media_sha256") == video;
+        ours.then_some(Clip { sha256, start_s: number(p, "start_s")?, end_s: number(p, "end_s")? })
+    };
+    let mut out: Vec<Clip> = Vec::new();
+    for clip in payloads(results, WATCH).filter_map(of).collect::<Vec<_>>().into_iter().rev() {
+        if !out.iter().any(|c| c.sha256 == clip.sha256) {
+            out.push(clip);
+        }
+    }
+    out
+}
+
+/// The recordings a round gives a model that hears `listen_s` seconds: the newest that fit.
+async fn listen(
+    ctx: &dyn RunContext,
+    results: &[ToolResult],
+    video: &str,
+    listen_s: f64,
+) -> Result<Vec<(Clip, LlmSound)>, AdapterError> {
+    let (mut out, mut left) = (Vec::new(), listen_s);
+    for clip in clips(results, video) {
+        let long = clip.end_s - clip.start_s;
+        // The opening asks for exactly what a round may give, so that much has to fit.
+        if long > left + 0.01 {
+            continue;
+        }
+        let Some(item) = ctx.read_evidence(&clip.sha256).await? else { continue };
+        let Ok(data) = tokio::fs::read(&item.path).await else { continue };
+        left -= long;
+        out.push((clip.clone(), LlmSound { label: pictures::label(&clip.sha256, video), data }));
+    }
+    out.sort_by(|(a, _), (b, _)| a.start_s.total_cmp(&b.start_s));
+    Ok(out)
 }
 
 /// Whether this is the opening's call for the sheet of the whole video.
@@ -349,11 +404,13 @@ pub fn main_frame(state: &GeointState) -> Option<&str> {
 }
 
 impl Video {
-    /// Reads what the results say. `None` before the sheet of the whole video is there.
+    /// Reads what the results say, for a model that hears `listen_s` seconds in one question.
+    /// `None` before the sheet of the whole video is there.
     pub async fn read(
         ctx: &dyn RunContext,
         video: &str,
         results: &[ToolResult],
+        listen_s: f64,
     ) -> Result<Option<Self>, AdapterError> {
         let whole = results.iter().rfind(|r| r.status == ToolStatus::Succeeded && is_overview(r, video));
         let Some(first) = whole
@@ -368,12 +425,24 @@ impl Video {
             frames: frames(results, video),
             stretches: all,
             speech: speech(ctx, results, video).await?,
+            heard: listen(ctx, results, video, listen_s).await?,
+            listen_s,
             transcripts: transcripts(results, video),
         }))
     }
 
     fn overview(&self) -> &Stretch {
         &self.stretches[0]
+    }
+
+    /// The recordings to send along.
+    pub fn sounds(&self) -> Vec<LlmSound> {
+        self.heard.iter().map(|(_, sound)| sound.clone()).collect()
+    }
+
+    /// The recording that has the moment `at_s`.
+    fn heard_at(&self, at_s: f64) -> Option<&Clip> {
+        self.heard.iter().map(|(clip, _)| clip).find(|c| (c.start_s..=c.end_s).contains(&at_s))
     }
 
     /// The call whose answer the briefing gives as the transcript.
@@ -455,7 +524,24 @@ impl Video {
                 ));
             }
         }
+        for (clip, sound) in &self.heard {
+            out.push(format!(
+                "Recording {:?}: the video's own sound from {} to {}. Its second 0 is {} of the video.",
+                sound.label,
+                clock(clip.start_s),
+                clock(clip.end_s),
+                clock(clip.start_s)
+            ));
+        }
+        if self.listen_s > 0.0 && self.overview().end_s > self.listen_s {
+            out.push(format!(
+                "You are given at most {} of sound a round, the newest recordings that fit whole; a longer \
+                 stretch is left out.",
+                clock(self.listen_s)
+            ));
+        }
         match &self.speech {
+            Speech::Unasked if !self.heard.is_empty() => {}
             Speech::Unasked => out.push("Speech: not written down.".to_owned()),
             Speech::None(why) => out.push(format!("Speech: {why}.")),
             Speech::Heard { language, cues, .. } => {
@@ -491,7 +577,8 @@ impl Video {
     /// Gives each clue its moment, and drops one that quotes words nobody said.
     ///
     /// A clue read on a frame already has it. One from the speech has `quote` in its reading, and its
-    /// moment is where the transcript has those words. For the rest the model may give `time`.
+    /// moment is where the transcript has those words, or `time` in a recording the model heard: there the
+    /// words are the model's own, and `heard_by` says so. For the rest the model may give `time`.
     pub fn place(&self, given: Clues, notes: &mut Notes) -> Clues {
         let mut out = Clues { known: given.known, ..Clues::default() };
         for (mut clue, name) in given.add.into_iter().zip(given.names) {
@@ -499,21 +586,35 @@ impl Video {
             let quote =
                 clue.value.get("quote").and_then(Value::as_str).filter(|_| clue.clue_type == ClueType::Audio);
             if let Some(quote) = quote {
-                let Speech::Heard { sha256, cues, .. } = &self.speech else {
-                    notes.drop("clue", &clue.summary, "it quotes speech, and there is no transcript");
+                let written = match &self.speech {
+                    Speech::Heard { sha256, cues, .. } => said_at(cues, quote).map(|at_s| (at_s, sha256)),
+                    _ => None,
+                };
+                let by_ear = time.as_ref().and_then(Value::as_str).and_then(seconds);
+                let by_ear = by_ear.and_then(|at_s| Some((at_s, &self.heard_at(at_s)?.sha256)));
+                let Some((at_s, sha256)) = written.or(by_ear) else {
+                    let why = match (&self.speech, self.heard.is_empty()) {
+                        (_, false) => "its words aren't in a transcript, and its time is in no recording",
+                        (Speech::Heard { .. }, true) => "the transcript doesn't have the quoted words",
+                        (_, true) => "it quotes speech, and there is no transcript",
+                    };
+                    notes.drop("clue", &clue.summary, why);
                     continue;
                 };
-                let Some(at_s) = said_at(cues, quote) else {
-                    notes.drop("clue", &clue.summary, "the transcript doesn't have the quoted words");
-                    continue;
-                };
+                let sha256 = sha256.clone();
+                if written.is_none() {
+                    clue.value.insert(HEARD_BY.to_owned(), json!("the AI, not checked against a transcript"));
+                }
                 clue.value.insert(AT.to_owned(), json!(at_s));
-                clue.evidence_sha256 = Some(sha256.clone());
+                clue.evidence_sha256 = Some(sha256);
             } else if let Some(time) = time.filter(|_| !clue.value.contains_key(AT)) {
                 let within = |at_s: &f64| *at_s <= self.overview().end_s;
                 match time.as_str().and_then(seconds).filter(within) {
                     Some(at_s) => {
                         clue.value.insert(AT.to_owned(), json!(at_s));
+                        if clue.clue_type == ClueType::Audio && clue.evidence_sha256.is_none() {
+                            clue.evidence_sha256 = self.heard_at(at_s).map(|c| c.sha256.clone());
+                        }
                     }
                     None => notes.drop(
                         "time",
@@ -529,13 +630,15 @@ impl Video {
     }
 }
 
-/// The calls the investigation opens with, or why it can't. `steps` and `results` are the trail's.
+/// The calls the investigation opens with, or why it can't. `steps` and `results` are the trail's. A model
+/// that hears `listen_s` seconds gets the sound, any other the words (AI-018).
 pub fn opening(
     video: &str,
     round: i64,
     toolbox: &ToolBox,
     steps: &[StepView],
     results: &[ToolResult],
+    listen_s: f64,
 ) -> Result<Vec<ToolRequest>, AdapterError> {
     // The round before asked and got no sheet. Asking again at once would end the same way; when the
     // operator resumes later, it is asked again.
@@ -571,6 +674,16 @@ pub fn opening(
         json!({"media_sha256": video, "frames": OVERVIEW_FRAMES, "sound": false}),
         "See the whole video at a glance",
     )];
+    if listen_s > 0.0 {
+        if clips(results, video).is_empty() && toolbox.tool_calls_left > 1 {
+            calls.push(call(
+                WATCH,
+                json!({"media_sha256": video, "end_s": listen_s, "frames": 0, "sound": false, "clip": true}),
+                "Listen to the video",
+            ));
+        }
+        return Ok(calls);
+    }
     let heard = results.iter().any(|r| {
         r.tool == TRANSCRIBE && r.status == ToolStatus::Succeeded && text(&r.input, "media_sha256") == video
     });

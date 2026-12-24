@@ -765,6 +765,33 @@ function SoundPictureView({
   )
 }
 
+type SoundClip = {
+  clip_sha256: string
+  media_sha256: string
+  start_s: number
+  end_s: number
+}
+
+function SoundClipView({ data, caseId }: { data: SoundClip; caseId: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="font-medium">Recording, {stretch(data)}</div>
+      <Rows
+        rows={[
+          [
+            "Taken from",
+            <EvidenceLink sha256={data.media_sha256} caseId={caseId} />,
+          ],
+          [
+            "Recording",
+            <EvidenceLink sha256={data.clip_sha256} caseId={caseId} />,
+          ],
+        ]}
+      />
+    </div>
+  )
+}
+
 type RevImgHit = {
   engine: string
   rank: number
@@ -799,6 +826,9 @@ export const mediaViews: Record<string, View> = {
   )),
   SoundPicture: card<SoundPicture>((data, caseId) => (
     <SoundPictureView data={data} caseId={caseId} />
+  )),
+  SoundClip: card<SoundClip>((data, caseId) => (
+    <SoundClipView data={data} caseId={caseId} />
   )),
   MediaItem: card<MediaItem>((data, caseId) => (
     <MediaItemView data={data} caseId={caseId} />

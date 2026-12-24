@@ -171,12 +171,19 @@ impl HelperProvider {
             .map_err(|failure| self.failed(failure))?;
         let models = models.into_iter();
         Ok(models
-            .map(|m| PlanModel { id: m.id, name: m.name, vision: Some(m.vision), price: None })
+            .map(|m| PlanModel {
+                id: m.id,
+                name: m.name,
+                vision: Some(m.vision),
+                hears: Some(false),
+                price: None,
+            })
             .collect())
     }
 
     fn question(&self, prompt: &RenderedPrompt, schema: Option<&OutputSchema<'_>>) -> Result<Ask, AiError> {
         check_prompt(prompt, &self.secrets)?;
+        prompt.assert_silent(&self.model)?;
         let mut pictures = Vec::new();
         for image in &prompt.images {
             assert_metadata_free(image.data())?;

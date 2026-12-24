@@ -817,12 +817,24 @@ export type AiPlan = {
      * Standing
      */
     standing: 'allowed' | 'unclear' | 'ruled_out';
+    /**
+     * Takes Sound
+     *
+     * A question over this connection can carry sound, for a model that hears
+     */
+    takes_sound: boolean;
 };
 
 /**
  * AiPlanChoice
  */
 export type AiPlanChoice = {
+    /**
+     * Hears
+     *
+     * The model gets a video's sound itself, not only its transcript
+     */
+    hears?: boolean;
     /**
      * Model
      */
@@ -841,6 +853,12 @@ export type AiPlanChoice = {
  * AiPlanChoiceIn
  */
 export type AiPlanChoiceIn = {
+    /**
+     * Hears
+     *
+     * The model takes sound. Null: as far as is known of it. Without effect where the connection takes none.
+     */
+    hears?: boolean | null;
     /**
      * Model
      */
@@ -879,6 +897,12 @@ export type AiPlanKeyIn = {
  * AiPlanModel
  */
 export type AiPlanModel = {
+    /**
+     * Hears
+     *
+     * It takes sound over this connection. Null when neither the provider's list nor its documentation says.
+     */
+    hears: boolean | null;
     /**
      * Id
      */

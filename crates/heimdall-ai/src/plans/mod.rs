@@ -22,6 +22,7 @@ pub mod routes;
 
 use heimdall_core::plates;
 use heimdall_core::secret::Secret;
+use heimdall_core::sound::Hearing;
 use heimdall_helper_protocol::ask::Provider;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde::{Deserialize, Serialize};
@@ -81,6 +82,37 @@ impl PlanId {
     pub fn plan(self) -> &'static Plan {
         // The catalogue's test holds every id to one entry.
         PLANS.iter().find(|p| p.id == self).unwrap_or(&PLANS[0])
+    }
+
+    /// How much sound a question to a model that hears can carry over this provider, or `None` when the
+    /// provider takes none (AI-018). It is the connection that decides: the same model takes sound with
+    /// an OpenAI key and not with a ChatGPT sign-in, which refused it when tried on 2026-12-24
+    /// (<https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations>).
+    pub const fn sound(self) -> Option<Hearing> {
+        match self {
+            // The documented limit of a recording. It fits the 50 MiB an inline one may have.
+            Self::OpenAi => Some(Hearing { max_s: 1200.0 }),
+            // A whole request may have 20 MB: this is 8 MB of it, and the pictures need room too. OpenRouter
+            // passes much of its sound on to Gemini.
+            Self::Gemini | Self::OpenRouter => Some(Hearing { max_s: 180.0 }),
+            _ => None,
+        }
+    }
+
+    /// Whether `model` takes sound over this provider. `listed` is what the provider's list says; OpenAI's
+    /// and Gemini's say nothing, so their documentation of 2026-12-24 is written down here.
+    pub fn hears(self, model: &str, listed: Option<bool>) -> Option<bool> {
+        if self.sound().is_none() {
+            return Some(false);
+        }
+        listed.or_else(|| match self {
+            Self::OpenAi => {
+                let rest = model.strip_prefix("gpt-6.3-astra");
+                Some(rest.is_some_and(|rest| rest.is_empty() || rest.starts_with("-20")))
+            }
+            Self::Gemini => Some(model.starts_with("gemini-")),
+            _ => None,
+        })
     }
 
     /// The name its key is sealed under.
@@ -343,6 +375,16 @@ pub struct Choice {
     pub model: String,
     /// The model takes pictures. The operator says so: the providers' model lists don't.
     pub vision: bool,
+    /// The model takes sound, as the operator says. `None` in a choice made before this was asked.
+    #[serde(default)]
+    pub hears: Option<bool>,
+}
+
+impl Choice {
+    /// How much sound the chosen model takes over the chosen provider.
+    pub fn hearing(&self) -> Option<Hearing> {
+        self.plan.sound().filter(|_| self.plan.hears(&self.model, self.hears) == Some(true))
+    }
 }
 
 /// The chosen plan. `Err` when a choice is stored that this version can't read: that isn't "none", or
@@ -362,7 +404,8 @@ pub async fn choice(
 pub struct UnreadableChoice;
 
 pub async fn choose(conn: &mut PgConnection, choice: &Choice) -> Result<(), sqlx::Error> {
-    let value = json!({"plan": choice.plan, "model": choice.model, "vision": choice.vision});
+    let value =
+        json!({"plan": choice.plan, "model": choice.model, "vision": choice.vision, "hears": choice.hears});
     sqlx::query!(
         "INSERT INTO core.setting (key, value) VALUES ($1, $2)
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",

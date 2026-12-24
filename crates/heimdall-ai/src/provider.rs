@@ -1,6 +1,7 @@
 //! The provider interface every AI task uses (ADR-0010), ported from `heimdall/ai/providers/base.py`.
 
 use async_trait::async_trait;
+use heimdall_core::sound::Hearing;
 use heimdall_imaging::ImageLimits;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -49,6 +50,12 @@ pub trait LlmProvider: Send + Sync {
     /// The largest picture the model takes as it is; pictures are fitted to it before they are sent.
     fn image_limits(&self) -> ImageLimits {
         ImageLimits::default()
+    }
+
+    /// How much sound the model takes in a prompt (AI-018); `None` when it can't hear, or when this way of
+    /// reaching it doesn't carry sound.
+    fn hearing(&self) -> Option<Hearing> {
+        None
     }
 
     /// The provider itself, to reach what only its own type has (tests, `heimdall ai-check`).

@@ -994,6 +994,15 @@ const SAMPLES: [kind: string, ...payloads: object[]][] = [
     },
   ],
   [
+    "SoundClip",
+    {
+      clip_sha256: sha(31),
+      media_sha256: sha(27),
+      start_s: 0,
+      end_s: 72.5,
+    },
+  ],
+  [
     "RevImgHit",
     {
       engine: "yandex",

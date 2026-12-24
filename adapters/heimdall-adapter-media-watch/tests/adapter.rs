@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use heimdall_adapter_media_watch::{FrameSheet, SoundPicture, WatchInput, adapter};
+use heimdall_adapter_media_watch::{FrameSheet, SoundClip, SoundPicture, WatchInput, adapter};
 use heimdall_adapter_sdk::context::CaptureData;
 use heimdall_adapter_sdk::testing::FakeContext;
 use heimdall_adapter_sdk::{Adapter, AdapterInput, ErrorClass, RunSummary};
@@ -148,15 +148,35 @@ async fn mv020_the_sound_is_drawn_where_it_is_heard() {
     }
 }
 
+/// What a model that hears is sent (AI-018): the stretch itself, the tone where the file has it.
+#[tokio::test]
+async fn ai018_the_sound_is_saved_as_a_recording() {
+    for (name, mime) in [(COLOURS, "video/mp4"), (LATE, "video/mp2t")] {
+        let case = case(name, mime);
+        let input = WatchInput { clip: true, ..case.input(4.0, Some(12.0), 0, false) };
+        assert_eq!(case.run(input).await.message, "a recording from 0:04.00 to 0:12.00", "{name}");
+        let clip: SoundClip = serde_json::from_value(case.ctx.results().remove(0)).unwrap();
+        assert_eq!((clip.start_s, clip.media_sha256.as_str()), (4.0, case.sha256.as_str()));
+        let capture = case.ctx.captures().remove(0);
+        assert_eq!(capture.options.mime.as_deref(), Some("audio/wav"));
+        let CaptureData::Bytes(raw) = capture.data else { panic!("not bytes") };
+        let sound = heimdall_core::sound::Sound::read("clip", &raw).unwrap();
+        assert!((sound.seconds() - 8.0).abs() < 0.2, "{name}: {}", sound.seconds());
+        // Silent at the start, and the tone from two seconds in.
+        let loudest = |from: usize, to: usize| {
+            let samples = &sound.data()[44 + from * 32_000..44 + to * 32_000];
+            samples.chunks(2).map(|s| i16::from_le_bytes([s[0], s[1]]).unsigned_abs()).max().unwrap()
+        };
+        assert!(loudest(0, 1) < 50 && loudest(2, 3) > 500, "{name}: {} {}", loudest(0, 1), loudest(2, 3));
+    }
+}
+
 #[tokio::test]
 async fn mv020_what_a_file_lacks_is_said() {
     let case = case(COLOURS, "video/mp4");
     // A stretch within one frame gives that frame once, on a sheet of one.
     let summary = case.run(case.input(5.0, Some(5.05), 8, true)).await;
-    assert_eq!(
-        summary.message,
-        "1 frame from 0:05.00 to 0:05.05 (the stretch is too short to draw its sound)"
-    );
+    assert_eq!(summary.message, "1 frame from 0:05.00 to 0:05.05 (the stretch is too short for its sound)");
     let beyond = adapter().run(&case.ctx, case.input(60.0, None, 4, true)).await.unwrap_err();
     assert_eq!(beyond.class, ErrorClass::InvalidInput);
     assert!(beyond.message.contains("0:12"), "{}", beyond.message);

@@ -17,6 +17,7 @@
 //! (AI-017) costs what the provider says it charged, else what the price table makes of it.
 
 use heimdall_core::config::AiSettings;
+use heimdall_core::sound::Sound;
 use heimdall_store::sqlx::{self, PgConnection};
 use serde_json::{Value, json};
 use time::{OffsetDateTime, Time};
@@ -185,15 +186,23 @@ fn ceil_div(a: i64, b: i64) -> i64 {
     -((-a).div_euclid(b))
 }
 
+/// What a second of sound counts for: Gemini's figure, the highest of the providers that take it.
+const TOKENS_PER_SOUND_SECOND: f64 = 32.0;
+
 /// (prompt tokens, of which images), before the provider has counted them. Characters are code
-/// points, as Python's `len` counts them: system, user and the image labels.
+/// points, as Python's `len` counts them: system, user and the labels of pictures and recordings.
 pub fn estimate_input_tokens(prompt: &RenderedPrompt) -> (i64, i64) {
     let count = |s: &str| s.chars().count() as i64;
     let chars = count(&prompt.system)
         + count(&prompt.user)
-        + prompt.images.iter().map(|i| count(i.label())).sum::<i64>();
+        + prompt.images.iter().map(|i| count(i.label())).sum::<i64>()
+        + prompt.sounds.iter().map(|s| count(s.label())).sum::<i64>();
     let sizes: Vec<(u32, u32)> = prompt.images.iter().map(|i| (i.width(), i.height())).collect();
-    estimate_tokens(chars, &sizes)
+    let (tokens, image_tokens) = estimate_tokens(chars, &sizes);
+    let heard: f64 = prompt.sounds.iter().map(Sound::seconds).sum();
+    #[allow(clippy::cast_possible_truncation)] // a few hours at most
+    let sound_tokens = (heard * TOKENS_PER_SOUND_SECOND).ceil() as i64;
+    (tokens + sound_tokens, image_tokens)
 }
 
 /// The limits saved in Settings, whole; without any, the environment's (`HEIMDALL_AI__CAP_*`).

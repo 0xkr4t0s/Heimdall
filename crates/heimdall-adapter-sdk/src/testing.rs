@@ -26,6 +26,7 @@ use futures::future::BoxFuture;
 use heimdall_core::AdapterError;
 use heimdall_core::canonical::sha256_hex;
 use heimdall_core::evidence::{EvidenceFile, EvidenceRef};
+use heimdall_core::sound::Hearing;
 use heimdall_egress::ResolvedRoute;
 use heimdall_ftm::{CleanValue, Props};
 use heimdall_geoint_types::{
@@ -124,6 +125,7 @@ pub struct FakeLlm {
     pub max_input_chars: Option<i64>,
     pub has_vision: bool,
     pub image_limits: ImageLimits,
+    pub hearing: Option<Hearing>,
     /// The reasoning a reply comes with when the request asks for it.
     pub thinking: Vec<String>,
     pub calls: Mutex<Vec<LlmRequest>>,
@@ -139,6 +141,7 @@ impl FakeLlm {
             max_input_chars: None,
             has_vision: true,
             image_limits: ImageLimits::default(),
+            hearing: None,
             thinking: Vec::new(),
             calls: Mutex::new(Vec::new()),
         }
@@ -163,9 +166,16 @@ impl LlmSession for FakeLlm {
         Ok(self.image_limits)
     }
 
+    async fn hearing(&self) -> Result<Option<Hearing>, AdapterError> {
+        Ok(self.hearing)
+    }
+
     async fn structured_value(&self, request: LlmRequest) -> Result<LlmReply<Value>, AdapterError> {
         if !request.images.is_empty() && !self.has_vision {
             return Err(AdapterError::not_configured("the fake model can't take images"));
+        }
+        if !request.sounds.is_empty() && self.hearing.is_none() {
+            return Err(AdapterError::not_configured("the fake model can't take sound"));
         }
         let prompt = format!("{}.v{}", request.prompt, request.version.unwrap_or(1));
         let thinking = if request.thinking { self.thinking.clone() } else { Vec::new() };

@@ -118,6 +118,7 @@ async fn plans_json(settings: &Settings, conn: &mut PgConnection) -> Result<Stri
             },
             "billing": plan.billing,
             "standing": plan.standing,
+            "takes_sound": plan.id.sound().is_some(),
             "says": plan.says,
             "says_url": plan.says_url,
             "manage_url": plan.manage_url,
@@ -129,7 +130,11 @@ async fn plans_json(settings: &Settings, conn: &mut PgConnection) -> Result<Stri
     }
     let (choice, choice_problem) = match super::choice(conn).await? {
         None => (Value::Null, Value::Null),
-        Some(Ok(c)) => (json!({"plan": c.plan, "model": c.model, "vision": c.vision}), Value::Null),
+        Some(Ok(c)) => (
+            json!({"plan": c.plan, "model": c.model, "vision": c.vision,
+                             "hears": c.hearing().is_some()}),
+            Value::Null,
+        ),
         Some(Err(e)) => (Value::Null, json!(e.to_string())),
     };
     let waiting = chatgpt::waiting(conn, settings.secrets_key.as_ref()).await?;
@@ -271,7 +276,11 @@ async fn choose_ai_plan<O: SignedIn>(
         return Err(Problem::new(422, "choose a model by its id, up to 120 characters without spaces").into());
     }
     let price = price_in(plan, &body)?;
-    let choice = Choice { plan: plan.id, model, vision: flag(&body, "vision") };
+    let hears = match body.get("hears") {
+        Some(OJson::Bool(hears)) => Some(*hears),
+        _ => None,
+    };
+    let choice = Choice { plan: plan.id, model, vision: flag(&body, "vision"), hears };
     in_transaction!(state.db, |conn| {
         if !connection(&state.settings, conn, plan).await?.connected {
             return Err(Problem::new(409, format!("{} isn't connected yet", plan.name)).into());
@@ -280,6 +289,7 @@ async fn choose_ai_plan<O: SignedIn>(
         let mut details = Map::from_iter([
             ("model".to_owned(), json!(choice.model)),
             ("vision".to_owned(), json!(choice.vision)),
+            ("hears".to_owned(), json!(choice.hearing().is_some())),
         ]);
         if let Some(price) = price {
             let (mut limits, _) = ledger::load_limits(conn, &state.settings.ai).await?;
