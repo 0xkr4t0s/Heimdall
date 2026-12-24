@@ -101,6 +101,8 @@ pub struct Video {
     speech: Speech,
     /// The sound the model hears, in the order of the video. Empty for one that can't.
     heard: Vec<(Clip, LlmSound)>,
+    /// Seconds of sound a round may give; 0 for a model that can't hear.
+    listen_s: f64,
     /// How often the speech was written down, in whatever language.
     transcripts: usize,
 }
@@ -227,13 +229,13 @@ async fn listen(
     let (mut out, mut left) = (Vec::new(), listen_s);
     for clip in clips(results, video) {
         let long = clip.end_s - clip.start_s;
-        // The file can be a few samples longer than its stretch.
-        if long + 0.1 > left {
+        // The opening asks for exactly what a round may give, so that much has to fit.
+        if long > left + 0.01 {
             continue;
         }
         let Some(item) = ctx.read_evidence(&clip.sha256).await? else { continue };
         let Ok(data) = tokio::fs::read(&item.path).await else { continue };
-        left -= long + 0.1;
+        left -= long;
         out.push((clip.clone(), LlmSound { label: pictures::label(&clip.sha256, video), data }));
     }
     out.sort_by(|(a, _), (b, _)| a.start_s.total_cmp(&b.start_s));
@@ -402,7 +404,8 @@ pub fn main_frame(state: &GeointState) -> Option<&str> {
 }
 
 impl Video {
-    /// Reads what the results say, for a model that hears `listen_s` seconds in one question. `None` before the sheet of the whole video is there.
+    /// Reads what the results say, for a model that hears `listen_s` seconds in one question.
+    /// `None` before the sheet of the whole video is there.
     pub async fn read(
         ctx: &dyn RunContext,
         video: &str,
@@ -423,6 +426,7 @@ impl Video {
             stretches: all,
             speech: speech(ctx, results, video).await?,
             heard: listen(ctx, results, video, listen_s).await?,
+            listen_s,
             transcripts: transcripts(results, video),
         }))
     }
@@ -527,6 +531,13 @@ impl Video {
                 clock(clip.start_s),
                 clock(clip.end_s),
                 clock(clip.start_s)
+            ));
+        }
+        if self.listen_s > 0.0 && self.overview().end_s > self.listen_s {
+            out.push(format!(
+                "You are given at most {} of sound a round, the newest recordings that fit whole; a longer \
+                 stretch is left out.",
+                clock(self.listen_s)
             ));
         }
         match &self.speech {

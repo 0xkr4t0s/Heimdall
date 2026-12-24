@@ -1524,7 +1524,7 @@ async fn ai018_a_model_that_hears_gets_the_sound_and_no_transcript_is_made() {
     let case = Case::video();
     let opening = |ctx: &FakeContext| calls(ctx, "finish_round").remove(0)["tool_calls"].clone();
     // The provider's limit and the setting both hold.
-    for (max_s, end_s) in [(180.0, 180.0), (1200.0, 300.0)] {
+    for (max_s, end_s) in [(180.0, 179.0), (1200.0, 300.0)] {
         let ctx = case.heard_by(max_s, &[]);
         run(&ctx, 1).await.unwrap();
         let asked = opening(&ctx);
@@ -1601,6 +1601,29 @@ async fn ai018_a_round_gives_no_more_sound_than_the_model_takes() {
         let ctx = case.heard_by(max_s, &[round_reply(json!({}))]);
         run(&ctx, 3).await.unwrap();
         assert_eq!(labels_of(&ctx, 0), shown, "{max_s}");
+    }
+}
+
+/// The opening saves as much sound as a round may give, and that recording has to fit the next round.
+#[tokio::test]
+async fn ai018_a_video_longer_than_the_model_hears_is_heard_up_to_the_limit() {
+    for max_s in [180.0, 1200.0] {
+        let ctx = Case::video().heard_by(max_s, &[]);
+        run(&ctx, 1).await.unwrap();
+        let end_s =
+            calls(&ctx, "finish_round").remove(0)["tool_calls"][1]["input"]["end_s"].as_f64().unwrap();
+        assert!(end_s < max_s, "the file can be a few samples longer than its stretch");
+
+        let (mut case, clip) = Case::video().listened(end_s);
+        let sheet = &mut case.state["steps"][1]["payload"]["results"][0]["payload"];
+        assert_eq!(sheet["end_s"], 90.0);
+        sheet["end_s"] = json!(1000.0);
+        case.step("triage", json!({"round": 2, "reasoning": "", "scene_tags": ["video"], "skills": []}));
+        let ctx = case.heard_by(max_s, &[round_reply(json!({}))]);
+        run(&ctx, 3).await.unwrap();
+        assert_eq!(labels_of(&ctx, 0), [format!("P-{}", &clip[..8])], "{max_s}");
+        let told = &ctx.llm_calls()[0].values["investigation"];
+        assert!(told.contains("of sound a round"), "{told}");
     }
 }
 

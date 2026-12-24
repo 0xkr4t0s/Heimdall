@@ -212,7 +212,10 @@ impl Limits {
     async fn listen_s(&self, ctx: &dyn RunContext) -> Result<f64, AdapterError> {
         let Some(hearing) = ctx.llm()?.hearing().await? else { return Ok(0.0) };
         #[allow(clippy::cast_precision_loss)] // seconds
-        Ok(hearing.max_s.min(self.listen_s as f64))
+        let wanted = self.listen_s as f64;
+        // A second to spare: the file can be a few samples longer than its stretch, and the provider refuses
+        // the question when all of them together are too long.
+        Ok(wanted.min(hearing.max_s - 1.0).max(0.0))
     }
 
     /// What a briefing says about the subject.
