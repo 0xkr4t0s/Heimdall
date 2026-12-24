@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils"
 import { FINAL_STATUS, toolName } from "./agent"
 import {
   challengeOf,
+  comparedFrame,
   comparedRegions,
   nextUnmarked,
   offersFor,
@@ -658,19 +659,26 @@ function CheckPlace({
                 confirm.isPending
               }
               onClick={() => {
+                const against = reference?.sha256 ?? null
+                // A video is compared on one of its frames, or on none.
+                const frame =
+                  inv.subject_kind === "video"
+                    ? comparedFrame(clues, place, against)
+                    : null
+                const whole = inv.subject_kind === "video" && frame === null
                 const boxes = comparedRegions(
-                  clues,
+                  frame ? clues.filter((c) => c.frame_sha256 === frame) : clues,
                   place,
-                  inv.subject_sha256,
-                  reference?.sha256 ?? null
+                  frame ?? inv.subject_sha256,
+                  against
                 )
-                const whole = inv.subject_kind === "video"
                 confirm.mutate({
                   path: { candidate_id: candidate.id },
                   body: {
                     accuracy_m: accuracy,
+                    ...(frame ? { subject_frame_sha256: frame } : {}),
                     subject_box: whole ? null : boxes.subject,
-                    reference_sha256: reference?.sha256 ?? null,
+                    reference_sha256: against,
                     reference_box: whole ? null : boxes.reference,
                     note,
                   },
@@ -699,6 +707,7 @@ function CheckPlace({
           onConfirmed={onBack}
           investigation={inv}
           candidate={candidate}
+          clues={state.clues}
           steps={steps}
           toolName={nameTool}
           initialReference={reference?.sha256 ?? null}

@@ -15,6 +15,7 @@ use crate::check::{Named, common};
 use crate::pages;
 use crate::pictures::{self, Picture};
 use crate::text::{clip, defuse, one_line};
+use crate::video::Video;
 
 /// An investigation with short names for its clues and candidates.
 #[derive(Debug, Clone, Copy)]
@@ -168,15 +169,30 @@ pub fn shortlist(refs: &Refs<'_>) -> String {
     defuse(refs.named(out.trim()).as_str())
 }
 
+/// What the `<investigation>` block says about the subject.
+#[derive(Debug, Clone, Copy)]
+pub enum About<'a> {
+    Nothing,
+    Picture(&'a Picture),
+    /// The video, the pictures shown of it, and how much of its transcript is given.
+    Video(&'a Video, &'a [Picture], usize),
+}
+
 /// The `<investigation>` block. `toolbox` is what a round has left; a session counts otherwise.
-pub fn investigation(refs: &Refs<'_>, toolbox: Option<&ToolBox>, subject: Option<&Picture>) -> String {
+pub fn investigation(refs: &Refs<'_>, toolbox: Option<&ToolBox>, about: About<'_>) -> String {
     let state = refs.state;
     let mut out = String::new();
     if !state.investigation.title.trim().is_empty() {
         let _ = writeln!(out, "Title: {}", one_line(&state.investigation.title, 300));
     }
-    if let Some(p) = subject {
-        let _ = writeln!(out, "Picture {:?}: {} x {} pixels as shown.", p.label, p.shown.0, p.shown.1);
+    match about {
+        About::Nothing => {}
+        About::Picture(p) => {
+            let _ = writeln!(out, "Picture {:?}: {} x {} pixels as shown.", p.label, p.shown.0, p.shown.1);
+        }
+        About::Video(video, shown, transcript_chars) => {
+            let _ = writeln!(out, "{}", video.about(shown, transcript_chars));
+        }
     }
     if let Some(toolbox) = toolbox {
         let _ = writeln!(
@@ -317,6 +333,11 @@ fn hint(tool: &str) -> &'static str {
         "media_crop" => "Cuts out a part of a picture so you see it larger.",
         "media_metadata" => "Reads a file's metadata: camera, times, stored position.",
         "media_ocr" => "Reads the text in a picture; best on a crop.",
+        "media_watch" => {
+            "Shows a stretch of a video, start_s to end_s, as one sheet of frames with their times. With frames \
+             1 it saves the frame at start_s at full size, to read, crop or search with. With sound true it \
+             also draws the sound as a picture; leave it false unless you need that."
+        }
         "media_transcribe" => "Writes down the speech in a recording and names its language.",
         "web_search" => {
             "Searches the web for words. With read, it also opens the first results and returns their text."

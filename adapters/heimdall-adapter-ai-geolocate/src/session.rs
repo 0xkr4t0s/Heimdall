@@ -25,7 +25,7 @@ use heimdall_geoint_types::{ClueView, GeointState, StepKind, StepView, ToolResul
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::briefing::{self, Refs};
+use crate::briefing::{self, About, Refs};
 use crate::challenge;
 use crate::check::{self, Named, Notes};
 use crate::leads::{self, GEOCODER, Lead};
@@ -76,13 +76,14 @@ pub(crate) fn wrote(step: &StepView) -> bool {
 }
 
 /// Whether the investigation runs as a session: it began as one, or it is new and the setting says so.
-/// One that began in rounds ends in rounds. A model that can't hold a conversation always has rounds.
+/// One that began in rounds ends in rounds, and a video always has rounds (13 §4.9). A model that can't hold a conversation always has rounds.
 pub(crate) async fn holds(
     ctx: &dyn RunContext,
     state: &GeointState,
     limits: &Limits,
 ) -> Result<bool, AdapterError> {
     let wanted = state.steps.iter().any(wrote) || (limits.session && !state.steps.iter().any(is_round));
+    let wanted = wanted && state.investigation.subject_kind != "video";
     Ok(wanted && ctx.llm()?.converses().await?)
 }
 
@@ -542,7 +543,7 @@ impl SessionAgent for Agent<'_> {
         let mut picture = pictures::load(self.ctx, &subject, &subject, &[], limits).await?;
         picture.label = picture_label(&subject);
         let (own, results) = own_words(&state, all_results(&state));
-        let mut about = briefing::investigation(&Refs { state: &own }, None, Some(&picture));
+        let mut about = briefing::investigation(&Refs { state: &own }, None, About::Picture(&picture));
         if !results.is_empty() {
             let mut labels = pictures::labels(&subject, &results);
             labels.remove(SUBJECT);
@@ -581,7 +582,7 @@ impl SessionAgent for Agent<'_> {
             ADD_LEAD if self.limits.leads => self.add_lead(&input).await,
             STATE => {
                 let (own, _) = own_words(&*self.refresh().await?, Vec::new());
-                let text = briefing::investigation(&Refs { state: &own }, None, None);
+                let text = briefing::investigation(&Refs { state: &own }, None, About::Nothing);
                 let empty = own.clues.is_empty() && own.candidates.is_empty();
                 Ok(SessionAnswer::new(if empty { format!("{text}\nNo clues or places yet.") } else { text }))
             }
@@ -759,7 +760,7 @@ mod tests {
         assert_eq!(said, [NOT_OURS, "Opole", &format!("{TRAP} mine")]);
         assert!(own.clues[0].value.is_empty() && !own.clues[0].constraints[0].contains_key("value"));
         assert!(own.steps.is_empty());
-        let text = briefing::investigation(&Refs { state: &own }, None, None);
+        let text = briefing::investigation(&Refs { state: &own }, None, About::Nothing);
         assert_eq!(text.matches("evil.test").count(), 0, "{text}");
     }
 

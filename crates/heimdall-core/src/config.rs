@@ -277,12 +277,13 @@ impl Default for FusionSettings {
 
 /// 13 §6: the tools that send nothing about the case to a third party. A trailing `*` matches a
 /// prefix.
-pub const DEFAULT_AUTO_TOOLS: [&str; 16] = [
+pub const DEFAULT_AUTO_TOOLS: [&str; 17] = [
     "media_crop",
     "media_ocr",
     "media_metadata",
     "media_keyframes",
     "media_transcribe",
+    "media_watch",
     "geo_overpass",
     "geo_overture",
     "geo_nominatim",

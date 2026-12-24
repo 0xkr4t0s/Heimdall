@@ -572,6 +572,59 @@ export function clueName(clue: ClueView): string {
   return typeof text === "string" && text ? text : label(clue.type)
 }
 
+// ---------- a video's frames (GEO-019) ----------
+
+/** A frame of the subject, opened by the agent or by hand. */
+export type VideoFrame = {
+  sha256: string
+  /** Seconds from the start of the video; null when nothing says. */
+  atS: number | null
+  /** How many clues that aren't rejected were read on it. */
+  clues: number
+}
+
+/** The moment of the video a clue belongs to, in seconds. */
+export function clueMoment(clue: ClueView): number | null {
+  const at = clue.value.at_s
+  return typeof at === "number" && Number.isFinite(at) && at >= 0 ? at : null
+}
+
+/** The single frames of the video that the trail opened or a clue was read on, in the video's order. */
+export function videoFrames(
+  video: string,
+  steps: StepView[],
+  clues: ClueView[]
+): VideoFrame[] {
+  const at = new Map<string, number | null>()
+  for (const { kind, payload: p } of steps) {
+    if (kind !== "tool_result") continue
+    const input = (p.input ?? {}) as Record<string, unknown>
+    for (const result of records(p.results)) {
+      const r = (result.payload ?? {}) as Record<string, unknown>
+      // media_watch saves a single frame at full size, and more of them as one sheet.
+      const [sha, time] =
+        p.tool === "media_watch" &&
+        input.frames === 1 &&
+        r.media_sha256 === video
+          ? [str(r.sheet_sha256), list(r.times_s)[0]]
+          : p.tool === "media_keyframes" && r.video_sha256 === video
+            ? [str(r.sha256), r.timestamp_s]
+            : []
+      if (sha) at.set(sha, typeof time === "number" ? time : null)
+    }
+  }
+  const count = new Map<string, number>()
+  for (const clue of clues) {
+    const sha = clue.frame_sha256
+    if (!sha) continue
+    if (at.get(sha) == null) at.set(sha, clueMoment(clue))
+    if (clue.status !== "rejected") count.set(sha, (count.get(sha) ?? 0) + 1)
+  }
+  return [...at]
+    .map(([sha256, atS]) => ({ sha256, atS, clues: count.get(sha256) ?? 0 }))
+    .sort((a, b) => (a.atS ?? Infinity) - (b.atS ?? Infinity) || 0)
+}
+
 // ---------- trail ----------
 
 export type TrailEntry = {
@@ -787,6 +840,12 @@ function describeRuntime(step: StepView, names: TrailNames): TrailEntry {
       }
     case "stopped":
       return { actor, title: "Stopped", detail: str(p.reason) }
+    case "overview":
+      return {
+        actor,
+        title: "Looks through the video first",
+        detail: "Asked for a sheet of its frames and what is said in it",
+      }
     case "leads":
       return {
         actor,

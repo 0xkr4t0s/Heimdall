@@ -1,7 +1,7 @@
-# MG.7b, MG.7c, U1c (GEO-011, GEO-013, GEO-014, GEO-023, GEO-024, AI-012; 13 §4): one round of the geolocation agent. The agent runtime
+# MG.7b, MG.7c, MG.9, U1c (GEO-011, GEO-013, GEO-014, GEO-019, GEO-023, GEO-024, AI-012; 13 §4): one round of the geolocation agent. The agent runtime
 # starts it with {investigation_id, round} (HEIMDALL_GEOINT__AGENT_ADAPTER, default ai_geolocate).
 name = "ai_geolocate"
-version = "1.2.0"
+version = "1.3.0"
 kind = "ai"
 title = "Geolocation agent (AI)"
 inputs = []
@@ -36,6 +36,8 @@ shape = "rounds"           # AI-012: "session" runs new investigations as one co
 leads = true               # GEO-023: search the web and follow the places its pages name; off: not offered
 challenge = true           # GEO-024: ask what speaks against the best candidate before the shortlist
 max_images = 6             # pictures per round: the subject and the newest pictures the tools returned
+max_video_images = 10      # the same for a video: the sheet of the whole and the frames opened
+transcript_chars = 30000   # of a video's transcript, given in every round
 max_skills = 8             # skills loaded per round, those triage and earlier rounds asked for first
 max_chars = 200000         # of the text a round gives the model; a local model's context can be less
 reference_chars = 30000    # per reference file a round asked for

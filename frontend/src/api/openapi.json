@@ -2630,6 +2630,19 @@
             ],
             "description": "The region of the subject that was compared, [x0, y0, x1, y1] as shares of the picture; null: the whole picture",
             "title": "Subject Box"
+          },
+          "subject_frame_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a video: the frame of it that was compared, live evidence cut from it; `subject_box` is then a region of this frame",
+            "title": "Subject Frame Sha256"
           }
         },
         "title": "BundleConfirm",

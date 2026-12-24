@@ -117,6 +117,7 @@ export function GeolocatePage({
           <MediaPane
             investigation={investigation}
             clues={clues}
+            steps={steps}
             selectedClueId={selectedClueId}
             onSelectClue={setSelectedClueId}
             readOnly={readOnly}

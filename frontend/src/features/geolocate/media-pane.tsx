@@ -5,46 +5,76 @@ import {
   addClueMutation,
   decideClueMutation,
 } from "@/api/gen/@tanstack/react-query.gen"
-import type { ClueView, InvestigationView } from "@/api/gen/types.gen"
+import type { ClueView, InvestigationView, StepView } from "@/api/gen/types.gen"
 import { StateMark } from "@/components/state-mark"
 import { Button } from "@/components/ui/button"
+import { timecode } from "@/features/search/model"
 import { cn } from "@/lib/utils"
+import { OpenedFrames } from "./frames"
 import {
   boxFromPercent,
   boxToPercent,
   CLUE_TYPES,
+  clueMoment,
   clueName,
   evidenceUrl,
   label,
   markOf,
   SUBJECT_KIND,
+  videoFrames,
   type ClueType,
+  type VideoFrame,
 } from "./model"
 import { FromAgent, inputClass, PaneHeader, useGeointMutation } from "./parts"
 import { NO_BOX, Picture, readRegion, RegionFields } from "./picture"
 
 // The media pane (13 §11): the subject with its clue boxes, and the clues as a list. Drag over the
-// picture to mark a region, or use Add clue and type the region; both end in the same form.
+// picture to mark a region, or use Add clue and type the region; both end in the same form. A video
+// (GEO-019) plays, and its opened frames lie under it: a picked one is the picture to mark, and the
+// list shows its clues.
 
-/** The region of the clue being added, as the four percentages in the form (empty: no region). */
-type Draft = { percent: string[] }
+/** The clue being added: its region, as the four percentages in the form (empty: no region), and of a
+ * video the frame it is on, which stays the same whatever is shown meanwhile. */
+type Draft = { percent: string[]; frame: string | null }
 
 export function MediaPane({
   investigation,
   clues,
+  steps,
   selectedClueId,
   onSelectClue,
   readOnly,
 }: {
   investigation: InvestigationView
   clues: ClueView[]
+  steps: StepView[]
   selectedClueId: string | null
   onSelectClue: (id: string | null) => void
   readOnly: boolean
 }) {
   const [draft, setDraft] = React.useState<Draft | null>(null)
   const isVideo = investigation.subject_kind === "video"
-  const src = evidenceUrl(investigation.subject_sha256, investigation.case_id)
+  const caseId = investigation.case_id
+  const src = evidenceUrl(investigation.subject_sha256, caseId)
+
+  const player = React.useRef<HTMLVideoElement>(null)
+  const seek = (atS: number | null) => {
+    if (player.current && atS !== null) player.current.currentTime = atS
+  }
+  const [picked, setPicked] = React.useState<string | null>(null)
+  const frames = isVideo
+    ? videoFrames(investigation.subject_sha256, steps, clues)
+    : []
+  const selected = clues.find((c) => c.id === selectedClueId)
+  // A selected clue shows where it was read; it may have been selected in another pane.
+  const frame = !isVideo ? null : selected ? selected.frame_sha256 : picked
+  const filter = picked !== null && frame === picked ? picked : null
+  const listed = filter ? clues.filter((c) => c.frame_sha256 === filter) : clues
+  const moment = selected ? clueMoment(selected) : null
+  React.useEffect(() => {
+    if (player.current && moment !== null) player.current.currentTime = moment
+  }, [selectedClueId, moment])
+  const canMark = !readOnly && (!isVideo || frame !== null)
 
   return (
     <section aria-label="Media" className="flex min-h-0 flex-1 flex-col">
@@ -57,7 +87,7 @@ export function MediaPane({
           size="sm"
           variant="outline"
           disabled={readOnly || draft !== null}
-          onClick={() => setDraft({ percent: NO_BOX })}
+          onClick={() => setDraft({ percent: NO_BOX, frame })}
         >
           <PlusIcon />
           Add clue
@@ -66,27 +96,48 @@ export function MediaPane({
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
         {isVideo ? (
           <video
+            ref={player}
             src={src}
             controls
             preload="metadata"
             aria-label="Subject video"
             className="max-h-[45vh] w-full rounded-lg bg-media"
           />
-        ) : (
+        ) : null}
+        {frames.length ? (
+          <OpenedFrames
+            caseId={caseId}
+            frames={frames}
+            selected={frame}
+            onSelect={(f) => {
+              setPicked(f?.sha256 ?? null)
+              setDraft(null)
+              onSelectClue(null)
+              seek(f?.atS ?? null)
+            }}
+          />
+        ) : null}
+        {!isVideo || frame ? (
           <Picture
-            src={src}
-            clues={clues}
+            key={frame}
+            src={frame ? evidenceUrl(frame, caseId) : src}
+            alt={isVideo ? "Frame of the video" : undefined}
+            clues={
+              isVideo ? clues.filter((c) => c.frame_sha256 === frame) : clues
+            }
             selectedClueId={selectedClueId}
             onSelectClue={onSelectClue}
-            draftBox={draft ? boxFromPercent(draft.percent) : null}
+            draftBox={
+              draft?.frame === frame ? boxFromPercent(draft.percent) : null
+            }
             onDraw={
               readOnly
                 ? undefined
-                : (box) => setDraft({ percent: boxToPercent(box) })
+                : (box) => setDraft({ percent: boxToPercent(box), frame })
             }
           />
-        )}
-        {!isVideo && !readOnly && draft === null ? (
+        ) : null}
+        {canMark && draft === null ? (
           <p className="text-xs text-muted-foreground">
             Drag over the picture to mark what you see.
           </p>
@@ -95,17 +146,31 @@ export function MediaPane({
           <ClueForm
             investigationId={investigation.id}
             percent={draft.percent}
-            allowBox={!isVideo}
-            onPercent={(percent) => setDraft({ percent })}
+            allowBox={!isVideo || draft.frame !== null}
+            frame={frames.find((f) => f.sha256 === draft.frame) ?? null}
+            onPercent={(percent) => setDraft({ ...draft, percent })}
             onDone={(clue) => {
               setDraft(null)
               if (clue) onSelectClue(clue.id)
             }}
           />
         ) : null}
+        {filter && listed.length < clues.length ? (
+          <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            {listed.length} of {clues.length} clues are on this frame.
+            <Button size="xs" variant="ghost" onClick={() => setPicked(null)}>
+              Show all
+            </Button>
+          </p>
+        ) : null}
         <ClueList
           investigationId={investigation.id}
-          clues={clues}
+          clues={listed}
+          none={
+            filter && clues.length
+              ? "No clues on this frame yet."
+              : "No clues yet. Mark what tells you where this is: a sign, a road marking, a skyline."
+          }
           selectedClueId={selectedClueId}
           onSelectClue={onSelectClue}
           readOnly={readOnly}
@@ -119,12 +184,15 @@ function ClueForm({
   investigationId,
   percent,
   allowBox,
+  frame,
   onPercent,
   onDone,
 }: {
   investigationId: string
   percent: string[]
   allowBox: boolean
+  /** Of a video, the frame that is shown: the clue is read on it. */
+  frame: VideoFrame | null
   onPercent: (percent: string[]) => void
   onDone: (clue: ClueView | null) => void
 }) {
@@ -145,7 +213,11 @@ function ClueForm({
           body: {
             type,
             summary: summary.trim(),
-            value: type === "text" ? { text: summary.trim() } : {},
+            value: {
+              ...(type === "text" ? { text: summary.trim() } : {}),
+              ...(frame && frame.atS !== null ? { at_s: frame.atS } : {}),
+            },
+            ...(frame ? { frame_sha256: frame.sha256 } : {}),
             bbox: allowBox ? typedBox : null,
             confidence: 1,
           },
@@ -215,12 +287,15 @@ function ClueForm({
 function ClueList({
   investigationId,
   clues,
+  none,
   selectedClueId,
   onSelectClue,
   readOnly,
 }: {
   investigationId: string
   clues: ClueView[]
+  /** What to say when there is none. */
+  none: string
   selectedClueId: string | null
   onSelectClue: (id: string | null) => void
   readOnly: boolean
@@ -229,8 +304,7 @@ function ClueList({
   if (clues.length === 0)
     return (
       <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-        No clues yet. Mark what tells you where this is: a sign, a road marking,
-        a skyline.
+        {none}
       </p>
     )
   return (
@@ -238,6 +312,7 @@ function ClueList({
       {clues.map((clue) => {
         const on = clue.id === selectedClueId
         const mark = markOf(clue.status)
+        const at = clueMoment(clue)
         const set = (status: "accepted" | "rejected") =>
           decide.mutate({ path: { clue_id: clue.id }, body: { status } })
         return (
@@ -259,6 +334,11 @@ function ClueList({
                 <span className="text-xs text-muted-foreground">
                   {label(clue.type)}
                 </span>
+                {at !== null ? (
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {timecode(at)}
+                  </span>
+                ) : null}
                 <StateMark state={mark} />
                 <FromAgent origin={clue.origin} />
               </span>

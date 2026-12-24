@@ -1004,6 +1004,7 @@ pub fn bundle_confirm(v: &mut Validator, loc: &[LocPart], value: &Tree) {
                     str_max(v, l, t, 300);
                 }
             }),
+            opt("subject_frame_sha256", opt_sha256),
             opt("subject_box", bbox_checked),
             opt("reference_sha256", opt_sha256),
             opt("reference_box", bbox_checked),

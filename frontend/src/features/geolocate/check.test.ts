@@ -7,6 +7,7 @@ import type {
 } from "@/api/gen/types.gen"
 import {
   closeUp,
+  comparedFrame,
   comparedRegions,
   distanceM,
   nextUnmarked,
@@ -209,6 +210,21 @@ describe("what the bundle cuts", () => {
       reference: null,
     })
     expect(comparedRegions([clue("C")], place, "s", null).subject).toBeNull()
+  })
+})
+
+describe("the frame a video is compared on (GEO-019)", () => {
+  const on = (id: string, frame: string | null) =>
+    clue(id, { frame_sha256: frame })
+  it("is the one with the most clues, and pairs drawn on the reference count first", () => {
+    const clues = [on("A", "f1"), on("B", "f1"), on("C", "f2"), on("D", null)]
+    expect(comparedFrame(clues, NOTHING_CHECKED, "r")).toBe("f1")
+    const place = {
+      ...NOTHING_CHECKED,
+      regions: { C: { r: [0, 0, 1, 1] as Bbox } },
+    }
+    expect(comparedFrame(clues, place, "r")).toBe("f2")
+    expect(comparedFrame([clues[3]], place, "r")).toBeNull()
   })
 })
 

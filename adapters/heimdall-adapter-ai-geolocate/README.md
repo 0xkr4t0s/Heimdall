@@ -22,6 +22,7 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/check.rs` | What of a reply is kept: closed lists, constraints, boxes, clue references, repeats, tools. What isn't is a `Dropped { what, item, why }` |
 | `src/briefing.rs` | The text of a prompt: the investigation, tool results, skills on offer, tools |
 | `src/pictures.rs` | The pictures of a round, their labels, and pixels as shown to pixels as stored |
+| `src/video.rs` | A video as the subject: the opening calls, its frames and transcript, and the moment of a clue (13 §4.9) |
 | `src/pages.rs` | The web pages searches found, each once, and whether a quote is on one |
 | `src/leads.rs` | Web leads: checked against their page, looked up, and added as candidates a round later |
 | `src/challenge.rs` | The challenge pass and what a contradiction weighs |
@@ -30,7 +31,7 @@ There is no Python adapter of this name, so there is nothing to compare it with:
 | `src/text.rs` | Clipping, and keeping block tags in data from closing a prompt's block |
 | `tests/adapter.rs` | Rounds on the SDK's test kit with a scripted model |
 
-The prompts are `geolocate_triage.v1.md`, `geolocate_round.v4.md`, `geolocate_session.v2.md` and `geolocate_challenge.v1.md` in
+The prompts are `geolocate_triage.v2.md`, `geolocate_round.v5.md`, `geolocate_session.v2.md` and `geolocate_challenge.v1.md` in
 `crates/heimdall-ai/prompts/`. A changed prompt is a new version file. They name the clue types, scene tags and constraint kinds in
 prose; a test holds them to the lists in `heimdall-geoint-types`.
 
@@ -41,7 +42,8 @@ A `triage` or `round` step with: `round`, `reasoning` (what the operator reads),
 `clue_ids`, `candidate_ids`, `leads`, `tool_calls`, `done`, `dropped` (at most 50) and `ai` (provider, model,
 prompt). Which skills and reference files a round loads is read back from these steps, so a round
 holds no state of its own. The same goes for leads: one is settled once a `runtime` step with
-`event: "leads"` names its id. A challenge is a `runtime` step with `event: "challenge"`. Neither may
+`event: "leads"` names its id. A challenge is a `runtime` step with `event: "challenge"`, a video's
+opening one with `event: "overview"`. None of them may
 be a `triage` or `round` step, because a retry reads those as the round's own.
 
 ## Off switches

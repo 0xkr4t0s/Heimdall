@@ -970,6 +970,114 @@ describe("Geolocate workspace, worked by hand (UI-006, GEO-010)", () => {
   })
 })
 
+describe("A video in the workspace (GEO-019)", () => {
+  const [EARLY, LATE] = ["e".repeat(64), "f".repeat(64)]
+  const opened = (sha: string, at: number): StepView => ({
+    id: at,
+    investigation_id: INV,
+    seq: at,
+    kind: "tool_result",
+    payload: {
+      tool: "media_watch",
+      status: "succeeded",
+      input: { media_sha256: SUBJECT, frames: 1 },
+      results: [
+        {
+          payload: { media_sha256: SUBJECT, sheet_sha256: sha, times_s: [at] },
+        },
+      ],
+    },
+    run_id: null,
+    job_id: null,
+    ts: "2026-12-18T10:05:00Z",
+  })
+  const video = () =>
+    backend({
+      investigation: investigation({ subject_kind: "video" }),
+      steps: [opened(LATE, 75), opened(EARLY, 15)],
+      steps_total: 2,
+      clues: [
+        clue({
+          id: "C1",
+          summary: "Station sign",
+          frame_sha256: LATE,
+          value: { at_s: 75 },
+        }),
+        clue({
+          id: "C2",
+          type: "audio",
+          summary: "Says Opole",
+          bbox: null,
+          value: { at_s: 12, quote: "Opole" },
+        }),
+      ],
+    })
+
+  it("shows the opened frames in order, filters the clues by one, and plays from its moment", async () => {
+    video()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    const strip = await screen.findByRole("list", { name: "Opened frames" })
+    expect(
+      within(strip)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label"))
+    ).toEqual(["Frame at 0:15.0", "Frame at 1:15.0, 1 clue"])
+    const player = screen.getByLabelText<HTMLVideoElement>("Subject video")
+    const list = screen.getByRole("list", { name: "Clues" })
+    expect(within(list).getByText("0:12.0")).toBeInTheDocument()
+
+    await user.click(
+      within(strip).getByRole("button", { name: /Frame at 1:15/ })
+    )
+    expect(screen.getByAltText("Frame of the video")).toHaveAttribute(
+      "src",
+      expect.stringContaining(LATE)
+    )
+    expect(player.currentTime).toBe(75)
+    expect(screen.queryByText("Says Opole")).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: /^Clue: Station sign/ })
+    ).toBeInTheDocument()
+
+    // A clue that was heard has no picture; the player goes to where it is said.
+    await user.click(screen.getByRole("button", { name: "Show all" }))
+    await user.click(screen.getByRole("button", { name: /^Audio.*Says Opole/ }))
+    expect(player.currentTime).toBe(12)
+    expect(screen.queryByAltText("Frame of the video")).not.toBeInTheDocument()
+  })
+
+  it("adds a clue on the frame that is shown", async () => {
+    const be = video()
+    const user = userEvent.setup()
+    await renderApp(PAGE)
+    await user.click(
+      await screen.findByRole("button", { name: "Frame at 0:15.0" })
+    )
+    expect(screen.getByText("No clues on this frame yet.")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Add clue" }))
+    const form = screen.getByRole("form", { name: "New clue" })
+    await user.type(within(form).getByLabelText("What you see"), "Blue tram")
+    for (const [name, value] of [
+      ["Left", "10"],
+      ["Top", "10"],
+      ["Right", "50"],
+      ["Bottom", "50"],
+    ])
+      await user.type(within(form).getByLabelText(name), value)
+    await user.click(within(form).getByRole("button", { name: "Add clue" }))
+    await waitFor(() =>
+      expect(be.sent.clue).toMatchObject([
+        {
+          frame_sha256: EARLY,
+          bbox: [0.1, 0.1, 0.5, 0.5],
+          value: { text: "Blue tram", at_s: 15 },
+        },
+      ])
+    )
+  })
+})
+
 describe("Geolocate entry points (UI-006)", () => {
   const item = makeEvidence()
 
@@ -2157,7 +2265,13 @@ describe("Checking a location (UI-008, GEO-012)", () => {
     await confirmPlace(user)
     await waitFor(() =>
       expect(be.sent.bundle).toMatchObject([
-        { subject_box: null, reference_sha256: VIEW, reference_box: null },
+        {
+          // The one clue read on the frame has a box; the frame stands for the video.
+          subject_frame_sha256: frame,
+          subject_box: be.state.clues[0].bbox,
+          reference_sha256: VIEW,
+          reference_box: null,
+        },
       ])
     )
   })

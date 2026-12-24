@@ -27,8 +27,15 @@ use crate::session::words;
 pub const PROMPT: &str = "quote_outside";
 /// Tools whose results hold only what they computed, or named themselves. A tool that is not listed is
 /// read, so a new one is safe until somebody has looked at it.
-const OWN_WORDS: [&str; 6] =
-    ["geo_suncalc", "geo_terrain", "geo_tiles", "geo_weather", "media_crop", "media_keyframes"];
+const OWN_WORDS: [&str; 7] = [
+    "geo_suncalc",
+    "geo_terrain",
+    "geo_tiles",
+    "geo_weather",
+    "media_crop",
+    "media_keyframes",
+    "media_watch",
+];
 /// The longest text or passage that is passed on.
 const QUOTE_CHARS: usize = 400;
 const QUOTES: usize = 40;

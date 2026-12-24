@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use crate::briefing::Refs;
 use crate::pictures::{Picture, SUBJECT};
 use crate::text::{clip, one_line};
+use crate::video;
 
 /// Something the model answered that was left out.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -312,7 +313,7 @@ pub fn clues(
     out
 }
 
-/// Sets the clue's box (on the subject) and the picture it was read from.
+/// Sets the clue's box (on the subject, or on the frame of a video) and the picture it was read from.
 fn place_on_picture(item: &Value, pictures: &[Picture], clue: &mut ClueIn, shown: &str, notes: &mut Notes) {
     let (given, label) = (array(item, "box"), string(item, "picture"));
     if label.is_empty() {
@@ -325,7 +326,11 @@ fn place_on_picture(item: &Value, pictures: &[Picture], clue: &mut ClueIn, shown
         notes.drop("box", shown, format!("no picture {:?} was shown; clue kept", one_line(label, 40)));
         return;
     };
-    if picture.label != SUBJECT {
+    if let Some(frame) = &picture.frame {
+        clue.frame_sha256 = Some(frame.sha256.clone());
+        clue.value.insert(video::AT.to_owned(), json!(frame.at_s));
+    }
+    if picture.label != SUBJECT && clue.frame_sha256.as_ref() != Some(&picture.sha256) {
         clue.evidence_sha256 = Some(picture.sha256.clone());
     }
     if given.is_empty() {
@@ -336,7 +341,7 @@ fn place_on_picture(item: &Value, pictures: &[Picture], clue: &mut ClueIn, shown
         None => notes.drop("box", shown, "not a box in the picture; clue kept without it"),
         Some(b) => {
             let full = pictures.iter().find(|p| p.label == SUBJECT).map(|p| p.full);
-            clue.bbox = full.and_then(|full| picture.on_subject(b, full));
+            clue.bbox = picture.on_subject(b, full);
         }
     }
 }
@@ -488,6 +493,8 @@ pub struct Tools<'a> {
     /// Every result the trail still has.
     pub results: &'a [ToolResult],
     pub max: usize,
+    /// Set when the subject is a video: its hash, which no tool for pictures takes.
+    pub video: Option<&'a str>,
 }
 
 /// Writes hashes for labels wherever a hash is wanted, at any depth.
@@ -557,6 +564,10 @@ pub fn tool_calls(given: &[Value], t: &Tools<'_>, notes: &mut Notes) -> Vec<Tool
             continue;
         }
         let Value::Object(mut input) = input else { continue };
+        if t.video.is_some() && input.get("image_sha256").and_then(Value::as_str) == t.video {
+            notes.drop("tool_call", &shown, "the subject is a video; open a frame of it and use that");
+            continue;
+        }
         if tool == "media_crop"
             && let Err(why) = scale_crop(&mut input, t.pictures)
         {

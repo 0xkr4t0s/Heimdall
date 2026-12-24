@@ -1172,6 +1172,7 @@ function CandidateDetail({
           onClose={() => setConfirming(false)}
           investigation={investigation}
           candidate={c}
+          clues={clues}
           steps={steps}
           toolName={nameTool}
         />

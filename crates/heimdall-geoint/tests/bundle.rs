@@ -395,3 +395,53 @@ async fn geo012_a_refused_bundle_leaves_nothing_behind() {
     assert_eq!(env.count("SELECT count(*) FROM graph.entity WHERE schema = 'HdGeolocation'").await, 1);
     env.db.drop().await;
 }
+
+/// GEO-019: a video has no picture of its own, so the frame the operator compared stands for it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn geo019_a_video_is_confirmed_on_one_of_its_frames() {
+    let Some(env) = env().await else { return };
+    // The start of an MP4, enough for its type.
+    let video = env.upload(b"\0\0\0\x18ftypmp42\0\0\0\0mp42isom".to_vec(), "trip.mp4").await;
+    let transform = json!({"op": "keyframe", "timestamp_s": 15.0}).as_object().unwrap().clone();
+    let mut derived = Provenance::derived("adapter:media_watch", &video, transform);
+    derived.adapter = Some("media_watch".to_owned());
+    derived.adapter_version = Some("1.0.0".to_owned());
+    let frame = env.capture(png(400, 200, [200, 10, 10]), &derived).await;
+    let other = env.upload(png(30, 30, [90, 0, 0]), "b.png").await;
+    let (_, cand) = env.open(&video).await;
+
+    for (body, why) in [
+        (json!({"subject_frame_sha256": other}), "is not a frame of the subject"),
+        (
+            json!({"subject_frame_sha256": frame, "reference_sha256": frame}),
+            "the reference is the subject itself",
+        ),
+    ] {
+        let (status, answer) = env.confirm(&cand, &body).await;
+        assert_eq!(status, 422, "{answer}");
+        assert!(answer.to_string().contains(why), "{answer}");
+    }
+
+    let body =
+        json!({"subject_frame_sha256": frame, "subject_box": [0, 0, 0.5, 1], "reference_sha256": other});
+    let (status, answer) = env.confirm(&cand, &body).await;
+    assert_eq!(status, 200, "{answer}");
+    let bundle = &answer["bundle"];
+    assert_eq!(bundle["left_out"], json!([]));
+    let crop = sha(part(bundle, "subject_crop"));
+    let cut = image::load_from_memory(&env.blob(crop)).unwrap();
+    assert_eq!((cut.width(), cut.height()), (200, 200));
+    let from: String = sqlx::query_scalar("SELECT derived_from_sha256 FROM evidence.item WHERE sha256 = $1")
+        .bind(crop)
+        .fetch_one(env.db.owner().pool())
+        .await
+        .unwrap();
+    assert_eq!(from, frame);
+    let manifest: Value = serde_json::from_slice(&env.blob(sha(bundle))).unwrap();
+    assert_eq!(
+        (&manifest["subject"]["sha256"], &manifest["subject_frame"]["sha256"]),
+        (&json!(video), &json!(frame))
+    );
+    assert_eq!(manifest["subject_frame"]["transform"]["timestamp_s"], 15.0);
+    env.db.drop().await;
+}

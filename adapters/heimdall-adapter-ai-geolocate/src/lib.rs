@@ -21,6 +21,9 @@
 //!   the investigation also asks what speaks against the best candidate, and against one that takes the
 //!   lead from it. Both have an off switch.
 //!
+//! - **A video** (GEO-019, [`video`]) is looked at through its frames and its transcript: the first round
+//!   asks no model, only for a sheet of the whole video and for the speech.
+//!
 //! The model call comes before the round's own writes, so a retried run repeats nothing; a run that
 //! was lost after writing its step only ends the round again.
 
@@ -35,6 +38,7 @@ pub mod pictures;
 pub mod reply;
 pub mod session;
 pub mod text;
+pub mod video;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
@@ -51,11 +55,12 @@ use heimdall_geoint_types::{
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::briefing::Refs;
+use crate::briefing::{About, Refs};
 use crate::check::{Dropped, Notes, Reference};
 use crate::pages::Page;
 use crate::pictures::Picture;
 use crate::text::{clip, defuse, one_line};
+use crate::video::Video;
 pub use input::RoundInput;
 pub use reply::{ChallengeReply, RoundReply, TriageReply};
 
@@ -107,6 +112,9 @@ pub struct GeolocateRound {
 
 struct Limits {
     images: usize,
+    /// The same for a video, whose frames are pictures of their own.
+    video_images: usize,
+    transcript_chars: usize,
     skills: usize,
     chars: usize,
     reference_chars: usize,
@@ -168,6 +176,8 @@ impl Limits {
         let size = |key: &str| setting(ctx, key).map(|n| usize::try_from(n).unwrap_or(usize::MAX));
         Ok(Self {
             images: size("max_images")?.max(1),
+            video_images: size("max_video_images")?.max(1),
+            transcript_chars: size("transcript_chars")?,
             skills: size("max_skills")?,
             chars: size("max_chars")?,
             reference_chars: size("reference_chars")?,
@@ -186,10 +196,20 @@ impl Limits {
     }
 
     /// How many pictures a call shows. A local model's context holds few; the subject always stays.
-    fn images_for(&self, input_chars: Option<i64>) -> usize {
+    fn images_for(&self, input_chars: Option<i64>, video: bool) -> usize {
+        let most = if video { self.video_images } else { self.images };
         match input_chars {
-            None => self.images,
-            Some(n) => self.images.min(usize::try_from(n).unwrap_or(0) / (2 * PICTURE_ROOM)).max(1),
+            None => most,
+            Some(n) => most.min(usize::try_from(n).unwrap_or(0) / (2 * PICTURE_ROOM)).max(1),
+        }
+    }
+
+    /// What a briefing says about the subject.
+    fn about<'a>(&self, video: Option<&'a Video>, pictures: &'a [Picture]) -> About<'a> {
+        match (video, pictures.first()) {
+            (Some(video), _) => About::Video(video, pictures, self.transcript_chars),
+            (None, Some(subject)) => About::Picture(subject),
+            (None, None) => About::Nothing,
         }
     }
 }
@@ -259,6 +279,8 @@ struct Round<'a> {
     state: &'a GeointState,
     toolbox: &'a ToolBox,
     pictures: &'a [Picture],
+    /// Set when the subject is a video.
+    video: Option<&'a Video>,
     /// What the web searches found.
     pages: &'a [Page],
     older: &'a [ToolResult],
@@ -306,6 +328,7 @@ impl Round<'_> {
             pictures: self.pictures,
             results: &results,
             max: self.limits.tool_calls,
+            video: self.video.map(|_| self.state.investigation.subject_sha256.as_str()),
         };
         let mut calls = check::tool_calls(given, &tools, notes);
         self.search_subject(&results, &mut calls);
@@ -318,16 +341,27 @@ impl Round<'_> {
         left.min(heimdall_geoint_types::MAX_CALLS_PER_ROUND).saturating_sub(calls.len())
     }
 
-    /// Once outside tools are allowed, every reverse image search on offer sees the whole picture
-    /// once, whether or not the model thought of it (GEO-023). One that failed or was refused is for
-    /// the model to ask for again: repeating it by itself could keep an investigation from ending.
+    fn about(&self) -> About<'_> {
+        self.limits.about(self.video, self.pictures)
+    }
+
+    /// Once outside tools are allowed, every reverse image search on offer sees the whole picture (of a
+    /// video, the frame most clues were read on) once, whether or not the model thought of it
+    /// (GEO-023). One that failed or was refused is for the model to ask for again: repeating it by
+    /// itself could keep an investigation from ending.
     fn search_subject(&self, results: &[ToolResult], calls: &mut Vec<ToolRequest>) {
         if !self.limits.leads || self.toolbox.rounds_left <= 0 {
             return;
         }
-        let subject = self.state.investigation.subject_sha256.as_str();
-        let on_it =
-            |input: &Map<String, Value>| input.get("image_sha256").and_then(Value::as_str) == Some(subject);
+        let subject = match self.video {
+            Some(_) => video::main_frame(self.state),
+            None => Some(self.state.investigation.subject_sha256.as_str()),
+        };
+        let Some(subject) = subject else { return };
+        // Which frame has the most clues changes from round to round: one search of any frame will do.
+        let on_it = |input: &Map<String, Value>| {
+            self.video.is_some() || input.get("image_sha256").and_then(Value::as_str) == Some(subject)
+        };
         for offer in &self.toolbox.tools {
             let open = offer.tool.starts_with("revimg_") && offer.approval != ToolApproval::Needed;
             let before = results.iter().any(|r| r.tool == offer.tool && on_it(&r.input))
@@ -384,11 +418,10 @@ impl Round<'_> {
     async fn triage(&self) -> Result<Option<Outcome>, AdapterError> {
         let catalogue = self.ctx.skills()?.catalogue().await?;
         let mut room = self.room().await?;
-        let subject = self.pictures.first();
         let values = BTreeMap::from([
             (
                 "investigation".to_owned(),
-                room.take(&briefing::investigation(&self.refs(), Some(self.toolbox), subject)),
+                room.take(&briefing::investigation(&self.refs(), Some(self.toolbox), self.about())),
             ),
             ("tools".to_owned(), room.take(&briefing::tools(self.toolbox, self.limits.tool_calls))),
             ("catalogue".to_owned(), room.take(&briefing::catalogue(&catalogue, &[]))),
@@ -407,7 +440,10 @@ impl Round<'_> {
         }
         let mut notes = Notes::default();
         let data = &reply.data;
-        let tags = check::scene_tags(&data.scene_tags, &mut notes);
+        let mut tags = check::scene_tags(&data.scene_tags, &mut notes);
+        if self.video.is_some() && !tags.iter().any(|t| t == "video") {
+            tags.push("video".to_owned());
+        }
         let skills = check::skill_ids(&data.skills, &catalogue, &mut notes);
         let guesses = check::places(
             &data.guesses,
@@ -484,12 +520,15 @@ impl Round<'_> {
         let labels = pictures::labels(subject_sha, &results);
         let catalogue = self.ctx.skills()?.catalogue().await?;
         let mut room = self.room().await?;
-        let investigation =
-            room.take(&briefing::investigation(&refs, Some(self.toolbox), self.pictures.first()));
+        let investigation = room.take(&briefing::investigation(&refs, Some(self.toolbox), self.about()));
         let tools = room.take(&briefing::tools(self.toolbox, self.limits.tool_calls));
         let web = pages::listing(self.pages, self.limits.pages, self.limits.page_chars);
+        // The transcript is part of what is said about the video, whole and in every round.
+        let transcript = self.video.and_then(Video::transcript_call);
+        let fresh: Vec<ToolResult> =
+            self.fresh.iter().filter(|r| Some(r.call_id.as_str()) != transcript).cloned().collect();
         let found =
-            room.take(&briefing::results(self.fresh, self.older, subject_sha, self.pictures, &labels, web));
+            room.take(&briefing::results(&fresh, self.older, subject_sha, self.pictures, &labels, web));
         let (loaded, skills) = self.skills(&mut room).await?;
         let more = room.take(&briefing::catalogue(&catalogue, &loaded));
         let shown: Vec<&str> = self.pictures.iter().map(|p| p.label.as_str()).collect();
@@ -520,6 +559,10 @@ impl Round<'_> {
         let g = self.ctx.geoint()?;
         let id = self.input.investigation_id.as_str();
         let clues = check::clues(&data.clues, &refs, self.pictures, &loaded, self.limits.clues, &mut notes);
+        let clues = match self.video {
+            Some(video) => video.place(clues, &mut notes),
+            None => clues,
+        };
         let clue_ids = if clues.add.is_empty() {
             Vec::new()
         } else {
@@ -675,6 +718,34 @@ async fn settle_leads(
     leads::settle(ctx, &input.investigation_id, input.round, state, &results, limits.lead_confidence).await
 }
 
+/// The round before triage of a video: it asks for the sheet and the transcript, and no model.
+async fn open_video(
+    ctx: &dyn RunContext,
+    input: &RoundInput,
+    state: &GeointState,
+    toolbox: &ToolBox,
+    results: &[ToolResult],
+) -> Result<RunSummary, AdapterError> {
+    let (g, id) = (ctx.geoint()?, input.investigation_id.as_str());
+    let video = state.investigation.subject_sha256.as_str();
+    let calls = video::opening(video, input.round, toolbox, &state.steps, results)?;
+    // A run that was lost after writing the step only ends the round again.
+    if !state.steps.iter().any(|s| video::is_opening(s, input.round)) {
+        let payload = [
+            ("event".to_owned(), json!(video::OVERVIEW)),
+            ("round".to_owned(), json!(input.round)),
+            ("tool_calls".to_owned(), json!(calls)),
+        ];
+        g.add_step(id, StepKind::Runtime, payload.into_iter().collect()).await?;
+    }
+    let result = GeolocateRound { round: input.round, tool_calls: calls.len(), ..GeolocateRound::default() };
+    g.finish_round(id, calls, None).await?;
+    emit_result(ctx, &result).await?;
+    ctx.progress(100.0, "round finished").await?;
+    let message = format!("round {}: looking through the video first", input.round);
+    Ok(RunSummary { message, results: 1, ..RunSummary::default() })
+}
+
 fn cancelled(round: i64) -> RunSummary {
     RunSummary { message: format!("round {round}: cancelled"), ..RunSummary::default() }
 }
@@ -716,11 +787,6 @@ impl Adapter for AiGeolocate {
                 "the case's model can't look at pictures; geolocation needs a vision model",
             ));
         }
-        if state.investigation.subject_kind == "video" {
-            return Err(AdapterError::invalid_input(
-                "the agent reads pictures: open an investigation on one of the video's keyframes",
-            ));
-        }
         if hand_over(ctx, id, &state).await? {
             state = ctx.read_geoint(id, MAX_STEPS).await?;
         }
@@ -737,9 +803,23 @@ impl Adapter for AiGeolocate {
         let (older, fresh) = tool_results(&state.steps);
         let mut pages = pages::all(&older, &fresh);
         pages::read(ctx, &mut pages).await?;
-        let images = limits.images_for(ctx.llm()?.input_chars().await?);
+        let subject = state.investigation.subject_sha256.as_str();
+        let is_video = state.investigation.subject_kind == "video";
+        let images = limits.images_for(ctx.llm()?.input_chars().await?, is_video);
         ctx.progress(5.0, "reading the pictures").await?;
-        let pictures = pictures::gather(ctx, &state.investigation.subject_sha256, &fresh, images).await?;
+        let (video, pictures) = if is_video {
+            let results: Vec<ToolResult> = older.iter().chain(&fresh).cloned().collect();
+            let Some(video) = Video::read(ctx, subject, &results).await? else {
+                return open_video(ctx, &input, &state, &toolbox, &results).await;
+            };
+            toolbox.tools.retain(|t| t.tool != video::KEYFRAMES);
+            let pictures = video.gather(ctx, &state, &fresh, &results, images).await?;
+            (Some(video), pictures)
+        } else {
+            // It would only show a picture as a sheet of one.
+            toolbox.tools.retain(|t| t.tool != video::WATCH);
+            (None, pictures::gather(ctx, subject, &fresh, images).await?)
+        };
         if ctx.cancelled().is_set() {
             return Ok(cancelled(input.round));
         }
@@ -750,6 +830,7 @@ impl Adapter for AiGeolocate {
             state: &state,
             toolbox: &toolbox,
             pictures: &pictures,
+            video: video.as_ref(),
             pages: &pages,
             older: &older,
             fresh: &fresh,

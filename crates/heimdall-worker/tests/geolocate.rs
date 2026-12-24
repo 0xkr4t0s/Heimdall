@@ -271,7 +271,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     // What the model was asked: the photo alone, then the photo with the crop its call made.
     let asked = model.prompts();
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, ["geolocate_triage.v1", "geolocate_round.v4", "geolocate_challenge.v1"]);
+    assert_eq!(ids, ["geolocate_triage.v2", "geolocate_round.v5", "geolocate_challenge.v1"]);
     assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
     let sizes: Vec<_> = asked[1].images.iter().map(|i| (i.width(), i.height())).collect();
     assert_eq!(sizes, [(1200, 800), (600, 400)]);
@@ -290,7 +290,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(clue["bbox"], json!([0.25, 0.25, 0.5, 0.5]));
     assert_eq!(
         clue["ai_meta"],
-        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v4"})
+        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v5"})
     );
     assert_eq!(end.candidates.len(), 2);
     let opole = end.candidates.iter().find(|c| c.label == "Near Opole").unwrap();
@@ -946,7 +946,7 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
     let mut conn = env.deps.db.begin().await.unwrap();
     let mut inv = service::locked(&mut conn, &id).await.unwrap();
     let Value::Object(triage) = json!({"round": 0, "reasoning": "A road.", "scene_tags": [], "skills": [],
-        "ai": {"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_triage.v1"}})
+        "ai": {"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_triage.v2"}})
     else {
         unreachable!()
     };
@@ -955,7 +955,7 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
         .unwrap();
     conn.commit().await.unwrap();
     finish(&env, &id).await;
-    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v4"]);
+    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v5"]);
     env.db.drop().await;
 }
 
@@ -1188,4 +1188,62 @@ async fn live_rounds() {
         assert!(!end.candidates.is_empty());
     }
     env.db.drop().await;
+}
+
+/// GEO-019: a real video through the real tools. The first round asks no model; the sheet that ffmpeg
+/// makes is what triage sees, and a clue read on an opened frame keeps the frame and its moment.
+#[tokio::test]
+async fn geo019_a_video_is_looked_through_opened_and_read() {
+    let video = include_bytes!(
+        "../../../adapters/heimdall-adapter-media-watch/tests/fixtures/four_colours_with_tone.mp4"
+    );
+    let Some(mut env) = env(&[]).await else { return };
+    let triage = json!({
+        "assessment": "Four plain colours.", "scene_tags": [], "skills": [], "guesses": [],
+        "tool_calls": [{"tool": "media_watch", "reason": "Read the second colour.",
+            "input": "{\"media_sha256\":\"subject\",\"start_s\":4,\"frames\":1,\"sound\":false}"}],
+    });
+    let model = Arc::new(FakeProvider::new([triage.to_string()]));
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+    let id = open(&env, video.to_vec(), 8).await;
+    let _workers = start_all(&mut env);
+    env.runtime.start(&id).await.unwrap();
+
+    // Only the round after knows the frame's hash, so its answer is written once the frame is there.
+    let started = Instant::now();
+    let frame = loop {
+        let results = state(&env, &id).await.steps.into_iter().filter(|s| s.kind == "tool_result");
+        let opened = results.map(|s| Value::Object(s.payload)).find(|p| p["input"]["frames"] == json!(1));
+        if let Some(sha) = opened.as_ref().and_then(|p| p["evidence"][0]["sha256"].as_str()) {
+            break sha.to_owned();
+        }
+        assert!(started.elapsed() < Duration::from_secs(60), "no frame was opened");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    };
+    let round = json!({
+        "assessment": "Read.", "places": [], "tool_calls": [], "skills": [], "references": [], "leads": [],
+        "clues": [{"ref": "n1", "type": "other", "summary": "One colour", "reading": [],
+            "picture": format!("P-{}", &frame[..8]), "box": [160, 90, 320, 180], "confidence": 0.5,
+            "elsewhere": "many", "skill": "", "constraints": []}],
+        "work_done": true, "work_done_reason": "Nothing to find.",
+    });
+    model.push_replies([round.to_string()]);
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+
+    let asked = model.prompts();
+    let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
+    assert_eq!(ids, ["geolocate_triage.v2", "geolocate_round.v5"], "{trail}");
+    assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2]);
+    assert!(asked[0].user.contains("The subject is a video, 0:12 long"), "{}", asked[0].user);
+    let clue = serde_json::to_value(&end.clues[0]).unwrap();
+    assert_eq!(
+        (&clue["frame_sha256"], &clue["evidence_sha256"], &clue["bbox"], &clue["value"]["at_s"]),
+        (&json!(frame), &Value::Null, &json!([0.5, 0.5, 1.0, 1.0]), &json!(4.0)),
+        "{trail}"
+    );
 }
