@@ -72,9 +72,17 @@ describe("a streamed map (GEO-003)", () => {
       tiles: [`area://${ORIGIN}/api/map/streets/{z}/{x}/{y}`],
       maxzoom: 15,
     })
-    expect(style.sources["imagery-sat"]).toMatchObject({
-      tiles: [`area://${ORIGIN}/api/map/tiles/sat/{z}/{x}/{y}`],
+    const tiles = [`area://${ORIGIN}/api/map/tiles/sat/{z}/{x}/{y}`]
+    // Nothing is asked for between the world picture and the areas with decoys.
+    expect(style.sources["imagery-sat-far"]).toMatchObject({
+      tiles,
+      maxzoom: 4,
     })
+    expect(style.sources["imagery-sat"]).toMatchObject({ tiles, minzoom: 7 })
+    const ids = style.layers.map((l) => l.id)
+    expect(ids.indexOf("imagery-sat-far")).toBeLessThan(
+      ids.indexOf("imagery-sat")
+    )
   })
 
   it("never falls back to satellite while the world map installs", () => {

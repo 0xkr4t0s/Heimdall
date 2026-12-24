@@ -4,7 +4,7 @@
 
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -14,7 +14,7 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{HeaderMap, Request};
 use heimdall_core::config::Settings;
-use heimdall_maps::cover::{Block, picture_block, street_block};
+use heimdall_maps::cover::{Block, Moves, street_block};
 use heimdall_maps::pmtiles::{Compression, Header, TileType, Writer, gzip_compress, tileid_to_zxy};
 use heimdall_maps::pyjson::PyJson;
 use heimdall_maps::streaming::{SATELLITE, install_world, installed, set_streaming, streaming};
@@ -25,8 +25,9 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 const ARCHIVE: &str = "http://map.example.org/planet.pmtiles";
-/// The zoom-7 square around Berlin; its tiles of zoom 12 make the archive.
+/// The zoom-7 square around Berlin. Its tiles of zoom 12 and those of its decoys make the archive.
 const AREA: Block = Block { z: 7, x: 68, y: 41 };
+const MOVES: Moves = [(3, -2), (-4, 1), (5, 5)];
 const Z: i64 = 12;
 /// A covered source like the built-in satellite, without its pace.
 const COVERED: &str = "covered";
@@ -47,7 +48,10 @@ fn body_of(z: i64, x: i64, y: i64) -> Vec<u8> {
 
 fn archive() -> Vec<u8> {
     let mut writer = Writer::new(Vec::new()).unwrap();
-    for id in block_ids(AREA, Z).unwrap() {
+    let mut ids: Vec<u64> =
+        AREA.with_decoys(&MOVES).into_iter().flat_map(|square| block_ids(square, Z).unwrap()).collect();
+    ids.sort_unstable();
+    for id in ids {
         let (z, x, y) = tileid_to_zxy(id).unwrap();
         writer.write_tile(id, &body_of(i64::from(z), x as i64, y as i64)).unwrap();
     }
@@ -57,10 +61,18 @@ fn archive() -> Vec<u8> {
 
 /// Serves ranges of the archive and notes them; picture tiles as JPEG.
 async fn server() -> (common::Upstream, Arc<Mutex<Vec<String>>>) {
+    server_failing(None).await
+}
+
+/// ... and refuses the one picture whose address holds `failing`.
+async fn server_failing(failing: Option<String>) -> (common::Upstream, Arc<Mutex<Vec<String>>>) {
     let archive = archive();
     let ranges: Arc<Mutex<Vec<String>>> = Arc::default();
     let log = ranges.clone();
     let up = common::upstream(Arc::new(move |url: &str, headers: &HeaderMap| {
+        if failing.as_ref().is_some_and(|f| url.contains(f)) {
+            return (500, Vec::new());
+        }
         if url != ARCHIVE {
             return (200, [b"\xff\xd8\xff".to_vec(), url.as_bytes().to_vec()].concat());
         }
@@ -91,101 +103,143 @@ async fn redis() -> MultiplexedConnection {
     redis::Client::open(url).unwrap().get_multiplexed_async_connection().await.expect("Redis for tests")
 }
 
-/// What a fresh Heimdall asks for when one tile is wanted, in no order.
-async fn asked_for(source: &str, z: i64, x: i64, y: i64) -> BTreeSet<String> {
-    let (up, ranges) = server().await;
+/// The moves as they are when point `i` of the four is the place (0: as they are).
+fn seen_from(i: usize) -> Moves {
+    let mut points = vec![(0, 0), MOVES[0], MOVES[1], MOVES[2]];
+    let (x, y) = points.remove(i);
+    [0, 1, 2].map(|k| (points[k].0 - x, points[k].1 - y))
+}
+
+/// A Heimdall that has drawn its decoys for the region of `square`.
+fn draw(s: &Settings, square: (i64, i64), moves: Moves) {
+    std::fs::create_dir_all(s.map_dir()).unwrap();
+    let regions = json!([{"moves": moves, "squares": [square]}]);
+    std::fs::write(s.map_dir().join("decoys.json"), regions.to_string()).unwrap();
+}
+
+/// What the server is asked, step by step, by a fresh Heimdall whose operator looks at `steps` around
+/// point `i` of the four; and how each step ended.
+async fn asked_for(
+    source: &str,
+    i: usize,
+    steps: &[(i64, i64, i64)],
+    failing: Option<String>,
+) -> Vec<(BTreeMap<String, usize>, bool)> {
+    let (up, ranges) = server_failing(failing).await;
     let tmp = tempfile::tempdir().unwrap();
-    let service = TileService::new(settings(tmp.path(), &up, &[]), redis().await);
-    // `get` answers as soon as the wanted tile is there; a second join waits for the rest.
-    service.get(source, z, x, y).await.unwrap().unwrap();
-    let mut last = usize::MAX;
-    loop {
-        let now = up.seen().len();
-        if now == last {
-            break;
+    let s = settings(tmp.path(), &up, &[]);
+    let by = [(0, 0), MOVES[0], MOVES[1], MOVES[2]][i];
+    draw(&s, (AREA.x + by.0, AREA.y + by.1), seen_from(i));
+    let service = TileService::new(s, redis().await);
+    let mut asked = Vec::new();
+    let mut before = 0;
+    for (z, x, y) in steps {
+        let tile = Block { z: *z, x: *x, y: *y }.moved(by);
+        let came = service.get(source, tile.z, tile.x, tile.y).await.is_ok();
+        let mut all = up.seen();
+        if source == STREETS {
+            all = ranges.lock().unwrap().clone();
         }
-        last = now;
-        tokio::time::sleep(Duration::from_millis(300)).await;
+        let mut step = BTreeMap::new();
+        for request in all.split_off(before) {
+            *step.entry(request).or_default() += 1;
+        }
+        before += step.values().sum::<usize>();
+        if source == STREETS {
+            // Two blocks may read the same directory at once, or one after the other from memory.
+            step.values_mut().for_each(|times| *times = 1);
+        }
+        asked.push((step, came));
     }
-    let mut asked: BTreeSet<String> = up.seen().into_iter().collect();
-    asked.extend(ranges.lock().unwrap().iter().cloned());
     asked
 }
 
 #[tokio::test]
-async fn geo003_the_server_is_asked_for_the_same_whichever_of_four_places_is_wanted() {
-    let berlin = street_block(Z, 2200, 1343);
-    let mut answers = Vec::new();
-    for block in berlin.group() {
-        // Another tile of the block each time, too.
-        let (z, x, y) = block.tiles(Z).nth(answers.len() * 3).unwrap();
-        answers.push(asked_for(STREETS, z, x, y).await);
+async fn geo003_nfr009_a_journey_over_the_streets_asks_for_the_same_from_all_four_places() {
+    // Across the corner of a zoom-10 block and back.
+    let steps = [(Z, 2200, 1343), (Z, 2204, 1343), (Z, 2204, 1339), (Z, 2201, 1342)];
+    let real = asked_for(STREETS, 0, &steps, None).await;
+    assert!(real[..3].iter().all(|(asked, came)| *came && asked.len() >= 4), "{real:#?}");
+    assert!(real[3].0.is_empty(), "nothing is asked for twice");
+    for i in 1..4 {
+        assert_eq!(asked_for(STREETS, i, &steps, None).await, real, "from point {i}");
     }
-    assert_eq!(answers.len(), 4);
-    assert!(answers.iter().all(|a| *a == answers[0]), "{answers:#?}");
-    assert!(answers[0].iter().filter(|a| a.starts_with("bytes=")).count() >= 5, "{answers:#?}");
 }
 
 #[tokio::test]
-async fn geo003_the_satellite_server_is_asked_for_the_same_too() {
-    let here = picture_block(12, 2200, 1343);
-    let mut answers = Vec::new();
-    for block in here.group() {
-        let (z, x, y) = block.tiles(12).nth(answers.len() * 5).unwrap();
-        answers.push(asked_for(COVERED, z, x, y).await);
+async fn geo003_nfr009_a_journey_over_pictures_asks_for_the_same_from_all_four_places() {
+    // In from zoom 7, with a neighbour in the next zoom-7 square, and along at zoom 12.
+    let (x, y) = (2207, 1343);
+    let mut steps: Vec<_> = (7..=12).map(|z| (z, x >> (12 - z), y >> (12 - z))).collect();
+    steps.extend([(7, 69, 41), (9, 276, 167), (12, 2208, 1343), (12, 2216, 1343)]);
+    let real = asked_for(COVERED, 0, &steps, None).await;
+    assert_eq!(real[0].0.len(), 4, "one tile and three decoys");
+    assert_eq!(real[5].0.len(), 256);
+    assert!(real.iter().all(|(_, came)| *came));
+    for i in 1..4 {
+        assert_eq!(asked_for(COVERED, i, &steps, None).await, real, "from point {i}");
     }
-    assert_eq!(answers[0].len(), 256);
-    assert!(answers.iter().all(|a| *a == answers[0]));
 }
 
 #[tokio::test]
-async fn geo003_street_areas_are_kept_with_their_tiles_unchanged() {
+async fn nfr009_a_server_that_refuses_a_tile_does_not_learn_whether_it_was_wanted() {
+    // The refused tile is in the block of the place for one of the four, in a decoy for the others.
+    let failing = "/10/335/548.jpg".to_owned();
+    let steps = [(10, 550, 335), (10, 551, 335), (11, 1100, 670)];
+    let real = asked_for(COVERED, 0, &steps, Some(failing.clone())).await;
+    let (refused, came) = &real[0];
+    assert!(!came && refused.len() == 256);
+    assert_eq!(refused.iter().filter(|(url, n)| url.contains(&failing) && **n == 3).count(), 1);
+    assert!(real[2].1, "elsewhere all is well");
+    for i in 1..4 {
+        assert_eq!(asked_for(COVERED, i, &steps, Some(failing.clone())).await, real, "from point {i}");
+    }
+}
+
+#[tokio::test]
+async fn geo003_a_large_picture_is_the_whole_world() {
+    let asked = asked_for(COVERED, 0, &[(3, 4, 2)], None).await;
+    assert_eq!(asked[0].0.len(), 64);
+}
+
+#[tokio::test]
+async fn geo003_street_areas_are_kept_with_their_tiles_unchanged_and_decoys_are_not() {
     let (up, _) = server().await;
     let tmp = tempfile::tempdir().unwrap();
     let s = settings(tmp.path(), &up, &[]);
+    draw(&s, (AREA.x, AREA.y), MOVES);
     let service = TileService::new(s.clone(), redis().await);
     let tile = service.get(STREETS, Z, 2200, 1343).await.unwrap().unwrap();
     assert_eq!(tile.data, body_of(Z, 2200, 1343));
     let cache = StreetCache::of(&s);
     let block = street_block(Z, 2200, 1343);
-    for other in block.group() {
-        for (z, x, y) in other.tiles(Z) {
-            let kept = loop {
-                match cache.get(z, x, y, 60.0).unwrap() {
-                    Street::Miss => tokio::time::sleep(Duration::from_millis(20)).await,
-                    kept => break kept,
-                }
-            };
-            assert_eq!(kept, Street::Kept { data: Some(body_of(z, x, y)), stale: false });
-        }
+    for (z, x, y) in block.tiles(Z) {
+        let kept = cache.get(z, x, y, 60.0).unwrap();
+        assert_eq!(kept, Street::Kept { data: Some(body_of(z, x, y)), stale: false });
     }
-    let requests = up.seen().len();
-    service.get(STREETS, Z, 2201, 1343).await.unwrap().unwrap();
-    assert_eq!(up.seen().len(), requests, "nothing is asked for twice");
+    for decoy in &block.with_decoys(&MOVES)[1..] {
+        let (z, x, y) = decoy.tiles(Z).next().unwrap();
+        assert_eq!(cache.get(z, x, y, 60.0).unwrap(), Street::Miss);
+    }
     assert!(matches!(cache.get(Z, 2200, 1343, 0.0).unwrap(), Street::Kept { stale: true, .. }));
+    assert!(service.get(STREETS, 6, 34, 20).await.is_err(), "the world map has these");
 }
 
 #[tokio::test]
-async fn geo003_old_street_areas_make_room_as_whole_groups() {
+async fn geo003_old_street_areas_make_room() {
     let (up, _) = server().await;
     let tmp = tempfile::tempdir().unwrap();
-    // Room for one group (4 blocks of 16 tiles, some 45 KB) and not for two.
-    let s = settings(tmp.path(), &up, &[("HEIMDALL_MAP__STREET_CACHE_GB", "0.00006")]);
+    // Room for one block (16 tiles, some 11 KB) and not for two.
+    let s = settings(tmp.path(), &up, &[("HEIMDALL_MAP__STREET_CACHE_GB", "0.000015")]);
+    draw(&s, (AREA.x, AREA.y), MOVES);
     let service = TileService::new(s.clone(), redis().await);
-    let first = Block { z: 10, x: AREA.x * 8, y: AREA.y * 8 };
-    let second = Block { x: first.x + 1, ..first };
-    for block in [first, second] {
-        let (z, x, y) = block.tiles(Z).next().unwrap();
-        service.get(STREETS, z, x, y).await.unwrap().unwrap();
-        tokio::time::sleep(Duration::from_millis(500)).await;
+    for x in [2200, 2204] {
+        service.get(STREETS, Z, x, 1343).await.unwrap().unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
     }
     let cache = StreetCache::of(&s);
-    let there = |b: Block| {
-        let (z, x, y) = b.tiles(Z).next().unwrap();
-        cache.get(z, x, y, 60.0).unwrap() != Street::Miss
-    };
-    assert!(first.group().into_iter().all(|b| !there(b)));
-    assert!(second.group().into_iter().all(there));
+    assert_eq!(cache.get(Z, 2200, 1343, 60.0).unwrap(), Street::Miss);
+    assert!(matches!(cache.get(Z, 2204, 1343, 60.0).unwrap(), Street::Kept { .. }));
 }
 
 #[tokio::test]
@@ -273,6 +327,7 @@ async fn geo003_routes_say_an_area_is_on_its_way_and_then_serve_it() {
     let (up, _) = server().await;
     let tmp = tempfile::tempdir().unwrap();
     let s = settings(tmp.path(), &up, &[]);
+    draw(&s, (AREA.x, AREA.y), MOVES);
     let worker = Worker(TileService::new(s.clone(), redis().await));
     let app =
         Router::new().nest("/api", router(MapsState { settings: Arc::new(s), tiles: Arc::new(worker) }));

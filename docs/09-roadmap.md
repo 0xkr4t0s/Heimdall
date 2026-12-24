@@ -579,7 +579,7 @@ The investigation agent, and the people and infrastructure lookups.
 | X.3 | Trusted timestamps: RFC 3161 tokens for evidence hashes from a configured authority, stored as derived evidence and checked by the export script. **Built** (2026-12-22, 05 §6): capture manifests are stamped by the default worker once an authority is configured; since W1.1 also verification bundles and case exports, checked by `scripts/verify_export.py`; checked live against FreeTSA on 2026-12-23 | EVD-006 | — | Opus 5.5 medium | — |
 | X.4 | Looking into a video or recording, `media_watch` (local): a sheet of timed frames from a chosen stretch, or one frame at full size, and its sound as a spectrogram with the loudest moments; assistants over MCP are told to use it, then `view_image`. **Built** (2026-12-23) | MV-020, CORE-014 | A9, W2.6 | Opus 5.6 medium | — |
 
-**Status (2026-12-24), streamed map (no card of its own; GEO-003):** done. The world map installs itself, streets and satellite load as they are looked at, a large fixed area at a time with three fixed decoys, and Settings has a switch for downloads only ([ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md), [13 §8.2](13-geolocation.md#82-the-map-loads-as-you-look-around)).
+**Status (2026-12-24), streamed map (no card of its own; GEO-003):** done. The world map installs itself, streets and satellite load as they are looked at, a large fixed area at a time with three decoys that stay the same for a region, and Settings has a switch for downloads only ([ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md), [13 §8.2](13-geolocation.md#82-the-map-loads-as-you-look-around)).
 
 ### Deferred
 

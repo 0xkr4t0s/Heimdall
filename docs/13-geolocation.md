@@ -613,7 +613,7 @@ The workbench needs a map before M5's collectors exist, so the shared map layer 
 
 ### 8.2 The map loads as you look around
 
-Decided in [ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md); `cover.rs`, `flights.rs`, `streets.rs` and `streaming.rs` in `heimdall-maps`.
+Decided in [ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md); `cover.rs`, `decoys.rs`, `flights.rs`, `streets.rs` and `streaming.rs` in `heimdall-maps`.
 
 - **On or off:** `map.stream` (default on), and the choice in **Settings, Maps** goes before it (`streaming.json` in the map directory; a file that can't be read means off). Off, nothing is fetched and only what was downloaded is shown, with the areas that were kept left on disk.
 - **The world map installs itself:** the default worker fetches the world to `world_zoom` with fonts and sprites when there is none, one worker at a time, and tries again after 1 to 15 minutes when it fails. The map page and Settings say that it is on its way, or why not. An extract the operator fetched is never replaced.
@@ -621,14 +621,18 @@ Decided in [ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md)
 
 | Wanted | Fetched | Decoys |
 |---|---|---|
-| Street tile, zoom 7 to 10 | the whole zoom-7 square down to zoom 10 | none |
-| Street tile, zoom 11 to 15 | its whole zoom-10 block at that zoom | the same three blocks each time |
-| Satellite tile (or a source with `cover`) | a block of 8 by 8 tiles | the same three blocks each time, below zoom 10 |
+| Street tile, zoom 0 to 6 | nothing: the installed world map has it | none |
+| Street tile, zoom 7 to 10 | its whole zoom-7 square at that zoom | three |
+| Street tile, zoom 11 to 15 | its whole zoom-10 block at that zoom | three |
+| Satellite tile (or a source with `cover`), zoom 0 to 4 | the whole world at that zoom | none |
+| zoom 5 and 6 | nothing: the map draws them from zoom 4 | none |
+| zoom 7 and deeper | its zoom-7 square, from zoom 10 a block of 8 by 8 tiles | three |
 
-- **The three decoys** lie half a zoom-7 square away in x, in y and in both. Each of the four has the other three as decoys, so all four places give the same requests. The order is random. A place keeps its four candidates at every zoom. The directories of the street archive are read for the whole zoom-7 square.
-- **What the provider can still tell:** the zoom-7 square, the zoom, the time, and that one of four blocks was looked at. A decoy in the sea is easy to rule out. Going across the edge of a zoom-7 square narrows it down. For a place that must not be hinted at, turn streaming off and fetch a large area with `fetch-basemap`.
-- **Kept:** street groups under `streets/`, up to `street_cache_gb` (5) and for `street_refresh_days` (180); satellite tiles in the tile cache. A group is kept, renewed and removed as a whole, so what is asked for again never tells the wanted block from its decoys.
-- **Waiting:** two groups at a time, the same group once. A tile that isn't there yet is a 202 with `Retry-After`; the map's `area://` protocol asks again and the map says "Loading this area…". A failure is shown on the map and tried again after 15 seconds.
+- **The three decoys** are the block moved by whole zoom-7 squares. The distances are drawn when a region is first looked at (four points within 6 by 6 squares, one of them the place, on populated land where there is some), kept in `decoys.json`, and used for everything within 8 squares of what was looked at there. They are the same at every zoom, so a view, a zoom in and a pan look the same at all four places. The order is random.
+- **What the provider can still tell:** the rough region, the zoom, the time, and that one of four places was looked at. An empty area is a less likely target than a city. Panning from one region into another that was looked at before shows a seam at the real place only. For a place that must not be hinted at, turn streaming off and fetch a large area with `fetch-basemap`.
+- **Kept:** the wanted block under `streets/`, up to `street_cache_gb` (5) and for `street_refresh_days` (180), or in the tile cache. Decoys are fetched whole and dropped: a decoy that was kept would not be asked for when it is looked at, and that would tell it apart.
+- **Failures:** each part is tried again by the worker, wanted or not. If one still fails, nothing of the block is kept, and the next try asks for all of it with its decoys.
+- **Waiting:** two blocks with their decoys at a time, each once. A tile that isn't there yet is a 202 with `Retry-After`; the map's `area://` protocol asks again and the map says "Loading this area…". A failure is shown on the map and tried again after 15 seconds.
 - **Not covered:** imagery and elevation sources of the operator without `cover: true`, which `geo_tiles` and `geo_terrain` ask for single tiles, and everything the other tools look up.
 
 ## 9. Security and OPSEC
@@ -637,7 +641,7 @@ Decided in [ADR-0076](adr/0076-the-map-is-streamed-by-area-with-fixed-decoys.md)
 - The case's `llm_policy` governs images exactly as text: `hosted` (Claude), `local_only` (the Ollama vision model in `HEIMDALL_AI__OLLAMA_VISION_MODEL`), `disabled` (the workbench still works by hand: clues, Overpass, sun, map, confirm).
 - Tool calls that send case media off the machine are gated (§6) and carry the noisy badge.
 - Skill files and reference tables are checked by the secret guard like prompts; no keys in skills.
-- Imagery and elevation tile requests show the tile host which area is being looked at. They leave through each source's egress route (default `vpn`) from the worker, never from the browser or the API, and the cache means an area is fetched once. A streamed map asks for whole areas and decoys instead, which leaves the host the region and four candidates (§8.2). The basemap extract's range requests show the build host the `--bbox`, once.
+- Imagery and elevation tile requests show the tile host which area is being looked at. They leave through each source's egress route (default `vpn`) from the worker, never from the browser or the API, and the cache means an area is fetched once. A streamed map asks for whole areas and decoys instead, which leaves the host the rough region and four candidates (§8.2). The basemap extract's range requests show the build host the `--bbox`, once.
 
 ## 10. Evaluation (GEO-021)
 

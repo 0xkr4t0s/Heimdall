@@ -2,11 +2,13 @@
 //! at, a block and its decoys at a time ([`crate::cover`]), and kept.
 //!
 //! The archive keeps its tiles along a Hilbert curve, so a block is one stretch of tile ids and
-//! nearly always one stretch of bytes. The directories that say where those are cover far more than
-//! a group, and all that touch the group's `AREA_ZOOM` square are read, whichever block is wanted.
+//! nearly always one stretch of bytes.
+//!
+//! Only the wanted block is kept. A decoy is fetched and checked like it and then dropped: were it
+//! kept, looking there later would ask for nothing, and that would tell the two apart.
 //!
 //! ```text
-//! <map_dir>/streets/<z>/<x>-<y>/<bx>-<by>.pmtiles    the tiles of zoom z in block bx, by of the group x, y
+//! <map_dir>/streets/<z>/<x>-<y>.pmtiles    the tiles of zoom z in the block x, y
 //! ```
 
 use std::collections::{BTreeSet, HashMap};
@@ -25,9 +27,8 @@ use reqwest::Client;
 
 use crate::MapError;
 use crate::basemap::{HttpRangeReader, latest_build};
-use crate::cover::{Block, shuffled, street_block};
+use crate::cover::{AREA_ZOOM, Block, Moves, shuffled, street_block};
 use crate::extract::{MAX_DEPTH, READ_CONCURRENCY, RangeReader, read_header, spans};
-use crate::flights::Reporter;
 use crate::pmtiles::{
     Compression, Entry, HEADER_LEN, Header, Writer, deserialize_directory, deserialize_header, find_tile,
     zxy_to_tileid,
@@ -39,6 +40,8 @@ use crate::pyjson::PyJson;
 pub const STREETS: &str = "@streets";
 /// The deepest zoom of the Protomaps basemap; the map draws closer views from it.
 pub const STREET_MAX_ZOOM: i64 = 15;
+/// The least deep one that is streamed; the installed world map has the ones above.
+pub const STREET_MIN_ZOOM: i64 = AREA_ZOOM;
 pub const STREET_MIME: &str = "application/x-protobuf";
 /// Blocks fetched at once. One of a big city is some 50 MB, held in memory until it is written.
 const BLOCKS_AT_ONCE: usize = 2;
@@ -95,18 +98,8 @@ impl StreetCache {
         Self { root: settings.map_dir().join("streets") }
     }
 
-    fn group_dir(&self, z: i64, block: Block) -> PathBuf {
-        let first = block.group().first().copied().unwrap_or(block);
-        self.root.join(z.to_string()).join(format!("{}-{}", first.x, first.y))
-    }
-
     fn path(&self, z: i64, block: Block) -> PathBuf {
-        self.group_dir(z, block).join(format!("{}-{}.pmtiles", block.x, block.y))
-    }
-
-    /// Whether the block's file is there and younger than `max_age_s`.
-    fn fresh(&self, z: i64, block: Block, max_age_s: f64) -> bool {
-        std::fs::metadata(self.path(z, block)).and_then(|m| m.modified()).is_ok_and(|at| young(at, max_age_s))
+        self.root.join(z.to_string()).join(format!("{}-{}.pmtiles", block.x, block.y))
     }
 
     pub fn get(&self, z: i64, x: i64, y: i64, max_age_s: f64) -> Result<Street, MapError> {
@@ -128,9 +121,9 @@ impl StreetCache {
         tiles: impl Iterator<Item = (u64, Vec<u8>)>,
     ) -> Result<(), MapError> {
         let path = self.path(z, block);
-        let dir = self.group_dir(z, block);
-        std::fs::create_dir_all(&dir)?;
-        let tmp = tempfile::Builder::new().prefix(".part-").tempfile_in(&dir)?;
+        let dir = path.parent().unwrap_or(&self.root);
+        std::fs::create_dir_all(dir)?;
+        let tmp = tempfile::Builder::new().prefix(".part-").tempfile_in(dir)?;
         let mut writer = Writer::new(BufWriter::new(tmp.as_file().try_clone()?))?;
         for (id, data) in tiles {
             writer.write_tile(id, &data)?;
@@ -143,35 +136,24 @@ impl StreetCache {
         Ok(())
     }
 
-    /// Deletes the oldest groups until at most `max_bytes` are left, never the one just fetched.
-    /// Whole groups: a block without its decoys would be asked for alone the next time.
+    /// Deletes the oldest blocks until at most `max_bytes` are left, never the one just fetched.
     fn trim(&self, max_bytes: u64, keep: &Path) -> std::io::Result<()> {
-        let mut groups = Vec::new();
-        let mut total = 0u64;
+        let mut blocks = Vec::new();
         for zoom in std::fs::read_dir(&self.root)? {
-            let zoom = zoom?;
-            if !zoom.file_type()?.is_dir() {
-                continue;
-            }
-            for group in std::fs::read_dir(zoom.path())? {
-                let path = group?.path();
-                let (mut bytes, mut newest) = (0u64, SystemTime::UNIX_EPOCH);
-                for file in std::fs::read_dir(&path)? {
-                    let meta = file?.metadata()?;
-                    bytes += meta.len();
-                    newest = newest.max(meta.modified()?);
-                }
-                total += bytes;
-                groups.push((newest, bytes, path));
+            for file in std::fs::read_dir(zoom?.path())? {
+                let file = file?;
+                let meta = file.metadata()?;
+                blocks.push((meta.modified()?, meta.len(), file.path()));
             }
         }
-        groups.sort();
-        for (_, bytes, path) in groups {
+        let mut total: u64 = blocks.iter().map(|(_, bytes, _)| bytes).sum();
+        blocks.sort();
+        for (_, bytes, path) in blocks {
             if total <= max_bytes {
                 break;
             }
             if path != keep {
-                std::fs::remove_dir_all(&path)?;
+                std::fs::remove_file(&path)?;
                 total -= bytes;
             }
         }
@@ -351,16 +333,16 @@ impl Streets {
         Ok(archive)
     }
 
-    /// Fetches every block of the group that isn't there, the wanted one no sooner than the others.
-    pub async fn fetch_group(
+    /// Fetches the block and its decoys, all of each whatever is on disk, and keeps the block once all
+    /// four came. One that fails, wanted or not, fails them all, and the next try asks for all again.
+    pub async fn fetch(
         &self,
         client: &Client,
         z: i64,
         block: Block,
-        reporter: &Reporter,
+        moves: &Moves,
     ) -> Result<(), AdapterError> {
-        let result = self.fetch_missing(client, z, block, reporter).await;
-        match result {
+        match self.fetch_all(client, z, block, moves).await {
             Ok(()) => Ok(()),
             Err(e) => {
                 // The build may be gone (they are kept for a week): look for the newest next time.
@@ -373,40 +355,29 @@ impl Streets {
         }
     }
 
-    async fn fetch_missing(
-        &self,
-        client: &Client,
-        z: i64,
-        block: Block,
-        reporter: &Reporter,
-    ) -> Result<(), MapError> {
-        let archive = self.archive(client).await?;
-        let ids = |block: Block| {
-            block_ids(block, z).ok_or_else(|| MapError::from(AdapterError::invalid_input("bad tile address")))
-        };
-        let entries = &archive.entries(&ids(block.area())?).await?;
-        let missing = block.group().into_iter().filter(|b| !self.cache.fresh(z, *b, self.max_age_s()));
-        let archive = &archive;
-        let fetches = shuffled(missing).into_iter().map(|b| async move {
-            let tiles = archive.tiles(entries, &ids(b)?).await?;
-            let (cache, header) = (self.cache.clone(), archive.header.clone());
-            tokio::task::spawn_blocking(move || cache.put(z, b, &header, tiles.into_iter()))
-                .await
-                .map_err(|e| MapError::Other(e.to_string()))??;
-            reporter.part();
-            Ok::<(), MapError>(())
+    async fn fetch_all(&self, client: &Client, z: i64, block: Block, moves: &Moves) -> Result<(), MapError> {
+        let archive = &self.archive(client).await?;
+        let fetches = shuffled(block.with_decoys(moves)).into_iter().map(|b| async move {
+            let ids = block_ids(b, z)
+                .ok_or_else(|| MapError::from(AdapterError::invalid_input("bad tile address")))?;
+            let tiles = archive.tiles(&archive.entries(&ids).await?, &ids).await?;
+            Ok::<_, MapError>((b == block).then_some(tiles))
         });
-        // Each to its end, also when another fails: which ones are asked for depends on nothing else.
-        let results: Vec<Result<(), MapError>> =
+        // Each to its end, also when another fails: what is asked for depends on nothing else.
+        let results: Vec<Result<_, MapError>> =
             stream::iter(fetches).buffer_unordered(BLOCKS_AT_ONCE).collect().await;
-        results.into_iter().collect::<Result<(), MapError>>()?;
-        let (cache, keep) = (self.cache.clone(), self.cache.group_dir(z, block));
+        let tiles: Vec<_> =
+            results.into_iter().collect::<Result<Vec<_>, _>>()?.into_iter().flatten().flatten().collect();
+        let (cache, header) = (self.cache.clone(), archive.header.clone());
         let limit = (self.settings.map.street_cache_gb * 1e9) as u64;
-        match tokio::task::spawn_blocking(move || cache.trim(limit, &keep)).await {
-            Ok(Err(e)) => tracing::warn!(error = %e, "map.street_trim_failed"),
-            Err(e) => tracing::warn!(error = %e, "map.street_trim_failed"),
-            Ok(Ok(())) => {}
-        }
-        Ok(())
+        tokio::task::spawn_blocking(move || {
+            cache.put(z, block, &header, tiles.into_iter())?;
+            if let Err(e) = cache.trim(limit, &cache.path(z, block)) {
+                tracing::warn!(error = %e, "map.street_trim_failed");
+            }
+            Ok(())
+        })
+        .await
+        .map_err(|e| MapError::Other(e.to_string()))?
     }
 }

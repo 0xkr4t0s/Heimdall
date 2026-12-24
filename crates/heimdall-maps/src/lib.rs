@@ -8,8 +8,8 @@
 //!   the files under `map_dir` and what the API reads of them.
 //! - [`tiles`]: the imagery tile cache on disk and the worker's tile service, which fetches through
 //!   egress under each source's rate limit.
-//! - [`cover`], [`streets`], [`streaming`]: the map loaded as it is looked at (13 §8.2, ADR-0076):
-//!   which area and decoys stand in for a tile, the street areas on disk, the operator's choice and
+//! - [`cover`], `decoys`, [`streets`], [`streaming`]: the map loaded as it is looked at (13 §8.2,
+//!   ADR-0076): which area and decoys stand in for a tile, the street areas on disk, the operator's choice and
 //!   the world map that installs itself.
 //! - [`routes`]: `router()` with the map routes; on a cache miss it asks a [`TileRequester`]
 //!   (the worker) and never calls out itself.
@@ -19,6 +19,7 @@
 
 pub mod basemap;
 pub mod cover;
+mod decoys;
 pub mod extract;
 mod flights;
 pub mod pmtiles;

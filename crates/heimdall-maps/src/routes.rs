@@ -36,7 +36,9 @@ use crate::pystr::{match_dollar, py_repr};
 use crate::streaming::{
     imagery_source, imagery_sources, install_failure, installed, set_streaming, streaming,
 };
-use crate::streets::{STREET_MAX_ZOOM, STREET_MIME, STREETS, Street, StreetCache, read_tile};
+use crate::streets::{
+    STREET_MAX_ZOOM, STREET_MIME, STREET_MIN_ZOOM, STREETS, Street, StreetCache, read_tile,
+};
 use crate::tiles::{Cached, TileCache, check_source, source_name_ok};
 
 /// Tiles and assets change rarely; the browser may keep them, never a shared cache.
@@ -292,6 +294,14 @@ async fn get_street(State(state): State<MapsState>, path: PathParams) -> Respons
         Ok(found) => found,
         Err(e) => return failed(e),
     };
+    if z < STREET_MIN_ZOOM {
+        // The world map has these; until it is installed, they are on their way with it.
+        return match found {
+            Street::Miss if !installed(&state.settings) => on_its_way(),
+            Street::Miss => tile_response(StatusCode::NO_CONTENT, Vec::new(), None),
+            Street::Kept { data, .. } => street_response(data),
+        };
+    }
     if !matches!(found, Street::Kept { stale: false, .. }) {
         let begun = begin_covered(&state, STREETS, z, x, y).await;
         if found == Street::Miss {
@@ -306,16 +316,18 @@ async fn get_street(State(state): State<MapsState>, path: PathParams) -> Respons
     }
     match found {
         Street::Miss => on_its_way(),
-        Street::Kept { data: None, .. } => tile_response(StatusCode::NO_CONTENT, Vec::new(), None),
-        Street::Kept { data: Some(data), .. } => {
-            let packed = data.starts_with(b"\x1f\x8b");
-            let mut res = tile_response(StatusCode::OK, data, Some(STREET_MIME));
-            if packed {
-                res.headers_mut().insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
-            }
-            res
-        }
+        Street::Kept { data, .. } => street_response(data),
     }
+}
+
+fn street_response(data: Option<Vec<u8>>) -> Response {
+    let Some(data) = data else { return tile_response(StatusCode::NO_CONTENT, Vec::new(), None) };
+    let packed = data.starts_with(b"\x1f\x8b");
+    let mut res = tile_response(StatusCode::OK, data, Some(STREET_MIME));
+    if packed {
+        res.headers_mut().insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+    }
+    res
 }
 
 async fn get_map_config(State(state): State<MapsState>) -> Response {

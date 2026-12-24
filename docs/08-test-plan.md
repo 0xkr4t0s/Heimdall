@@ -1321,9 +1321,11 @@ Real ffmpeg on a made video of four colours, silent but for one tone, as an MP4 
 
 ### Critical test cases, the streamed map
 
-`heimdall-maps/src/cover.rs`, `heimdall-maps/tests/streaming.rs` (a loopback server that writes down what it is asked), `frontend/src/features/map/area-protocol.test.ts`, `features/settings/map-streaming.test.tsx`.
+`heimdall-maps/src/cover.rs`, `src/decoys.rs`, `heimdall-maps/tests/streaming.rs` (a loopback server that writes down what it is asked), `frontend/src/features/map/area-protocol.test.ts`, `features/settings/map-streaming.test.tsx`.
 
-- GEO-003, NFR-009, what the provider sees: from an empty cache, each of the four places of a group leads to the same set of requests, for streets and for satellite; a place keeps its four candidates at every zoom.
+- GEO-003, NFR-009, what the provider sees: whole journeys (views of 1400 by 900 pixels zooming from 7 to 15, panning across squares and back out, from 40 places in a square) give the same requests step by step from each of the four points, for streets and pictures; the same against the loopback server with the real fetches. A satellite picture below zoom 7 is the whole world.
+- NFR-009, failures: a server that refuses one tile sees the same tries and the same later requests whether the tile was wanted or a decoy.
+- NFR-009, the draw (`decoys.rs`): a region keeps its decoys after a restart and as it grows, another gets its own, the place is anywhere among the four, decoys are on land where there is some, and an unreadable file stops the fetch.
 - GEO-003: with streaming off, or a choice that can't be read, nothing is asked for. A tile that isn't there yet is a 202 and then the tile, byte for byte as the archive has it. A map that is installed is left alone.
 - GEO-003, the browser: it asks again until the tile is there, stops when the map no longer needs it, and shows why an area can't be loaded; it never falls back to satellite while the world map installs.
 - Live (`live_streets_of_berlin`, ignored): streets and satellite of one place through a route from `HEIMDALL_TEST_LIVE_ROUTES`.
