@@ -11,12 +11,13 @@ it from the evidence too. ffmpeg and ffprobe run through the SDK's tool kit; not
 | `start_s`, `end_s` | the whole file | the stretch |
 | `frames` | 12 | 0 to 36, spread evenly from the start. 1 gives the frame at the start at full size |
 | `sound` | true | draw the sound |
+| `clip` | false | save the sound itself as a WAV file |
 
 | File | What it holds |
 |------|---------------|
 | `src/parse.rs` | The tools' arguments, reading what they print, the moments, the sound levels |
 | `src/sheet.rs` | The sheet's layout, times written on it, the axes of the sound picture |
-| `src/lib.rs` | The input, the run, the results `FrameSheet` and `SoundPicture` |
+| `src/lib.rs` | The input, the run, the results `FrameSheet`, `SoundPicture` and `SoundClip` |
 
 ## How it works
 
@@ -28,6 +29,8 @@ it from the evidence too. ffmpeg and ffprobe run through the SDK's tool kit; not
 - Both pictures fit `ImageLimits::CLAUDE_STANDARD`, the size `view_image` sends, so nothing is shrunk twice.
 - The sound is mixed to one channel at 16 kHz, so tones above 8 kHz aren't shown. Stretches over 30 minutes
   (`max_sound_s`) get no sound picture, because ffmpeg holds all of it in memory.
+- `clip` is for a model that hears (AI-018): 16 kHz, one channel, 16 bits, the form `heimdall_core::sound` takes,
+  without the file's metadata. `ai_geolocate` asks for it when the case's model takes sound.
 - The loudest moments are levels, not guesses at what was heard. The words come from `media_transcribe`.
 - A single frame is evidence like a frame of `media_keyframes` (`op` is `keyframe`), so reverse search and
   geolocation take it.

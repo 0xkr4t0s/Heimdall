@@ -21,7 +21,8 @@
 //!   the investigation also asks what speaks against the best candidate, and against one that takes the
 //!   lead from it. Both have an off switch.
 //!
-//! - **A video** (GEO-019, [`video`]) is looked at through its frames and its transcript: the first round
+//! - **A video** (GEO-019, [`video`]) is looked at through its frames and its transcript, or its sound when
+//!   the model hears (AI-018): the first round
 //!   asks no model, only for a sheet of the whole video and for the speech.
 //!
 //! The model call comes before the round's own writes, so a retried run repeats nothing; a run that
@@ -46,8 +47,8 @@ use std::sync::LazyLock;
 use async_trait::async_trait;
 use heimdall_adapter_sdk::context::{SkillInfo, SkillReason};
 use heimdall_adapter_sdk::{
-    Adapter, AdapterError, AdapterMeta, LlmImage, RunContext, RunSummary, emit_result,
-    structured_with_thinking,
+    Adapter, AdapterError, AdapterMeta, LlmImage, LlmSound, RunContext, RunSummary, emit_result,
+    structured_with_sound,
 };
 use heimdall_geoint_types::{
     CandidateIn, GeointState, StepKind, StepView, ToolApproval, ToolBox, ToolRequest, ToolResult,
@@ -114,6 +115,8 @@ struct Limits {
     images: usize,
     /// The same for a video, whose frames are pictures of their own.
     video_images: usize,
+    /// Seconds of a video's sound for a model that hears; 0: none.
+    listen_s: usize,
     transcript: TranscriptLimits,
     skills: usize,
     chars: usize,
@@ -177,6 +180,7 @@ impl Limits {
         Ok(Self {
             images: size("max_images")?.max(1),
             video_images: size("max_video_images")?.max(1),
+            listen_s: size("max_listen_s")?,
             transcript: TranscriptLimits { chars: size("transcript_chars")?, runs: size("max_transcripts")? },
             skills: size("max_skills")?,
             chars: size("max_chars")?,
@@ -202,6 +206,16 @@ impl Limits {
             None => most,
             Some(n) => most.min(usize::try_from(n).unwrap_or(0) / (2 * PICTURE_ROOM)).max(1),
         }
+    }
+
+    /// How much of a video's sound the case's model gets with a question (AI-018): 0 when it can't hear.
+    async fn listen_s(&self, ctx: &dyn RunContext) -> Result<f64, AdapterError> {
+        let Some(hearing) = ctx.llm()?.hearing().await? else { return Ok(0.0) };
+        #[allow(clippy::cast_precision_loss)] // seconds
+        let wanted = self.listen_s as f64;
+        // A second to spare: the file can be a few samples longer than its stretch, and the provider refuses
+        // the question when all of them together are too long.
+        Ok(wanted.min(hearing.max_s - 1.0).max(0.0))
     }
 
     /// What a briefing says about the subject.
@@ -319,6 +333,10 @@ impl Round<'_> {
         self.pictures.iter().map(|p| LlmImage { label: p.label.clone(), data: p.data.clone() }).collect()
     }
 
+    fn sounds(&self) -> Vec<LlmSound> {
+        self.video.map(Video::sounds).unwrap_or_default()
+    }
+
     fn calls(&self, given: &[Value], notes: &mut Notes) -> Vec<ToolRequest> {
         let results: Vec<ToolResult> = self.older.iter().chain(self.fresh).cloned().collect();
         let labels = pictures::labels(&self.state.investigation.subject_sha256, &results);
@@ -428,10 +446,10 @@ impl Round<'_> {
             ("catalogue".to_owned(), room.take(&briefing::catalogue(&catalogue, &[]))),
         ]);
         let version = version(self.ctx, "triage_version")?;
-        let reply = structured_with_thinking::<TriageReply>(
+        let reply = structured_with_sound::<TriageReply>(
             self.ctx.llm()?,
             "geolocate_triage",
-            self.images(),
+            (self.images(), self.sounds()),
             version,
             values,
         )
@@ -543,10 +561,10 @@ impl Round<'_> {
             ("pictures".to_owned(), shown.join(", ")),
         ]);
         let version = version(self.ctx, "round_version")?;
-        let reply = structured_with_thinking::<RoundReply>(
+        let reply = structured_with_sound::<RoundReply>(
             self.ctx.llm()?,
             "geolocate_round",
-            self.images(),
+            (self.images(), self.sounds()),
             version,
             values,
         )
@@ -719,17 +737,18 @@ async fn settle_leads(
     leads::settle(ctx, &input.investigation_id, input.round, state, &results, limits.lead_confidence).await
 }
 
-/// The round before triage of a video: it asks for the sheet and the transcript, and no model.
+/// The round before triage of a video: it asks for the sheet and the sound or its transcript, and no model.
 async fn open_video(
     ctx: &dyn RunContext,
     input: &RoundInput,
     state: &GeointState,
     toolbox: &ToolBox,
     results: &[ToolResult],
+    listen_s: f64,
 ) -> Result<RunSummary, AdapterError> {
     let (g, id) = (ctx.geoint()?, input.investigation_id.as_str());
     let video = state.investigation.subject_sha256.as_str();
-    let calls = video::opening(video, input.round, toolbox, &state.steps, results)?;
+    let calls = video::opening(video, input.round, toolbox, &state.steps, results, listen_s)?;
     // A run that was lost after writing the step only ends the round again.
     if !state.steps.iter().any(|s| video::is_opening(s, input.round)) {
         let payload = [
@@ -810,8 +829,9 @@ impl Adapter for AiGeolocate {
         ctx.progress(5.0, "reading the pictures").await?;
         let (video, pictures) = if is_video {
             let results: Vec<ToolResult> = older.iter().chain(&fresh).cloned().collect();
-            let Some(video) = Video::read(ctx, subject, &results).await? else {
-                return open_video(ctx, &input, &state, &toolbox, &results).await;
+            let listen_s = limits.listen_s(ctx).await?;
+            let Some(video) = Video::read(ctx, subject, &results, listen_s).await? else {
+                return open_video(ctx, &input, &state, &toolbox, &results, listen_s).await;
             };
             toolbox.tools.retain(|t| t.tool != video::KEYFRAMES);
             let pictures = video.gather(ctx, &state, &fresh, &results, images).await?;

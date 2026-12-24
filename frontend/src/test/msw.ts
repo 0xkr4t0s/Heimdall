@@ -269,6 +269,7 @@ export const aiPlans: AiPlans = {
       company: "OpenAI",
       connects_with: "sign_in",
       standing: "allowed",
+      takes_sound: false,
       says: "OpenAI offers this sign-in for locally hosted apps.",
     },
     {
@@ -277,6 +278,7 @@ export const aiPlans: AiPlans = {
       name: "GLM Coding Plan",
       company: "Z.ai",
       standing: "ruled_out",
+      takes_sound: false,
       says: "Z.ai says the plan may only be used within its supported tools.",
     },
     {
@@ -286,6 +288,7 @@ export const aiPlans: AiPlans = {
       company: "Anthropic",
       connects_with: "helper",
       standing: "unclear",
+      takes_sound: false,
       says: "Anthropic says the sign-in is for ordinary use of its own apps.",
     },
     {
@@ -295,6 +298,7 @@ export const aiPlans: AiPlans = {
       company: "OpenRouter and the company that runs the model",
       billing: "per_token",
       standing: "allowed",
+      takes_sound: true,
       says: "One key for the models of many companies.",
     },
   ],

@@ -47,6 +47,8 @@ describe("Subscriptions in Settings (AI-014)", () => {
     await user.click(glm.getByRole("button", { name: "Use this plan" }))
     await user.type(glm.getByLabelText("Model"), "glm-5.4")
     await user.click(glm.getByRole("switch", { name: /read pictures/ }))
+    expect(glm.queryByRole("switch", { name: /listen to sound/ })).toBeNull()
+    expect(glm.getByText(/takes no sound/)).toBeInTheDocument()
     const buttons = glm.getAllByRole("button", { name: "Use this plan" })
     await user.click(buttons[buttons.length - 1])
     await waitFor(() =>
@@ -253,13 +255,19 @@ describe("Subscriptions in Settings (AI-014)", () => {
 
 describe("APIs billed by use in Settings (AI-017)", () => {
   const connected = withPlan("openrouter", {
+    takes_sound: true,
     connected: true,
     key_hint: "WXYZ",
   })
 
   it("takes a key without conditions, and a model with its listed price", async () => {
     const sent: unknown[] = []
-    const choice = { plan: "openrouter", model: "a/sees", vision: true }
+    const choice = {
+      plan: "openrouter",
+      model: "a/sees",
+      vision: true,
+      hears: true,
+    }
     server.use(
       http.put(api("/ai/plans/openrouter/key"), async ({ request }) => {
         sent.push(await request.json())
@@ -272,6 +280,7 @@ describe("APIs billed by use in Settings (AI-017)", () => {
               id: "a/sees",
               name: "Sees",
               vision: true,
+              hears: true,
               price: { input: 0.8, output: 4 },
             },
           ],
@@ -299,6 +308,9 @@ describe("APIs billed by use in Settings (AI-017)", () => {
     await router.findByText("Pick one from the list or type its id.")
     await user.type(router.getByLabelText("Model"), "a/sees")
     expect(router.getByRole("switch", { name: /read pictures/ })).toBeChecked()
+    expect(
+      router.getByRole("switch", { name: /listen to sound/ })
+    ).toBeChecked()
     expect(router.getByLabelText(/^Input/)).toHaveValue("0.8")
     expect(router.getByLabelText(/^Output/)).toHaveValue("4")
     const buttons = router.getAllByRole("button", { name: "Use this API" })
@@ -315,7 +327,12 @@ describe("APIs billed by use in Settings (AI-017)", () => {
     const sent: unknown[] = []
     const now = {
       ...connected,
-      choice: { plan: "openrouter", model: "b/new", vision: false },
+      choice: {
+        plan: "openrouter",
+        model: "b/new",
+        vision: false,
+        hears: false,
+      },
     }
     server.use(
       http.get(api("/ai/plans"), () => HttpResponse.json(now)),

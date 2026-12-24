@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use async_trait::async_trait;
 use heimdall_core::AdapterError;
 use heimdall_core::evidence::{EvidenceFile, EvidenceRef};
+use heimdall_core::sound::Hearing;
 use heimdall_egress::ResolvedRoute;
 use heimdall_ftm::Props;
 use heimdall_geoint_types::{
@@ -305,6 +306,14 @@ pub struct LlmImage {
     pub data: Vec<u8>,
 }
 
+/// A recording for a structured call (AI-018): the bytes of a 16 kHz mono WAV file, as `media_watch` saves
+/// one, and the label the prompt uses for it. The runner sends its samples and nothing else of the file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LlmSound {
+    pub label: String,
+    pub data: Vec<u8>,
+}
+
 /// A structured call: render prompt file `prompt` (`<prompt>.v<N>.md`, the latest version unless
 /// `version` is given) with `values`, show it `images` first, and constrain the answer to `schema`.
 #[derive(Debug, Clone, PartialEq)]
@@ -315,6 +324,8 @@ pub struct LlmRequest {
     /// The schema's name, for messages.
     pub schema_name: String,
     pub images: Vec<LlmImage>,
+    /// Only for a model that hears ([`LlmSession::hearing`]).
+    pub sounds: Vec<LlmSound>,
     pub version: Option<i64>,
     pub values: BTreeMap<String, String>,
     /// Ask for a summary of the model's reasoning too ([`LlmReply::thinking`]).
@@ -357,6 +368,11 @@ pub trait LlmSession: Send + Sync {
     /// The size the runner fits each picture to before the model sees it. An adapter that reads
     /// positions in a picture prepares its own copy with the same limits to know their scale.
     async fn image_limits(&self) -> Result<ImageLimits, AdapterError>;
+    /// How much sound the case's model takes in a call (AI-018), or None when it can't hear. An adapter that
+    /// works on sound asks this first, and has the words written down locally for a model that can't.
+    async fn hearing(&self) -> Result<Option<Hearing>, AdapterError> {
+        Ok(None)
+    }
     /// True when the case's model holds a conversation with tools, which [`RunContext::session`] needs
     /// (AI-012). A local model doesn't.
     async fn converses(&self) -> Result<bool, AdapterError> {
@@ -390,7 +406,19 @@ pub async fn structured_with_thinking<T: StructuredOutput>(
     version: Option<i64>,
     values: BTreeMap<String, String>,
 ) -> Result<LlmReply<T>, AdapterError> {
-    read_reply(llm, LlmRequest { thinking: true, ..request::<T>(prompt, images, version, values) }).await
+    structured_with_sound(llm, prompt, (images, Vec::new()), version, values).await
+}
+
+/// [`structured_with_thinking`] with recordings after the pictures, for a model that hears.
+pub async fn structured_with_sound<T: StructuredOutput>(
+    llm: &dyn LlmSession,
+    prompt: &str,
+    (images, sounds): (Vec<LlmImage>, Vec<LlmSound>),
+    version: Option<i64>,
+    values: BTreeMap<String, String>,
+) -> Result<LlmReply<T>, AdapterError> {
+    let request = request::<T>(prompt, images, version, values);
+    read_reply(llm, LlmRequest { thinking: true, sounds, ..request }).await
 }
 
 fn request<T: StructuredOutput>(
@@ -404,6 +432,7 @@ fn request<T: StructuredOutput>(
         schema: T::json_schema(),
         schema_name: T::NAME.to_owned(),
         images,
+        sounds: Vec::new(),
         version,
         values,
         thinking: false,

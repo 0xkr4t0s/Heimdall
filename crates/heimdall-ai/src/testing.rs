@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use async_trait::async_trait;
+use heimdall_core::sound::Hearing;
 use heimdall_imaging::{ImageLimits, assert_metadata_free};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -121,6 +122,7 @@ pub struct FakeProvider {
     pub input_chars: Option<i64>,
     pub vision: bool,
     pub image_limits: ImageLimits,
+    pub hearing: Option<Hearing>,
     pub secrets: Secrets,
     /// What every reply reports; the default reports nothing, like a provider that gives no counts.
     pub usage: Usage,
@@ -138,6 +140,7 @@ impl Default for FakeProvider {
             input_chars: None,
             vision: true,
             image_limits: ImageLimits::default(),
+            hearing: None,
             secrets: Secrets::new(),
             usage: Usage::default(),
             thinking: Vec::new(),
@@ -238,6 +241,9 @@ impl FakeProvider {
         if !prompt.images.is_empty() && !self.vision {
             return Err(AiError::not_configured("fake provider without vision got images"));
         }
+        if self.hearing.is_none() {
+            prompt.assert_silent(&self.model)?;
+        }
         for image in &prompt.images {
             assert_metadata_free(image.data())?;
         }
@@ -276,6 +282,10 @@ impl LlmProvider for FakeProvider {
 
     fn image_limits(&self) -> ImageLimits {
         self.image_limits
+    }
+
+    fn hearing(&self) -> Option<Hearing> {
+        self.hearing
     }
 
     fn as_any(&self) -> &dyn std::any::Any {

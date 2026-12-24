@@ -14,28 +14,33 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+use heimdall_core::sound::Sound;
 use heimdall_imaging::ImagePart;
 use regex::Regex;
 
 use crate::pystr::{py_repr, py_strip};
+use crate::types::AiError;
 
 /// The prompt files that ship with Heimdall, by file name.
-pub const SHIPPED: [(&str, &str); 24] = [
+pub const SHIPPED: [(&str, &str); 27] = [
     ("ask_case.v1.md", include_str!("../prompts/ask_case.v1.md")),
     ("ask_evidence.v1.md", include_str!("../prompts/ask_evidence.v1.md")),
     ("case_summary.v1.md", include_str!("../prompts/case_summary.v1.md")),
     ("extract_entities.v1.md", include_str!("../prompts/extract_entities.v1.md")),
     ("geolocate_challenge.v1.md", include_str!("../prompts/geolocate_challenge.v1.md")),
+    ("geolocate_challenge.v2.md", include_str!("../prompts/geolocate_challenge.v2.md")),
     ("geolocate_judge.v1.md", include_str!("../prompts/geolocate_judge.v1.md")),
     ("geolocate_round.v1.md", include_str!("../prompts/geolocate_round.v1.md")),
     ("geolocate_round.v2.md", include_str!("../prompts/geolocate_round.v2.md")),
     ("geolocate_round.v3.md", include_str!("../prompts/geolocate_round.v3.md")),
     ("geolocate_round.v4.md", include_str!("../prompts/geolocate_round.v4.md")),
     ("geolocate_round.v5.md", include_str!("../prompts/geolocate_round.v5.md")),
+    ("geolocate_round.v6.md", include_str!("../prompts/geolocate_round.v6.md")),
     ("geolocate_session.v1.md", include_str!("../prompts/geolocate_session.v1.md")),
     ("geolocate_session.v2.md", include_str!("../prompts/geolocate_session.v2.md")),
     ("geolocate_triage.v1.md", include_str!("../prompts/geolocate_triage.v1.md")),
     ("geolocate_triage.v2.md", include_str!("../prompts/geolocate_triage.v2.md")),
+    ("geolocate_triage.v3.md", include_str!("../prompts/geolocate_triage.v3.md")),
     ("investigate_session.v1.md", include_str!("../prompts/investigate_session.v1.md")),
     ("map_columns.v1.md", include_str!("../prompts/map_columns.v1.md")),
     ("ping.v1.md", include_str!("../prompts/ping.v1.md")),
@@ -92,25 +97,46 @@ impl Prompt {
     }
 }
 
-/// A prompt ready to send: the text, and the pictures sent before the user text (AI-008), each
-/// re-encoded without metadata.
+/// A prompt ready to send: the text, and the pictures (AI-008) and recordings (AI-018) sent before the
+/// user text, each re-encoded without metadata.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderedPrompt {
     pub id: String,
     pub system: String,
     pub user: String,
     pub images: Vec<ImagePart>,
+    pub sounds: Vec<Sound>,
 }
 
 impl RenderedPrompt {
     pub fn new(id: impl Into<String>, system: impl Into<String>, user: impl Into<String>) -> Self {
-        Self { id: id.into(), system: system.into(), user: user.into(), images: Vec::new() }
+        Self {
+            id: id.into(),
+            system: system.into(),
+            user: user.into(),
+            images: Vec::new(),
+            sounds: Vec::new(),
+        }
     }
 
     #[must_use]
     pub fn with_images(mut self, images: Vec<ImagePart>) -> Self {
         self.images = images;
         self
+    }
+
+    #[must_use]
+    pub fn with_sounds(mut self, sounds: Vec<Sound>) -> Self {
+        self.sounds = sounds;
+        self
+    }
+
+    /// Refuses recordings for a model that can't hear.
+    pub(crate) fn assert_silent(&self, model: &str) -> Result<(), AiError> {
+        if self.sounds.is_empty() {
+            return Ok(());
+        }
+        Err(AiError::not_configured(format!("{}: the case's model ({model}) can't take sound", self.id)))
     }
 }
 

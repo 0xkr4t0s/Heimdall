@@ -41,10 +41,11 @@ pub use adapter::{Adapter, AdapterInput, DynAdapter, InputError, LocPart, ValidI
 pub use cancel::Cancelled;
 pub use context::{
     BoundLog, BrowserSession, CaptureData, CaptureOptions, CaseFindings, Citation, EmitOptions, Emitted,
-    GeointSession, Health, LlmImage, LlmReply, LlmSession, MapTile, RateGate, ReadCase, RunContext,
-    RunSummary, SkillSession, StructuredOutput, emit_result, result_kind, structured,
+    GeointSession, Health, LlmImage, LlmReply, LlmSession, LlmSound, MapTile, RateGate, ReadCase, RunContext,
+    RunSummary, SkillSession, StructuredOutput, emit_result, result_kind, structured, structured_with_sound,
     structured_with_thinking,
 };
+pub use heimdall_core::sound::Hearing;
 pub use heimdall_core::{AdapterError, ErrorClass};
 /// What adapters use of `heimdall-egress`: the run's route, the tool environment, the internal-URL
 /// check (06 §8).

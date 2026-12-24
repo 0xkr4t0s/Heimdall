@@ -82,6 +82,10 @@ pub fn check_prompt(prompt: &RenderedPrompt, secrets: &Secrets) -> Result<(), Ai
         text.push('\n');
         text.push_str(image.label());
     }
+    for sound in &prompt.sounds {
+        text.push('\n');
+        text.push_str(sound.label());
+    }
     check_text(&prompt.id, &text, secrets)
 }
 

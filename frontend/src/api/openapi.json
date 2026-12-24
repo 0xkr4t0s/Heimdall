@@ -1267,6 +1267,11 @@
             ],
             "title": "Standing",
             "type": "string"
+          },
+          "takes_sound": {
+            "description": "A question over this connection can carry sound, for a model that hears",
+            "title": "Takes Sound",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1276,6 +1281,7 @@
           "connects_with",
           "billing",
           "standing",
+          "takes_sound",
           "says",
           "says_url",
           "manage_url",
@@ -1289,6 +1295,12 @@
       },
       "AiPlanChoice": {
         "properties": {
+          "hears": {
+            "default": false,
+            "description": "The model gets a video's sound itself, not only its transcript",
+            "title": "Hears",
+            "type": "boolean"
+          },
           "model": {
             "title": "Model",
             "type": "string"
@@ -1312,6 +1324,18 @@
       },
       "AiPlanChoiceIn": {
         "properties": {
+          "hears": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model takes sound. Null: as far as is known of it. Without effect where the connection takes none.",
+            "title": "Hears"
+          },
           "model": {
             "title": "Model",
             "type": "string"
@@ -1365,6 +1389,18 @@
       },
       "AiPlanModel": {
         "properties": {
+          "hears": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It takes sound over this connection. Null when neither the provider's list nor its documentation says.",
+            "title": "Hears"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1402,6 +1438,7 @@
           "id",
           "name",
           "vision",
+          "hears",
           "price"
         ],
         "title": "AiPlanModel",

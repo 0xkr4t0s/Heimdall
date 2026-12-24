@@ -271,7 +271,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     // What the model was asked: the photo alone, then the photo with the crop its call made.
     let asked = model.prompts();
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, ["geolocate_triage.v2", "geolocate_round.v5", "geolocate_challenge.v1"]);
+    assert_eq!(ids, ["geolocate_triage.v3", "geolocate_round.v6", "geolocate_challenge.v2"]);
     assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2, 2]);
     let sizes: Vec<_> = asked[1].images.iter().map(|i| (i.width(), i.height())).collect();
     assert_eq!(sizes, [(1200, 800), (600, 400)]);
@@ -290,7 +290,7 @@ async fn geo011_geo014_rounds_run_from_triage_to_done_with_a_tool_between_them()
     assert_eq!(clue["bbox"], json!([0.25, 0.25, 0.5, 0.5]));
     assert_eq!(
         clue["ai_meta"],
-        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v5"})
+        json!({"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_round.v6"})
     );
     assert_eq!(end.candidates.len(), 2);
     let opole = end.candidates.iter().find(|c| c.label == "Near Opole").unwrap();
@@ -840,7 +840,7 @@ async fn ai012_geo011_a_session_reads_clues_tests_places_and_answers_the_challen
 
     // One fresh call beside the conversation: the challenge, which saw the crop too.
     let asked = model.prompts();
-    assert_eq!(asked.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_challenge.v1"]);
+    assert_eq!(asked.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_challenge.v2"]);
     assert_eq!(asked[0].images.len(), 2);
     assert!(asked[0].user.contains("Near Opole") && !asked[0].user.contains("Left after this round"));
     assert!(asked[0].user.contains("The pole in subject.") && !asked[0].user.contains(&label));
@@ -946,7 +946,7 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
     let mut conn = env.deps.db.begin().await.unwrap();
     let mut inv = service::locked(&mut conn, &id).await.unwrap();
     let Value::Object(triage) = json!({"round": 0, "reasoning": "A road.", "scene_tags": [], "skills": [],
-        "ai": {"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_triage.v2"}})
+        "ai": {"provider": "anthropic", "model": "fake-model", "prompt": "geolocate_triage.v3"}})
     else {
         unreachable!()
     };
@@ -955,7 +955,7 @@ async fn ai012_an_empty_conclusion_goes_back_once_and_rounds_stay_rounds() {
         .unwrap();
     conn.commit().await.unwrap();
     finish(&env, &id).await;
-    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v5"]);
+    assert_eq!(model.prompts().iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["geolocate_round.v6"]);
     env.db.drop().await;
 }
 
@@ -1237,7 +1237,7 @@ async fn geo019_a_video_is_looked_through_opened_and_read() {
 
     let asked = model.prompts();
     let ids: Vec<&str> = asked.iter().map(|p| p.id.as_str()).collect();
-    assert_eq!(ids, ["geolocate_triage.v2", "geolocate_round.v5"], "{trail}");
+    assert_eq!(ids, ["geolocate_triage.v3", "geolocate_round.v6"], "{trail}");
     assert_eq!(asked.iter().map(|p| p.images.len()).collect::<Vec<_>>(), [1, 2]);
     assert!(asked[0].user.contains("The subject is a video, 0:12 long"), "{}", asked[0].user);
     let clue = serde_json::to_value(&end.clues[0]).unwrap();
@@ -1246,4 +1246,47 @@ async fn geo019_a_video_is_looked_through_opened_and_read() {
         (&json!(frame), &Value::Null, &json!([0.5, 0.5, 1.0, 1.0]), &json!(4.0)),
         "{trail}"
     );
+}
+
+/// AI-018: over the real tools and the real way to the model, a model that hears gets the video's sound,
+/// and nothing writes the speech down.
+#[tokio::test]
+async fn ai018_a_model_that_hears_is_sent_the_sound() {
+    let video = include_bytes!(
+        "../../../adapters/heimdall-adapter-media-watch/tests/fixtures/four_colours_with_tone.mp4"
+    );
+    let Some(mut env) = env(&[]).await else { return };
+    let triage =
+        json!({"assessment": "A tone.", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": []});
+    let round = json!({
+        "assessment": "Heard.", "places": [], "tool_calls": [], "skills": [], "references": [], "leads": [],
+        "clues": [{"ref": "n1", "type": "audio", "summary": "A steady tone", "picture": "", "box": [],
+            "reading": [{"key": "time", "value": "0:06"}], "confidence": 0.5, "elsewhere": "many", "skill": "",
+            "constraints": []}],
+        "work_done": true, "work_done_reason": "Nothing to find.",
+    });
+    let mut model = FakeProvider::new([triage.to_string(), round.to_string()]);
+    model.hearing = Some(heimdall_core::sound::Hearing { max_s: 60.0 });
+    let model = Arc::new(model);
+    let hosted: Arc<dyn LlmProvider> = model.clone();
+    env.deps.providers = Some(Arc::new(move || {
+        let hosted = hosted.clone();
+        Box::pin(async move { Ok(fixed_providers(Some(hosted), None)) })
+    }));
+    let id = open(&env, video.to_vec(), 8).await;
+    let _workers = start_all(&mut env);
+    env.runtime.start(&id).await.unwrap();
+    let end = settled(&env, &id, Duration::from_secs(60)).await;
+    let trail = serde_json::to_string_pretty(&end).unwrap();
+
+    let asked = model.prompts();
+    assert_eq!(asked.len(), 2, "{trail}");
+    for prompt in &asked {
+        assert_eq!(prompt.sounds.len(), 1, "{trail}");
+        assert!((prompt.sounds[0].seconds() - 12.0).abs() < 0.3, "{}", prompt.sounds[0].seconds());
+    }
+    let clue = serde_json::to_value(&end.clues[0]).unwrap();
+    assert_eq!(clue["value"]["at_s"], 6.0, "{trail}");
+    assert!(clue["evidence_sha256"].is_string(), "{trail}");
+    assert!(!end.steps.iter().any(|s| s.payload.get("tool") == Some(&json!("media_transcribe"))), "{trail}");
 }

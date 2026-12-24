@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
@@ -488,6 +489,7 @@ function ModelForm({
   const current = choice?.plan === plan.id ? choice : null
   const [model, setModel] = React.useState(current?.model ?? "")
   const [vision, setVision] = React.useState(current?.vision ?? false)
+  const [hears, setHears] = React.useState(current?.hears ?? false)
   const perToken = plan.billing === "per_token"
   const usage = useQuery({ ...getAiUsageOptions(), enabled: perToken })
   // Typed here; before that, what the price table has for the model.
@@ -516,7 +518,12 @@ function ModelForm({
       className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        const body = { plan: plan.id, model: model.trim(), vision }
+        const body = {
+          plan: plan.id,
+          model: model.trim(),
+          vision,
+          ...(plan.takes_sound ? { hears } : {}),
+        }
         if (!perToken) {
           choose.mutate({ body })
           return
@@ -548,6 +555,7 @@ function ModelForm({
               (m) => m.id === event.target.value
             )
             if (typeof listed?.vision === "boolean") setVision(listed.vision)
+            if (typeof listed?.hears === "boolean") setHears(listed.hears)
             // A price typed for another model isn't this one's.
             setTyped(
               listed?.price
@@ -581,6 +589,29 @@ function ModelForm({
           This model can read pictures
         </FieldLabel>
       </Field>
+      {plan.takes_sound ? (
+        <Field orientation="horizontal">
+          <Switch
+            id={`${id}-hears`}
+            checked={hears}
+            onCheckedChange={setHears}
+          />
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-hears`} className="font-normal">
+              This model can listen to sound
+            </FieldLabel>
+            <FieldDescription>
+              It gets a video&apos;s sound itself. Otherwise speech is written
+              down on this computer first.
+            </FieldDescription>
+          </FieldContent>
+        </Field>
+      ) : (
+        <FieldDescription>
+          This connection takes no sound, so speech is written down on this
+          computer first.
+        </FieldDescription>
+      )}
       {perToken ? (
         <Field data-invalid={problem !== null || undefined}>
           <div className="grid gap-4 sm:grid-cols-2">
