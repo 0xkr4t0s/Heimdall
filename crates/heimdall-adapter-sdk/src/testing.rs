@@ -798,6 +798,15 @@ impl RunContext for FakeContext {
         Ok(dir.clone())
     }
 
+    /// `name` in the cache directory; `NotConfigured` without one.
+    fn shared_cache_dir(&self, name: &str) -> Result<PathBuf, AdapterError> {
+        let cache = self.cache.as_ref().ok_or_else(|| AdapterError::not_configured("no cache"))?;
+        let dir = cache.join(name);
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| AdapterError::not_configured(format!("cache: {}", e.kind())))?;
+        Ok(dir)
+    }
+
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError> {
         lock(&self.progress_calls).push((pct, msg.to_owned()));
         Ok(())

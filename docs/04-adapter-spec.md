@@ -62,6 +62,7 @@ pub trait RunContext: Send + Sync {
     fn egress(&self) -> &ResolvedRoute;                               // tool adapters hand it to tool_env
     fn scratch_dir(&self) -> Result<PathBuf, AdapterError>;           // private, removed after the run
     fn cache_dir(&self) -> Result<PathBuf, AdapterError>;             // the adapter's own, outlives its runs
+    fn shared_cache_dir(&self, name: &str) -> Result<PathBuf, AdapterError>; // the same, for adapters that share data
     async fn progress(&self, pct: f64, msg: &str) -> Result<(), AdapterError>;
     async fn result_value(&self, result: Value) -> Result<(), AdapterError>;   // emit_result(ctx, &r) takes any Serialize
     async fn earlier_results(&self, kind: &str, keys: &[String]) -> Result<Vec<Value>, AdapterError>;   // the newest per payload `key`, of any run in the case (ADR-0042)

@@ -22,10 +22,10 @@ docker build -f deploy/images/heimdall.Dockerfile --target tools -t heimdall-too
 
 ## The transcription CLI
 
-`transcribe/heimdall_transcribe.py` is the Python backend's `media_transcribe/engine.py` as it was: same arguments, same output, same exit codes.
+`transcribe/heimdall_transcribe.py` is the Python backend's `media_transcribe/engine.py` as it was: same arguments, same output, same exit codes. `--own-model LANGUAGE=DIR` was added for languages with a model of their own ([ADR-0077](../../docs/adr/0077-speech-models-by-language-downloaded-on-request.md)); without it nothing changed.
 
 ```
-heimdall-transcribe --model DIR [--language xx] [--task transcribe|translate] [--compute-type int8]
+heimdall-transcribe --model DIR [--language xx] [--task transcribe|translate] [--compute-type int8] [--own-model bn=DIR]
                     [--threads 4] [--beam-size 5] [--vad on|off] AUDIO.wav
 heimdall-transcribe --version
 ```

@@ -175,6 +175,7 @@ fn ai005_arguments_and_model_paths_are_pythons() {
             threads: o["threads"].as_i64().unwrap(),
             beam_size: o["beam_size"].as_i64().unwrap(),
             vad: o["vad"].as_bool().unwrap(),
+            own_models: Vec::new(),
         };
         assert_eq!(json!(probe_argv(args[0], args[1])), case["probe"]);
         assert_eq!(json!(decode_argv(args[0], args[1], args[2])), case["decode"]);
@@ -312,7 +313,11 @@ async fn ai005_evd008_runs_equal_pythons() {
             })
             .collect();
         assert_eq!(Value::Array(captures), case["captures"], "{label}");
-        let calls = lines_of(&case_dir.join("calls.log"), root).unwrap_or_default();
+        let mut calls = lines_of(&case_dir.join("calls.log"), root).unwrap_or_default();
+        // The languages with a model of their own, which the reference didn't have (ADR-0077).
+        for call in &mut calls {
+            *call = call.replace(" --own-model bn=", "");
+        }
         assert_eq!(json!(calls), case["calls"], "{label}");
         assert_eq!(json!(lines_of(&case_dir.join("engine.env"), root)), case["engine_env"], "{label}");
     }

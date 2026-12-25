@@ -18,7 +18,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
@@ -69,6 +69,119 @@ def test_fixture_covers_output_and_errors() -> None:
     assert sum(line["type"] == "segment" for line in lines) > 20
     assert EXPECTED["no_arguments"]["exit"] == 2 and EXPECTED["model_load_fails"]["exit"] == 1
     assert EXPECTED["version"]["stdout"] == ["faster-whisper 1.2.1 (ctranslate2 4.8.2)"]
+
+
+# ---- a language with a model of its own (ADR-0077) ----
+
+
+class OwnModels:
+    """faster-whisper with a general model that detects `probs`, and a Bengali one that hears words."""
+
+    def __init__(self, probs: list[tuple[str, float]], words: list[tuple[float, float, str]]) -> None:
+        self.probs, self.words, self.loaded, self.asked = probs, words, [], []
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        outer = self
+
+        class WhisperModel:
+            def __init__(self, path: str, **_: object) -> None:
+                self.path, self.max_length = path, 448
+                outer.loaded.append(path)
+
+            def transcribe(self, audio: object, **kwargs: object) -> tuple[object, SimpleNamespace]:
+                outer.asked.append((self.path, self.max_length, kwargs))
+                language, share = max(outer.probs, key=lambda p: p[1])
+                info = SimpleNamespace(
+                    language=kwargs["language"] or language,
+                    language_probability=share,
+                    duration=7.3,
+                    all_language_probs=outer.probs,
+                )
+                words = [SimpleNamespace(start=a, end=b, word=w) for a, b, w in outer.words]
+                heard = SimpleNamespace(
+                    start=0.0, end=7.3, text=" general", avg_logprob=-0.3, no_speech_prob=0.1, words=words
+                )
+                return iter([heard]), info
+
+        library = ModuleType("faster_whisper")
+        library.WhisperModel = WhisperModel  # type: ignore[attr-defined]
+        tokenizer = ModuleType("faster_whisper.tokenizer")
+        tokenizer._LANGUAGE_CODES = ("bn", "en", "mr")  # type: ignore[attr-defined]
+        monkeypatch.setitem(sys.modules, "faster_whisper", library)
+        monkeypatch.setitem(sys.modules, "faster_whisper.tokenizer", tokenizer)
+
+
+BENGALI = [(0.0, 0.8, "নাম"), (0.8, 1.2, " কী?"), (1.2, 1.6, " জানি"), (3.0, 3.4, " না")]
+
+
+def _lines(capsys: pytest.CaptureFixture[str]) -> list[dict[str, object]]:
+    return [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+
+
+def test_ai019_a_detected_language_is_written_down_by_its_own_model(
+    audio_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    library = OwnModels([("mr", 0.1), ("bn", 0.8)], BENGALI)
+    library.install(monkeypatch)
+    assert cli.main(["--model", "small", "--own-model", "bn=/m/bn", str(audio_dir / "speech.wav")]) == 0
+    info, *segments = _lines(capsys)
+    assert info["own_model"] == "used" and info["language"] == "bn" and info["language_probability"] == 0.8
+    assert info["candidates"] == [["bn", 0.8], ["mr", 0.1]]
+    # A cue ends with the sentence, and at the pause.
+    assert [(s["start"], s["end"], s["text"]) for s in segments] == [
+        (0.0, 1.2, "নাম কী?"),
+        (1.2, 1.6, " জানি"),
+        (3.0, 3.4, " না"),
+    ]
+    path, longest, asked = library.asked[-1]
+    assert (path, longest, asked["temperature"], asked["language"]) == ("/m/bn", 880, 0.0, "bn")
+
+
+def test_ai019_a_given_language_goes_straight_to_its_model(
+    audio_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    library = OwnModels([("mr", 0.2)], BENGALI)
+    library.install(monkeypatch)
+    wav = str(audio_dir / "speech.wav")
+    assert cli.main(["--model", "small", "--language", "bn", "--own-model", "bn=/m/bn", wav]) == 0
+    assert library.loaded == ["/m/bn"]
+    assert "candidates" not in _lines(capsys)[0]
+
+
+@pytest.mark.parametrize("given", [[], ["--language", "bn"]])
+def test_ai019_without_the_model_nothing_is_made_up(
+    given: list[str], audio_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    OwnModels([("bn", 0.4), ("mr", 0.3)], BENGALI).install(monkeypatch)
+    wav = str(audio_dir / "speech.wav")
+    assert cli.main(["--model", "small", *given, "--own-model", "bn=", wav]) == 0
+    (info,) = _lines(capsys)
+    assert info["own_model"] == "missing" and info["language"] == "bn"
+
+
+@pytest.mark.parametrize(
+    ("probs", "more"), [([("mr", 0.22), ("bn", 0.13)], []), ([("bn", 0.9)], ["--task", "translate"])]
+)
+def test_ai019_other_languages_and_translations_stay_with_the_general_model(
+    probs: list[tuple[str, float]],
+    more: list[str],
+    audio_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    library = OwnModels(probs, BENGALI)
+    library.install(monkeypatch)
+    wav = str(audio_dir / "speech.wav")
+    assert cli.main(["--model", "small", *more, "--own-model", "bn=/m/bn", wav]) == 0
+    info, segment = _lines(capsys)
+    assert library.loaded == ["small"] and segment["text"] == " general" and "own_model" not in info
+    assert ("candidates" in info) == (not more)
+
+
+def test_ai019_a_long_sentence_is_cut_into_cues() -> None:
+    words = [SimpleNamespace(start=i, end=i + 1.0, word=" x") for i in range(20)]
+    assert [len(cue) for cue in cli.cues(words)] == [8, 8, 4]
+    assert cli.cues([]) == []
 
 
 # ---- the real library, as the tools image runs it ----

@@ -31,11 +31,16 @@ pub struct Probe {
 }
 
 /// The engine's first line: the language, detected or as given, and the audio's length.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Info {
     pub language: String,
     pub language_probability: f64,
     pub duration_s: f64,
+    /// The likeliest languages with their shares, when the engine was given models of their own
+    /// (`--own-model`) and detected the language.
+    pub candidates: Vec<(String, f64)>,
+    /// `used` or `missing`, for a language with a model of its own.
+    pub own_model: Option<String>,
 }
 
 /// An `error` line of the engine (`kind` is `language` or `audio`).
@@ -128,6 +133,9 @@ pub struct EngineOptions<'a> {
     pub threads: i64,
     pub beam_size: i64,
     pub vad: bool,
+    /// Languages with a model of their own and its directory, None where it isn't on this machine
+    /// (ADR-0077; the reference had none).
+    pub own_models: Vec<(&'a str, Option<String>)>,
 }
 
 /// `engine_argv`, started as `heimdall-transcribe` (card R24) where the reference starts
@@ -140,6 +148,9 @@ pub fn engine_argv(engine: &str, model: &str, wav: &str, options: &EngineOptions
     argv.extend(["--vad".to_owned(), if options.vad { "on" } else { "off" }.to_owned()]);
     if let Some(language) = options.language.filter(|l| !l.is_empty()) {
         argv.extend(["--language".to_owned(), language.to_owned()]);
+    }
+    for (language, dir) in &options.own_models {
+        argv.extend(["--own-model".to_owned(), format!("{language}={}", dir.as_deref().unwrap_or_default())]);
     }
     argv.push(wav.to_owned());
     argv
@@ -310,6 +321,19 @@ fn float_field(obj: &PyJson, name: &str) -> Result<f64, LineError> {
     })
 }
 
+/// `[["bn", 0.4], ...]`, leaving out what isn't in that form.
+fn candidates(value: Option<&PyJson>) -> Vec<(String, f64)> {
+    let Some(PyJson::List(items)) = value else { return Vec::new() };
+    let read = |item: &PyJson| match item {
+        PyJson::List(pair) => match pair.as_slice() {
+            [PyJson::Str(code), share] => Some((str_of(&PyJson::Str(code.clone())), float_of(share).ok()?)),
+            _ => None,
+        },
+        _ => None,
+    };
+    items.iter().filter_map(read).collect()
+}
+
 /// `parse_line`: one line of engine output. Blank segments (Whisper sometimes emits them) and
 /// anything that isn't the engine's JSON (a library warning, say) are [`Line::Nothing`]; an `error`
 /// line is [`LineError::Engine`].
@@ -332,7 +356,9 @@ pub fn parse_line(line: &str) -> Result<Line, LineError> {
         let language = str_of(key(&obj, "language")?);
         let language_probability = float_field(&obj, "language_probability")?;
         let duration_s = float_field(&obj, "duration")?;
-        return Ok(Line::Info(Info { language, language_probability, duration_s }));
+        let own_model = obj.get("own_model").filter(|v| matches!(v, PyJson::Str(_))).map(str_of);
+        let candidates = candidates(obj.get("candidates"));
+        return Ok(Line::Info(Info { language, language_probability, duration_s, candidates, own_model }));
     }
     if is_str(kind, "segment") {
         let raw = str_of(key(&obj, "text")?);

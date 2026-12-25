@@ -1,6 +1,6 @@
 # 0018 — Transcription with faster-whisper, a baked-in model, in its own process
 
-- **Status:** Proposed
+- **Status:** Proposed; [ADR-0077](0077-speech-models-by-language-downloaded-on-request.md) adds models that are downloaded on request
 - **Date:** 2026-10-10
 - **Related requirements:** AI-005, EVD-008, NFR-012; follows [ADR-0010](0010-llm-provider-abstraction.md) (transcription runs locally)
 

@@ -203,10 +203,13 @@ pub async fn get_job_results(conn: &mut PgConnection, asked: GetResults) -> Outc
     Ok(Done::json(&out).of_case(&job.case_id).on("job", &job.id))
 }
 
+/// Downloads a speech model of 1.5 GB, which the operator is asked about in Heimdall (AI-019).
+const DOWNLOADS: &str = "media_transcribe_language";
+
 /// Whether an assistant may run it. An `ai` adapter would spend the operator's AI budget on a second
-/// model's answer, and starting one is the operator's to do.
+/// model's answer, and starting one is the operator's to do, as is a large download.
 fn runnable(reg: &RegisteredAdapter) -> bool {
-    reg.adapter.meta().kind != AdapterKind::Ai
+    reg.adapter.meta().kind != AdapterKind::Ai && reg.name() != DOWNLOADS
 }
 
 async fn adapter_json(conn: &mut PgConnection, reg: &RegisteredAdapter) -> Outcome<Value> {
@@ -236,6 +239,12 @@ fn find<'a>(state: &'a McpState, name: &str) -> Outcome<&'a RegisteredAdapter> {
         .registry
         .get(name)
         .ok_or_else(|| Failed::refused(format!("there is no adapter {name}; see list_adapters")))?;
+    if reg.name() == DOWNLOADS {
+        return Err(Failed::refused(format!(
+            "{name} can download a large speech model, which the operator starts in Heimdall; media_transcribe \
+             uses the model once it is there"
+        )));
+    }
     if !runnable(reg) {
         return Err(Failed::refused(format!(
             "{name} asks an AI model, which the operator starts in Heimdall; it can't be run from here"

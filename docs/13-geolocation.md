@@ -354,7 +354,7 @@ Every tool is an adapter (existing or new). Tool calls become jobs with the inve
 | Metadata | `media_metadata` | exists | yes | Already run at ingest; EXIF GPS becomes an operator-visible clue, never silently trusted. |
 | Keyframes | `media_keyframes` | exists | yes | Not offered to the photo and video agent on a video, which opens frames with `media_watch` (§4.9). |
 | Watch a video | `media_watch` | exists (X.4) | yes | Video subjects: a sheet of a stretch, one frame at full size, or the sound for a model that hears (§4.9). |
-| Transcript | `media_transcribe` | exists | yes | Language and spoken place names as `audio` clues. |
+| Transcript | `media_transcribe` | exists | yes | Language and spoken place names as `audio` clues. When a language needs a speech model that isn't there, or the detection was unsure, the prompt says so and the trail asks the operator (AI-019). |
 | Satellite / basemap tile at a point | `geo_tiles` | exists (MG.4) | yes | Through the tile service (§8); captured when used in a comparison. |
 | OSM feature search | `geo_overpass` | MG.5a (GEO-015) | yes, within the area limit | Overpass QL built from a `near_feature` constraint over a box or a polygon (its outer ring); areas over `max_area_km2` (2,500) are refused before any request, hits are cut at `max_results` (500). Query and answer are evidence; hits are run results (point, tags, radius), not graph writes. |
 | Feature search over a country | `geo_overture` | exists (U3, GEO-029, §6.8) | yes | The same constraint over a whole country or any box or polygon, from Overture's monthly public files read by range request; at most `max_read_mb` (12,000) per run. Fewer tags than Overpass, and up to a month old. |

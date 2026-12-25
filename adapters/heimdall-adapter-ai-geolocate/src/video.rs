@@ -80,6 +80,8 @@ enum Speech {
         call_id: String,
         sha256: String,
         language: String,
+        /// The likeliest languages, when the detection was in doubt.
+        doubt: Option<String>,
         cues: Vec<Cue>,
     },
 }
@@ -292,6 +294,19 @@ fn language(call: &ToolResult) -> String {
     said.or_else(summed).unwrap_or("unknown").to_owned()
 }
 
+/// `mr 22%, bn 13%`, when the detected language was in doubt (AI-019).
+fn doubt(call: &ToolResult) -> Option<String> {
+    let likely = call.results.iter().find_map(|r| r.get("payload")?.get("likely_languages")?.as_array())?;
+    let shares: Vec<String> = likely
+        .iter()
+        .filter_map(|l| {
+            let share = l.get("probability")?.as_f64()?;
+            Some(format!("{} {:.0}%", one_line(l.get("language")?.as_str()?, 8), share * 100.0))
+        })
+        .collect();
+    (!shares.is_empty()).then(|| shares.join(", "))
+}
+
 async fn speech(ctx: &dyn RunContext, results: &[ToolResult], video: &str) -> Result<Speech, AdapterError> {
     let ours = |r: &&ToolResult| {
         r.tool == TRANSCRIBE && is_of(&r.input, video) && text(&r.input, "task") != "translate"
@@ -319,6 +334,7 @@ async fn speech(ctx: &dyn RunContext, results: &[ToolResult], video: &str) -> Re
             call_id: call.call_id.clone(),
             sha256: file.sha256.clone(),
             language: language(call),
+            doubt: doubt(call),
             cues: cues(&String::from_utf8_lossy(&raw)),
         });
     }
@@ -544,7 +560,14 @@ impl Video {
             Speech::Unasked if !self.heard.is_empty() => {}
             Speech::Unasked => out.push("Speech: not written down.".to_owned()),
             Speech::None(why) => out.push(format!("Speech: {why}.")),
-            Speech::Heard { language, cues, .. } => {
+            Speech::Heard { language, doubt, cues, .. } => {
+                if let Some(likely) = doubt {
+                    out.push(format!(
+                        "The language of the speech is in doubt ({likely}), and with a wrong one the words \
+                         below are wrong too. When signs or the place show the language, run \
+                         media_transcribe again with its code as \"language\"."
+                    ));
+                }
                 out.push(format!("Transcript (language as detected: {language}):"));
                 let mut left = limits.chars;
                 for (i, cue) in cues.iter().enumerate() {

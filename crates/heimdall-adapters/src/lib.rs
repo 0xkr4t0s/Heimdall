@@ -97,6 +97,7 @@ catalogue! {
     media_ocr => heimdall_adapter_media_ocr,
     media_thumbs => heimdall_adapter_media_thumbs,
     media_transcribe => heimdall_adapter_media_transcribe,
+    media_transcribe_language => heimdall_adapter_media_transcribe::language,
     media_watch => heimdall_adapter_media_watch,
     revimg_google_lens => heimdall_adapter_revimg_google_lens,
     revimg_yandex => heimdall_adapter_revimg_yandex,
@@ -115,40 +116,41 @@ catalogue! {
 /// The adapters Python never had: cards built in Rust after the port (docs/09). One name per line, in
 /// name order.
 pub const WITHOUT_REFERENCE: &[&str] = &[
-    "ai_columns",            // Q1c
-    "ai_geolocate",          // MG.7b
-    "ai_investigate",        // U1d
-    "ai_scene_change",       // Q10a
-    "capture_channel",       // W3.8
-    "capture_onion",         // W2.16
-    "fact_google",           // W1.6
-    "geo_adsb_archive",      // Q5c
-    "geo_cdse",              // W1.8
-    "geo_chronolocate",      // W1.3
-    "geo_compare",           // W1.9
-    "geo_embed",             // W1.11
-    "geo_firms",             // Q5a
-    "geo_gdelt",             // W3.6
-    "geo_gfw",               // Q5b
-    "geo_opensky",           // W3.3
-    "geo_overture",          // U3
-    "geo_satellite_history", // W1.9
-    "geo_streetlevel",       // MG.5c
-    "geo_weather",           // W1.3
-    "inv_avatar",            // W2.7
-    "inv_company",           // W2.10
-    "inv_email",             // W2.8
-    "inv_phone",             // W2.9
-    "inv_plate",             // W2.17
-    "media_c2pa",            // W1.5
-    "media_forensics",       // W1.7
-    "media_watch",           // MV-020
-    "ti_ahmia",              // W2.16
-    "ti_censys",             // W2.14
-    "ti_hibp",               // W2.15
-    "ti_ip_enrich",          // W2.14
-    "ti_pdns_virustotal",    // W2.14
-    "ti_urlscan",            // W2.15
+    "ai_columns",                // Q1c
+    "ai_geolocate",              // MG.7b
+    "ai_investigate",            // U1d
+    "ai_scene_change",           // Q10a
+    "capture_channel",           // W3.8
+    "capture_onion",             // W2.16
+    "fact_google",               // W1.6
+    "geo_adsb_archive",          // Q5c
+    "geo_cdse",                  // W1.8
+    "geo_chronolocate",          // W1.3
+    "geo_compare",               // W1.9
+    "geo_embed",                 // W1.11
+    "geo_firms",                 // Q5a
+    "geo_gdelt",                 // W3.6
+    "geo_gfw",                   // Q5b
+    "geo_opensky",               // W3.3
+    "geo_overture",              // U3
+    "geo_satellite_history",     // W1.9
+    "geo_streetlevel",           // MG.5c
+    "geo_weather",               // W1.3
+    "inv_avatar",                // W2.7
+    "inv_company",               // W2.10
+    "inv_email",                 // W2.8
+    "inv_phone",                 // W2.9
+    "inv_plate",                 // W2.17
+    "media_c2pa",                // W1.5
+    "media_forensics",           // W1.7
+    "media_transcribe_language", // AI-019
+    "media_watch",               // MV-020
+    "ti_ahmia",                  // W2.16
+    "ti_censys",                 // W2.14
+    "ti_hibp",                   // W2.15
+    "ti_ip_enrich",              // W2.14
+    "ti_pdns_virustotal",        // W2.14
+    "ti_urlscan",                // W2.15
 ];
 
 /// An adapter as the registry, API and runner hold it.

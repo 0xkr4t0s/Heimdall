@@ -73,6 +73,7 @@ export const TOOLS: Record<string, string[] | { plain: string }> = {
   media_ocr: ["OcrText"],
   media_thumbs: ["Thumbnail"],
   media_transcribe: ["Transcript"],
+  media_transcribe_language: ["Transcript"],
   media_watch: ["FrameSheet", "SoundPicture", "SoundClip"],
   revimg_google_lens: ["RevImgHit"],
   revimg_yandex: ["RevImgHit"],

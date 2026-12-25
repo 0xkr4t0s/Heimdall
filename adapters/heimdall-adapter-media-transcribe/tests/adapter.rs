@@ -72,7 +72,12 @@ fn ai005_engine_lines_become_timed_segments() {
     let items = parsed();
     assert_eq!(
         items[0],
-        Line::Info(Info { language: "en".into(), language_probability: 0.9871, duration_s: 9.879 })
+        Line::Info(Info {
+            language: "en".into(),
+            language_probability: 0.9871,
+            duration_s: 9.879,
+            ..Info::default()
+        })
     );
     let texts: Vec<String> = segments().into_iter().map(|s| s.text).collect();
     // The blank segment is dropped, text is trimmed.
@@ -125,6 +130,7 @@ fn arguments_and_probe() {
         threads: 2,
         beam_size: 5,
         vad: true,
+        own_models: Vec::new(),
     };
     let argv = engine_argv("heimdall-transcribe", "/models/small", "/a.wav", &options);
     assert_eq!(argv[0], "heimdall-transcribe");

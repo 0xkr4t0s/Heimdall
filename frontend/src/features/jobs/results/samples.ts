@@ -95,6 +95,27 @@ const seen = {
   sun_out: true,
 }
 
+export const BENGALI = {
+  language: "bn",
+  title: "Bengali",
+  bytes: 1_531_330_076,
+  installed: false,
+}
+
+/** A recording taken for Bengali that has no transcript yet. */
+export const transcript = (more: object = {}) => ({
+  media_sha256: sha(27),
+  transcript_sha256: null,
+  task: "transcribe",
+  language: "bn",
+  language_probability: 0.81,
+  duration_s: 9.9,
+  model: "small",
+  text: "",
+  segments: [],
+  ...more,
+})
+
 const SAMPLES: [kind: string, ...payloads: object[]][] = [
   [
     "DnsRecord",
@@ -943,6 +964,30 @@ const SAMPLES: [kind: string, ...payloads: object[]][] = [
     },
   ],
   ["CaseInvestigation", { round: 3, end: "done", done: "Nothing is left" }],
+  [
+    "Transcript",
+    {
+      media_sha256: sha(27),
+      transcript_sha256: sha(29),
+      task: "transcribe",
+      language: "bn",
+      language_probability: null,
+      duration_s: 9.9,
+      model: "bengali-model",
+      text: "নাম কী?",
+      segments: [
+        {
+          start_s: 1,
+          end_s: 2.5,
+          text: "নাম কী?",
+          avg_logprob: -0.3,
+          no_speech_prob: 0,
+        },
+      ],
+      own_model: "used",
+    },
+    transcript({ own_model: "missing", language_models: [BENGALI] }),
+  ],
   [
     "FrameSheet",
     {
