@@ -7,7 +7,13 @@
 //! transcript is captured as WebVTT derived evidence of the media (`transform` = tool, version,
 //! model and parameters), and a `Transcript` result carries its timed segments. Whisper can also
 //! translate the speech into English (`task`).
+//!
+//! For a language with a model of its own ([`models`], AI-019), that model writes the transcript if it
+//! is on this machine, and otherwise the result offers it. [`language`] is the adapter that downloads
+//! it.
 
+pub mod language;
+pub mod models;
 pub mod parse;
 
 use std::collections::{BTreeMap, HashMap};
@@ -23,12 +29,14 @@ use heimdall_adapter_sdk::{
     Adapter, AdapterError, AdapterInput, AdapterMeta, Health, InputError, RunContext, RunSummary,
     emit_result, pystr, tool_env,
 };
+use heimdall_core::evidence::EvidenceFile;
 use regex::Regex;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use tokio::sync::OnceCell;
 
+pub use models::{LanguageModel, MODELS, ModelFile, Offer, STORE};
 pub use parse::{
     Crash, EngineError, EngineOptions, Info, Line, LineError, Probe, ProbeError, Segment, clock, decode_argv,
     engine_argv, out_time_s, parse_line, parse_probe, probe_argv, text_of, timestamp, to_vtt,
@@ -192,7 +200,35 @@ pub struct Transcript {
     pub model: String,
     pub text: String,
     pub segments: Vec<Segment>,
+    /// For a language with a model of its own: whether it wrote this transcript, or isn't on this
+    /// machine, in which case there is no transcript.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub own_model: Option<OwnModel>,
+    /// The likeliest languages, when none got [`SURE`] of the detection: the operator is asked.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub likely_languages: Vec<Likely>,
+    /// The languages with a model of their own, wherever the operator has a choice to make.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub language_models: Vec<Offer>,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OwnModel {
+    Used,
+    Missing,
+}
+
+/// A language the speech may be in.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Likely {
+    pub language: String,
+    pub probability: f64,
+}
+
+/// A detected language with a smaller share than this may well be another one. Of 68 Bengali
+/// recordings, 11 of the 13 taken for another language were below it (ADR-0077).
+pub const SURE: f64 = 0.5;
 
 // ---------- Python's conversions of config values ----------
 
@@ -340,18 +376,24 @@ fn path_name(path: &str) -> &str {
     trimmed.rsplit('/').next().unwrap_or("")
 }
 
-fn file_sha256(path: &std::path::Path) -> std::io::Result<String> {
+/// The digest of a file so far, and its length.
+fn digest_of(path: &std::path::Path) -> std::io::Result<(Sha256, u64)> {
     let mut file = std::fs::File::open(path)?;
     let mut digest = Sha256::new();
+    let mut len = 0;
     let mut buf = vec![0u8; 1 << 20];
     loop {
         let n = file.read(&mut buf)?;
         if n == 0 {
-            break;
+            return Ok((digest, len));
         }
         digest.update(&buf[..n]);
+        len += n as u64;
     }
-    Ok(hex::encode(digest.finalize()))
+}
+
+fn file_sha256(path: &std::path::Path) -> std::io::Result<String> {
+    Ok(hex::encode(digest_of(path)?.0.finalize()))
 }
 
 /// The run's parameters, read from the config as the reference reads them (before anything else).
@@ -388,11 +430,17 @@ pub struct MediaTranscribe {
     engine: String,
     version: Arc<OnceCell<String>>,
     model_sha256: Arc<Mutex<HashMap<String, String>>>,
+    models: &'static [LanguageModel],
 }
 
 impl Default for MediaTranscribe {
     fn default() -> Self {
-        Self { engine: ENGINE.to_owned(), version: Arc::default(), model_sha256: Arc::default() }
+        Self {
+            engine: ENGINE.to_owned(),
+            version: Arc::default(),
+            model_sha256: Arc::default(),
+            models: MODELS,
+        }
     }
 }
 
@@ -402,6 +450,28 @@ impl MediaTranscribe {
     pub fn with_engine(mut self, engine: impl Into<String>) -> Self {
         self.engine = engine.into();
         self
+    }
+
+    /// The same adapter knowing other language models (a test's small ones).
+    #[must_use]
+    pub fn with_models(mut self, models: &'static [LanguageModel]) -> Self {
+        self.models = models;
+        self
+    }
+
+    /// The recording, checked to be one.
+    async fn media(&self, ctx: &dyn RunContext, sha256: &str) -> Result<EvidenceFile, AdapterError> {
+        let short = &sha256[..12];
+        let Some(media) = ctx.read_evidence(sha256).await? else {
+            return Err(AdapterError::invalid_input(format!("no evidence {short}… in this case")));
+        };
+        let mime = &media.reference.mime;
+        if !(mime.starts_with("audio/") || mime.starts_with("video/")) {
+            return Err(AdapterError::invalid_input(format!(
+                "evidence {short}… is {mime}, not audio or video"
+            )));
+        }
+        Ok(media)
     }
 
     /// The model directory, `models_dir`/`model`; `SourceUnavailable` without its `model.bin`.
@@ -455,20 +525,21 @@ impl MediaTranscribe {
             model: model.to_owned(),
             text: String::new(),
             segments: Vec::new(),
+            own_model: None,
+            likely_languages: Vec::new(),
+            language_models: Vec::new(),
         }
     }
-}
 
-#[async_trait]
-impl Adapter for MediaTranscribe {
-    type Input = TranscribeInput;
-
-    fn meta(&self) -> &AdapterMeta {
-        &META
-    }
-
+    /// The run. Its progress starts at `from`, which is what a download before it took.
     #[allow(clippy::too_many_lines)] // the reference's run, step by step
-    async fn run(&self, ctx: &dyn RunContext, input: TranscribeInput) -> Result<RunSummary, AdapterError> {
+    async fn transcribe(
+        &self,
+        ctx: &dyn RunContext,
+        input: TranscribeInput,
+        from: f64,
+    ) -> Result<RunSummary, AdapterError> {
+        let pct = |own: f64| if from > 0.0 { from + own * (100.0 - from) / 100.0 } else { own };
         let model_name = py_str(config(ctx, "model")?);
         let params = Params {
             compute_type: py_str(config(ctx, "compute_type")?),
@@ -477,15 +548,7 @@ impl Adapter for MediaTranscribe {
             vad: flag(config(ctx, "vad")?),
         };
         let short = &input.media_sha256[..12];
-        let Some(media) = ctx.read_evidence(&input.media_sha256).await? else {
-            return Err(AdapterError::invalid_input(format!("no evidence {short}… in this case")));
-        };
-        let mime = &media.reference.mime;
-        if !(mime.starts_with("audio/") || mime.starts_with("video/")) {
-            return Err(AdapterError::invalid_input(format!(
-                "evidence {short}… is {mime}, not audio or video"
-            )));
-        }
+        let media = self.media(ctx, &input.media_sha256).await?;
         let model_dir = self.model_dir(ctx)?;
         let version = self.tool_version(ctx).await?;
         let model_sha = self.model_sha256(&model_dir).await?;
@@ -530,7 +593,7 @@ impl Adapter for MediaTranscribe {
         }
         let duration = info.duration_s;
 
-        ctx.progress(2.0, "Decoding the audio").await?;
+        ctx.progress(pct(2.0), "Decoding the audio").await?;
         let wav = scratch.join("audio.wav");
         let decode_args =
             decode_argv(&py_str(config(ctx, "ffmpeg_bin")?), &media_path, &wav.to_string_lossy());
@@ -545,7 +608,7 @@ impl Adapter for MediaTranscribe {
             };
             async move {
                 match step {
-                    Some(Ok(pct)) => ctx.progress(pct, "Decoding the audio").await,
+                    Some(Ok(done)) => ctx.progress(pct(done), "Decoding the audio").await,
                     Some(Err(e)) => Err(e),
                     None => Ok(()),
                 }
@@ -562,11 +625,18 @@ impl Adapter for MediaTranscribe {
             )));
         }
 
-        ctx.progress(10.0, &format!("Transcribing with Whisper {model_name}")).await?;
+        ctx.progress(pct(10.0), &format!("Transcribing with Whisper {model_name}")).await?;
         let mut segments: Vec<Segment> = Vec::new();
         let mut detected: Option<Info> = None;
         let mut failure: Option<EngineError> = None;
         let wav_abs = std::fs::canonicalize(&wav).map_err(|e| crash(format!("OSError: {e}")))?;
+        // Without a store nothing is on this machine, and the operator is offered the download.
+        let store = ctx.shared_cache_dir(STORE).ok();
+        let own_models = if input.task == Task::Transcribe { self.models } else { &[] };
+        let own_dir = |m: &LanguageModel| {
+            let store = store.as_deref().filter(|s| m.installed(s))?;
+            Some(m.dir(store).to_string_lossy().into_owned())
+        };
         let engine_args = engine_argv(
             &self.engine,
             &model_dir,
@@ -578,6 +648,7 @@ impl Adapter for MediaTranscribe {
                 threads: params.threads,
                 beam_size: params.beam_size,
                 vad: params.vad,
+                own_models: own_models.iter().map(|m| (m.language, own_dir(m))).collect(),
             },
         );
         let extra = BTreeMap::from([
@@ -618,7 +689,7 @@ impl Adapter for MediaTranscribe {
             };
             async move {
                 match step {
-                    Some(Ok((pct, msg))) => ctx.progress(pct, &msg).await,
+                    Some(Ok((done, msg))) => ctx.progress(pct(done), &msg).await,
                     Some(Err(e)) => Err(e),
                     None => Ok(()),
                 }
@@ -648,14 +719,22 @@ impl Adapter for MediaTranscribe {
         let language = input.language.clone().unwrap_or_else(|| detected.language.clone());
         let language_probability =
             if input.language.is_some() { None } else { Some(detected.language_probability) };
+        let own_model = match detected.own_model.as_deref() {
+            Some("used") => Some(OwnModel::Used),
+            Some("missing") => Some(OwnModel::Missing),
+            _ => None,
+        };
+        let own = own_models.iter().find(|m| own_model.is_some() && m.language == language);
+        let used = own.filter(|_| own_model == Some(OwnModel::Used));
+        let model_name = used.map_or(model_name, |m| m.name().to_owned());
         let mut transcript_sha256 = None;
         if !segments.is_empty() {
-            ctx.progress(96.0, "Keeping the transcript as evidence").await?;
+            ctx.progress(pct(96.0), "Keeping the transcript as evidence").await?;
             let vtt = to_vtt(&segments)?;
             let mut params_json = Map::new();
             params_json.insert("compute_type".into(), json!(params.compute_type));
             params_json.insert("threads".into(), json!(params.threads));
-            params_json.insert("beam_size".into(), json!(params.beam_size));
+            params_json.insert("beam_size".into(), json!(if used.is_some() { 1 } else { params.beam_size }));
             params_json.insert("vad".into(), json!(params.vad));
             params_json.insert("task".into(), json!(input.task.as_str()));
             params_json.insert("language".into(), json!(input.language));
@@ -664,7 +743,13 @@ impl Adapter for MediaTranscribe {
             transform.insert("tool".into(), json!("faster-whisper"));
             transform.insert("tool_version".into(), json!(version));
             transform.insert("model".into(), json!(model_name));
-            transform.insert("model_sha256".into(), json!(model_sha));
+            transform.insert("model_sha256".into(), json!(used.map_or(model_sha.as_str(), |m| m.sha256())));
+            if let Some(m) = used {
+                transform.insert(
+                    "model_source".into(),
+                    json!(format!("huggingface.co/{}@{}", m.repo, m.revision)),
+                );
+            }
             transform.insert("params".into(), Value::Object(params_json));
             transform.insert("language".into(), json!(language));
             transform.insert("language_probability".into(), json!(language_probability));
@@ -679,11 +764,26 @@ impl Adapter for MediaTranscribe {
             let reference = ctx.capture(CaptureData::Bytes(vtt.into_bytes()), options).await?;
             transcript_sha256 = Some(reference.sha256.to_string());
         }
-        let found = if segments.is_empty() {
+        let found = if let Some(m) = own.filter(|_| own_model == Some(OwnModel::Missing)) {
+            format!(
+                "the speech seems to be {}, which needs its own speech model ({})",
+                m.title,
+                models::size(m.bytes())
+            )
+        } else if segments.is_empty() {
             "no speech found".to_owned()
         } else {
             format!("{} segments of speech ({language})", segments.len())
         };
+        let unsure = language_probability.is_some_and(|p| p < SURE) && !own_models.is_empty();
+        let likely_languages = if unsure {
+            let likely = detected.candidates.iter();
+            likely.map(|(l, p)| Likely { language: l.clone(), probability: *p }).collect()
+        } else {
+            Vec::new()
+        };
+        let choice = own_model == Some(OwnModel::Missing) || !likely_languages.is_empty();
+        let language_models = if choice { models::offers(own_models, store.as_deref()) } else { Vec::new() };
         let evidence = i64::from(transcript_sha256.is_some());
         let transcript = Transcript {
             media_sha256: input.media_sha256.clone(),
@@ -695,10 +795,26 @@ impl Adapter for MediaTranscribe {
             model: model_name,
             text: text_of(&segments),
             segments,
+            own_model,
+            likely_languages,
+            language_models,
         };
         emit_result(ctx, &transcript).await?;
-        ctx.progress(100.0, "Done").await?;
+        ctx.progress(pct(100.0), "Done").await?;
         Ok(RunSummary { message: found, results: 1, evidence, tool_version: Some(version) })
+    }
+}
+
+#[async_trait]
+impl Adapter for MediaTranscribe {
+    type Input = TranscribeInput;
+
+    fn meta(&self) -> &AdapterMeta {
+        &META
+    }
+
+    async fn run(&self, ctx: &dyn RunContext, input: TranscribeInput) -> Result<RunSummary, AdapterError> {
+        self.transcribe(ctx, input, 0.0).await
     }
 
     async fn healthcheck(&self, ctx: &dyn RunContext) -> Health {

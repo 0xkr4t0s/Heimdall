@@ -1,0 +1,40 @@
+# AI-019 (ADR-0077): downloads the speech model of one language, once, and transcribes with it.
+name = "media_transcribe_language"
+version = "1.0.0"
+kind = "tool"
+title = "Speech to text with a language's own model"
+inputs = ["Evidence"]
+outputs = ["Transcript"]
+source_key = "speech_models"
+enabled_by_default = true
+requires = []
+queue = "media"
+config_from = "media_transcribe"  # the same engine and settings, set once
+
+[rate_limit]
+rate = 1
+per_seconds = 1
+burst = 2
+concurrency = 1  # so that no two runs write one download
+
+[timeouts]
+run_s = 14400  # 1.5 GB on a slow line, then the transcription
+
+[egress]
+# Only the model is fetched, from Hugging Face. The recording never leaves the machine.
+default_route = "direct"
+
+[retry]
+max_attempts = 1  # the download asks again by itself
+on = []
+
+[config]
+download_url = "https://huggingface.co"
+models_dir = "/models/whisper"
+model = "small"
+compute_type = "int8"
+threads = 4
+beam_size = 5
+vad = true
+ffmpeg_bin = "ffmpeg"
+ffprobe_bin = "ffprobe"

@@ -287,6 +287,8 @@ async fn ui011_a_tool_says_how_its_last_run_on_the_item_ended() {
         ("OcrText", json!({"text": " \n"}), 0, vec![]),
         ("OcrText", json!({"text": "Hafen"}), 1, vec![]),
         ("Transcript", json!({"text": ""}), 0, vec![]),
+        ("Transcript", json!({"text": "", "own_model": "missing"}), 0, vec!["needs_model"]),
+        ("Transcript", json!({"text": "নাম", "own_model": "used"}), 1, vec![]),
         ("ExtractionResult", json!({"entities": [{}, {}, {}]}), 3, vec![]),
         ("ExtractionResult", json!({"entities": []}), 0, vec![]),
         ("ExtractionResult", json!({}), 0, vec![]),

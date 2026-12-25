@@ -624,6 +624,12 @@ pub trait RunContext: Send + Sync {
     fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
         Err(AdapterError::not_configured("this context keeps no cache"))
     }
+    /// The same, shared by adapters that need the same data: `name` stands for it, and is no adapter's
+    /// name.
+    fn shared_cache_dir(&self, name: &str) -> Result<PathBuf, AdapterError> {
+        let _ = name;
+        Err(AdapterError::not_configured("this context keeps no cache"))
+    }
 
     /// Carries on the investigation's session until it has to wait or is done (AI-012, ADR-0049), and
     /// ends the round with it: the caller doesn't call [`GeointSession::finish_round`]. Only in the round

@@ -35,7 +35,12 @@ const WORDS: Record<string, (found: FoundOut) => string> = {
   },
   OcrText: ({ found }) => (found ? "Text found" : "No text found"),
   RevImgHit: ({ found }) => n(found, "match", "matches"),
-  Transcript: ({ found }) => (found ? "Speech found" : "No speech found"),
+  Transcript: ({ found, says }) =>
+    says.includes("needs_model")
+      ? "Speech found, needs its language's model"
+      : found
+        ? "Speech found"
+        : "No speech found",
 }
 
 /** What a run that ended well found. */

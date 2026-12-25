@@ -12,6 +12,7 @@ import type {
 import { Time } from "@/components/time"
 import { Button } from "@/components/ui/button"
 import { EvidenceLink } from "@/features/evidence/evidence-link"
+import { LanguagePrompt } from "@/features/jobs/results/language-prompt"
 import { cn } from "@/lib/utils"
 import { describeInput, toolName } from "./agent"
 import {
@@ -21,6 +22,7 @@ import {
   evidenceUrl,
   stepEvidence,
   stepRound,
+  stepTranscript,
   type TrailNames,
 } from "./model"
 import { OutsideTools } from "./outside-tools"
@@ -109,6 +111,7 @@ export function TrailPane({
               step={step}
               names={names}
               caseId={investigation.case_id}
+              readOnly={readOnly}
             />
           </React.Fragment>
         ))}
@@ -131,10 +134,12 @@ function TrailStep({
   step,
   names,
   caseId,
+  readOnly,
 }: {
   step: StepView
   names: TrailNames
   caseId: string
+  readOnly: boolean
 }) {
   const entry = describeStep(step, names)
   const evidence = stepEvidence(step)
@@ -143,6 +148,7 @@ function TrailStep({
   const more =
     Math.max(0, pictures.length - MAX_SHOWN) +
     Math.max(0, files.length - MAX_SHOWN)
+  const transcript = readOnly ? null : stepTranscript(step)
   const input =
     step.kind === "tool_call" && step.payload.input
       ? describeInput(step.payload.input as Record<string, unknown>)
@@ -183,6 +189,12 @@ function TrailStep({
             </li>
           ))}
         </ul>
+      ) : null}
+      {transcript ? (
+        <LanguagePrompt data={transcript} caseId={caseId}>
+          Once it is done, the agent can use the model too: ask it in a note to
+          transcribe the recording again.
+        </LanguagePrompt>
       ) : null}
       {evidence.length ? (
         <div className="flex flex-wrap items-center gap-1.5 pt-1">

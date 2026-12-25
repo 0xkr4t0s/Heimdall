@@ -7,6 +7,7 @@ import {
   createRootRoute,
   createRouter,
 } from "@tanstack/react-router"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -55,7 +56,11 @@ async function show(results: ResultOut[]) {
     history: createMemoryHistory(),
   })
   await router.load()
-  return render(<RouterProvider router={router as never} />)
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router as never} />
+    </QueryClientProvider>
+  )
 }
 
 /** A view that breaks falls back to field names, and React reports what it threw. */

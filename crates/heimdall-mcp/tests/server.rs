@@ -398,6 +398,7 @@ async fn core014_what_the_operator_does_not_allow_does_not_run() {
     let refused =
         async |adapter: &str, input: Value| env.refused(&runner, "run_adapter", run(adapter, input)).await;
     assert!(refused("ai_summary", json!({})).await.contains("asks an AI model"));
+    assert!(refused("media_transcribe_language", json!({})).await.contains("the operator starts"));
     assert!(refused("nothing", json!({})).await.contains("no adapter"));
     let archive = refused("capture_page", json!({"url": "https://example.org/", "archive": true})).await;
     assert!(archive.contains("noisy"), "{archive}");
@@ -413,7 +414,7 @@ async fn core014_what_the_operator_does_not_allow_does_not_run() {
 
     assert_eq!(env.count("SELECT count(*) FROM jobs.job").await, before);
     let audited = env.audited("mcp.call").await;
-    assert_eq!(audited.iter().filter(|a| a.3["outcome"] == "refused").count(), 7);
+    assert_eq!(audited.iter().filter(|a| a.3["outcome"] == "refused").count(), 8);
     assert!(audited[0].3["reason"].as_str().unwrap().contains("only reads"));
     env.db.drop().await;
 }

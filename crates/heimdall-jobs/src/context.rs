@@ -440,7 +440,11 @@ impl RunContext for WorkerRunContext {
     }
 
     fn cache_dir(&self) -> Result<PathBuf, AdapterError> {
-        let dir = self.store.root().join("cache").join(&self.meta.name);
+        self.shared_cache_dir(&self.meta.name)
+    }
+
+    fn shared_cache_dir(&self, name: &str) -> Result<PathBuf, AdapterError> {
+        let dir = self.store.root().join("cache").join(name);
         std::fs::create_dir_all(&dir).map_err(|e| self.failure.internal("OSError", e))?;
         Ok(dir)
     }

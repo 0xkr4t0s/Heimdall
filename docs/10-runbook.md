@@ -176,6 +176,8 @@ Update yt-dlp often (sites change): `scripts/update_tools.sh yt-dlp` (or `... yt
 
 The Whisper model for `media_transcribe` is baked into the image at build time (`small`, about 0.5 GB). For a different size, build on this machine with `--build-arg WHISPER_MODEL=medium` (any `Systran/faster-whisper-*` name; pin with `WHISPER_MODEL_REVISION`) and set `HEIMDALL_ADAPTER__MEDIA_TRANSCRIBE__MODEL=medium`. Larger models are slower on CPU and need more RAM (medium ≈ 2 GB). Each transcript records the model and the SHA-256 of its weights.
 
+Speech models of one language (AI-019) are downloaded when you agree to it on a transcript's result, from `huggingface.co` over the route of `media_transcribe_language` (1.5 GB for Bengali). They are kept in `cache/speech_models/` of the evidence volume. Deleting a directory there frees the space, and the model is offered again. Without internet access, copy the files listed in `adapters/heimdall-adapter-media-transcribe/src/models.rs` into `cache/speech_models/bn-0863fbe989ca/`.
+
 ### 4.1 Switching from the Python backend
 
 Only for an instance that ran the Python backend (before 2026-12-22, commit `03de00c` and earlier). `deploy/.env`, the evidence, the browser profiles, the sign-in and keys entered in Settings carry over as they are. The database is taken over in place: the new binary records the schema it finds and runs only what came after it.

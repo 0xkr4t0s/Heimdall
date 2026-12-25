@@ -1,6 +1,11 @@
 import { MATCH_LABEL, timecode } from "@/features/search/model"
 import { formatBytes, shortHash } from "@/lib/format"
 import {
+  LanguagePrompt,
+  type Transcript,
+  languageName,
+} from "./language-prompt"
+import {
   EvidenceLink,
   Muted,
   Outside,
@@ -586,32 +591,8 @@ type Thumbnail = {
   height: number
 }
 
-type Transcript = {
-  media_sha256: string
-  transcript_sha256: string | null
-  task: "transcribe" | "translate"
-  language: string | null
-  language_probability: number | null
-  duration_s: number | null
-  model: string
-  segments: {
-    start_s: number
-    end_s: number
-    text: string
-    avg_logprob: number
-  }[]
-}
-
 // Below this mean log-probability Whisper is often wrong (the adapter's own note).
 const UNSURE = -1
-
-function languageName(code: string) {
-  try {
-    return new Intl.DisplayNames("en", { type: "language" }).of(code) ?? code
-  } catch {
-    return code
-  }
-}
 
 function TranscriptView({
   data,
@@ -648,9 +629,10 @@ function TranscriptView({
             </li>
           ))}
         </ol>
-      ) : (
+      ) : data.own_model === "missing" ? null : (
         <Muted>No speech found.</Muted>
       )}
+      <LanguagePrompt data={data} caseId={caseId} />
       <Rows
         rows={[
           [
@@ -663,7 +645,14 @@ function TranscriptView({
               <EvidenceLink sha256={data.transcript_sha256} caseId={caseId} />
             ),
           ],
-          ["Model", `Whisper ${data.model}`],
+          [
+            "Model",
+            data.own_model === "missing"
+              ? null
+              : data.own_model === "used"
+                ? data.model
+                : `Whisper ${data.model}`,
+          ],
         ]}
       />
     </div>

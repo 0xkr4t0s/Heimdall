@@ -1401,6 +1401,31 @@ async fn geo019_a_video_opens_with_its_frames_and_its_speech_and_no_model() {
 }
 
 #[tokio::test]
+async fn ai019_a_round_is_told_that_the_language_is_in_doubt_or_needs_a_model() {
+    let told = async |case: &Case| {
+        let ctx = case.context(&[json!({
+            "assessment": "", "scene_tags": [], "skills": [], "guesses": [], "tool_calls": [],
+        })]);
+        run(&ctx, 2).await.unwrap();
+        ctx.llm_calls()[0].values["investigation"].clone()
+    };
+    let (mut case, _, _) = Case::video().opened();
+    assert!(!told(&case).await.contains("in doubt"));
+    let steps = case.state["steps"].as_array_mut().unwrap();
+    let payload = &mut steps.last_mut().unwrap()["payload"];
+    payload["results"][0]["payload"]["likely_languages"] =
+        json!([{"language": "mr", "probability": 0.22}, {"language": "bn", "probability": 0.13}]);
+    let doubted = told(&case).await;
+    assert!(doubted.contains("in doubt (mr 22%, bn 13%)") && doubted.contains("Transcript"), "{doubted}");
+
+    let payload = &mut case.state["steps"].as_array_mut().unwrap().last_mut().unwrap()["payload"];
+    payload["evidence"] = json!([]);
+    payload["summary"] = json!("the speech seems to be Bengali, which needs its own speech model (1.5 GB)");
+    let missing = told(&case).await;
+    assert!(missing.contains("Speech: the speech seems to be Bengali"), "{missing}");
+}
+
+#[tokio::test]
 async fn geo019_triage_sees_the_sheet_and_the_transcript() {
     let (case, sheet, _) = Case::video().opened();
     let ctx = case.context(&[json!({

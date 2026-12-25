@@ -9,12 +9,21 @@ as WebVTT evidence derived from the media, with tool, version, model, model dige
 as its transform, and reported as a `Transcript` result with its timed segments. All three tools
 run through the SDK's tool kit; nothing leaves the host.
 
+A second adapter, `media_transcribe_language` (AI-019,
+[ADR-0077](../../docs/adr/0077-speech-models-by-language-downloaded-on-request.md)), downloads the
+speech model of one language and transcribes with it. `media_transcribe` uses a model that is there,
+and otherwise offers it in its result (`own_model`, `likely_languages`, `language_models`). To add a
+language, measure its model against the general one, then give it an entry in `MODELS`.
+
 | File | What it holds |
 |------|---------------|
 | `adapter.toml` | The manifest, copied from the Python adapter |
+| `language.toml`, `src/language.rs` | `media_transcribe_language`: its manifest, its input and its run |
+| `src/models.rs` | The list of models by language, and the download |
 | `src/parse.rs` | The three argument lists, ffprobe's answer, the engine's JSON lines, progress lines, `timestamp`, `_clock` (integers of any size), WebVTT, Python's `float()` of JSON values; ffprobe's answer and the engine's lines are read with the SDK's `pyjson::loads_str` |
 | `src/lib.rs` | The input (pydantic's verdicts and schema), the run, Python's `int()`/`str()`/`_flag` of config values, `PurePosixPath` joining of the model directory |
 | `tests/adapter.rs` | The Python tests on the real ffmpeg with a stand-in engine (the audio and video are copies of the reference's), and the real-Whisper test, which runs when `HEIMDALL_TEST_WHISPER_MODEL` names a model |
+| `tests/language.rs` | The models by language, with small ones from a scripted server |
 | `tests/parity.rs` | Reads what `scripts/rust_parity/media_transcribe_fixtures.py` wrote from the Python adapter |
 
 ## Parity
@@ -39,6 +48,9 @@ runs on it (checked on two seeds of 8 times the cases).
   directory. `MediaTranscribe::with_engine` starts another program (the tests' stand-ins). The
   manifest is unchanged, so the config and its hash stay the reference's. The version and "not
   installed" messages name `heimdall-transcribe` where the reference names its Python.
+- The engine gets `--own-model` for each language with a model of its own, unless it translates. The
+  parity test takes that argument out before it compares. A result has the fields for it only when
+  they say something.
 - Where the reference raises an exception it doesn't catch (`OverflowError` from `float()` of a
   huge int in an engine line or a progress line, `ValueError`/`OverflowError` from `_clock` or
   `round` of a NaN or infinite time, `AttributeError`/`TypeError` on an ffprobe answer of the wrong

@@ -11,6 +11,7 @@ import type {
   Wait,
 } from "@/api/gen/types.gen"
 import { MARK_LABEL, type MarkState } from "@/components/state-mark"
+import type { Transcript } from "@/features/jobs/results/language-prompt"
 
 /** The closed list of clue types (13 §5.3), in the doc's order. */
 export const CLUE_TYPES = [
@@ -587,6 +588,18 @@ export type VideoFrame = {
 export function clueMoment(clue: ClueView): number | null {
   const at = clue.value.at_s
   return typeof at === "number" && Number.isFinite(at) && at >= 0 ? at : null
+}
+
+/** The transcript a tool's step brought, for its question about the language (AI-019). */
+export function stepTranscript(step: StepView): Transcript | null {
+  if (step.kind !== "tool_result" || step.payload.tool !== "media_transcribe")
+    return null
+  const found = records(step.payload.results)[0]?.payload as
+    Partial<Transcript> | undefined
+  // A long result reaches the trail as cut text.
+  return found?.media_sha256 && Array.isArray(found.language_models)
+    ? (found as Transcript)
+    : null
 }
 
 /** The single frames of the video that the trail opened or a clue was read on, in the video's order. */

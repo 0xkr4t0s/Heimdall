@@ -139,6 +139,8 @@ async fn results_of(
            FROM (
                SELECT run_id, kind, payload, CASE kind
                    WHEN 'ContentCredentials' THEN coalesce(payload->>'status', '')
+                   WHEN 'Transcript' THEN
+                       CASE payload->>'own_model' WHEN 'missing' THEN 'needs_model' ELSE '' END
                    WHEN 'MediaMetadata' THEN concat_ws(',',
                        CASE jsonb_typeof(payload->'gps') WHEN 'object' THEN 'position' END,
                        CASE jsonb_typeof(payload->'device') WHEN 'object' THEN 'camera' END,

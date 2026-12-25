@@ -361,6 +361,10 @@ describe("tools on evidence (UI-011, GRAPH-007)", () => {
     [[found("DnsRecord", 2), found("DnsRecordSet", 1)], "3 results"],
     [[found("ExtractionResult", 1, { found: 3 })], "3 entities"],
     [[found("Transcript", 1, { found: 0 })], "No speech found"],
+    [
+      [found("Transcript", 1, { found: 0, says: ["needs_model"] })],
+      "Speech found, needs its language's model",
+    ],
     [[found("ForensicCheck", 4, { found: 0 })], "Nothing marked"],
     [[found("ForensicCheck", 4, { found: 1 })], "Areas marked in 1 check"],
     [[found("MediaMetadata", 1, { found: 0 })], "Nothing useful"],

@@ -22,6 +22,7 @@ import type {
   Wait,
 } from "@/api/gen/types.gen"
 import type { MapViewProps } from "@/features/map/map-view"
+import { BENGALI, transcript } from "@/features/jobs/results/samples"
 import { FakeEventSource } from "@/test/event-source"
 import { api, makeCase, makeEvidence, server } from "@/test/msw"
 import { renderApp } from "@/test/render-app"
@@ -1013,6 +1014,35 @@ describe("A video in the workspace (GEO-019)", () => {
         }),
       ],
     })
+
+  it("offers a language's speech model in the trail (AI-019)", async () => {
+    const heard = {
+      ...opened(EARLY, 1),
+      payload: {
+        tool: "media_transcribe",
+        status: "succeeded",
+        input: { media_sha256: SUBJECT },
+        results: [
+          {
+            payload: transcript({
+              media_sha256: SUBJECT,
+              own_model: "missing",
+              language_models: [BENGALI],
+            }),
+          },
+        ],
+      },
+    }
+    backend({
+      investigation: investigation({ subject_kind: "video" }),
+      steps: [heard],
+      steps_total: 1,
+    })
+    await renderApp(PAGE)
+    expect(
+      await screen.findByRole("button", { name: "Download and transcribe" })
+    ).toBeInTheDocument()
+  })
 
   it("shows the opened frames in order, filters the clues by one, and plays from its moment", async () => {
     video()
