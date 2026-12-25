@@ -79,6 +79,7 @@ class OwnModels:
 
     def __init__(self, probs: list[tuple[str, float]], words: list[tuple[float, float, str]]) -> None:
         self.probs, self.words, self.loaded, self.asked = probs, words, [], []
+        self.speech_s = 6.0
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
         outer = self
@@ -95,6 +96,7 @@ class OwnModels:
                     language=kwargs["language"] or language,
                     language_probability=share,
                     duration=7.3,
+                    duration_after_vad=outer.speech_s,
                     all_language_probs=outer.probs,
                 )
                 words = [SimpleNamespace(start=a, end=b, word=w) for a, b, w in outer.words]
@@ -176,6 +178,16 @@ def test_ai019_other_languages_and_translations_stay_with_the_general_model(
     info, segment = _lines(capsys)
     assert library.loaded == ["small"] and segment["text"] == " general" and "own_model" not in info
     assert ("candidates" in info) == (not more)
+
+
+def test_ai019_a_recording_without_speech_names_no_likely_languages(
+    audio_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    library = OwnModels([("en", 0.35), ("mr", 0.2)], BENGALI)
+    library.speech_s = 0.0
+    library.install(monkeypatch)
+    assert cli.main(["--model", "small", "--own-model", "bn=", str(audio_dir / "speech.wav")]) == 0
+    assert "candidates" not in _lines(capsys)[0]
 
 
 def test_ai019_a_long_sentence_is_cut_into_cues() -> None:

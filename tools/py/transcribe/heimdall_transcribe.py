@@ -188,7 +188,8 @@ def main(argv: list[str] | None = None) -> int:
         "language": info.language,
         "language_probability": round(float(info.language_probability), 4),
     }
-    if own and args.language is None:
+    # Without speech there is a "language" too, always unsure, and nothing to ask about.
+    if own and args.language is None and info.duration_after_vad:
         likely = sorted(info.all_language_probs or [], key=lambda item: -item[1])[:CANDIDATES]
         info_line["candidates"] = [[code, round(float(share), 4)] for code, share in likely]
     if info.language in own:
